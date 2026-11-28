@@ -815,7 +815,15 @@ GITHUB = (
     '<path d="M9 20.0267C6 20.9999 3.5 20.0267 2 17.0267"/></g>'
 )
 ISSUE = f'<path d="M12 3 22 21H2ZM12 9v5" {_MENU}/><circle cx="12" cy="17.5" r="1.1" fill="COLOR"/>'
+# A light bulb: suggest an idea for Alto.
+IDEA = f'<path d="M9 17.5h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.4.3.6.8.6 1.3v2.4h6v-2.4c0-.5.2-1 .6-1.3A6 6 0 0 0 12 3Z" {_MENU}/>'
 INFO = f'<circle cx="12" cy="12" r="9" {_MENU}/><path d="M12 11v6" {_MENU}/><circle cx="12" cy="7" r="1" fill="COLOR"/>'
+# A clipboard holding lines of text: copy a question's details for a bug
+# report.
+COPY_DETAILS = (
+    f'<rect x="5.5" y="4.5" width="13" height="16.5" rx="2" {_MENU}/>'
+    f'<path d="M9.5 4.5V3.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1M9 10h6M9 13.5h6M9 17h3.5" {_MENU}/>'
+)
 RESTART = f'<path d="M19 12a7 7 0 1 1-2.05-4.95M17.6 3.6v4h-4" {_MENU}/>'
 GEAR = (
     f'<circle cx="12" cy="12" r="3" {_MENU}/><circle cx="12" cy="12" r="6.4" {_MENU}/>'

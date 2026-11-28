@@ -9,6 +9,8 @@ Alto uses [semantic versioning](https://semver.org/).
 
 - In Note Identification, choose **Answer Type → Scale** to identify a scale from a written note, its degree and a major or minor cue. **Staff Key** controls the signature drawn beside the clef, and **Scale Key** uses the Major and Minor tabs from Scale Construction to select reference keys.
 
+- A **Copy question details** button in every exercise toolbar copies the question on screen, its settings, and your answers for a bug report. **Help → Report an issue** opens a new bug report form with your Alto version and operating system filled in. **Help → Request a feature** opens a new feature request form.
+
 ### Fixed
 
 - Note Identification remembers treble ranges that extend above C7 when Alto reopens.

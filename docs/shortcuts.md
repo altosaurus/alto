@@ -106,6 +106,6 @@ zoom when you open them again.
 ## The menu
 
 Open the ☰ menu at the top left for **Profile**, **Settings…**, **Tools**, **Help**, **Restart**, or **Quit**.
-Under **Help**, **About** shows the installed version and development status. **Report an issue** opens Alto’s GitHub issues page.
+Under **Help**, **About** shows the installed version and development status. **Report an issue** opens Alto’s bug report form on GitHub, with your Alto version and operating system filled in. **Request a feature** opens the feature request form, for ideas about any part of Alto. To report a problem with an exercise question, click **Copy question details** in the exercise toolbar before you move on, then paste the details into the form. They include the question, the exercise’s settings, and your answers, but not your profile or practice history.
 Under **Tools**, choose **Import backup…**, **Export backup…**, **Anki Exporter**, or **Check for updates…**.
 For deck selection, scheduling, and import instructions, see [Anki decks]({{ '/data/' | relative_url }}#anki-decks).

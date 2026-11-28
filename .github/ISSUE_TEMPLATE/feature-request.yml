@@ -1,0 +1,101 @@
+name: Request a feature
+description: Suggest something new for Alto, or a change to how it works.
+title: "Feature: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Check the [roadmap](https://altosaurus.github.io/alto/roadmap/) and open issues first. If your idea is already
+        there, add a 👍 to its issue or comment on it instead of opening a new one.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Part of Alto
+      description: Where the feature would live. Pick the closest match.
+      options:
+        - A new exercise, lesson, or glossary term
+        - A change to an existing exercise or lesson
+        - Practice, review, and statistics
+        - Sound, instruments, and MIDI
+        - Notation and display
+        - Interface, themes, and accessibility
+        - Profiles, backups, and data
+        - Import, export, and sharing
+        - Plugins and instrument packs
+        - Installation and updates
+        - Documentation
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Music topic
+      description: >-
+        Optional. If the request involves music theory, the roadmap topics it touches. Select more than one if
+        needed.
+      multiple: true
+      options:
+        - Notation and pitch
+        - Intervals and instruments
+        - Scales and tonality
+        - Ear training
+        - Rhythm and meter
+        - Chords and functional harmony
+        - Melody, counterpoint, and form
+  - type: textarea
+    id: feature
+    attributes:
+      label: What would you like Alto to do?
+      description: Describe the feature from your side, what you would do and what Alto would do in response.
+      placeholder: After a session, show the questions I missed and let me practice just those.
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Why would it help?
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: checkboxes
+    id: audience
+    attributes:
+      label: Who would use it?
+      description: Optional. Select all that apply.
+      options:
+        - label: Learners practicing on their own
+        - label: Teachers and their students
+        - label: Plugin and instrument pack authors
+        - label: Translators or documentation writers
+  - type: textarea
+    id: example
+    attributes:
+      label: Example or sketch
+      description: >-
+        Optional. A sample question, a mock-up, a screenshot from another tool, or a page from a textbook. Write notes
+        with their octave, such as C4 or F♯3.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: How do you manage now?
+      description: Optional. Other tools or workarounds you use, and what they lack.
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to help?
+      description: Optional. Ideas for a specific instrument often work best as a plugin.
+      options:
+        - Not right now
+        - I can test early versions
+        - I can provide musical examples, artwork, or recordings
+        - I’d like to build it as a plugin
+        - I’d like to contribute code to Alto
+  - type: checkboxes
+    id: roadmap-check
+    attributes:
+      label: Before you submit
+      options:
+        - label: I checked the roadmap and open issues, and this request is not already there.
+          required: true

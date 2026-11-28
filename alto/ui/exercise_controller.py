@@ -31,6 +31,7 @@ from alto.learning.calendar import (
 )
 from alto.learning.learner import PracticeComplete
 from alto.learning.practice_session import PracticeSession
+from alto.report import Attempt
 from alto.theory.beat_placement import grade_beat_marks
 from alto.theory.note_naming import note_name
 from alto.theory.pitch import Interval, Note
@@ -130,6 +131,9 @@ class ExerciseController(QObject):
     ----------
     exercise : Exercise
         Active exercise used to generate questions and grade answers.
+    attempts : list of Attempt
+        The graded answers to the current question, oldest first, for
+        a bug report.
 
     Examples
     --------
@@ -185,6 +189,7 @@ class ExerciseController(QObject):
         self.learner = learner
         self.session = PracticeSession()
         self.question: Question | None = None
+        self.attempts: list[Attempt] = []
         self.shuffle_answers = False
         self.next_question_mode = "After Animation"
         self._advance = QTimer(self)
@@ -350,6 +355,7 @@ class ExerciseController(QObject):
                 else empty_sample
             )
         self.question = q if empty_sample is None else None
+        self.attempts = []
         self.session = self.session.new_question(
             available=empty_sample is None,
         )
@@ -659,6 +665,13 @@ class ExerciseController(QObject):
         """
         mode = self.next_question_mode
         self.record(result.correct, choice=result.choice)
+        self.attempts.append(
+            Attempt(
+                result.choice,
+                kind=result.kind,
+                correct=result.correct,
+            ),
+        )
         retry = not result.correct and result.kind in (
             "pair",
             "note",

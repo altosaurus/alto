@@ -5,22 +5,34 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QSize
+from PySide6.QtCore import (
+    QSize,
+    QTimer,
+    QVariantAnimation,
+)
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QPushButton,
     QSizePolicy,
     QToolButton,
+    QToolTip,
     QWidget,
 )
 
+from alto.ui import motion
+from alto.ui.colors import CORRECT_ANSWER_COLOR
 from alto.ui.icons import (
     BOOK,
+    CHECKED_BOX,
+    COPY_DETAILS,
     SLIDERS,
     SPEAKER_MUTED,
     SPEAKER_ON,
+    set_palette_icon,
     set_svg_icon,
+    svg_icon,
 )
 from alto.ui.midi_input import MidiInput
 from alto.ui.widgets import HelpButton, PracticeCounts
@@ -38,6 +50,8 @@ class ExerciseToolbar(QWidget):
     ----------
     book_btn : QToolButton or None
         Toggles the reference pane for exercises that have a reference.
+    copy_btn : QToolButton
+        Copies the question on screen for a bug report.
 
     Examples
     --------
@@ -48,6 +62,8 @@ class ExerciseToolbar(QWidget):
     ... )
     >>> toolbar.gear.toolTip()
     'Exercise settings'
+    >>> toolbar.copy_btn.accessibleName()
+    'Copy question details'
     """
 
     def __init__(
@@ -92,6 +108,22 @@ class ExerciseToolbar(QWidget):
         row.addWidget(self.score)
         self.help_btn = HelpButton(instructions)
         row.addWidget(self.help_btn)
+        self.copy_btn = self._tool_button(
+            COPY_DETAILS,
+            label="Copy question details",
+        )
+        self.copy_btn.setCheckable(False)
+        row.addWidget(self.copy_btn)
+        # After a copy, the button draws the green check's stroke from
+        # its short downstroke to the tip, then holds it for a moment.
+        self._check_draw = QVariantAnimation(self)
+        self._check_draw.setDuration(280)
+        self._check_draw.setStartValue(1)
+        self._check_draw.setEndValue(19)
+        self._check_draw.valueChanged.connect(self._draw_check)
+        self._check_hold = QTimer(self)
+        self._check_hold.setSingleShot(True)
+        self._check_hold.timeout.connect(self._restore_copy_icon)
         self.book_btn = (
             self._tool_button(BOOK, label="Reference")
             if has_reference
@@ -197,6 +229,74 @@ class ExerciseToolbar(QWidget):
             current=current,
         )
         self.queue_counts.show()
+
+    def show_copied(self) -> None:
+        """
+        Confirm a copy with a check on the copy button and "Copied!".
+
+        Examples
+        --------
+        >>> toolbar = ExerciseToolbar(
+        ...     lambda: "",
+        ...     has_reference=False,
+        ...     has_midi=False,
+        ... )
+        >>> toolbar.show_copied()
+        >>> toolbar.copy_btn.accessibleDescription()
+        'Copied!'
+        """
+        self._check_draw.stop()
+        self._check_hold.stop()
+        self._draw_check(1)
+        self.copy_btn.setAccessibleDescription("Copied!")
+        QToolTip.showText(
+            self.copy_btn.mapToGlobal(self.copy_btn.rect().bottomLeft()),
+            "Copied!",
+            self.copy_btn,
+        )
+        motion.play(self._check_draw)
+        motion.start_timer(self._check_hold, delay=1500)
+
+    def _draw_check(self, length: int) -> None:
+        """
+        Draw the copy confirmation's check up to a stroke length.
+
+        Parameters
+        ----------
+        length : int
+            How much of the check's stroke to draw, out of about 19.
+
+        Examples
+        --------
+        The first frame shows only the green box and the downstroke.
+        """
+        drawing = f'<g stroke-dasharray="{length} 24">{CHECKED_BOX}</g>'
+        set_palette_icon(
+            self.copy_btn,
+            lambda _palette: svg_icon(
+                drawing,
+                color=QColor(CORRECT_ANSWER_COLOR),
+            ),
+        )
+
+    def _restore_copy_icon(self) -> None:
+        """
+        Return the copy button to its clipboard after the confirmation.
+
+        Examples
+        --------
+        >>> toolbar = ExerciseToolbar(
+        ...     lambda: "",
+        ...     has_reference=False,
+        ...     has_midi=False,
+        ... )
+        >>> toolbar.show_copied()
+        >>> toolbar._restore_copy_icon()
+        >>> toolbar.copy_btn.accessibleDescription()
+        ''
+        """
+        set_svg_icon(self.copy_btn, COPY_DETAILS)
+        self.copy_btn.setAccessibleDescription("")
 
     def set_sound_enabled(self, enabled: bool) -> None:
         """

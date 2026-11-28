@@ -5,11 +5,16 @@ from __future__ import annotations
 import random
 
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtWidgets import QApplication, QPushButton, QWidget
+from PySide6.QtWidgets import (
+    QApplication,
+    QPushButton,
+    QWidget,
+)
 
 from alto.audio import sounds
 from alto.exercises.base import Exercise, Question
 from alto.learning import Learner
+from alto.report import QuestionDetails
 from alto.ui.exercise_controller import AnswerResult, ExerciseController
 from alto.ui.exercise_feedback import ExerciseFeedback
 from alto.ui.exercise_view import ExerciseView
@@ -71,6 +76,8 @@ class ExercisePage(ExerciseView):
         if self.toolbar.midi_input is not None:
             self.toolbar.midi_input.note_pressed.connect(self._place_midi)
         controller.graded.connect(self._play_feedback)
+        controller.question_started.connect(self._enable_copy)
+        self.toolbar.copy_btn.clicked.connect(self.copy_question_details)
         self.feedback.highlight.connect(self.question_view.light_answer_notes)
         self.feedback.silent_feedback.connect(self.show_silent_feedback)
         app = QGuiApplication.instance()
@@ -153,6 +160,53 @@ class ExercisePage(ExerciseView):
         """
         sounds.enabled = not sounds.enabled
         self.toolbar.set_sound_enabled(sounds.enabled)
+
+    def copy_question_details(self) -> str:
+        """
+        Put the question on screen on the clipboard for a bug report.
+
+        The details hold the question, the exercise's settings and the
+        answers graded so far, but nothing about the profile or its
+        practice history.
+
+        Returns
+        -------
+        str
+            The copied text, or "" when no question is on screen.
+
+        Examples
+        --------
+        Clicking Copy question details after a wrong answer copies that
+        answer with the question.
+        """
+        question = self.controller.question
+        if question is None:
+            return ""
+        text = QuestionDetails.capture(
+            self.controller.exercise,
+            question=question,
+            answers=self.controller.attempts,
+        ).to_text()
+        QGuiApplication.clipboard().setText(text)
+        self.toolbar.show_copied()
+        return text
+
+    def _enable_copy(self, *_signal: object) -> None:
+        """
+        Offer to copy question details only while a question is on
+        screen.
+
+        Parameters
+        ----------
+        *_signal : object
+            The started question's signal arguments, which are not
+            needed.
+
+        Examples
+        --------
+        A caught-up review queue has no question to copy.
+        """
+        self.toolbar.copy_btn.setEnabled(self.controller.question is not None)
 
     def next_question(self) -> None:
         """
