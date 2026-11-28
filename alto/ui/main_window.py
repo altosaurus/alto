@@ -90,6 +90,10 @@ from alto.exercises.packs import (
 from alto.learning import Learner
 from alto.learning.calendar import CALENDAR_SCHEDULERS, DEFAULT_SCHEDULER
 from alto.location import database_path
+from alto.report import (
+    bug_report_url,
+    feature_request_url,
+)
 from alto.ui import (
     backup_flow,
     icons,
@@ -756,7 +760,14 @@ class MainWindow(QMainWindow):
         set_svg_icon(report_issue, icons.ISSUE, size=18)
         report_issue.triggered.connect(
             lambda: QDesktopServices.openUrl(
-                QUrl("https://github.com/altosaurus/alto/issues"),
+                QUrl(bug_report_url()),
+            ),
+        )
+        request_feature = help_menu.addAction("Request a feature")
+        set_svg_icon(request_feature, icons.IDEA, size=18)
+        request_feature.triggered.connect(
+            lambda: QDesktopServices.openUrl(
+                QUrl(feature_request_url()),
             ),
         )
         github = help_menu.addAction("GitHub")

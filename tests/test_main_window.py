@@ -18,6 +18,7 @@ from PySide6.QtCore import (
     QRect,
     QSize,
     Qt,
+    QUrl,
 )
 from PySide6.QtGui import QColor, QHelpEvent, QKeySequence, QPalette
 from PySide6.QtTest import (
@@ -49,6 +50,10 @@ from alto.learning import (
     Learner,
 )
 from alto.learning.backup import app_version
+from alto.report import (
+    bug_report_url,
+    feature_request_url,
+)
 from alto.ui import icons, motion
 from alto.ui import main_window as mw
 from alto.ui.colors import blend_name
@@ -1372,7 +1377,7 @@ def test_exporter_flashcards_are_outlined_in_both_themes(
         menu.hide()
 
 
-def test_help_report_an_issue_opens_the_github_issue_tracker(
+def test_help_menu_opens_the_issue_forms(
     window: MainWindow,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1401,9 +1406,19 @@ def test_help_report_an_issue_opens_the_github_issue_tracker(
     assert isinstance(help_menu, QMenu)
     actions = help_menu.actions()
     index = [action.text() for action in actions].index("Report an issue")
-    assert actions[index + 1].text() == "GitHub"
+    assert actions[index + 1].text() == "Request a feature"
+    assert actions[index + 2].text() == "GitHub"
     actions[index].trigger()
-    assert opened == ["https://github.com/altosaurus/alto/issues"]
+    actions[index + 1].trigger()
+    assert not actions[index + 1].icon().isNull()
+    assert opened == [
+        QUrl(bug_report_url()).toString(),
+        QUrl(feature_request_url()).toString(),
+    ]
+    assert opened[0].startswith(
+        "https://github.com/altosaurus/alto/issues/new?template=bug-report.yml",
+    )
+    assert opened[1].endswith("?template=feature-request.yml")
 
 
 @pytest.mark.parametrize("installed", [True, False])
