@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "diminished",
+  "definition": "A diminished interval is one half step narrower than a perfect or minor interval with the same letter span. Its symbol is d.",
+  "guide": "Keep C in place and lower G to G♭. The perfect fifth becomes a diminished fifth. In the chord example, listen for the same change above C and E♭: lowering the fifth of a minor triad makes a diminished triad.",
+  "examples": [
+    {
+      "pitches": "C4+G4 C4+Gb4",
+      "caption": "Perfect fifth → diminished fifth"
+    },
+    {
+      "pitches": "C4+Eb4+G4 C4+Eb4+Gb4",
+      "caption": "C minor → C diminished"
+    }
+  ],
+  "exercises": [
+    "IntervalConstruction",
+    "ChordQualities"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

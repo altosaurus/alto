@@ -1,0 +1,2 @@
+include scripts/build_glossary.py
+recursive-include alto/assets/glossary *.json

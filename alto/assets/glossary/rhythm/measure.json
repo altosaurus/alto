@@ -1,0 +1,25 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "measure",
+  "definition": "A measure, also called a bar, is a span of music set off by bar lines. In 2/4, a full measure lasts two quarter-note beats.",
+  "guide": "Count from one vertical line to the next. Switch examples and tap the same two beats. Adding a sound on each “&” doubles the number of notes in the measure while its length stays the same.",
+  "examples": [
+    {
+      "pulse": {
+        "beats": 2
+      }
+    },
+    {
+      "pulse": {
+        "beats": 2,
+        "divisions": 2
+      }
+    }
+  ],
+  "exercises": [
+    "BeatConstruction",
+    "BeatIdentification",
+    "NotationIdentification",
+    "RythmicEquations"
+  ]
+}

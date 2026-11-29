@@ -1,0 +1,22 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "rhythm",
+  "definition": "Rhythm is the pattern of sounds and silences in time. It includes when notes begin and how long they last.",
+  "guide": "Tap four steady beats. Each click starts a note. In the first example, the clicks fall on 1, 3, and 4. In the second, they fall on 1, 2, and 3. Keep tapping while the long note is highlighted.",
+  "examples": [
+    {
+      "caption": "Long, short, short · count 1–2, 3, 4",
+      "rhythm": "half quarter quarter"
+    },
+    {
+      "caption": "Short, short, long · count 1, 2, 3–4",
+      "rhythm": "quarter quarter half"
+    }
+  ],
+  "exercises": [
+    "RythmicEquations"
+  ],
+  "lessons": [
+    "duration"
+  ]
+}

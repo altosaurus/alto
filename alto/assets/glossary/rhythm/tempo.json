@@ -1,0 +1,21 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "tempo",
+  "definition": "Tempo is the speed of the beat. It can be measured in beats per minute (BPM).",
+  "guide": "Tap with the metronome at 60 BPM, one click per second. Switch to 120 BPM and hear the same four clicks twice as fast.",
+  "examples": [
+    {
+      "caption": "60 BPM · one beat per second",
+      "rhythm": "quarter quarter quarter quarter",
+      "bpm": 60
+    },
+    {
+      "caption": "120 BPM · two beats per second",
+      "rhythm": "quarter quarter quarter quarter",
+      "bpm": 120
+    }
+  ],
+  "exercises": [
+    "RythmicEquations"
+  ]
+}

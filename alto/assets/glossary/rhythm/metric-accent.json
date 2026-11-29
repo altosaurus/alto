@@ -1,0 +1,22 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "metric accent",
+  "definition": "A metric accent is the emphasis a beat gets from its place in the meter. You can feel it even when the player keeps the volume steady.",
+  "guide": "In 3/4, hear a strong click on one followed by two softer clicks. Switch to 4/4 and listen for a second, lighter accent on three.",
+  "examples": [
+    {
+      "pulse": {
+        "beats": 3
+      }
+    },
+    {
+      "pulse": {
+        "beats": 4
+      }
+    }
+  ],
+  "exercises": [
+    "NotationIdentification",
+    "RythmicEquations"
+  ]
+}

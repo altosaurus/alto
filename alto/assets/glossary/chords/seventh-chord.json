@@ -1,0 +1,20 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "seventh chord",
+  "definition": "A seventh chord extends a triad by one more third. Its four chord tones are the root, third, fifth, and seventh.",
+  "guide": "Both examples start with a C major triad. Listen for the fourth note joining it. Adding B gives you a C major seventh chord. Switch examples to hear how a B♭ gives the same triad a dominant seventh sound.",
+  "examples": [
+    {
+      "pitches": "C4+E4+G4 C4+E4+G4+B4",
+      "caption": "C major seventh · add B"
+    },
+    {
+      "pitches": "C4+E4+G4 C4+E4+G4+Bb4",
+      "caption": "C dominant seventh · add B♭"
+    }
+  ],
+  "exercises": [
+    "ChordQualities",
+    "ArpeggioNames"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "harmonic interval",
+  "definition": "A harmonic interval is an interval whose two notes sound at the same time. On the staff the notes are stacked in one column, with the lower note at the bottom.",
+  "guide": "Play each example and listen to the two notes blend into one sound. Read the interval from the bottom note to the top note. Notes a second apart sound rough together, while a fifth sounds open.",
+  "examples": [
+    {
+      "pitches": "C4+E4",
+      "caption": "C and E together · a harmonic third"
+    },
+    {
+      "pitches": "C4+G4",
+      "caption": "C and G together · a harmonic fifth"
+    },
+    {
+      "pitches": "D4+C5",
+      "caption": "D and C together · a harmonic seventh"
+    }
+  ],
+  "exercises": [
+    "IntervalNames",
+    "KeyboardIntervals"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "beat",
+  "definition": "A beat is the regular pulse you can tap along with in music. Beats form groups called measures. A note can last for several beats or for part of one.",
+  "guide": "Tap with the four clicks. Switch to the half notes and keep tapping at the same speed. You still tap four beats, but now you hear a click only on beats one and three.",
+  "examples": [
+    {
+      "caption": "Four beats · one note per tap",
+      "rhythm": "quarter quarter quarter quarter",
+      "meter": [
+        4,
+        4
+      ],
+      "counts": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "caption": "Four beats · two taps per note",
+      "rhythm": "half half",
+      "meter": [
+        4,
+        4
+      ],
+      "counts": [
+        "1–2",
+        "3–4"
+      ]
+    }
+  ],
+  "exercises": [
+    "RythmicEquations"
+  ],
+  "lessons": [
+    "duration"
+  ]
+}

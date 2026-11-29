@@ -1,0 +1,24 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "transpose",
+  "definition": "To transpose music is to move every note up or down by the same interval. The starting pitch changes while the distances between notes and their rhythm stay the same.",
+  "guide": "Play the phrase in C, then switch to D. Each note has moved up a whole step. The last note moves from E to F♯ so the last step of the melody keeps its sound.",
+  "examples": [
+    {
+      "pitches": "C4 D4 F4 E4",
+      "caption": "Original phrase · C–D–F–E"
+    },
+    {
+      "pitches": "D4 E4 G4 F#4",
+      "caption": "Up a whole step · D–E–G–F♯",
+      "signature": 2
+    }
+  ],
+  "exercises": [
+    "IntervalNames",
+    "NoteConstruction"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

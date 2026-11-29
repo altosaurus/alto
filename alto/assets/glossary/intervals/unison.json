@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "unison",
+  "definition": "A unison is the interval between two notes on the same line or space, with the same letter name. A perfect unison is the same pitch, zero half steps apart. Its number is one.",
+  "guide": "Play the first example. The second note is a repeat of the first. In the second example the note is raised a half step by a sharp. It stays on the same line or space, so the number is still one, but the quality is now augmented.",
+  "examples": [
+    {
+      "pitches": "C4 C4",
+      "caption": "C then C · a perfect unison"
+    },
+    {
+      "pitches": "C4 C#4",
+      "caption": "C then C♯ · an augmented unison"
+    }
+  ],
+  "exercises": [
+    "IntervalNames",
+    "IntervalConstruction"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

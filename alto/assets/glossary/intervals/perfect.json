@@ -1,0 +1,27 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "perfect",
+  "definition": "Perfect is the quality of a unison, fourth, fifth or octave in its standard size: zero, five, seven or twelve half steps. These intervals are never called major or minor.",
+  "guide": "Count the half steps. From C to F is five, from C to G is seven, and from C to the next C is twelve. Widen a perfect interval by a half step and it becomes augmented. Narrow it by a half step and it becomes diminished.",
+  "examples": [
+    {
+      "pitches": "C4 F4",
+      "caption": "C up to F · a perfect fourth, five half steps"
+    },
+    {
+      "pitches": "C4 G4",
+      "caption": "C up to G · a perfect fifth, seven half steps"
+    },
+    {
+      "pitches": "C4 C5",
+      "caption": "C up to C · a perfect octave, twelve half steps"
+    }
+  ],
+  "exercises": [
+    "IntervalNames",
+    "KeyboardIntervals"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

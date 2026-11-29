@@ -1,0 +1,27 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "minor",
+  "definition": "Minor is the smaller of the two standard sizes for a second, third, sixth or seventh. It is one half step narrower than the major interval with the same number. Minor also names a scale and a key.",
+  "guide": "Lower the top note of a major interval by a half step to make it minor. The letters stay the same, so the interval keeps its number. A minor second is one half step, a third is three, and a sixth is eight.",
+  "examples": [
+    {
+      "pitches": "C4 Db4",
+      "caption": "C up to D♭ · a minor second, one half step"
+    },
+    {
+      "pitches": "C4 Eb4",
+      "caption": "C up to E♭ · a minor third, three half steps"
+    },
+    {
+      "pitches": "C4 Ab4",
+      "caption": "C up to A♭ · a minor sixth, eight half steps"
+    }
+  ],
+  "exercises": [
+    "IntervalNames",
+    "KeyboardIntervals"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

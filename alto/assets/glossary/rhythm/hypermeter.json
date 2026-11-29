@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "hypermeter",
+  "definition": "Hypermeter is a recurring pattern of stronger and weaker measures. A whole measure can feel like one beat in a larger group.",
+  "guide": "Tap twice per measure. The loudest click begins each group. Count how many measures pass before it returns, first in groups of two measures and then in groups of four.",
+  "examples": [
+    {
+      "pulse": {
+        "beats": 2,
+        "bars_per_group": 2
+      }
+    },
+    {
+      "pulse": {
+        "beats": 2,
+        "bars_per_group": 4
+      }
+    }
+  ],
+  "exercises": [
+    "RythmicEquations"
+  ]
+}

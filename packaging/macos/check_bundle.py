@@ -8,6 +8,41 @@ from pathlib import Path
 from zipfile import ZipFile
 
 
+def check_assets(source: Path, *, bundled: Path) -> None:
+    """
+    Compare the assets shipped as files with their source copies.
+
+    Parameters
+    ----------
+    source : Path
+        The checkout's alto/assets directory.
+    bundled : Path
+        The unpacked application's alto/assets directory.
+
+    Raises
+    ------
+    ValueError
+        If an asset is missing, unexpected, or changed.
+    """
+    # The wheel compiles these entries into the frozen glossary module.
+    catalog_inputs = set(source.glob("glossary/*/*.json"))
+    expected = {
+        p.relative_to(source)
+        for p in source.rglob("*")
+        if p.is_file() and p not in catalog_inputs
+    }
+    actual = {
+        p.relative_to(bundled) for p in bundled.rglob("*") if p.is_file()
+    }
+    if missing := sorted(expected - actual):
+        raise ValueError(f"Missing asset: {missing[0]}")
+    if extra := sorted(actual - expected):
+        raise ValueError(f"Unexpected asset: {extra[0]}")
+    for name in sorted(expected):
+        if (source / name).read_bytes() != (bundled / name).read_bytes():
+            raise ValueError(f"Asset mismatch: {name}")
+
+
 def check(app: Path, *, sources: Path) -> None:
     """
     Verify installed assets, Mach-O dependencies, and source archives.
@@ -27,17 +62,7 @@ def check(app: Path, *, sources: Path) -> None:
     resources = app / "Contents/Resources"
     root = Path(__file__).resolve().parents[2]
     assets = Path("alto/assets")
-    for directory in (root / assets, resources / assets):
-        expected = {
-            p.relative_to(directory)
-            for p in directory.rglob("*")
-            if p.is_file()
-        }
-        for name in expected:
-            if (root / assets / name).read_bytes() != (
-                resources / assets / name
-            ).read_bytes():
-                raise ValueError(f"Asset mismatch: {name}")
+    check_assets(root / assets, bundled=resources / assets)
     forbidden = re.compile(
         r"QtPdf(?:\.framework)?$|libqpdf\.dylib$|ffmpeg|"
         r"lib(?:avcodec|avformat|avutil|swresample|swscale)[.\d]*\.dylib$",

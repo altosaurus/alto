@@ -1,0 +1,34 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "metronome",
+  "definition": "A metronome is a device or app that marks a steady pulse at a chosen tempo. Its setting in beats per minute (BPM) tells you how many clicks sound in one minute.",
+  "guide": "Tap once per click. At 60 BPM, each tap is one second after the last. Switch examples to hear a louder click on beat one of each measure. Keep the taps equally far apart.",
+  "examples": [
+    {
+      "caption": "60 BPM · four even clicks",
+      "rhythm": "quarter quarter quarter quarter",
+      "bpm": 60
+    },
+    {
+      "caption": "60 BPM · an accent every four clicks",
+      "rhythm": "quarter quarter quarter quarter quarter quarter quarter quarter ",
+      "bpm": 60,
+      "click_levels": [
+        1.0,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "exercises": [
+    "BeatConstruction"
+  ],
+  "lessons": [
+    "duration"
+  ]
+}

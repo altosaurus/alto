@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "octave register",
+  "definition": "An octave register is a band of notes that share an octave number. In scientific pitch notation, each band runs from C through the B above it. Middle C is C4.",
+  "guide": "Follow the letters across the boundary. The number increases as B rises to C and stays the same as C rises to D. Accidentals keep the octave number of their written letter.",
+  "examples": [
+    {
+      "pitches": "B3 C4 D4",
+      "caption": "B3 → C4 → D4"
+    },
+    {
+      "pitches": "B4 C5 D5",
+      "caption": "B4 → C5 → D5"
+    }
+  ],
+  "exercises": [
+    "NoteNames",
+    "KeyboardNotes"
+  ],
+  "lessons": [
+    "pitches-and-notes"
+  ]
+}

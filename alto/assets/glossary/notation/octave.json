@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "octave",
+  "definition": "An octave is the interval from one note to the next higher or lower note of the same name. It spans twelve half steps. The higher pitch has twice the frequency of the lower one.",
+  "guide": "Count the letter names from C up to the next C, including both ends: C, D, E, F, G, A, B, C. Play the pair to hear how two notes can share a name at different heights.",
+  "examples": [
+    {
+      "pitches": "C4 C5",
+      "caption": "Middle C and the C one octave higher"
+    },
+    {
+      "pitches": "F4 F5",
+      "caption": "F and the F one octave higher"
+    }
+  ],
+  "exercises": [
+    "IntervalNames",
+    "KeyboardIntervals"
+  ],
+  "lessons": [
+    "pitches-and-notes"
+  ]
+}

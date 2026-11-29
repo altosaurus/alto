@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "pitch",
+  "definition": "Pitch is how high or low a sound seems. For a steady tone, faster vibrations produce a higher pitch.",
+  "guide": "Play the two notes and follow them from left to right. A higher note on this staff also sounds higher.",
+  "examples": [
+    {
+      "pitches": "C4 G4",
+      "caption": "From middle C up to G"
+    },
+    {
+      "pitches": "G4 C4",
+      "caption": "From G down to middle C"
+    }
+  ],
+  "exercises": [
+    "NoteNames",
+    "KeyboardNotes"
+  ],
+  "lessons": [
+    "pitches-and-notes"
+  ]
+}

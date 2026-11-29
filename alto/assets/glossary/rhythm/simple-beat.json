@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "simple beat",
+  "definition": "A simple beat divides naturally into two equal parts. For example, a quarter-note beat divides into two eighth notes.",
+  "guide": "Tap on each number and say “&” halfway to the next tap. Switch from two to three beats per measure and keep the same two-part division.",
+  "examples": [
+    {
+      "pulse": {
+        "beats": 2,
+        "divisions": 2
+      }
+    },
+    {
+      "pulse": {
+        "beats": 3,
+        "divisions": 2
+      }
+    }
+  ],
+  "exercises": [
+    "RythmicEquations"
+  ]
+}

@@ -45,12 +45,13 @@ from alto.instrument_packs import (
     read_marker_size,
     read_text,
 )
-from alto.lessons import register_lesson
+from alto.lessons import LESSONS, register_lesson
 from alto.lessons.base import Lesson
 from alto.lessons.packs import read_lessons
 from alto.terms import (
     PLUGIN_TERMS,
     PluginTerm,
+    glossary_rows,
     read_terms,
     register_term,
 )
@@ -1447,6 +1448,50 @@ def read_pack(path: Path) -> list[type[PackExercise]]:
     The viola example contributes note identification and instrument
     anatomy exercises.
     """
+    return _read_pack(path).exercises
+
+
+@dataclass
+class _PackContent:
+    """
+    Validated pack metadata, including packs with only glossary terms.
+
+    Examples
+    --------
+    Installation reads the pack name even when there are no exercises.
+    """
+
+    pack_id: str
+    pack_name: str
+    exercises: list[type[PackExercise]]
+    instruments: dict[str, PackInstrument]
+    lessons: tuple[Lesson, ...]
+    terms: tuple[PluginTerm, ...]
+
+
+def _read_pack(path: Path) -> _PackContent:
+    """
+    Read every contribution before changing any registry.
+
+    Parameters
+    ----------
+    path : Path
+        Manifest file or pack archive.
+
+    Returns
+    -------
+    _PackContent
+        Metadata and validated contributions.
+
+    Raises
+    ------
+    ValueError
+        If an instrument, exercise, lesson or glossary entry is invalid.
+
+    Examples
+    --------
+    A glossary-only pack contributes terms and an empty exercise list.
+    """
     archive = (
         ZipFile(path) if path.suffix.lower() == ".zip" else nullcontext(None)
     )
@@ -1454,8 +1499,14 @@ def read_pack(path: Path) -> list[type[PackExercise]]:
         files = PackFiles(path, archive=opened)
         data = files.manifest()
         pack_id = identifier(data.get("id"))
-        rows = data.get("instruments")
-        if not isinstance(rows, list) or not rows:
+        glossary = glossary_rows(files, inline=data.get("glossary"))
+        glossary_only = (
+            bool(glossary)
+            and not data.get("instruments")
+            and not data.get("exercises")
+        )
+        rows = data.get("instruments", [])
+        if not isinstance(rows, list) or not (rows or glossary_only):
             raise ValueError(
                 "Include at least one instrument with its artwork.",
             )
@@ -1473,8 +1524,8 @@ def read_pack(path: Path) -> list[type[PackExercise]]:
         icons = {}
         for name in _icon_names(data):
             icons[name] = read_icon(files, name=name)
-    exercises = data.get("exercises")
-    if not isinstance(exercises, list) or not exercises:
+    exercises = data.get("exercises", [])
+    if not isinstance(exercises, list) or not (exercises or glossary_only):
         raise ValueError('Include at least one entry under "exercises".')
     classes: dict[str, type[PackExercise]] = {}
     exercise_keys: dict[str, str] = {}
@@ -1625,12 +1676,22 @@ def read_pack(path: Path) -> list[type[PackExercise]]:
         exercise_keys=exercise_keys,
     )
     terms = read_terms(
-        data.get("glossary"),
+        glossary,
         pack_id=pack_id,
         pack_name=data["name"],
         instruments=instruments,
-        exercises=exercise_keys,
+        exercises={
+            cls.__name__: cls.__name__
+            for cls in REGISTRY
+            if not issubclass(cls, PackExercise)
+        }
+        | exercise_keys,
         lessons={
+            lesson.key: lesson.key
+            for lesson in LESSONS
+            if not lesson.key.startswith("pack.")
+        }
+        | {
             lesson.key.removeprefix(f"pack.{pack_id}."): lesson.key
             for lesson in lessons
         },
@@ -1638,7 +1699,14 @@ def read_pack(path: Path) -> list[type[PackExercise]]:
     for cls in classes.values():
         cls.lessons = lessons
         cls.terms = terms
-    return list(classes.values())
+    return _PackContent(
+        pack_id,
+        data["name"],
+        list(classes.values()),
+        instruments,
+        lessons,
+        terms,
+    )
 
 
 def _icon_names(data: dict) -> list[str]:
@@ -1991,7 +2059,7 @@ def install_pack(
         staged = Path(staging) / "pack.zip"
         shutil.copyfile(source, staged)
         try:
-            pack = read_pack(staged)[0]
+            pack = _read_pack(staged)
         except (
             BadZipFile,
             RuntimeError,
@@ -2095,32 +2163,15 @@ def load_packs(folder: Path) -> list[str]:
     """
     manifests, problems = pack_manifests(folder)
     known = {cls.pack_id for cls in REGISTRY if issubclass(cls, PackExercise)}
+    known.update(term.pack_id for term in PLUGIN_TERMS.values())
     for path in manifests:
         label = path.relative_to(folder).as_posix()
         try:
-            classes = read_pack(path)
-            pack_id = classes[0].pack_id
+            pack = _read_pack(path)
+            pack_id = pack.pack_id
             if pack_id in known:
                 problems.append(
                     f'{label} — Another pack already uses the id "{pack_id}".',
-                )
-                continue
-            taken = next(
-                (
-                    term.name
-                    for term in classes[0].terms
-                    if term.name in PLUGIN_TERMS
-                ),
-                None,
-            )
-            if taken is not None:
-                problems.append(
-                    f"{label}"
-                    " — The glossary term "
-                    f"{taken!r}"
-                    " is already supplied by "
-                    f"{PLUGIN_TERMS[taken].pack}"
-                    ".",
                 )
                 continue
         except (
@@ -2134,14 +2185,14 @@ def load_packs(folder: Path) -> list[str]:
             problems.append(f"{label} — {error}")
             continue
         known.add(pack_id)
-        for model in classes[0].instruments.values():
+        for model in pack.instruments.values():
             INSTALLED[model.key] = model
             if model.sound is not None:
                 INSTRUMENT_BY_KEY[model.key] = model.sound
-        for cls in classes:
+        for cls in pack.exercises:
             register(cls)
-        for lesson in classes[0].lessons:
+        for lesson in pack.lessons:
             register_lesson(lesson)
-        for term in classes[0].terms:
+        for term in pack.terms:
             register_term(term)
     return problems

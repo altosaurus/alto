@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "staff",
+  "definition": "A staff is a set of five horizontal lines. The center of a notehead sits on a line or in a space. The clef tells you which letter name belongs to each position.",
+  "guide": "Count from the bottom. In treble clef the first line is E, the space above it is F, and the second line is G. Follow the noteheads up one position at a time.",
+  "examples": [
+    {
+      "pitches": "E4 F4 G4",
+      "caption": "E on line 1, F in space 1, G on line 2"
+    },
+    {
+      "pitches": "G4 A4 B4",
+      "caption": "G on line 2, A in space 2, B on line 3"
+    }
+  ],
+  "exercises": [
+    "NoteNames",
+    "NoteConstruction"
+  ],
+  "lessons": [
+    "clef-basics"
+  ]
+}

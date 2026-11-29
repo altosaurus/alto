@@ -1,0 +1,20 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "triad",
+  "definition": "A triad has three distinct chord tones that can be stacked in thirds. Read the stack from bottom to top to find the root, third, and fifth.",
+  "guide": "Listen for the middle note. Lowering E to E♭ changes the C major triad to C minor. The root C and the fifth G stay in place.",
+  "examples": [
+    {
+      "pitches": "E4 C4+E4+G4",
+      "caption": "C major · E is the third"
+    },
+    {
+      "pitches": "Eb4 C4+Eb4+G4",
+      "caption": "C minor · E♭ is the third"
+    }
+  ],
+  "exercises": [
+    "ChordQualities",
+    "ArpeggioNames"
+  ]
+}

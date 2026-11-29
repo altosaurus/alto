@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "key",
+  "definition": "The key of a passage tells you which note sounds like home (the tonic) and whether the music is in major or minor. Melodies and chords establish the key by moving away from and returning to the tonic.",
+  "guide": "Both examples have an empty key signature. Listen to the opening chord played one note at a time, then hear the melody settle back on C in C major or A in A minor.",
+  "examples": [
+    {
+      "pitches": "C4 E4 G4 D4 C4",
+      "caption": "C major · hear D settle on C"
+    },
+    {
+      "pitches": "A4 C5 E5 B4 A4",
+      "caption": "A minor · hear B settle on A"
+    }
+  ],
+  "exercises": [
+    "ScaleIdentification",
+    "CircleOfFifths"
+  ],
+  "lessons": [
+    "circle-of-fifths"
+  ]
+}

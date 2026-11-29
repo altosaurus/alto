@@ -1,0 +1,26 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "melodic minor scale",
+  "definition": "In the traditional ascending form, melodic minor raises the sixth and seventh degrees of natural minor by a half step each. The traditional descending form uses natural minor.",
+  "guide": "Follow D minor up, then down. On the way up, B♮ and C♯ lead to D. On the way down, listen for C♮ and B♭. The key signature stays the same.",
+  "examples": [
+    {
+      "pitches": "D4 E4 F4 G4 A4 B4 C#5 D5",
+      "caption": "D melodic minor ascending · B♮ and C♯",
+      "signature": -1
+    },
+    {
+      "pitches": "D5 C5 Bb4 A4 G4 F4 E4 D4",
+      "caption": "D melodic minor descending · C♮ and B♭",
+      "signature": -1
+    }
+  ],
+  "exercises": [
+    "ScaleIdentification",
+    "ScaleConstruction"
+  ],
+  "lessons": [
+    "scale-identification"
+  ],
+  "label_steps": true
+}

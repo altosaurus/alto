@@ -1,0 +1,39 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "durational symbol",
+  "definition": "A durational symbol is a written sign that shows how long a sound or silence lasts. Notes and rests both have values such as quarter and half.",
+  "guide": "Count four beats. The open notehead with a stem marks a half note starting on beat three. Switch examples and find the half rest in its place. The last two beats now pass in silence.",
+  "examples": [
+    {
+      "pitches": "C4 C4 G4",
+      "caption": "Half note · hold G for two beats",
+      "rhythm": "quarter quarter half",
+      "counts": [
+        "1",
+        "2",
+        "3–4"
+      ]
+    },
+    {
+      "caption": "Half rest · two beats of silence",
+      "rhythm": "quarter quarter half-rest",
+      "counts": [
+        "1",
+        "2",
+        "3–4"
+      ],
+      "click_levels": [
+        1.0,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "exercises": [
+    "RythmicEquations",
+    "NotationIdentification"
+  ],
+  "lessons": [
+    "duration"
+  ]
+}

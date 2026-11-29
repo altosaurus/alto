@@ -1,0 +1,29 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "key signature",
+  "definition": "A key signature is the pattern of sharps or flats written after the clef. It sets the default pitch for each affected letter in every octave until the signature changes. An accidental can override it locally.",
+  "guide": "Compare the same two Fs with an empty signature and with one sharp. The noteheads stay in place, but the sharp beside the clef raises both Fs. Then try the flat signature and listen to the two Bs.",
+  "examples": [
+    {
+      "pitches": "F4 F5",
+      "caption": "Empty signature · F4 and F5"
+    },
+    {
+      "pitches": "F#4 F#5",
+      "caption": "One sharp in the signature · F♯4 and F♯5",
+      "signature": 1
+    },
+    {
+      "pitches": "Bb3 Bb4",
+      "caption": "One flat in the signature · B♭3 and B♭4",
+      "signature": -1
+    }
+  ],
+  "exercises": [
+    "KeySignatures",
+    "KeySignatureConstruction"
+  ],
+  "lessons": [
+    "circle-of-fifths"
+  ]
+}

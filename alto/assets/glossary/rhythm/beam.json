@@ -1,0 +1,43 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "beam",
+  "definition": "A beam is a thick line joining the stems of notes that would otherwise have flags. Beams often group notes within a beat. One beam joins eighth notes, and two beams join sixteenth notes.",
+  "guide": "Follow the beam over the first beat. Tap once for the whole group and again for the quarter note that follows. Switch examples and count how many notes fit under two beams.",
+  "examples": [
+    {
+      "caption": "One beam · two eighth notes",
+      "rhythm": "eighth eighth quarter",
+      "meter": [
+        2,
+        4
+      ],
+      "counts": [
+        "1",
+        "&",
+        "2"
+      ]
+    },
+    {
+      "caption": "Two beams · four sixteenth notes",
+      "rhythm": "sixteenth sixteenth sixteenth sixteenth quarter",
+      "meter": [
+        2,
+        4
+      ],
+      "counts": [
+        "1",
+        "e",
+        "&",
+        "a",
+        "2"
+      ]
+    }
+  ],
+  "exercises": [
+    "BeatIdentification",
+    "RythmicEquations"
+  ],
+  "lessons": [
+    "duration"
+  ]
+}

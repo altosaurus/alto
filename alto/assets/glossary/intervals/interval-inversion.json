@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "interval inversion",
+  "definition": "To invert an interval within an octave, move its lower note up an octave or its upper note down an octave. The two interval numbers add up to nine.",
+  "guide": "Follow C in the first example. It starts below E and moves above it while E stays in place. Inversion swaps major with minor and augmented with diminished. Perfect intervals stay perfect, as you can hear in the second example.",
+  "examples": [
+    {
+      "pitches": "C4+E4 E4+C5",
+      "caption": "C–E becomes E–C · major third → minor sixth"
+    },
+    {
+      "pitches": "D4+A4 A4+D5",
+      "caption": "D–A becomes A–D · perfect fifth → perfect fourth"
+    }
+  ],
+  "exercises": [
+    "IntervalNames",
+    "IntervalConstruction"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

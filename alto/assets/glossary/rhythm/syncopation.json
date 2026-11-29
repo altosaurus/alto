@@ -1,0 +1,36 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "syncopation",
+  "definition": "Syncopation shifts emphasis to a weak beat or part of a beat. A note that starts between beats and holds across the next strong beat can create this effect.",
+  "guide": "Tap with the steady clicks and listen for the higher note. It starts on beat three in the first example. In the second, it comes in on the “and” of two. The tie carries it through beat three while your taps stay steady.",
+  "examples": [
+    {
+      "pitches": "C4 C4 G4 C4",
+      "caption": "On the beat · G starts on three",
+      "rhythm": "quarter quarter quarter quarter",
+      "counts": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "pitches": "C4 C4 G4 C4",
+      "caption": "Syncopated · G starts before three",
+      "rhythm": "quarter eighth eighth~quarter quarter",
+      "counts": [
+        "1",
+        "2",
+        "&",
+        "4"
+      ]
+    }
+  ],
+  "exercises": [
+    "BeatConstruction"
+  ],
+  "lessons": [
+    "duration"
+  ]
+}

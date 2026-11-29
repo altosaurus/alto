@@ -1,0 +1,24 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "meter",
+  "definition": "Meter is the recurring pattern of stronger and weaker beats in music. The first beat of each group is the downbeat.",
+  "guide": "Tap at the same speed in both examples. A stronger click marks each downbeat. Count the taps until the next strong click.",
+  "examples": [
+    {
+      "pulse": {
+        "beats": 2
+      }
+    },
+    {
+      "pulse": {
+        "beats": 3
+      }
+    }
+  ],
+  "exercises": [
+    "BeatConstruction",
+    "BeatIdentification",
+    "NotationIdentification",
+    "RythmicEquations"
+  ]
+}

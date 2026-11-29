@@ -1,0 +1,25 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "minor pentachord",
+  "definition": "A minor pentachord consists of the first five notes of a minor scale. From the tonic up to the fifth, its steps are whole, half, whole, whole.",
+  "guide": "Find the H between the second and third notes. All three forms of the minor scale begin with this same five-note pattern.",
+  "examples": [
+    {
+      "pitches": "A4 B4 C5 D5 E5",
+      "caption": "Minor pentachord on A · the half step is B–C"
+    },
+    {
+      "pitches": "D4 E4 F4 G4 A4",
+      "caption": "Minor pentachord on D · the half step is E–F",
+      "signature": -1
+    }
+  ],
+  "exercises": [
+    "ScaleConstruction",
+    "ScaleIdentification"
+  ],
+  "lessons": [
+    "scale-identification"
+  ],
+  "label_steps": true
+}

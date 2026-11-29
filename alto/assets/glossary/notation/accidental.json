@@ -1,0 +1,28 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "accidental",
+  "definition": "An accidental is a sign before a notehead that raises, lowers, or restores the pitch of that letter. A sharp raises the letter’s natural pitch by a half step, a flat lowers it by a half step, and a natural sign calls for the unaltered pitch.",
+  "guide": "Compare the two notes in each example. Their staff position stays the same. Read the sign before the second note and listen for which way the pitch moves. An accidental normally carries through the measure for that letter in that octave.",
+  "examples": [
+    {
+      "pitches": "F4 F#4",
+      "caption": "F to F♯ · the sharp raises the second note"
+    },
+    {
+      "pitches": "B4 Bb4",
+      "caption": "B to B♭ · the flat lowers the second note"
+    },
+    {
+      "pitches": "F#4 F4",
+      "caption": "F♯ to F♮ · the natural cancels the signature’s F♯",
+      "signature": 1
+    }
+  ],
+  "exercises": [
+    "NoteNames",
+    "NoteConstruction"
+  ],
+  "lessons": [
+    "scale-identification"
+  ]
+}

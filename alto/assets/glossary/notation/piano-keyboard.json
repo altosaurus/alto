@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "piano keyboard",
+  "definition": "A piano keyboard arranges pitches from low on the left to high on the right. The black keys repeat in groups of two and three.",
+  "guide": "Find the pair of black keys. The white key immediately to their left is C. Switch examples and use the group of three black keys to find F the same way.",
+  "examples": [
+    {
+      "pitches": "C4",
+      "caption": "C · just left of two black keys"
+    },
+    {
+      "pitches": "F4",
+      "caption": "F · just left of three black keys"
+    }
+  ],
+  "exercises": [
+    "KeyboardNotes"
+  ],
+  "lessons": [
+    "pitches-and-notes"
+  ],
+  "display": "keyboard"
+}

@@ -12,6 +12,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import Mock
+from zipfile import ZipFile
 
 import pytest
 from PySide6.QtCore import QPoint, QPointF, Qt
@@ -20,10 +21,11 @@ from PySide6.QtWidgets import QApplication
 
 from alto.audio import INSTRUMENT_BY_KEY, sounds
 from alto.exercises.base import REGISTRY, FingerboardPosition, PicturePosition
-from alto.exercises.packs import load_packs, read_pack
+from alto.exercises.packs import install_pack, load_packs, read_pack
+from alto.glossary import GLOSSARY_DIR
 from alto.instrument_packs import INSTALLED
 from alto.lessons import LESSONS, Lesson, register_lesson
-from alto.terms import PLUGIN_TERMS, PluginTerm
+from alto.terms import PLUGIN_TERMS, PluginTerm, register_term
 from alto.ui import icons
 from alto.ui import lesson as lesson_page
 from alto.ui.glossary import GlossaryPage
@@ -982,10 +984,10 @@ def test_plugin_glossary_entries(
         Shared Qt application.
     """
     del app
-    assert {"scroll", "position", "open string", "f-holes"} <= set(
-        PLUGIN_TERMS,
-    )
-    scroll = PLUGIN_TERMS["scroll"]
+    assert {"scroll", "position", "open string", "f-holes"} <= {
+        term.name for term in PLUGIN_TERMS.values()
+    }
+    scroll = PLUGIN_TERMS["pack.viola.scroll"]
     assert (
         scroll.pack == "Viola Instrument Pack"
         and scroll.lessons == (PARTS,)
@@ -1067,11 +1069,14 @@ def test_a_plugin_term_that_matches_alto_s_is_labeled(
         Shared Qt application.
     """
     del installed, app
-    PLUGIN_TERMS["staff"] = PluginTerm(
+    entry = PluginTerm(
         name="staff",
         pack="Viola Instrument Pack",
         definition="The viola's staff.",
     )
+    register_term(entry)
+    with pytest.raises(ValueError, match="already supplied"):
+        register_term(entry)
     page = GlossaryPage()
     names = [page.terms.item(row).text() for row in range(page.terms.count())]
     assert "staff" in names and "staff (Viola Instrument Pack)" in names
@@ -1082,10 +1087,9 @@ def test_a_plugin_term_that_matches_alto_s_is_labeled(
     )
 
 
-def test_a_second_plugin_cannot_take_a_term(tmp_path: Path) -> None:
+def test_plugins_can_share_a_term_name(tmp_path: Path) -> None:
     """
-    Skip a plugin that supplies a glossary term another plugin already
-    supplies, and say why.
+    Keep identically named terms addressable by their pack IDs.
 
     Parameters
     ----------
@@ -1098,12 +1102,16 @@ def test_a_second_plugin_cannot_take_a_term(tmp_path: Path) -> None:
     manifest = json.loads((other / "pack.json").read_text())
     manifest["id"] = "other-viola"
     (other / "pack.json").write_text(json.dumps(manifest))
-    problems = load_packs(tmp_path)
-    assert (
-        len(problems) == 1
-        and "glossary term" in problems[0]
-        and "already supplied" in problems[0]
-    )
+    assert load_packs(tmp_path) == []
+    assert PLUGIN_TERMS["pack.viola.scroll"].pack_id == "viola"
+    assert PLUGIN_TERMS["pack.other-viola.scroll"].pack_id == "other-viola"
+    page = GlossaryPage()
+    page.search.setText("scroll")
+    assert {
+        page.terms.item(i).text()
+        for i in range(page.terms.count())
+        if not page.terms.item(i).isHidden()
+    } == {"scroll (viola)", "scroll (other-viola)"}
 
 
 @pytest.mark.parametrize(
@@ -1133,11 +1141,11 @@ def test_a_second_plugin_cannot_take_a_term(tmp_path: Path) -> None:
         ),
         (
             lambda m: m["glossary"][1].update(exercises=["nothing"]),
-            "must be one of this plugin's exercises",
+            "must be one of the available exercises",
         ),
         (
             lambda m: m["glossary"][1].update(lessons=["nothing"]),
-            "must be one of this plugin's lessons",
+            "must be one of the available lessons",
         ),
         (
             lambda m: m["glossary"][1].update(lessons=["finding-notes"] * 2),
@@ -1179,3 +1187,135 @@ def test_bad_glossary_entries_are_refused(
     """
     with pytest.raises(ValueError, match=message):
         read_pack(_edited(tmp_path, edit=edit))
+
+
+def test_glossary_only_zip_plays_built_in_term(
+    app: QApplication,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Install an unchanged core term as a glossary-only plugin.
+
+    Parameters
+    ----------
+    app : QApplication
+        Shared Qt application.
+    tmp_path : Path
+        Private installation folder.
+    monkeypatch : pytest.MonkeyPatch
+        Captures the chord sent to playback.
+    """
+    del app
+    source = tmp_path / "harmony.zip"
+    with ZipFile(source, "w") as archive:
+        archive.writestr(
+            "pack.json",
+            json.dumps({"format": 2, "id": "harmony", "name": "Harmony Lab"}),
+        )
+        archive.write(
+            GLOSSARY_DIR / "chords/triad.json",
+            "glossary/chords/triad.json",
+        )
+    folder = tmp_path / "installed"
+    assert install_pack(source, folder=folder) == "Harmony Lab"
+    assert load_packs(folder) == []
+    assert not any(
+        cls.__name__.startswith("pack.harmony.") for cls in REGISTRY
+    )
+    assert PLUGIN_TERMS["pack.harmony.triad"].exercises == (
+        "ChordQualities",
+        "ArpeggioNames",
+    )
+    page = GlossaryPage()
+    page.search.setText("triad (Harmony Lab)")
+    played = Mock()
+    monkeypatch.setattr(sounds, "play_notes", played)
+    page.next_example.click()
+    page.hear.click()
+    columns = page.example_staff.columns
+    assert played.call_args.args[0] == columns
+    assert [note.name for note in columns[-1]] == ["C", "E♭", "G"]
+    page.close()
+
+
+def test_broken_glossary_file_leaves_pack_unregistered(tmp_path: Path) -> None:
+    """
+    Report invalid playable content before registering any pack term.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Editable glossary-only pack.
+    """
+    pack = tmp_path / "local"
+    topic = pack / "glossary" / "rhythm"
+    topic.mkdir(parents=True)
+    (pack / "pack.json").write_text(
+        '{"format":2,"name":"Rhythm","id":"rhythm"}',
+    )
+    (topic / "meter.json").write_text(
+        '{"term":"meter","definition":"Groups beats."}',
+    )
+    (topic / "pulse.json").write_text(
+        json.dumps(
+            {
+                "term": "pulse",
+                "definition": "Tap along.",
+                "examples": [{"pulse": {"beats": 0}}],
+            },
+        ),
+    )
+    problems = load_packs(tmp_path)
+    assert (
+        len(problems) == 1
+        and "pulse" in problems[0]
+        and "beats" in problems[0]
+    )
+    assert not PLUGIN_TERMS
+
+
+@pytest.mark.parametrize(
+    ("inline_count", "file_content", "message"),
+    [
+        (40, "{}", "40 glossary entries"),
+        (0, "[]", "demo.json"),
+        (0, "{", "demo.json"),
+    ],
+)
+def test_glossary_pack_file_errors(
+    tmp_path: Path,
+    inline_count: int,
+    file_content: str,
+    message: str,
+) -> None:
+    """
+    Apply the pack limit across sources and identify broken term files.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Editable plugin directory.
+    inline_count : int
+        Number of entries in the manifest.
+    file_content : str
+        Text of the additional term file.
+    message : str
+        Expected diagnostic.
+    """
+    topic = tmp_path / "glossary" / "notation"
+    topic.mkdir(parents=True)
+    (topic / "demo.json").write_text(file_content)
+    manifest = tmp_path / "pack.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "format": 2,
+                "name": "Demo",
+                "id": "demo",
+                "glossary": [{}] * inline_count,
+            },
+        ),
+    )
+    with pytest.raises(ValueError, match=message):
+        read_pack(manifest)

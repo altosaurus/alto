@@ -1,0 +1,28 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "dot",
+  "definition": "A dot to the right of a note or rest adds half of its original duration. This is called an augmentation dot.",
+  "guide": "Tap two steady beats. In the first example, the second click lands on your second tap. Add the dot and it lands halfway between that tap and the next beat.",
+  "examples": [
+    {
+      "caption": "Quarter note · click on beat two",
+      "rhythm": "quarter quarter",
+      "meter": [
+        2,
+        4
+      ]
+    },
+    {
+      "caption": "Dotted quarter · click half a beat later",
+      "rhythm": "dotted-quarter eighth",
+      "meter": [
+        2,
+        4
+      ]
+    }
+  ],
+  "exercises": [
+    "RythmicEquations",
+    "NotationIdentification"
+  ]
+}

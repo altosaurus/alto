@@ -1,0 +1,27 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "melodic interval",
+  "definition": "A melodic interval is an interval whose two notes sound one after the other. On the staff the notes are written in separate columns, and the second can be higher or lower than the first.",
+  "guide": "Play each example from left to right. The interval is the same size in either direction. The first example rises a fifth and the second falls a fifth.",
+  "examples": [
+    {
+      "pitches": "C4 G4",
+      "caption": "C up to G · a rising melodic fifth"
+    },
+    {
+      "pitches": "G4 C4",
+      "caption": "G down to C · a falling melodic fifth"
+    },
+    {
+      "pitches": "E4 G4",
+      "caption": "E up to G · a rising melodic third"
+    }
+  ],
+  "exercises": [
+    "IntervalNames",
+    "IntervalConstruction"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}
