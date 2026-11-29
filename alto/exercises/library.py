@@ -53,7 +53,11 @@ from alto.theory.fifths import (
     numeral_chords,
 )
 from alto.theory.key_signatures import written_signature
-from alto.theory.note_naming import DEGREE_NAMINGS, spell
+from alto.theory.note_naming import (
+    DEGREE_NAMINGS,
+    MINOR_SCALE_SUFFIXES,
+    spell,
+)
 from alto.theory.pitch import (
     MAJOR_KEYS,
     NATURAL_LETTER_INDEX,
@@ -457,10 +461,11 @@ class NoteNames(ChoiceExercise):
             return (
                 "Read the note and the clue beneath it, then choose the "
                 "tonic (the first note of the scale). M means major and m "
-                "means minor. For F♯ with 3̂ M, choose D. Minor clues "
-                "specify natural, harmonic, or melodic minor. Melodic "
-                "minor questions ask about 6̂ and 7̂, the degrees that "
-                "change between ascending and descending."
+                "means minor. For F♯ with 3̂ M, choose D. "
+                "For minor keys, (N) means natural, (H) harmonic, (M+) "
+                "ascending melodic, and (M-) descending melodic. For D♯ "
+                "with 7̂ m(H), choose Em(H). Melodic minor questions use "
+                "6̂ and 7̂, the degrees that change with direction."
             )
         text = (
             "<b>Note Identification</b><br>A note is shown on the staff. "
@@ -822,7 +827,7 @@ class NoteNames(ChoiceExercise):
             note = replace(note, accidental=pitches[index].accidental)
             degree = f"{index + 1}̂"
             mode = f"{minor_form.split()[0]} minor" if minor else "major"
-            cue = f"m {minor_form}" if minor else "M"
+            cue = MINOR_SCALE_SUFFIXES[minor_form] if minor else "M"
             direction = minor_form.partition(" ")[2]
             scale_name = f"{tonic} {mode}"
             description = f"{scale_name} {direction}".rstrip()

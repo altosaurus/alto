@@ -282,7 +282,9 @@ def card_fields(
                 label=f"Two measures of {rhythm.accessibleName().lower()}",
             ),
         )
-    solution_text = " and ".join(q.required) if q.required else q.answer
+    solution_text = (
+        " and ".join(q.required) if q.required else q.answer_label(q.answer)
+    )
     if isinstance(exercise, RythmicEquations):
         terms = []
         for term in q.prompt.split():

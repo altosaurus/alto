@@ -369,7 +369,7 @@ class AnswerControls(QWidget):
         for i, c in enumerate(q.choices):
             b = self._choice_button(
                 c,
-                label=labels[i],
+                label=q.answer_label(labels[i]),
                 named_meter=named_meter,
             )
             self._connect_choice(

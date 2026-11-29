@@ -49,8 +49,8 @@ In the exercise settings you can choose:
   The degree question names the reference key. C major and A minor both have a blank signature, but E is degree 3 of C major and degree 5 of A natural minor. Caret labels use accidental prefixes,
   while function labels use words such as **Raised Supertonic** and **Lowered Mediant**.
   In **Scale**, the clue pairs the degree with **M** for major or **m** for minor. Choose the tonic (the first note of the scale).
-  For F♯ with **3̂ M**, choose **D**. For G♯ with **7̂ m harmonic**, choose **A**.
-  Each selected minor key can appear as **natural**, **harmonic**, **melodic (asc.)**, or **melodic (desc.)**.
+  For F♯ with **3̂ M**, choose **D**. For D♯ with **7̂ m(H)**, choose **Em(H)**.
+  The suffix identifies the minor scale form. For E minor, **Em(N)** is natural, **Em(H)** is harmonic, **Em(M+)** is ascending melodic, and **Em(M-)** is descending melodic.
   Melodic minor questions use only **6̂** and **7̂**. Both are raised on the way up and return to their natural minor pitches on the way down.
   All 15 major keys are available initially in **Scale**. **Scale Key** remembers this answer type’s selections separately from note naming,
   and **Buttons** controls how many choices appear.

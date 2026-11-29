@@ -40,6 +40,7 @@ from dataclasses import (
 from functools import cache
 from typing import Any
 
+from alto.theory.note_naming import MINOR_SCALE_SUFFIXES
 from alto.theory.pitch import Note
 
 
@@ -688,6 +689,35 @@ class Question:
             self.key if self.staff_signature is None else self.staff_signature
         )
 
+    def answer_label(self, choice: str) -> str:
+        """
+        Format a choice for display while preserving its grading value.
+
+        Parameters
+        ----------
+        choice : str
+            Answer text or tonic to display.
+
+        Returns
+        -------
+        str
+            The tonic and form for minor scale identification, or the
+            supplied text for other answers.
+
+        Examples
+        --------
+        >>> q = Question(
+        ...     "", choices=[], answer="E melodic minor",
+        ...     identify_scale=True, minor_form="melodic (desc.)",
+        ... )
+        >>> q.answer_label(q.answer)
+        'Em(M-)'
+        """
+        if self.identify_scale and self.minor_form in MINOR_SCALE_SUFFIXES:
+            tonic = choice.partition(" ")[0]
+            return tonic + MINOR_SCALE_SUFFIXES[self.minor_form]
+        return choice
+
     def check(self, choice: str) -> bool:
         """
         Report whether a chosen answer is right.
@@ -972,6 +1002,10 @@ class Question:
             mode = "natural minor" if minor else "major"
             d["choices"] = [f"{choice} {mode}" for choice in d["choices"]]
             d["answer"] = f"{d['answer']} {mode}"
+        if d["identify_scale"] and d["minor_form"] in MINOR_SCALE_SUFFIXES:
+            degree, separator, form = d.get("caption", "").partition(" m ")
+            if separator and form == d["minor_form"]:
+                d["caption"] = f"{degree} {MINOR_SCALE_SUFFIXES[form]}"
         if d.get("picture") is not None:
             picture = d["picture"]
             d["picture"] = PicturePosition(
