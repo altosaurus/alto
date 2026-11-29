@@ -59,6 +59,10 @@ from alto.ui.colors import (
     CORRECT_ANSWER_COLOR,
 )
 from alto.ui.control_area import ControlArea
+from alto.ui.controls_panel import (
+    CONTROLS_WIDTH,
+    controls_panel_for,
+)
 from alto.ui.exercise_toolbar import ExerciseToolbar
 from alto.ui.key_fork import (
     KeyFork,
@@ -78,6 +82,10 @@ from alto.ui.staff import (
 )
 from alto.ui.staff_input import (
     ClefInput,
+)
+from alto.ui.widgets import (
+    HELP_WIDTH,
+    HelpPanel,
 )
 
 if TYPE_CHECKING:
@@ -112,6 +120,11 @@ class ExerciseView(QWidget):
         Exercise reference content, including links to lessons.
     reference_pane : SidePane or None
         The pane that holds the reference.
+    help_panel : HelpPanel
+        The exercise's help text and, for exercises that have one, a
+        guide to answering with the mouse and the keyboard.
+    help_pane : SidePane
+        The pane that holds the help, opened by the "?" button.
 
     Examples
     --------
@@ -157,19 +170,26 @@ class ExerciseView(QWidget):
 
         self.reference_panel = reference_panel_for(exercise)
         self.settings_panel = settings_panel or settings_panel_for(exercise)
+        self.help_panel = HelpPanel(
+            exercise.instructions,
+            title=exercise.name,
+            controls=controls_panel_for(exercise),
+        )
         self.toolbar = ExerciseToolbar(
-            instructions=exercise.instructions,
             has_reference=self.reference_panel is not None,
         )
         self.question_view = self._create_question_view(exercise)
         self.control_area = self._create_control_area(exercise)
         self.settings_pane, self.reference_pane = self._create_side_panes()
+        self.help_pane = self._create_help_pane()
+        self._make_panes_exclusive()
 
         outer = QHBoxLayout(self)
         outer.addWidget(self._create_main_area(), 1)
         outer.addWidget(self.settings_pane)
         if self.reference_pane is not None:
             outer.addWidget(self.reference_pane)
+        outer.addWidget(self.help_pane)
         self._bind_placement_shortcuts()
         self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
 
@@ -274,8 +294,8 @@ class ExerciseView(QWidget):
         Build the settings pane and, when there is one, the reference
         pane, each opened by its toolbar button.
 
-        The two panes share the right-hand side, so opening one closes
-        the other.
+        The panes share the right-hand side, so opening one closes
+        the other (see `_make_panes_exclusive`).
 
         Returns
         -------
@@ -311,9 +331,96 @@ class ExerciseView(QWidget):
             toggle=book,
             label="Collapse reference",
         )
-        gear.toggled.connect(self._closer(book))
-        book.toggled.connect(self._closer(gear))
         return settings, reference
+
+    def _create_help_pane(self) -> SidePane:
+        """
+        Build the help pane, opened by the "?" button. It is wider for
+        an exercise whose help has a controls guide, to fit its
+        pictures.
+
+        The help text is asked for again each time the pane opens, so
+        it follows the current settings.
+
+        Returns
+        -------
+        SidePane
+            The pane.
+
+        Examples
+        --------
+        >>> import random
+        >>> from alto.exercises.library import NoteNames
+        >>> from alto.ui.exercise_page import ExercisePage
+        >>> view = ExercisePage(NoteNames(), rng=random.Random(1))
+        >>> view.toolbar.help_btn.setChecked(True)
+        >>> view.help_pane.isHidden(), view.help_panel.switch is None
+        (False, True)
+        """
+        button = self.toolbar.help_btn
+        pane = SidePane(
+            self.help_panel,
+            open_width=(
+                HELP_WIDTH
+                if self.help_panel.switch is None
+                else CONTROLS_WIDTH
+            ),
+            toggle=button,
+            label="Collapse help",
+        )
+        button.toggled.connect(self._refresh_help)
+        return pane
+
+    def _refresh_help(self, opened: bool) -> None:
+        """
+        Write the help for the current settings as the help pane opens.
+
+        Parameters
+        ----------
+        opened : bool
+            Whether the "?" button was checked.
+
+        Examples
+        --------
+        The help pane only asks for the text when it opens, not when it
+        closes.
+        """
+        if opened:
+            self.help_panel.refresh()
+
+    def _make_panes_exclusive(self) -> None:
+        """
+        Let only one side pane be open at a time: opening the help,
+        reference or settings pane closes whichever other one is open.
+
+        Examples
+        --------
+        >>> import random
+        >>> from alto.exercises.library import ChordConstruction
+        >>> from alto.ui.exercise_page import ExercisePage
+        >>> view = ExercisePage(
+        ...     ChordConstruction(), rng=random.Random(1)
+        ... )
+        >>> tools = view.toolbar
+        >>> tools.help_btn.setChecked(True)
+        >>> tools.gear.setChecked(True)
+        >>> tools.help_btn.isChecked(), tools.gear.isChecked()
+        (False, True)
+        """
+        bar = self.toolbar
+        buttons = [
+            button
+            for button in (
+                bar.help_btn,
+                bar.book_btn,
+                bar.gear,
+            )
+            if button is not None
+        ]
+        for button in buttons:
+            for other in buttons:
+                if other is not button:
+                    button.toggled.connect(self._closer(other))
 
     @staticmethod
     def _closer(other: QToolButton) -> Callable[[bool], None]:

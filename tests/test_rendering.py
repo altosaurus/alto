@@ -56,6 +56,7 @@ from alto.ui.store import (
 from alto.ui.style import app_style
 from alto.ui.widgets import (
     HelpButton,
+    HelpPanel,
     SidebarToggle,
 )
 
@@ -1047,7 +1048,9 @@ def test_the_settings_store_brings_over_the_old_names_once(
 
 def test_the_sidebar_button_and_help_button(app: QApplication) -> None:
     """
-    Check that the sidebar button and help button.
+    Check that the sidebar button names what it does, that the help
+    button toggles, and that the help pane asks for its text again on
+    each refresh.
 
     Parameters
     ----------
@@ -1059,21 +1062,17 @@ def test_the_sidebar_button_and_help_button(app: QApplication) -> None:
     toggle.set_open(False)
     assert toggle.toolTip() == "Show exercise list"
 
-    texts = iter(["<b>First</b>", "<b>Second</b>"])
-    button = HelpButton(lambda: next(texts))
-    button.show()
+    button = HelpButton()
+    assert button.isCheckable() and not button.isChecked()
     button.click()
-    popup = button._popup
-    assert popup is not None and popup.isVisible()
-    popup.close()
+    assert button.isChecked()
+    texts = iter(["<b>First</b>", "<b>Second</b>"])
+    panel = HelpPanel(lambda: next(texts), title="Demo")
+    assert panel.text.text() == "<b>First</b>"
     # the text is asked for again each time, so it can follow the
     # settings
-    button.click()
-    second = button._popup
-    assert second is not None and second is not popup
-    # noinspection PyUnresolvedReferences
-    second.close()
-    button.hide()
+    panel.refresh()
+    assert panel.text.text() == "<b>Second</b>"
 
 
 # -- a staff with few notes does not stretch across a wide window

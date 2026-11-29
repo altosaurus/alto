@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import (
@@ -47,6 +46,8 @@ class ExerciseToolbar(QWidget):
 
     Attributes
     ----------
+    help_btn : HelpButton
+        Toggles the help pane.
     book_btn : QToolButton or None
         Toggles the reference pane for exercises that have a reference.
     copy_btn : QToolButton
@@ -54,10 +55,7 @@ class ExerciseToolbar(QWidget):
 
     Examples
     --------
-    >>> toolbar = ExerciseToolbar(
-    ...     lambda: "Identify the note.",
-    ...     has_reference=True,
-    ... )
+    >>> toolbar = ExerciseToolbar(has_reference=True)
     >>> toolbar.gear.toolTip()
     'Exercise settings'
     >>> toolbar.copy_btn.accessibleName()
@@ -66,7 +64,6 @@ class ExerciseToolbar(QWidget):
 
     def __init__(
         self,
-        instructions: Callable[[], str],
         *,
         has_reference: bool,
     ) -> None:
@@ -75,10 +72,8 @@ class ExerciseToolbar(QWidget):
 
         Parameters
         ----------
-        instructions : callable
-            Provide the current exercise instructions when help opens.
         has_reference : bool
-            Whether to show the reference pane toggle.
+            Whether to show the reference pane toggle. Keyword-only.
 
         Examples
         --------
@@ -101,7 +96,7 @@ class ExerciseToolbar(QWidget):
         row.addWidget(self.queue_counts)
         self.score = QLabel()
         row.addWidget(self.score)
-        self.help_btn = HelpButton(instructions)
+        self.help_btn = HelpButton()
         row.addWidget(self.help_btn)
         self.copy_btn = self._tool_button(
             COPY_DETAILS,
@@ -200,10 +195,7 @@ class ExerciseToolbar(QWidget):
 
         Examples
         --------
-        >>> toolbar = ExerciseToolbar(
-        ...     lambda: "",
-        ...     has_reference=False,
-        ... )
+        >>> toolbar = ExerciseToolbar(has_reference=False)
         >>> toolbar.show_counts((3, 2, 1), "new")
         >>> toolbar.queue_counts.isHidden()
         False
@@ -227,10 +219,7 @@ class ExerciseToolbar(QWidget):
 
         Examples
         --------
-        >>> toolbar = ExerciseToolbar(
-        ...     lambda: "",
-        ...     has_reference=False,
-        ... )
+        >>> toolbar = ExerciseToolbar(has_reference=False)
         >>> toolbar.show_copied()
         >>> toolbar.copy_btn.accessibleDescription()
         'Copied!'
@@ -275,10 +264,7 @@ class ExerciseToolbar(QWidget):
 
         Examples
         --------
-        >>> toolbar = ExerciseToolbar(
-        ...     lambda: "",
-        ...     has_reference=False,
-        ... )
+        >>> toolbar = ExerciseToolbar(has_reference=False)
         >>> toolbar.show_copied()
         >>> toolbar._restore_copy_icon()
         >>> toolbar.copy_btn.accessibleDescription()
