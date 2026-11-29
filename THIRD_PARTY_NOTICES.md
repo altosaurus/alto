@@ -1,7 +1,20 @@
 # Third-party material
 
-Alto bundles the following. Each item is used under the terms stated by its author. The source files and license
-texts are in the folders named below.
+These notices cover references consulted for Alto and third-party material used by the application.
+The entries for bundled material identify its sources and license terms.
+
+## Music theory references
+
+For the glossary entry **compound single**, Alto consulted Nick Schumacher and James Sullivan’s
+*Ear Training and Sight Singing I and II* to verify the term for one main beat per measure divided into three equal parts.
+The glossary wording and the two-measure 3/4 tapping example were created for Alto.
+The book is available under CC BY-NC 4.0 except where otherwise noted.
+[Chapter 2E, “One Beat to the Bar (3/8)”](https://openbooks.lib.msu.edu/ear-training/chapter/one-beat-to-the-bar-3-8/) · [Book license](https://creativecommons.org/licenses/by-nc/4.0/)
+
+Alto’s exercise authoring guide lists two general references for music theory terminology.
+
+- Stefan Kostka, Dorothy Payne, and Byron Almén, *Tonal Harmony with an Introduction to Twentieth-Century Music*, 7th ed. (McGraw-Hill, 2013).
+- Edward Aldwell, Carl Schachter, and Allen Cadwallader, *Harmony and Voice Leading*, 4th ed. (Schirmer, 2011).
 
 ## Music fonts (`alto/assets/fonts/`)
 
