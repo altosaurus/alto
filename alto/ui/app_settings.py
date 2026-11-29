@@ -46,6 +46,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QRadioButton,
     QScrollArea,
+    QSpinBox,
     QStackedWidget,
     QToolButton,
     QVBoxLayout,
@@ -63,6 +64,7 @@ from alto.learning.calendar import CALENDAR_SCHEDULERS, SCHEDULERS
 from alto.theory.pitch import Note
 from alto.ui import (
     keyboard_styles,
+    music_size,
     notation,
 )
 from alto.ui.instrument_picker import InstrumentPicker, sound_picker_layout
@@ -76,7 +78,10 @@ from alto.ui.midi_input import (
 from alto.ui.pictures import ClefPictures
 from alto.ui.practice_limits import DailyLimitsEditor
 from alto.ui.response_times import ResponseTimeDialog
-from alto.ui.staff import StaffWidget
+from alto.ui.staff import (
+    MAX_STEP,
+    StaffWidget,
+)
 from alto.ui.store import store, text_value
 from alto.ui.theme import (
     FAMILIES,
@@ -960,6 +965,11 @@ class AppSettingsDialog(QDialog):
         choice selected.
     scheduler_description : QLabel
         Explanation of the selected algorithm beside the list.
+    music_size : QSpinBox
+        The size of a question's music, as a percentage, available
+        after the Music size section is first selected.
+    music_sample : StaffWidget
+        A staff drawn at that size, under the field.
 
     Examples
     --------
@@ -1022,6 +1032,7 @@ class AppSettingsDialog(QDialog):
                 "Notation style",
                 "Keyboard style",
                 "Transitions",
+                "Music size",
             ),
         )
         self.sound_toggle = self._add_category_group(
@@ -1288,9 +1299,9 @@ class AppSettingsDialog(QDialog):
         """
         Build the Appearance page.
 
-        It has four sections, selected in the left pane: the color
-        theme, the notation style, the keyboard style and the
-        transitions.
+        It has five sections, selected in the left pane: the color
+        theme, the notation style, the keyboard style, the transitions
+        and the size of a question's music.
 
         Returns
         -------
@@ -1301,7 +1312,7 @@ class AppSettingsDialog(QDialog):
         --------
         >>> dialog = AppSettingsDialog()
         >>> dialog.appearance_pages.count()
-        5
+        6
         """
         page, lay = self._page()
         self.appearance_pages = _LazyPages()
@@ -1318,9 +1329,12 @@ class AppSettingsDialog(QDialog):
             lambda: self._scrolling(self._transitions_tab()),
         )
         self.appearance_pages.add_page(
+            lambda: self._scrolling(self._music_size_tab()),
+        )
+        self.appearance_pages.add_page(
             lambda: self._scrolling(self._appearance_summary()),
         )
-        self.appearance_pages.setCurrentIndex(4)
+        self.appearance_pages.setCurrentIndex(5)
         lay.addWidget(self.appearance_pages, 1)
         return page
 
@@ -1354,6 +1368,7 @@ class AppSettingsDialog(QDialog):
                     (
                         ("Keyboard style", "Style the piano keys."),
                         ("Transitions", "Set how pages move."),
+                        ("Music size", "Size the questions' staves."),
                     ),
                 ),
             ),
@@ -1389,7 +1404,7 @@ class AppSettingsDialog(QDialog):
         Examples
         --------
         >>> AppSettingsDialog().appearance_pages.count()
-        5
+        6
         """
         page, lay = self._page()
         self._heading(lay, title=title, about=about)
@@ -1488,7 +1503,7 @@ class AppSettingsDialog(QDialog):
         kind, index = item.data(Qt.ItemDataRole.UserRole)
         if kind == "Appearance":
             self.pages.setCurrentIndex(0)
-            self.appearance_pages.setCurrentIndex(4 if index == -1 else index)
+            self.appearance_pages.setCurrentIndex(5 if index == -1 else index)
         elif kind == "Sound":
             self.pages.setCurrentIndex(1)
             self.sound_pages.setCurrentIndex(index + 1)
@@ -2079,6 +2094,92 @@ class AppSettingsDialog(QDialog):
         about.setText(current.about)
         return page
 
+    def _music_size_tab(self) -> QWidget:
+        """
+        Build the music size section: how large a question's staves are
+        drawn, with a sample staff drawn at that size.
+
+        Returns
+        -------
+        QWidget
+            The page.
+
+        Examples
+        --------
+        >>> dialog = AppSettingsDialog()
+        >>> dialog.categories.setCurrentRow(5)
+        >>> dialog.music_size.value()
+        140
+        >>> dialog.music_size.setValue(150)
+        >>> music_size.percent(), dialog.music_sample.music_scale
+        (150, 1.5)
+        >>> music_size.set_percent(music_size.DEFAULT)
+        True
+        """
+        page, lay = self._page()
+        lay.addWidget(
+            self._about(
+                (
+                    "How large the staff, clefs, notes and signs of a "
+                    "question are drawn. It applies on top of the zoom "
+                    "(Ctrl and Plus or Minus), which sizes everything in "
+                    "Alto."
+                ),
+            ),
+        )
+        lay.addSpacing(8)
+        label = QLabel("Music size")
+        lay.addWidget(label)
+        self.music_size = QSpinBox()
+        self.music_size.setRange(
+            music_size.MINIMUM,
+            music_size.MAXIMUM,
+        )
+        self.music_size.setSingleStep(music_size.STEP)
+        self.music_size.setSuffix("%")
+        self.music_size.setValue(music_size.percent())
+        self.music_size.setAccessibleName("Music size")
+        self.music_size.setToolTip(f"The default is {music_size.DEFAULT}%")
+        label.setBuddy(self.music_size)
+        lay.addWidget(self.music_size, alignment=Qt.AlignmentFlag.AlignLeft)
+        lay.addSpacing(8)
+        self.music_sample = StaffWidget(max_step=MAX_STEP)
+        self.music_sample.setAccessibleName("Sample staff")
+        self.music_sample.show_notes(
+            [
+                [Note.parse("C4")],
+                [
+                    Note.parse("E4"),
+                    Note.parse("G4"),
+                    Note.parse("B♭4"),
+                ],
+            ],
+            key=-1,
+            value="quarter",
+        )
+
+        def show(value: int) -> None:
+            """
+            Save the size and draw the sample staff at it.
+
+            Parameters
+            ----------
+            value : int
+                The percentage.
+
+            Examples
+            --------
+            The user steps the field up to 120%.
+            """
+            music_size.set_percent(value)
+            self.music_sample.set_music_scale(value / 100)
+
+        show(self.music_size.value())
+        self.music_size.valueChanged.connect(show)
+        lay.addWidget(self.music_sample, alignment=Qt.AlignmentFlag.AlignLeft)
+        lay.addStretch(1)
+        return page
+
     def _choose_notation(self, key: str) -> None:
         """
         Choose a notation font and redraw the baritone pictures in it.
@@ -2204,7 +2305,7 @@ class AppSettingsDialog(QDialog):
         ...         db, profile=db.add_profile("Ada")
         ...     )
         ... )
-        >>> dialog.categories.setCurrentRow(9)
+        >>> dialog.categories.setCurrentRow(10)
         >>> dialog.scheduler_list.currentItem().text()
         'ASRS'
         """
@@ -2364,7 +2465,7 @@ class AppSettingsDialog(QDialog):
         Examples
         --------
         >>> dialog = AppSettingsDialog()
-        >>> dialog.categories.setCurrentRow(5)
+        >>> dialog.categories.setCurrentRow(6)
         >>> dialog.sound_pages.count()
         3
         """
@@ -2407,7 +2508,7 @@ class AppSettingsDialog(QDialog):
         Examples
         --------
         >>> dialog = AppSettingsDialog()
-        >>> dialog.categories.setCurrentRow(7)
+        >>> dialog.categories.setCurrentRow(8)
         """
         page, lay = self._page()
         self._heading(
@@ -2431,7 +2532,7 @@ class AppSettingsDialog(QDialog):
         Examples
         --------
         >>> dialog = AppSettingsDialog()
-        >>> dialog.categories.setCurrentRow(6)
+        >>> dialog.categories.setCurrentRow(7)
         >>> dialog.instruments.list.count() > 0
         True
         """
@@ -2494,7 +2595,7 @@ class AppSettingsDialog(QDialog):
         Examples
         --------
         >>> dialog = AppSettingsDialog()
-        >>> dialog.categories.setCurrentRow(8)
+        >>> dialog.categories.setCurrentRow(9)
         >>> dialog.main_channel.isChecked()
         False
         """
@@ -2555,7 +2656,7 @@ class AppSettingsDialog(QDialog):
         Examples
         --------
         >>> dialog = AppSettingsDialog()
-        >>> dialog.categories.setCurrentRow(8)
+        >>> dialog.categories.setCurrentRow(9)
         >>> dialog.main_channel.setChecked(True)
         >>> saved_channel()
         'main'

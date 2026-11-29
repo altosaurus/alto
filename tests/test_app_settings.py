@@ -181,11 +181,11 @@ def test_hidden_settings_pages_are_built_on_first_visit_and_reused(
     dialog.categories.setCurrentRow(1)
     dialog.categories.setCurrentRow(2)
     assert dialog.appearance_pages.currentWidget() is page
-    dialog.categories.setCurrentRow(6)
+    dialog.categories.setCurrentRow(7)
     sound = dialog.pages.currentWidget()
     dialog.instruments.select("flute")
-    dialog.categories.setCurrentRow(8)
-    dialog.categories.setCurrentRow(6)
+    dialog.categories.setCurrentRow(9)
+    dialog.categories.setCurrentRow(7)
     assert (
         dialog.pages.currentWidget() is sound
         and dialog.instruments.shown == "Flute"
@@ -206,7 +206,7 @@ def test_a_page_first_opened_after_a_theme_change_uses_the_new_palette(
     """
     try:
         dialog.choose_theme("studio_dark")
-        dialog.categories.setCurrentRow(6)
+        dialog.categories.setCurrentRow(7)
         role = QPalette.ColorRole.Window
         assert dialog.instruments.palette().color(
             role,
@@ -1246,6 +1246,7 @@ def test_updates_page_shows_version_and_remembers_whether_to(
         "\u2003Notation style",
         "\u2003Keyboard style",
         "\u2003Transitions",
+        "\u2003Music size",
         "",
         "\u2003Instruments",
         "\u2003Metronome",
@@ -1288,12 +1289,12 @@ def test_a_dialog_opens_with_the_main_branch_ticked_if_that_was_chosen(
     save_channel("main")
     following = AppSettingsDialog()
     following.categories.setCurrentRow(1)
-    following.categories.setCurrentRow(8)
+    following.categories.setCurrentRow(9)
     assert following.main_channel.isChecked()
     save_channel("releases")
     releases = AppSettingsDialog()
     releases.categories.setCurrentRow(1)
-    releases.categories.setCurrentRow(8)
+    releases.categories.setCurrentRow(9)
     assert not releases.main_channel.isChecked()
     assert dialog is not None
 
@@ -1337,7 +1338,7 @@ def test_metronome_choices_preview_save_and_restore(
     monkeypatch.setattr(player, "metronome_click", "high-pip")
     preview = Mock()
     monkeypatch.setattr(player, "preview_metronome", preview)
-    dialog.categories.setCurrentRow(5)
+    dialog.categories.setCurrentRow(6)
     dialog.sound_toggle.click()
     summary = dialog.sound_pages.currentWidget()
     assert summary is not None
@@ -1406,7 +1407,7 @@ def test_metronome_curve_rises_on_each_click_and_clears_on_stop(
     factory = Mock(Status=status)
     monkeypatch.setattr(audio, "QSoundEffect", factory)
     effect = factory.return_value
-    dialog.categories.setCurrentRow(7)
+    dialog.categories.setCurrentRow(8)
     dialog.show()
     picker = dialog.findChild(app_settings._MetronomePicker)
     assert picker is not None

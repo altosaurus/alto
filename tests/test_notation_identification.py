@@ -24,7 +24,10 @@ from alto.exercises.library import NotationIdentification
 from alto.learning.stats import describe
 from alto.notation_excerpts import excerpts
 from alto.notation_terms import CATALOG, MARKS, SIMILAR_MARKS
-from alto.ui import motion
+from alto.ui import (
+    motion,
+    music_size,
+)
 from alto.ui.engraving import notation_glyph
 from alto.ui.exercise_page import ExercisePage
 from alto.ui.exercise_settings import load_notation_terms
@@ -498,6 +501,7 @@ def test_click_on_staff_practice(app: QApplication, term: str) -> None:
     )
     assert not np.any(pixels[:, 2] - pixels[:, 0] > 100)
     preview = StaffWidget()
+    preview.set_music_scale(music_size.factor())
     preview.show_notes(
         q.staff,
         value=q.value,
@@ -565,6 +569,7 @@ def test_hover_previews_the_component_that_a_staff_click_would_select(
     q = view.question
     assert q is not None and staff.hasMouseTracking()
     preview = StaffWidget()
+    preview.set_music_scale(music_size.factor())
 
     def blue_ink(widget: StaffWidget) -> np.ndarray:
         """

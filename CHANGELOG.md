@@ -15,18 +15,26 @@ Alto uses [semantic versioning](https://semver.org/).
 
 - In Note Identification, choose **Answer Type → Scale** to identify a scale from a written note, its degree and a major or minor cue. **Staff Key** controls the signature drawn beside the clef, and **Scale Key** uses the Major and Minor tabs from Scale Construction to select reference keys. Minor scale labels show the form, for example **Em(H)**, **Em(M-)**, **Em(M+)**, and **Em(N)**.
 
+- **Chord Construction** asks for a chord by its symbol, such as Cm7 or F♯dim, and you place its notes in root position on the staff. Choose the clefs, the chord types, starting notes (its root, 3rd, 5th or 7th already on the staff without their signs, given one at a time, all together or in any combination; you place the rest around them and add the sharps and flats), and whether chords are written with letters (Cdim, Cmaj7) or symbols (C°, CΔ7) in its settings.
+
+- **Settings → Appearance → Music size** sets how large a question's staff and notes are drawn, from 50% to 200%, apart from the zoom.
+
 - A **Copy question details** button in every exercise toolbar copies the question on screen, its settings, and your answers for a bug report. **Help → Report an issue** opens a new bug report form with your Alto version and operating system filled in. **Help → Request a feature** opens a new feature request form.
 
 ### Fixed
 
 - Note Identification remembers treble ranges that extend above C7 when Alto reopens.
 
+### Changed
+
+- On Linux, choose a keyboard once in **Settings → MIDI input** to use it across supported exercises.
+
 ## [0.0.3] - 2026-11-25
 
 ### Added
 
 - Alto now has a signed and notarized disk image for Apple Silicon Macs. Open the disk image and drag Alto into Applications.
-- On Linux, play answers in supported note, interval, and scale exercises with a USB MIDI keyboard or the Virtual MIDI Piano Keyboard. Choose the keyboard once in **Settings → MIDI input** for all supported exercises.
+- On Linux, play answers in supported note, interval, and scale exercises with a USB MIDI keyboard or the Virtual MIDI Piano Keyboard.
 - In Statistics, use the diagonal arrows beside the review heatmap to switch between a continuous calendar and one with gaps between months.
 - Search the documentation from the header and press Enter for all results. Code examples have a copy button, and API signatures link to their source.
 

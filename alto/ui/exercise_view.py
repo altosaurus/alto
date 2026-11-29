@@ -382,6 +382,7 @@ class ExerciseView(QWidget):
                 ("PgUp", "pageup"),
                 ("PgDown", "pagedown"),
                 ("Home", "home"),
+                ("Delete", "delete"),
             )
         ]
         self._letter_keys = [

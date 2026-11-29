@@ -26,7 +26,7 @@ With scale-degree answers, digits name the degrees. In a bank with more than nin
 or <kbd>Ctrl</kbd> for a flat; add <kbd>Alt</kbd> as well for a double sharp or double flat. The octave row uses
 <kbd>A</kbd>, <kbd>S</kbd>, <kbd>D</kbd>, <kbd>F</kbd> and so on, as shown on its buttons.
 
-### Staff placement in Note, Interval, and Scale Construction
+### Staff placement in Note, Interval, Scale, and Chord Construction
 
 Clicking the staff is never needed. A pale note, the **caret**, shows the note that would be placed, and the line under the
 staff says what comes next, in words that a screen reader can read.
@@ -39,7 +39,10 @@ staff says what comes next, in words that a screen reader can read.
 | <kbd>←</kbd> / <kbd>→</kbd>               |                     | Step backwards or forwards through no sign, ♯, ♭ and ♮ (♮ only when the staff has a key signature). |
 | <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd>    | ♯ ♭ ♮            | Choose a sharp, a flat or a natural for the next note.                                                  |
 | <kbd>Return</kbd>                         | Place note          | Place the note at the caret.                                                                            |
-| <kbd>Backspace</kbd>                      | Undo                | Scale Construction: take back the last note or step.                                                    |
+| <kbd>Backspace</kbd>                      | Undo                | Scale and Chord Construction: take back the last note, the last step of a scale, or a chord's last change. |
+
+In Chord Construction the sign keys change the selected note's sign (a note you clicked, or the one the caret moved
+onto), or the next note's when none is selected. <kbd>Delete</kbd> removes it if you placed it (given notes stay).
 
 Interval Construction also accepts <kbd>Ctrl</kbd>+<kbd>-</kbd> for a double flat and <kbd>Ctrl</kbd>+<kbd>+</kbd> for a double sharp.
 
@@ -94,9 +97,9 @@ zoom when you open them again.
 
 | Action                        | Where                                                        | What it does                                                                             |
 |-------------------------------|--------------------------------------------------------------|------------------------------------------------------------------------------------------|
-| Click the staff               | Note, Interval, and Scale Construction                        | Place the note.                                                                          |
-| Right-click the staff         | Note Construction, Scale Construction                         | Step through no sign, sharp, flat and natural.                                           |
-| Turn the wheel over the staff | Scale Construction                                           | Step through the signs while notes are placed, then switch between whole and half steps. |
+| Click the staff               | Note, Interval, Scale, and Chord Construction                 | Place the note. In Chord Construction, clicking a note selects it, clicking it again lets go of it, and clicking the × beside a selected note you placed removes it. |
+| Right-click the staff         | Note, Scale, and Chord Construction                           | Step through no sign, sharp, flat and natural; in Chord Construction, of the note right-clicked (which is selected), or of the next note on an empty line or space. |
+| Turn the wheel over the staff | Scale and Chord Construction                                 | Step through the signs while notes are placed (in Chord Construction, of the note under the pointer, or of the next note on an empty line or space), then switch between whole and half steps. |
 | Double-click a row            | Database: Answers or Questions                               | Preview that question.                                                                   |
 | Click a column heading        | Database                                                     | Sort by that column.                                                                     |
 | Hover a chart                 | Statistics                                                   | Show the exact values for that period.                                                   |

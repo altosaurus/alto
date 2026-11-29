@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 
 from alto import settings
 from alto.exercises.library import (
+    ChordConstruction,
     IntervalConstruction,
     NoteConstruction,
     NoteNames,
@@ -263,6 +264,25 @@ def test_identify_played_note(
     )
     if octave:
         assert view.controller.pending["octave"] == str(target.octave)
+    view.close()
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="ALSA sequencer input")
+def test_play_chord(app: QApplication) -> None:
+    """Grade a chord played top to bottom on the shared MIDI input."""
+    midi = MidiInput(app)
+    view = ExercisePage(
+        ChordConstruction(),
+        rng=random.Random(5),
+        midi_input=midi,
+    )
+    view.settings_panel.next_question_mode = "Wait"
+    view.show()
+    question = view.question
+    assert question is not None and question.construct_scale
+    for note in reversed(question.construct_scale):
+        midi.note_pressed.emit(note.midi)
+    assert view.session.correct == view.session.total == 1
     view.close()
 
 

@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 from alto.audio import sounds
 from alto.exercises.base import Exercise, Question
 from alto.exercises.library import (
+    ChordConstruction,
     IntervalConstruction,
     NoteNames,
     ScaleConstruction,
@@ -84,7 +85,12 @@ class ExercisePage(ExerciseView):
         self.toolbar.set_sound_enabled(sounds.enabled)
         if midi_input is not None and isinstance(
             exercise,
-            (NoteNames, IntervalConstruction, ScaleConstruction),
+            (
+                NoteNames,
+                IntervalConstruction,
+                ScaleConstruction,
+                ChordConstruction,
+            ),
         ):
             midi_input.note_pressed.connect(self._place_midi)
         controller.graded.connect(self._play_feedback)
@@ -118,7 +124,7 @@ class ExercisePage(ExerciseView):
     def _place_midi(self, pitch: int) -> None:
         """
         Use a played pitch to identify a note, place an interval
-        endpoint, or enter the next scale note.
+        endpoint, or enter a scale or chord tone.
 
         Parameters
         ----------

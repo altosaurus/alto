@@ -581,6 +581,110 @@ def save_arpeggio(cfg: settings.ArpeggioSettings) -> None:
     saved_settings.setValue("arpeggio/keys", joined(cfg.active_keys()))
 
 
+def load_chord_construction() -> None:
+    """
+    Load the saved chord construction settings into the shared settings
+    object.
+
+    Anything in the saved data that is not valid is ignored, and a list
+    with nothing valid in it leaves the setting as it was.
+
+    Examples
+    --------
+    >>> store().setValue("chordConstruction/types", "minor,bogus")
+    >>> load_chord_construction()
+    >>> settings.chord_construction.types
+    {'minor'}
+    >>> store().setValue("chordConstruction/symbols", "symbols")
+    >>> store().setValue("chordConstruction/startMode", "mixed")
+    >>> load_chord_construction()
+    >>> settings.chord_construction.symbols
+    'symbols'
+    >>> settings.chord_construction.start_mode
+    'mixed'
+    >>> settings.chord_construction.__dict__.update(
+    ...     vars(settings.ChordConstructionSettings())
+    ... )
+    >>> save_chord_construction(settings.chord_construction)
+    """
+    saved_settings = store()
+    cfg = settings.chord_construction
+    cfg.clefs = (
+        choices_value(
+            saved_settings,
+            key="chordConstruction/clefs",
+            allowed=CLEFS,
+        )
+        or cfg.clefs
+    )
+    cfg.types = (
+        choices_value(
+            saved_settings,
+            key="chordConstruction/types",
+            allowed=settings.ARPEGGIO_TYPES,
+        )
+        or cfg.types
+    )
+    symbols = text_value(
+        saved_settings,
+        key="chordConstruction/symbols",
+        default=cfg.symbols,
+    )
+    if symbols in settings.CHORD_SYMBOL_STYLES:
+        cfg.symbols = symbols
+    cfg.starts = (
+        choices_value(
+            saved_settings,
+            key="chordConstruction/starts",
+            allowed=settings.CHORD_STARTS,
+        )
+        or cfg.starts
+    )
+    mode = text_value(
+        saved_settings,
+        key="chordConstruction/startMode",
+        default=cfg.start_mode,
+    )
+    if mode in settings.CHORD_START_MODES:
+        cfg.start_mode = mode
+
+
+def save_chord_construction(
+    cfg: settings.ChordConstructionSettings,
+) -> None:
+    """
+    Save the chord construction settings.
+
+    Parameters
+    ----------
+    cfg : ChordConstructionSettings
+        The settings to save.
+
+    Examples
+    --------
+    >>> save_chord_construction(settings.chord_construction)
+    >>> str(store().value("chordConstruction/types")) == ",".join(
+    ...     settings.chord_construction.active_types()
+    ... )
+    True
+    """
+    saved_settings = store()
+    saved_settings.setValue(
+        "chordConstruction/clefs",
+        joined(cfg.active_clefs()),
+    )
+    saved_settings.setValue(
+        "chordConstruction/types",
+        joined(cfg.active_types()),
+    )
+    saved_settings.setValue("chordConstruction/symbols", cfg.symbols)
+    saved_settings.setValue(
+        "chordConstruction/starts",
+        joined([s for s in settings.CHORD_STARTS if s in cfg.starts]),
+    )
+    saved_settings.setValue("chordConstruction/startMode", cfg.start_mode)
+
+
 def load_intervals(
     cfg: settings.IntervalSettings | None = None,
     *,
@@ -1489,6 +1593,7 @@ def load_exercise_settings() -> None:
     load_keyboard_intervals()
     load_construction()
     load_arpeggio()
+    load_chord_construction()
     load_key_signatures()
     load_key_construction()
     load_order_of_keys()

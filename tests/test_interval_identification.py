@@ -22,7 +22,10 @@ from alto.audio import sounds
 from alto.exercises.base import Question
 from alto.exercises.library import IntervalNames
 from alto.theory.pitch import QUALITY_NAMES, Interval, key_accidental
-from alto.ui import motion
+from alto.ui import (
+    motion,
+    music_size,
+)
 from alto.ui.dropdown import FieldComboBox
 from alto.ui.exercise_page import ExercisePage
 from alto.ui.exercise_settings import load_intervals
@@ -387,6 +390,9 @@ def test_display_choices_stay_together_as_the_exercise_grows(
     app : QApplication
         The shared Qt application.
     """
+    # the staff at its built size leaves the window short enough for
+    # the list of intervals to scroll
+    music_size.set_percent(100)
     view = ExercisePage(IntervalNames())
     view.setStyleSheet(app_style(view.palette()))
     view.resize(900, 480)
@@ -1088,7 +1094,10 @@ def test_note_value_picker_and_saved_interval_staff(
     preview = QuestionPreview(IntervalNames.name, question=saved)
     staff = preview.findChild(StaffWidget)
     assert staff is not None
-    staff.resize(view.question_view.staff.size())
+    # the same size for both, whatever room their windows leave
+    size = view.question_view.staff.size()
+    view.question_view.staff.setFixedSize(size)
+    staff.setFixedSize(size)
     expected = view.question_view.staff.grab().toImage()
     assert staff.grab().toImage() == expected
     staff.show_notes(

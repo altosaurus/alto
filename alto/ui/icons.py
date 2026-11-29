@@ -536,6 +536,19 @@ EXERCISE_SCALE_CONSTRUCTION = (
     '<path d="M21 2.4L23.3 5.6H21.45V21.6H20.55V5.6H18.7Z" fill="COLOR" stroke="COLOR" stroke-width=".4" stroke-linejoin="round"/>'
 )
 
+# Chord construction: four whole notes stacked in thirds, in the Noto
+# Music outline of Scale Construction, with the same arrow beside them,
+# for building a chord.
+EXERCISE_CHORD_CONSTRUCTION = (
+    '<g transform="translate(1.5 0)">'
+    f'<path d="{_BUILD_NOTE}" fill="COLOR"/>'
+    f'<path d="{_BUILD_NOTE}" fill="COLOR" transform="translate(0 -5.7)"/>'
+    f'<path d="{_BUILD_NOTE}" fill="COLOR" transform="translate(0 -11.4)"/>'
+    f'<path d="{_BUILD_NOTE}" fill="COLOR" transform="translate(0 -17.1)"/>'
+    "</g>"
+    '<path d="M18 2.4L20.3 5.6H18.45V21.6H17.55V5.6H15.7Z" fill="COLOR" stroke="COLOR" stroke-width=".4" stroke-linejoin="round"/>'
+)
+
 
 def _cells(
     radius: float,

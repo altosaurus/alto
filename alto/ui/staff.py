@@ -547,11 +547,23 @@ class StaffWidget(QWidget):
         Size the widget to fit instead of the 220 px default.
     max_step : float or None
         The most width each column of notes may take.
+    music_scale : float
+        How much larger than its made size the music is drawn, 1.0 at
+        first; change it with `set_music_scale`.
+    size_scale : float
+        The zoom times `music_scale`: what the lengths fixed in pixels,
+        such as where the key signature starts, are multiplied by.
     clef : str
         The clef being drawn ("treble", "bass", "alto", "tenor",
         "soprano", "mezzo", "baritone" or "grand").
     columns : list of list of Note
         The notes drawn; each inner list is one chord or note.
+    subcaption : str
+        A smaller line written under the caption, such as the notes a
+        chord question gives; empty for none.
+    note_points : dict of (int, Note) to QPointF
+        The center of each note's head as last painted, by its column
+        and the note; empty until the staff is painted.
     interval_voices : bool
         Draw harmonic interval endpoints with their written duration and
         opposing stems.
@@ -561,6 +573,12 @@ class StaffWidget(QWidget):
     column_colors : dict of int to QColor
         The color of particular columns of notes, by position from 0;
         they are drawn in these instead of `note_color`.
+    note_colors : dict of (int, Note) to QColor
+        The color of particular notes, by column and note, over
+        `column_colors`: the next note of a chord being placed.
+    inked_notes : list of Note
+        Notes of the first column drawn in the style's ink whatever
+        the feedback color: those of a chord already given.
     wedges : list of str
         The step between each column and the next, such as "W" or "H",
         drawn as two lines rising from the notes to a point
@@ -658,9 +676,20 @@ class StaffWidget(QWidget):
         self.lesson_peers: WeakSet[StaffWidget] = WeakSet()
         self.lesson_layout = lesson_layout
         self.max_step = None if max_step is None else max_step * scale
+        self._sizes = (
+            gap,
+            side,
+            note_offset,
+            max_step,
+        )  # as asked for, before any scaling
+        self.music_scale = 1.0
+        self.size_scale = scale  # fixed lengths drawn at the zoom, too
         self.clef = "treble"
         self.interval_voices = False
         self.given_note: Note | None = None
+        self.inked_notes: list[Note] = []  # given notes of a chord
+        # where each note's head was last drawn, by column and note
+        self.note_points: dict[tuple[int, Note], QPointF] = {}
         self.columns: list[list[Note]] = []
         self.playback_column: int | None = None
         self.note_color: QColor | None = (
@@ -672,6 +701,8 @@ class StaffWidget(QWidget):
             # a color for a column of notes by its position, over
             # `note_color`
         ] = {}
+        # a color for one note of a column, over `column_colors`
+        self.note_colors: dict[tuple[int, Note], QColor] = {}
         self.wedges: list[
             str
             # the text of the wedge under each pair of neighboring
@@ -693,6 +724,7 @@ class StaffWidget(QWidget):
         self.key_room = 0
         self.value = "whole"
         self.caption = ""  # text written under the staff, inside the paper
+        self.subcaption = ""  # a smaller line under the caption
         self.notation_target: tuple[str, int] | None = None
         self.excerpt: ScoreExcerpt | None = None
         self._clicked_component: Component | None = None
@@ -803,6 +835,59 @@ class StaffWidget(QWidget):
             self.setMaximumWidth(px(760))
         self.update()
 
+    def set_music_scale(self, factor: float) -> None:
+        """
+        Draw the music larger or smaller than the size it was made at.
+
+        The space between the lines, the room at the sides, where the
+        notes start and how wide a column may grow are all multiplied
+        by the factor, on top of the zoom, and so is the width of a
+        staff whose width is fixed.
+
+        Parameters
+        ----------
+        factor : float
+            1.0 for the size the staff was made at.
+
+        Examples
+        --------
+        >>> staff = StaffWidget(gap=10.0)
+        >>> staff.set_music_scale(1.5)
+        >>> staff.GAP, staff.side, staff.note_offset
+        (15.0, 30.0, 150.0)
+        >>> staff.minimumHeight()
+        310
+        >>> staff.set_music_scale(1.0)
+        >>> staff.GAP
+        10.0
+
+        A staff of a fixed width grows with its music.
+
+        >>> narrow = keyboard_key_staff()
+        >>> narrow.set_music_scale(1.5)
+        >>> narrow.width()
+        315
+        """
+        if factor == self.music_scale:
+            return
+        width = self.minimumWidth()
+        if width and width == self.maximumWidth():
+            # a staff of a fixed width keeps its music's proportions
+            self.setFixedWidth(round(width * factor / self.music_scale))
+        self.music_scale = factor
+        scale = self.size_scale = zoom.factor() * factor
+        gap, side, note_offset, max_step = self._sizes
+        self.GAP, self.side, self.note_offset = (
+            gap * scale,
+            side * scale,
+            note_offset * scale,
+        )
+        self.max_step = None if max_step is None else max_step * scale
+        self.fit_height(self.clef)
+        self.fit_width()
+        self.updateGeometry()
+        self.update()
+
     def fit_width(self) -> None:
         """
         Size lesson paper to its music and caption, or limit exercise
@@ -854,14 +939,16 @@ class StaffWidget(QWidget):
         if self.max_step is None:
             return
         left = self.side + (
-            18.0 if self.clef == "grand" else 0.0
+            18.0 * self.size_scale if self.clef == "grand" else 0.0
         )  # the same left edge the drawing uses
         columns = max(len(self.columns), MIN_COLUMNS)
         self.setMaximumWidth(
             round(
                 left
                 + self.note_offset
-                + KEY_STEP * max(abs(self.key), self.key_room)
+                + KEY_STEP
+                * self.size_scale
+                * max(abs(self.key), self.key_room)
                 + columns * self.max_step
                 + self.side,
             ),
@@ -974,7 +1061,7 @@ class StaffWidget(QWidget):
         font = (self.notation_style or current_style()).font
         grand = self.clef == "grand"
         clefs = ("treble", "bass") if grand else (self.clef,)
-        left = self.side + (18 if grand else 0)
+        left = self.side + (18 * self.size_scale if grand else 0)
         bass_offset = (4 + GRAND_BETWEEN) * gap if grand else 0
         opening = left
         above = below = 0.0
@@ -1151,6 +1238,59 @@ class StaffWidget(QWidget):
         ):
             self.fit_height(self.clef)
 
+    def _draw_subcaption(
+        self,
+        p: QPainter,
+        *,
+        room: QRectF,
+        caption_font: QFont,
+    ) -> QRectF:
+        """
+        Write the subcaption in a smaller, quieter type under where the
+        caption goes, the two lines centered together in the room.
+
+        Parameters
+        ----------
+        p : QPainter
+            The painter, on the staff.
+        room : QRectF
+            The space under the staff for both lines. Keyword-only.
+        caption_font : QFont
+            The caption's font. Keyword-only.
+
+        Returns
+        -------
+        QRectF
+            The space left for the caption, above the subcaption.
+
+        Examples
+        --------
+        >>> staff = StaffWidget()
+        >>> staff.show_notes([], caption="C7")
+        >>> staff.subcaption = "Given: Root"
+        >>> staff.resize(400, 330)
+        >>> image = staff.grab()  # both lines are painted
+        >>> image.isNull()
+        False
+        """
+        gap = self.GAP
+        small = QFont(caption_font)
+        small.setPixelSize(max(int(gap * 1.0), 10))
+        high = QFontMetricsF(caption_font).height()
+        low = QFontMetricsF(small).height()
+        spacing = 0.3 * gap
+        top = room.center().y() - (high + spacing + low) / 2
+        p.setFont(small)
+        color = QColor(p.pen().color())
+        color.setAlphaF(0.65)
+        p.setPen(color)
+        p.drawText(
+            QRectF(room.left(), top + high + spacing, room.width(), low),
+            Qt.AlignmentFlag.AlignCenter,
+            self.subcaption,
+        )
+        return QRectF(room.left(), top, room.width(), high)
+
     def fit_height(self, clef: str) -> None:
         """
         Set the height the staff needs for its clef.
@@ -1286,6 +1426,7 @@ class StaffWidget(QWidget):
         ... ).name()  # the white paper
         '#ffffff'
         """
+        self.note_points = {}
         with QPainter(self) as p:
             focused: Component | None = self.notation_target
             if self.locate_notation and self.note_color is None:
@@ -1644,7 +1785,8 @@ class StaffWidget(QWidget):
         gap = self.GAP
         w = self.width()
         grand = self.clef == "grand"
-        left, right = self.side + (18.0 if grand else 0.0), w - self.side
+        left = self.side + (18.0 * self.size_scale if grand else 0.0)
+        right = w - self.side
 
         staves = row.bottoms if row else self.staff_bottoms()
         if row:
@@ -1685,9 +1827,9 @@ class StaffWidget(QWidget):
             draw_key_signature(
                 p,
                 clef=clef,
-                x=row.key_x if row else left + KEY_OFFSET,
+                x=row.key_x if row else left + KEY_OFFSET * self.size_scale,
                 key=self.key,
-                step=row.key_step if row else KEY_STEP,
+                step=row.key_step if row else KEY_STEP * self.size_scale,
                 bottom=bottom,
                 gap=gap,
                 color=ink(("Key signature", position)) or fg,
@@ -1720,19 +1862,28 @@ class StaffWidget(QWidget):
                     self.caption,
                 )
             else:
-                draw_degree_text(
-                    p,
-                    rect=QRectF(
-                        left,
-                        top,
-                        right - left,
-                        max(self.height() - top - gap, gap * 2),
-                    ),
-                    text=self.caption,
+                room = QRectF(
+                    left,
+                    top,
+                    right - left,
+                    max(self.height() - top - gap, gap * 2),
                 )
+                if self.subcaption:
+                    room = self._draw_subcaption(
+                        p,
+                        room=room,
+                        caption_font=caption_font,
+                    )
+                    p.setFont(caption_font)
+                    p.setPen(fg)
+                draw_degree_text(p, rect=room, text=self.caption)
 
         n = max(len(self.columns), 1)
-        x0 = left + self.note_offset + KEY_STEP * abs(self.key)
+        x0 = (
+            left
+            + self.note_offset
+            + KEY_STEP * self.size_scale * abs(self.key)
+        )
         step = (right - x0) / n
         p.setBrush(nfg)
         heads: dict[
@@ -1758,8 +1909,17 @@ class StaffWidget(QWidget):
                 else self.column_colors.get(ci)
             )
             for note, clef, steps, shift in self._positioned_notes(col):
-                ncol = column_color or (
-                    fg if note == self.given_note and ci == 0 else nfg
+                ncol = (
+                    self.note_colors.get((ci, note))
+                    or column_color
+                    or (
+                        fg
+                        if ci == 0
+                        and (
+                            note == self.given_note or note in self.inked_notes
+                        )
+                        else nfg
+                    )
                 )
                 p.setBrush(ncol)
                 x = column_x + shift
@@ -1769,6 +1929,7 @@ class StaffWidget(QWidget):
                     x,
                     min(y, heads[ci].y()) if ci in heads else y,
                 )
+                self.note_points[ci, note] = QPointF(x, y)
                 ledger_ink = ink(("Ledger line", ci)) or fg
                 p.setPen(
                     QPen(

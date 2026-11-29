@@ -7,7 +7,7 @@ permalink: /exercises/
 
 Each exercise has a **?** button with a short explanation. Open the sliders button to change an exercise’s settings.
 
-Hover over an answer button to see its keyboard shortcut. In Note, Interval, and Scale Construction, use the arrow keys to move the note and Return to place it. For keyboard practice in Notation Identification, choose **Answer Button** under **Question Type**. [Shortcuts]({{ '/shortcuts/' | relative_url }})
+Hover over an answer button to see its keyboard shortcut. In Note, Interval, Scale, and Chord Construction, use the arrow keys to move the note and Return to place it. For keyboard practice in Notation Identification, choose **Answer Button** under **Question Type**. [Shortcuts]({{ '/shortcuts/' | relative_url }})
 
 Answer-choice exercises include **Buttons** in their settings. Choose **All** for the full answer bank or **Limited** to set a maximum. For questions with separate answer groups, such as a note name and an octave, the limit applies to each group. The exercise remembers its own selection.
 
@@ -25,6 +25,7 @@ On Linux, connect a USB MIDI keyboard or open the Virtual MIDI Piano Keyboard (V
 
 - **Note Identification.** Play the note on the staff for note-name or scale-degree answers. Any octave counts when **Octave** is off. Use the answer buttons for **Scale**.
 - **Interval Construction.** Play the missing endpoint in the requested octave. For a perfect fifth above C4, play G4.
+- **Chord Construction.** Play the chord's notes one at a time or together, in any order. **Undo** takes back the last change.
 - **Scale Construction.** Play the scale in the requested direction. **Undo** removes the last note. The final note submits the scale unless the question asks for whole and half steps. In that case, mark the steps on screen and choose **Answer**.
 
 Alto uses the exercise’s written spelling for matching pitches. On Ubuntu, install `alsa-utils` if prompted. Open the input list again after connecting a device. Alto remembers the selected keyboard across exercises and restarts. Choose **Off** in **Settings → MIDI input** to disconnect.
@@ -549,6 +550,51 @@ A chord is drawn in root position on a treble or bass staff. Press its type:
 major, minor, diminished, augmented, major 7th, dominant 7th, minor 7th, half-diminished 7th and diminished 7th.
 
 Check the size of the intervals stacked above the lowest note to tell the types apart.
+
+## Chord Construction
+
+A blank staff is shown with a chord symbol under it, such as "D7", "F♯m" or "B♭maj7" (or "F♯−" and "B♭Δ7" with
+**Chord symbols → Symbols**). Place the chord's notes in root
+position, stacked in thirds above the root: three notes for a triad and four for a seventh chord. Any octave counts, and
+the notes can be placed in any order. Each note goes in the same column, so the chord builds up as you place it.
+
+| Letters | Symbols | Chord type          | Notes on C  |
+|---------|---------|---------------------|-------------|
+| C       | C       | major               | C E G       |
+| Cm      | C−      | minor               | C E♭ G      |
+| Cdim    | C°      | diminished          | C E♭ G♭     |
+| Caug    | C+      | augmented           | C E G♯      |
+| Cmaj7   | CΔ7     | major 7th           | C E G B     |
+| C7      | C7      | dominant 7th        | C E G B♭    |
+| Cm7     | C−7     | minor 7th           | C E♭ G B♭   |
+| Cm7♭5   | Cø7     | half-diminished 7th | C E♭ G♭ B♭  |
+| Cdim7   | C°7     | diminished 7th      | C E♭ G♭ B♭♭ |
+
+Point at a line or space to see the next note there. Right-click or turn the mouse wheel to step its sign through no
+sign, ♯ and ♭, then click to place it. To change a note already on the staff, click it, or move the caret onto it with
+<kbd>↑</kbd>, <kbd>↓</kbd> or its letter: it is **selected**, drawn in blue, and stays selected wherever the pointer
+goes. Right-clicking or turning the wheel on a note selects it and steps its sign in one go. <kbd>←</kbd>, <kbd>→</kbd>
+and the sign buttons change the selected note's sign, or the next note's when none is selected. A sign change flashes
+the note and you hear its new pitch. A selected note you placed has a **×** beside it: click the ×, or press
+<kbd>Delete</kbd>, to remove it. Given notes can't be removed, so they have no ×. Click the selected note again to let
+go of it; once every note is placed, a click on an empty line or space also lets go. **Undo** takes back the last change. Only the exact spelling counts, so
+G♯ is not A♭. Chords that would need a double sharp or a double flat, such as Cdim7, are not asked. Press **Answer** (or
+Return) when every note is placed. A wrong chord is cleared so that you can try again, and a right one plays back.
+
+By default Alto asks the four triads and dominant 7th chords on the treble and bass staves. In the exercise settings you
+can choose:
+
+- **Clefs:** any of the seven clefs, from treble to baritone.
+- **Chord types:** any of the triads and seventh chords in the table.
+- **Starting notes:** put some of the chord's notes on the staff before you start: its **Root**, **3rd**, **5th** or
+  **7th**. Under **Given**, choose how the checked notes are given: **Single** (the default) gives each chord one of
+  them, **Cumulative** all of them together, and **Mixed** any combination of them. Keep **None** checked to have some
+  chords start on a blank staff. The given notes are named under the chord's name, such as "Given: Root, 5th", and
+  written without their signs. Place the rest of the chord around them, and give each note the sharp or flat it needs,
+  the given ones included. The given notes set the octave, so the chord counts only in that octave. A triad has no 7th,
+  so it is never given one; when a chord is given whole, only the signs are left to give.
+- **Chord symbols:** **Letters** (the default) or **Symbols**, the signs of jazz lead sheets. Switching keeps your
+  progress, since the chords asked are the same.
 
 ## Arpeggio Identification
 

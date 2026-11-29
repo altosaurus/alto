@@ -79,7 +79,7 @@ For a correct first answer, ASRS compares the time you took with the exercise’
 | Circle of Fifths | 7 s |
 | Scale Identification, Interval Construction | 8 s |
 | Arpeggio Identification | 9 s |
-| Order of Keys | 12 s |
+| Order of Keys, Chord Construction | 12 s |
 | Scale Construction | 25 s |
 
 </details>
