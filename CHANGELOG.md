@@ -7,7 +7,7 @@ Alto uses [semantic versioning](https://semver.org/).
 
 ### Added
 
-- Beat Identification’s **Rhythm Component** setting includes **Division of the beat**. Choose whether one main beat divides into two or three equal parts.
+- Beat Identification’s **Rhythm Component** setting includes **Division of the beat**. Click the symbol showing two or three beamed eighth notes to identify the division of one main beat.
 
 - In Note Identification, choose **Answer Type → Scale** to identify a scale from a written note, its degree and a major or minor cue. **Staff Key** controls the signature drawn beside the clef, and **Scale Key** uses the Major and Minor tabs from Scale Construction to select reference keys. Minor scale labels show the form, for example **Em(H)**, **Em(M-)**, **Em(M+)**, and **Em(N)**.
 

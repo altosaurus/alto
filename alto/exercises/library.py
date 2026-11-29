@@ -5777,6 +5777,9 @@ class NotationIdentification(ChoiceExercise):
         )
 
 
+SIMPLE_BEAT_DIVISION = "Two equal parts"
+COMPOUND_BEAT_DIVISION = "Three equal parts"
+
 _BEAT_CLASSIFICATIONS = {
     "Simple duple": (2, 4),
     "Simple triple": (3, 4),
@@ -5898,7 +5901,7 @@ class BeatIdentification(ChoiceExercise):
             )
         elif settings.beat_rhythm_component == "Division of the beat":
             task = (
-                "Choose how many equal parts normally make up one main "
+                "Choose the group of eighth notes that fills one main "
                 "beat. In 3/4, a quarter-note beat divides into two "
                 "eighth notes. In 6/8, a dotted quarter-note beat "
                 "divides into three eighth notes."
@@ -5952,11 +5955,12 @@ class BeatIdentification(ChoiceExercise):
                 values=values,
             )
         if component == "Division of the beat":
-            simple, compound = "Two equal parts", "Three equal parts"
             return Question(
                 "How many equal parts normally make up one main beat?",
-                choices=[simple, compound],
-                answer=simple if answer.startswith("Simple ") else compound,
+                choices=[SIMPLE_BEAT_DIVISION, COMPOUND_BEAT_DIVISION],
+                answer=SIMPLE_BEAT_DIVISION
+                if answer.startswith("Simple ")
+                else COMPOUND_BEAT_DIVISION,
                 rhythm=rhythm,
                 rhythm_meter=beat_meter(answer),
             )

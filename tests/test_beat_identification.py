@@ -642,11 +642,19 @@ def test_rhythm_component_menu_and_review(
         and not button.shortcut().isEmpty()
         for button in view.control_area.answers.buttons
     )
-    next(
-        b
-        for b in view.control_area.answers.buttons
-        if b.text() == question.answer
-    ).click()
+    buttons = view.control_area.answers.buttons
+    if component == "Division of the beat":
+        assert [
+            button.accessibleName() for button in buttons
+        ] == question.choices
+        assert all(
+            not button.text() and not button.icon().isNull()
+            for button in buttons
+        )
+        assert buttons[0].iconSize().width() < buttons[1].iconSize().width()
+    else:
+        assert [button.text() for button in buttons] == question.choices
+    buttons[question.choices.index(question.answer)].click()
     assert view.session.answered
 
     settings.beat_rhythm_component = "Time signature"
