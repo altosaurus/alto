@@ -1,0 +1,31 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "circle of fifths",
+  "definition": "The circle of fifths is a diagram of keys arranged by their tonics. Each clockwise step takes you up a perfect fifth. Starting at C major, the signatures gain one sharp per step clockwise or one flat per step counterclockwise until the sharp and flat spellings meet.",
+  "guide": "Follow the major keys on the outer ring. Play the two tonics, then switch examples. Moving clockwise from C to G to D gives one sharp, then two. Moving one place the other way from C gives F.",
+  "examples": [
+    {
+      "pitches": "C4 G4",
+      "caption": "C to G clockwise · G major has one sharp",
+      "signature": 1
+    },
+    {
+      "pitches": "G4 D5",
+      "caption": "G to D clockwise · D major has two sharps",
+      "signature": 2
+    },
+    {
+      "pitches": "C5 F4",
+      "caption": "C to F counterclockwise · F major has one flat",
+      "signature": -1
+    }
+  ],
+  "exercises": [
+    "CircleOfFifths",
+    "KeySignatures"
+  ],
+  "lessons": [
+    "circle-of-fifths"
+  ],
+  "display": "circle"
+}

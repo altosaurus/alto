@@ -1,0 +1,27 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "compound intervals",
+  "definition": "A compound interval is larger than an octave. Its number is nine or more. Take away an octave, which removes seven from the number, and you have the simple interval it is built on. The quality stays the same.",
+  "guide": "Count from C4 to E5 and you reach ten. Subtract seven to get three, so a tenth is a third plus an octave. Play each example, then compare with the same notes brought within one octave.",
+  "examples": [
+    {
+      "pitches": "C4 D5",
+      "caption": "C up to D an octave higher · a ninth, which is a second plus an octave"
+    },
+    {
+      "pitches": "C4 E5",
+      "caption": "C up to E an octave higher · a tenth, which is a third plus an octave"
+    },
+    {
+      "pitches": "C4 G5",
+      "caption": "C up to G an octave higher · a twelfth, which is a fifth plus an octave"
+    }
+  ],
+  "exercises": [
+    "IntervalNames",
+    "KeyboardIntervals"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

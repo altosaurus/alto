@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "ledger lines",
+  "definition": "Ledger lines are short lines that extend the staff above or below its five lines. They keep the same spacing as the staff and are drawn only where a note needs them.",
+  "guide": "Look at the bottom of the treble staff. D fits in the space just below it. Middle C sits on the first ledger line. The A below middle C needs a second ledger line.",
+  "examples": [
+    {
+      "pitches": "D4 C4 A3",
+      "caption": "Below the staff: zero, one, then two ledger lines"
+    },
+    {
+      "pitches": "G5 A5 C6",
+      "caption": "Above the staff: zero, one, then two ledger lines"
+    }
+  ],
+  "exercises": [
+    "NoteNames",
+    "NoteConstruction"
+  ],
+  "lessons": [
+    "clef-basics"
+  ]
+}

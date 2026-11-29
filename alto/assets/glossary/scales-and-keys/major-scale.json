@@ -1,0 +1,25 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "major scale",
+  "definition": "A major scale has seven different letter names. Going up from its starting note (the tonic) to the next tonic, the steps are whole, whole, half, whole, whole, whole, half.",
+  "guide": "Read the marks between the notes. W means a whole step and H means a half step. In C major the half steps are E–F and B–C. Switch to G major and find them in the same two places.",
+  "examples": [
+    {
+      "pitches": "C4 D4 E4 F4 G4 A4 B4 C5",
+      "caption": "C major · half steps at E–F and B–C"
+    },
+    {
+      "pitches": "G4 A4 B4 C5 D5 E5 F#5 G5",
+      "caption": "G major · half steps at B–C and F♯–G",
+      "signature": 1
+    }
+  ],
+  "exercises": [
+    "ScaleIdentification",
+    "ScaleConstruction"
+  ],
+  "lessons": [
+    "scale-identification"
+  ],
+  "label_steps": true
+}

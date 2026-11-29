@@ -23,7 +23,7 @@ from alto.exercises.base import REGISTRY, FingerboardPosition, PicturePosition
 from alto.exercises.packs import load_packs, read_pack
 from alto.instrument_packs import INSTALLED
 from alto.lessons import LESSONS, Lesson, register_lesson
-from alto.terms import PLUGIN_TERMS, PluginTerm
+from alto.terms import PLUGIN_TERMS, PluginTerm, register_term
 from alto.ui import icons
 from alto.ui import lesson as lesson_page
 from alto.ui.glossary import GlossaryPage
@@ -982,10 +982,10 @@ def test_plugin_glossary_entries(
         Shared Qt application.
     """
     del app
-    assert {"scroll", "position", "open string", "f-holes"} <= set(
-        PLUGIN_TERMS,
-    )
-    scroll = PLUGIN_TERMS["scroll"]
+    assert {"scroll", "position", "open string", "f-holes"} <= {
+        term.name for term in PLUGIN_TERMS.values()
+    }
+    scroll = PLUGIN_TERMS["pack.viola.scroll"]
     assert (
         scroll.pack == "Viola Instrument Pack"
         and scroll.lessons == (PARTS,)
@@ -1067,11 +1067,14 @@ def test_a_plugin_term_that_matches_alto_s_is_labeled(
         Shared Qt application.
     """
     del installed, app
-    PLUGIN_TERMS["staff"] = PluginTerm(
+    entry = PluginTerm(
         name="staff",
         pack="Viola Instrument Pack",
         definition="The viola's staff.",
     )
+    register_term(entry)
+    with pytest.raises(ValueError, match="already supplied"):
+        register_term(entry)
     page = GlossaryPage()
     names = [page.terms.item(row).text() for row in range(page.terms.count())]
     assert "staff" in names and "staff (Viola Instrument Pack)" in names
@@ -1082,10 +1085,9 @@ def test_a_plugin_term_that_matches_alto_s_is_labeled(
     )
 
 
-def test_a_second_plugin_cannot_take_a_term(tmp_path: Path) -> None:
+def test_plugins_can_share_a_term_name(tmp_path: Path) -> None:
     """
-    Skip a plugin that supplies a glossary term another plugin already
-    supplies, and say why.
+    Keep identically named terms addressable by their pack IDs.
 
     Parameters
     ----------
@@ -1098,12 +1100,16 @@ def test_a_second_plugin_cannot_take_a_term(tmp_path: Path) -> None:
     manifest = json.loads((other / "pack.json").read_text())
     manifest["id"] = "other-viola"
     (other / "pack.json").write_text(json.dumps(manifest))
-    problems = load_packs(tmp_path)
-    assert (
-        len(problems) == 1
-        and "glossary term" in problems[0]
-        and "already supplied" in problems[0]
-    )
+    assert load_packs(tmp_path) == []
+    assert PLUGIN_TERMS["pack.viola.scroll"].pack_id == "viola"
+    assert PLUGIN_TERMS["pack.other-viola.scroll"].pack_id == "other-viola"
+    page = GlossaryPage()
+    page.search.setText("scroll")
+    assert {
+        page.terms.item(i).text()
+        for i in range(page.terms.count())
+        if not page.terms.item(i).isHidden()
+    } == {"scroll (viola)", "scroll (other-viola)"}
 
 
 @pytest.mark.parametrize(
@@ -1133,11 +1139,11 @@ def test_a_second_plugin_cannot_take_a_term(tmp_path: Path) -> None:
         ),
         (
             lambda m: m["glossary"][1].update(exercises=["nothing"]),
-            "must be one of this plugin's exercises",
+            "must be one of the available exercises",
         ),
         (
             lambda m: m["glossary"][1].update(lessons=["nothing"]),
-            "must be one of this plugin's lessons",
+            "must be one of the available lessons",
         ),
         (
             lambda m: m["glossary"][1].update(lessons=["finding-notes"] * 2),

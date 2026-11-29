@@ -1,0 +1,27 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "simple intervals",
+  "definition": "A simple interval is no larger than an octave. Its number runs from one, a unison, to eight, an octave, and it spans up to twelve half steps.",
+  "guide": "Count the letters from the lower note to the upper one. If you reach eight or fewer, the interval is simple. Play each example, and compare the wider one with the compound intervals.",
+  "examples": [
+    {
+      "pitches": "C4 G4",
+      "caption": "C up to G · a fifth"
+    },
+    {
+      "pitches": "D4 B4",
+      "caption": "D up to B · a sixth"
+    },
+    {
+      "pitches": "C4 C5",
+      "caption": "C up to C · an octave"
+    }
+  ],
+  "exercises": [
+    "IntervalNames",
+    "KeyboardIntervals"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

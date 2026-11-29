@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "musical alphabet",
+  "definition": "The musical alphabet uses seven letter names for notes. In ascending order they are A, B, C, D, E, F, and G. After G, the names start again at A.",
+  "guide": "Say each letter as its note sounds. On the way up, listen for G moving to A. On the way down, A leads back to G.",
+  "examples": [
+    {
+      "pitches": "C4 D4 E4 F4 G4 A4 B4 C5",
+      "caption": "Ascending · C D E F G A B C"
+    },
+    {
+      "pitches": "C5 B4 A4 G4 F4 E4 D4 C4",
+      "caption": "Descending · C B A G F E D C"
+    }
+  ],
+  "exercises": [
+    "NoteNames",
+    "KeyboardNotes"
+  ],
+  "lessons": [
+    "pitches-and-notes"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "tie",
+  "definition": "When you see a tie, play the pitch once and hold it for the full duration of both written notes. Look for the curve between two noteheads at the same pitch.",
+  "guide": "Count three clicks. In the first example C sounds on clicks one and two. In the tied example C holds through the second click. G enters on the third click both times.",
+  "examples": [
+    {
+      "pitches": "C4 C4 G4",
+      "caption": "Two separate Cs, then G",
+      "rhythm": "quarter quarter quarter",
+      "meter": [
+        3,
+        4
+      ]
+    },
+    {
+      "pitches": "C4 G4",
+      "caption": "Two tied Cs, then G",
+      "rhythm": "quarter~quarter quarter",
+      "meter": [
+        3,
+        4
+      ]
+    }
+  ],
+  "exercises": [
+    "RythmicEquations",
+    "NotationIdentification"
+  ]
+}

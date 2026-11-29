@@ -1,0 +1,24 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "tetrachord",
+  "definition": "A tetrachord is a series of four pitches spanning a perfect fourth (five half steps). In a major tetrachord the three steps are whole, whole, half.",
+  "guide": "C major contains two major tetrachords. Read C–D–E–F, then switch to G–A–B–C. Each ends with a half step. A whole step from F to G joins the two groups.",
+  "examples": [
+    {
+      "pitches": "C4 D4 E4 F4",
+      "caption": "C–D–E–F · lower tetrachord of C major"
+    },
+    {
+      "pitches": "G4 A4 B4 C5",
+      "caption": "G–A–B–C · upper tetrachord of C major"
+    }
+  ],
+  "exercises": [
+    "ScaleIdentification",
+    "ScaleConstruction"
+  ],
+  "lessons": [
+    "scale-identification"
+  ],
+  "label_steps": true
+}

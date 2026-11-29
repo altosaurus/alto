@@ -1,0 +1,27 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "bass position",
+  "definition": "A chord’s bass position tells you which chord tone sounds lowest. The root in the bass gives root position. The third, fifth, or seventh in the bass gives first, second, or third inversion, respectively.",
+  "guide": "Each example plays the bass note alone before the chord. Cycle through the positions of C major seventh. C stays the root while each of the four notes takes a turn in the bass.",
+  "examples": [
+    {
+      "pitches": "C4 C4+E4+G4+B4",
+      "caption": "Root position · C in the bass"
+    },
+    {
+      "pitches": "E4 E4+G4+C5+B5",
+      "caption": "First inversion · E in the bass"
+    },
+    {
+      "pitches": "G4 G4+C5+E5+B5",
+      "caption": "Second inversion · G in the bass"
+    },
+    {
+      "pitches": "B3 B3+E4+G4+C5",
+      "caption": "Third inversion · B in the bass"
+    }
+  ],
+  "exercises": [
+    "ArpeggioNames"
+  ]
+}

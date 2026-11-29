@@ -1,0 +1,25 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "harmonic minor scale",
+  "definition": "Harmonic minor raises the seventh degree of natural minor by a half step. That seventh degree, the leading tone, is now a half step below the tonic.",
+  "guide": "Listen to the last three notes. The gap marked 3H spans three half steps from degree 6 to degree 7. The leading tone then rises just one half step to the tonic.",
+  "examples": [
+    {
+      "pitches": "A3 B3 C4 D4 E4 F4 G#4 A4",
+      "caption": "A harmonic minor · F to G♯ to A"
+    },
+    {
+      "pitches": "E4 F#4 G4 A4 B4 C5 D#5 E5",
+      "caption": "E harmonic minor · C to D♯ to E",
+      "signature": 1
+    }
+  ],
+  "exercises": [
+    "ScaleIdentification",
+    "ScaleConstruction"
+  ],
+  "lessons": [
+    "scale-identification"
+  ],
+  "label_steps": true
+}

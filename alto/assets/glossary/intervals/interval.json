@@ -1,0 +1,28 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "interval",
+  "definition": "An interval is the distance between two pitches. Its name combines a number, which counts letter names from the lower note to the upper note with both ends included, and a quality such as perfect, major or minor, which tells the exact size in half steps.",
+  "guide": "Count the letters from the lower note: C, D, E is a third, and C, D, E, F, G is a fifth. Staff positions count the same way, one line or space at a time. Play each pair to hear how the distance grows.",
+  "examples": [
+    {
+      "pitches": "C4 E4",
+      "caption": "C up to E · a third"
+    },
+    {
+      "pitches": "C4 G4",
+      "caption": "C up to G · a fifth"
+    },
+    {
+      "pitches": "E4 C5",
+      "caption": "E up to C · a sixth"
+    }
+  ],
+  "exercises": [
+    "IntervalNames",
+    "KeyboardIntervals",
+    "IntervalConstruction"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

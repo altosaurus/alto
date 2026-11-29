@@ -1,0 +1,267 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Alto glossary entry",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional editor schema location."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Stable within a pack. Defaults to the JSON filename without its extension."
+    },
+    "term": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[^<>]*[^\\s<>][^<>]*$"
+    },
+    "definition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "pattern": "^[^<>]*[^\\s<>][^<>]*$"
+    },
+    "guide": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "pattern": "^[^<>]*[^\\s<>][^<>]*$"
+    },
+    "aliases": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[^<>]*[^\\s<>][^<>]*$"
+      },
+      "uniqueItems": true
+    },
+    "exercises": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "lessons": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "display": {
+      "enum": [
+        "staff",
+        "keyboard",
+        "circle"
+      ],
+      "default": "staff"
+    },
+    "label_steps": {
+      "type": "boolean"
+    },
+    "examples": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/definitions/example"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "pulse": {
+                "type": "object",
+                "properties": {
+                  "beats": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4
+                  },
+                  "divisions": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3
+                  },
+                  "bars_per_group": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "beats"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "pulse"
+            ]
+          }
+        ]
+      }
+    },
+    "picture": {
+      "type": "object",
+      "required": [
+        "instrument"
+      ],
+      "description": "A pack instrument picture or keyboard diagram, using the lesson picture format."
+    },
+    "caption": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[^<>]*[^\\s<>][^<>]*$"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "term",
+    "definition"
+  ],
+  "definitions": {
+    "example": {
+      "type": "object",
+      "properties": {
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[^<>]*[^\\s<>][^<>]*$"
+        },
+        "pitches": {
+          "type": "string",
+          "maxLength": 1000,
+          "pattern": "^[A-G][#b]?[0-8](?:[+ ][A-G][#b]?[0-8])*$"
+        },
+        "rhythm": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "meter": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 32
+            },
+            {
+              "enum": [
+                1,
+                2,
+                4,
+                8,
+                16,
+                32
+              ]
+            }
+          ]
+        },
+        "bpm": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "signature": {
+          "type": "integer",
+          "minimum": -7,
+          "maximum": 7
+        },
+        "clef": {
+          "enum": [
+            "treble",
+            "bass",
+            "alto",
+            "tenor",
+            "soprano",
+            "mezzo",
+            "baritone",
+            "grand"
+          ]
+        },
+        "counts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 16
+          }
+        },
+        "click_levels": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "bar_line": {
+          "enum": [
+            "Barline",
+            "Double barline"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "caption"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "rhythm"
+          ]
+        },
+        {
+          "required": [
+            "pitches"
+          ]
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "examples": {
+            "minItems": 1
+          }
+        },
+        "required": [
+          "examples"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "picture"
+              ]
+            },
+            {
+              "required": [
+                "caption"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

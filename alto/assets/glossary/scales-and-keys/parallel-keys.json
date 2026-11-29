@@ -1,0 +1,25 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "parallel keys",
+  "definition": "Parallel keys are a major key and a minor key with the same tonic. Their key signatures differ.",
+  "guide": "Both phrases start and end on D. Listen to the third note. The F♯ of D major becomes F♮ in D minor, while D still sounds like home.",
+  "examples": [
+    {
+      "pitches": "D4 E4 F#4 E4 D4",
+      "caption": "D major · two sharps",
+      "signature": 2
+    },
+    {
+      "pitches": "D4 E4 F4 E4 D4",
+      "caption": "D minor · one flat",
+      "signature": -1
+    }
+  ],
+  "exercises": [
+    "KeySignatures",
+    "ScaleIdentification"
+  ],
+  "lessons": [
+    "key-signatures"
+  ]
+}

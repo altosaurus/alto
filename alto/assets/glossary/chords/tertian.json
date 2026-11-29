@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "tertian",
+  "definition": "Tertian describes harmony built from thirds. To see the pattern, arrange the chord tones so that each skips one letter name on the way to the next.",
+  "guide": "Start on F. Skip G to reach A, then skip B to reach C. Hear the three notes separately and then together. Switch examples to hear what happens when you add one more third.",
+  "examples": [
+    {
+      "pitches": "F4 A4 C5 F4+A4+C5",
+      "caption": "Two thirds · F–A–C"
+    },
+    {
+      "pitches": "F4 A4 C5 E5 F4+A4+C5+E5",
+      "caption": "Three thirds · F–A–C–E"
+    }
+  ],
+  "exercises": [
+    "IntervalNames",
+    "ChordQualities"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

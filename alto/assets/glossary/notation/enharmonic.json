@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "enharmonic",
+  "definition": "Enharmonic describes a change in spelling that keeps the same sounding pitch on an equal-tempered instrument such as a piano. The spelling can show where a note is heading.",
+  "guide": "Play both phrases. The middle note sounds the same each time. C♯ leads up to D in the first phrase. D♭ leads down to C in the second.",
+  "examples": [
+    {
+      "pitches": "C4 C#4 D4",
+      "caption": "C–C♯–D · a rising line"
+    },
+    {
+      "pitches": "D4 Db4 C4",
+      "caption": "D–D♭–C · a falling line"
+    }
+  ],
+  "exercises": [
+    "NoteNames",
+    "NoteConstruction"
+  ],
+  "lessons": [
+    "pitches-and-notes"
+  ]
+}

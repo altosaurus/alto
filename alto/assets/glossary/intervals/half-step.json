@@ -1,0 +1,24 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "half step",
+  "definition": "A half step, also called a semitone, is the distance from one piano key to its immediate neighbor in either direction. Count black keys as well as white keys.",
+  "guide": "Look for a key between the two highlighted pitches. E and F touch with no black key between them. C and C♯ are just as close, even though their keys have different colors.",
+  "examples": [
+    {
+      "pitches": "E4 F4",
+      "caption": "E to F · adjacent white keys"
+    },
+    {
+      "pitches": "C4 C#4",
+      "caption": "C to C♯ · adjacent white and black keys"
+    }
+  ],
+  "exercises": [
+    "KeyboardIntervals",
+    "ScaleConstruction"
+  ],
+  "lessons": [
+    "scale-identification"
+  ],
+  "display": "keyboard"
+}

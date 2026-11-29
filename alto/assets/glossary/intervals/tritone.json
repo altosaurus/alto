@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "tritone",
+  "definition": "A tritone spans three whole steps, or six half steps. It divides an octave in half.",
+  "guide": "Play both examples. F♯ and G♭ share a piano key, so you hear the same distance above C. The spelling tells you which interval to write: C up to F♯ spans four letters, while C up to G♭ spans five.",
+  "examples": [
+    {
+      "pitches": "C4 F#4",
+      "caption": "C to F♯ · augmented fourth"
+    },
+    {
+      "pitches": "C4 Gb4",
+      "caption": "C to G♭ · diminished fifth"
+    }
+  ],
+  "exercises": [
+    "IntervalNames",
+    "KeyboardIntervals"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

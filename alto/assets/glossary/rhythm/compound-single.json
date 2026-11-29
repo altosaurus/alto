@@ -1,0 +1,49 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "compound single",
+  "definition": "Compound single is a meter felt as one main beat per measure. That beat divides into three equal parts. A fast 3/4 can be felt this way, with a dotted half note as the pulse.",
+  "guide": "Tap once with each dotted half note. Keep tapping at the same speed in the next example. Say “one la li” with the three quarter notes between one tap and the next.",
+  "examples": [
+    {
+      "caption": "One tap per measure · dotted half notes",
+      "rhythm": "dotted-half dotted-half",
+      "bpm": 240,
+      "meter": [
+        3,
+        4
+      ],
+      "counts": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "caption": "The same pulse · three quarter notes per tap",
+      "rhythm": "quarter quarter quarter quarter quarter quarter",
+      "bpm": 240,
+      "meter": [
+        3,
+        4
+      ],
+      "counts": [
+        "1",
+        "la",
+        "li",
+        "1",
+        "la",
+        "li"
+      ],
+      "click_levels": [
+        1.0,
+        0.35,
+        0.35,
+        1.0,
+        0.35,
+        0.35
+      ]
+    }
+  ],
+  "exercises": [
+    "BeatIdentification"
+  ]
+}

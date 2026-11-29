@@ -1,0 +1,29 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "triple meter",
+  "definition": "Triple means grouped in threes. In triple meter, each measure has three main beats.",
+  "guide": "Count “1, 2, 3” with the numbered pulses. In 3/4 each beat divides in two. Switch to 9/8 and hear three sounds within each tap.",
+  "examples": [
+    {
+      "pulse": {
+        "beats": 3,
+        "divisions": 2
+      }
+    },
+    {
+      "pulse": {
+        "beats": 3,
+        "divisions": 3
+      }
+    }
+  ],
+  "exercises": [
+    "BeatConstruction",
+    "BeatIdentification",
+    "NotationIdentification",
+    "RythmicEquations"
+  ],
+  "aliases": [
+    "triple"
+  ]
+}

@@ -83,6 +83,8 @@ alto = "alto.__main__:main"
 [tool.setuptools.package-data]
 alto = [
     "assets/excerpts/*/*",
+    "assets/glossary/*/*.json",
+    "assets/glossary/entry.schema.json",
     "assets/piano/*",
     "assets/metronome/*",
     "assets/samples/SOURCE.txt",

@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "augmented",
+  "definition": "An augmented interval is one half step wider than a perfect or major interval with the same letter span. Its symbol is A.",
+  "guide": "Follow the upper note as it rises. C to F is a perfect fourth. Raising F to F♯ widens it to an augmented fourth. The same idea gives an augmented triad its sound: raise the fifth of a major chord.",
+  "examples": [
+    {
+      "pitches": "C4+F4 C4+F#4",
+      "caption": "Perfect fourth → augmented fourth"
+    },
+    {
+      "pitches": "C4+E4+G4 C4+E4+G#4",
+      "caption": "C major → C augmented"
+    }
+  ],
+  "exercises": [
+    "IntervalConstruction",
+    "ChordQualities"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

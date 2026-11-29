@@ -1,0 +1,27 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "major",
+  "definition": "Major is the larger of the two standard sizes for a second, third, sixth or seventh. Each matches the distance from the tonic to that note of the major scale. Major also names a scale and a key.",
+  "guide": "Count from C and compare with the C major scale. D, E and A are all in it, so the intervals are major. A major second is two half steps, a third is four, and a sixth is nine.",
+  "examples": [
+    {
+      "pitches": "C4 D4",
+      "caption": "C up to D · a major second, two half steps"
+    },
+    {
+      "pitches": "C4 E4",
+      "caption": "C up to E · a major third, four half steps"
+    },
+    {
+      "pitches": "C4 A4",
+      "caption": "C up to A · a major sixth, nine half steps"
+    }
+  ],
+  "exercises": [
+    "IntervalNames",
+    "KeyboardIntervals"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

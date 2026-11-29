@@ -1,0 +1,25 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "grand staff",
+  "definition": "In piano music, look for the brace at the left. It groups two staves into a grand staff so you can read both parts together. The upper part usually uses treble clef and the lower part uses bass clef.",
+  "guide": "Follow the notes across the gap. Middle C can be written on one ledger line below the treble staff or one above the bass staff. Here it is written just below the treble staff.",
+  "examples": [
+    {
+      "pitches": "B3 C4 D4",
+      "caption": "B below middle C, middle C, then D above it",
+      "clef": "grand"
+    },
+    {
+      "pitches": "C3 C4 C5",
+      "caption": "Three Cs, each an octave above the last",
+      "clef": "grand"
+    }
+  ],
+  "exercises": [
+    "NoteNames",
+    "NoteConstruction"
+  ],
+  "lessons": [
+    "clef-basics"
+  ]
+}

@@ -3,14 +3,19 @@ Check the musical relationships a learner sees and hears in the
 glossary.
 """
 
+import json
 from dataclasses import replace
 from itertools import pairwise
+from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from alto.audio import sounds
+from alto.glossary import load_glossary
+from alto.glossary_examples import read_example
 from alto.theory.pitch import Note
 from alto.ui import engraving
 from alto.ui.glossary import TERMS, GlossaryPage
@@ -68,12 +73,13 @@ def test_glossary_playback_matches_the_displayed_music(
             page.terms.setCurrentItem(
                 page.terms.findItems(term, Qt.MatchFlag.MatchExactly)[0],
             )
+            if not entry.examples:
+                assert page.hear.isHidden()
+                continue
             for index, example in enumerate(entry.examples):
                 assert page.example_label.text() == example.caption
-                assert page.example_circle.isVisible() == (
-                    term == "circle of fifths"
-                )
-                if term == "circle of fifths":
+                assert page.example_circle.isVisible() == entry.circle
+                if entry.circle:
                     assert page.example_circle.cell == (
                         "outer",
                         example.signature % 12,
@@ -104,7 +110,8 @@ def test_glossary_playback_matches_the_displayed_music(
                         clicks.call_args.kwargs["levels"],
                         strict=True,
                     ):
-                        assert (level == 0) == token.endswith("-rest")
+                        if token.endswith("-rest"):
+                            assert level == 0
                     highlight = clicks.call_args.kwargs["on_step"]
                     sounds._sample_step = highlight
                 else:
@@ -121,9 +128,17 @@ def test_glossary_playback_matches_the_displayed_music(
                     if not click_only:
                         assert (
                             preview.call_args.kwargs["step_ms"]
-                            == _RHYTHMS_MS[term][index]
+                            == example.durations_ms()
                         )
-                        assert preview.call_args.kwargs["beat_ms"] == 600
+                        if term in _RHYTHMS_MS:
+                            assert (
+                                example.durations_ms()
+                                == _RHYTHMS_MS[term][index]
+                            )
+                        assert (
+                            preview.call_args.kwargs["beat_ms"]
+                            == example.beat_ms
+                        )
                         assert preview.call_args.kwargs["midis"] == [
                             Note.parse(name).midi
                             for name in example.pitches.split()
@@ -142,10 +157,11 @@ def test_glossary_playback_matches_the_displayed_music(
                         page.example_keyboard.isVisible()
                         and page.example_staff.isHidden()
                     )
-                    assert midis == [
-                        page.example_keyboard.highlight,
-                        *page.example_keyboard.additional_highlights,
-                    ]
+                    assert midis[0] == page.example_keyboard.highlight
+                    assert (
+                        set(midis[1:])
+                        == page.example_keyboard.additional_highlights
+                    )
                     if term in {"half step", "whole step"}:
                         assert midis[1] - midis[0] == (
                             1 if term == "half step" else 2
@@ -179,9 +195,10 @@ def test_glossary_playback_matches_the_displayed_music(
                             tuple(b - a for a, b in pairwise(midis))
                             == expected
                         )
+                    if entry.label_steps:
                         assert staff.wedges == [
                             {1: "H", 2: "W", 3: "3H"}[abs(step)]
-                            for step in expected
+                            for step in (b - a for a, b in pairwise(midis))
                         ]
                     else:
                         assert not staff.wedges
@@ -478,3 +495,119 @@ def test_compound_meter_wraps_and_draws_dots_rests_and_double_bars(
     app.processEvents()
     assert score.grab().height() == 3 * wide.height()
     score.close()
+
+
+@pytest.mark.parametrize(
+    ("fields", "example", "message"),
+    [
+        ({}, "note", "object"),
+        ({}, {"pulse": {"beats": 2}, "caption": "x"}, "pulse"),
+        ({}, {"pulse": {"beats": True}}, "beats"),
+        ({}, {"pitch": "C4"}, "Unknown glossary example field"),
+        ({}, {}, "pitches or a rhythm"),
+        ({}, {"pitches": []}, "short strings"),
+        ({}, {"pitches": "Q4"}, "Expected a note"),
+        ({"display": "keyboard"}, {"pitches": "C4+G4"}, "single pitches"),
+        ({"label_steps": True}, {"pitches": "C4 G4"}, "semitones"),
+        (
+            {},
+            {"pitches": "C4", "rhythm": "quarter half"},
+            "one pitch per onset",
+        ),
+        ({}, {"rhythm": "fifth"}, "Unknown rhythm"),
+        ({}, {"rhythm": "quarter-rest-rest"}, "Unknown rhythm"),
+        ({}, {"rhythm": "quarter~quarter-rest"}, "untied"),
+        ({}, {"pitches": "C4", "clef": "wrong"}, "clef"),
+        ({}, {"rhythm": "eighth", "meter": [3, 0]}, "denominator"),
+        ({}, {"rhythm": "quarter", "counts": ["1", "2"]}, "one count"),
+        ({}, {"rhythm": "quarter", "click_levels": [2]}, "click level"),
+        ({}, {"rhythm": "quarter", "bar_line": "unknown"}, "Barline"),
+        ({"display": "unknown"}, {"pitches": "C4"}, "display"),
+        ({"aliases": "singular"}, {"pitches": "C4"}, "aliases"),
+        ({"$schema": 12}, {"pitches": "C4"}, "schema"),
+        ({"caption": "A picture"}, {"pitches": "C4"}, "picture"),
+    ],
+)
+def test_invalid_term_file_reports_its_path(
+    tmp_path: Path,
+    fields: dict,
+    example: object,
+    message: str,
+) -> None:
+    """
+    Diagnose a malformed example before it reaches the glossary page.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Root of a temporary glossary.
+    fields : dict
+        Additional term fields to validate.
+    example : object
+        Example data as authored.
+    message : str
+        The reason the entry should be refused.
+    """
+    path = tmp_path / "notes" / "demo.json"
+    path.parent.mkdir()
+    if isinstance(example, dict) and "pulse" not in example:
+        example = {"caption": "Demo", **example}
+    path.write_text(
+        json.dumps(
+            {
+                "term": "demo",
+                "definition": "A demo.",
+                "examples": [example],
+                **fields,
+            },
+        ),
+    )
+    with pytest.raises(ValueError, match=message) as error:
+        load_glossary(tmp_path)
+    assert str(path) in str(error.value)
+
+
+@pytest.mark.parametrize("duplicate", ["id", "alias"])
+def test_term_files_keep_ids_and_aliases_unique(
+    tmp_path: Path,
+    duplicate: str,
+) -> None:
+    """
+    Detect a filename or searchable name repeated across topics.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Temporary catalog.
+    duplicate : str
+        Kind of collision to introduce.
+    """
+    for name in ("first", "second"):
+        topic = tmp_path / name
+        topic.mkdir()
+        entry = {
+            "term": name,
+            "definition": "A description.",
+            "aliases": ["shared"],
+        }
+        filename = "shared" if duplicate == "id" else name
+        (topic / f"{filename}.json").write_text(json.dumps(entry))
+    with pytest.raises(ValueError, match="Duplicate glossary"):
+        load_glossary(tmp_path)
+
+
+def test_pitched_half_note_beats_follow_cut_time() -> None:
+    """A half-note pulse in 2/2 spans two quarter-note durations."""
+    example = read_example(
+        {
+            "caption": "Two beats",
+            "pitches": "C4 G4",
+            "rhythm": "half half",
+            "meter": [2, 2],
+            "bpm": 120,
+        },
+        display="staff",
+        label_steps=False,
+    )
+    assert example.beat_ms == 1000
+    assert example.durations_ms() == (1000, 1000)
