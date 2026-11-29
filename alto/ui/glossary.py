@@ -1762,14 +1762,14 @@ class GlossaryPage(QWidget):
         QShortcut(QKeySequence(Qt.Key.Key_Escape), self, self.back.emit)
 
     def _filter(self, text: str) -> None:
-        """Filter the term list and select the first visible match."""
+        """Prefer an exact term over the first partial match."""
+        query = text.casefold().strip()
         first = None
         for row in range(self.terms.count()):
             item = self.terms.item(row)
-            item.setHidden(
-                text.casefold().strip() not in item.text().casefold(),
-            )
-            if first is None and not item.isHidden():
+            name = item.text().casefold()
+            item.setHidden(query not in name)
+            if not item.isHidden() and (first is None or name == query):
                 first = item
         self.terms.setCurrentRow(
             self.terms.row(first) if first is not None else -1,
