@@ -8,17 +8,27 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QApplication,
+    QLabel,
+)
 
 from alto import settings
 from alto.exercises.library import (
     IntervalConstruction,
+    NoteConstruction,
     NoteNames,
     ScaleConstruction,
 )
 from alto.theory.pitch import Note
 from alto.ui.exercise_page import ExercisePage
-from alto.ui.midi_input import MidiInput
+from alto.ui.main_window import MainWindow
+from alto.ui.midi_input import (
+    MidiInput,
+    MidiSourcePicker,
+)
+from alto.ui.store import store
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="ALSA sequencer input")
@@ -29,7 +39,7 @@ def test_play_interval(
 ) -> None:
     """
     Deliver ALSA events through the source menu, grade a played note,
-    and disconnect on navigation.
+    and reuse the selected keyboard across exercises.
 
     Parameters
     ----------
@@ -52,13 +62,27 @@ def test_play_interval(
     )
     program.chmod(0o755)
     monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
-    view = ExercisePage(IntervalConstruction())
+    window = MainWindow()
+    window.show()
+    window.open_exercise(IntervalConstruction)
+    view = window._exercise_page
+    assert view is not None
+    window.open_settings()
+    dialog = window._settings
+    assert dialog is not None
+    (item,) = dialog.categories.findItems(
+        "MIDI input",
+        Qt.MatchFlag.MatchExactly,
+    )
+    dialog.categories.setCurrentItem(item)
+    picker = dialog.findChild(MidiSourcePicker)
+    assert picker is not None
     view.settings_panel.next_question_mode = "Wait"
     view.show()
     app.processEvents()
     q = view.question
     q.construct, q.accept = Note.parse("D4"), ("G♭4",)
-    midi = view.toolbar.midi_input
+    midi = window._midi_input
     assert midi is not None
     view.hide()
     view._place_midi(66)
@@ -74,10 +98,16 @@ def test_play_interval(
     view.next_question()
     q = view.question
     q.construct, q.accept = Note.parse("D4"), ("G♭4",)
-    midi._refresh()
-    off, source = midi.menu().actions()
-    assert off.isChecked() and source.text() == "VMPK Output (128:0)"
-    source.trigger()
+    picker.showPopup()
+    app.processEvents()
+    assert not picker.view().window().mask().isEmpty()
+    assert picker.currentText() == "Off"
+    assert picker.itemText(1) == "VMPK Output (128:0)"
+    picker.hidePopup()
+    picker.setCurrentIndex(1)
+    picker.activated.emit(1)
+    assert picker.status.text() == "Listening to MIDI input 128:0."
+    dialog.close()
     process = midi._process
     assert process.waitForStarted(1000)
     process.write(
@@ -100,19 +130,47 @@ def test_play_interval(
     )
     process.write(b"  0:1 Port unsubscribed     128:0 -> 130:0\n")
     assert process.waitForReadyRead(2000)
-    assert "disconnected" in midi.toolTip()
-    midi._refresh()
-    assert "disconnected" in midi.menu().actions()[1].text()
-    midi.menu().actions()[-1].trigger()
+    assert "disconnected" in midi.message
+    window.open_settings()
+    dialog = window._settings
+    assert dialog is not None
+    (item,) = dialog.categories.findItems(
+        "MIDI input",
+        Qt.MatchFlag.MatchExactly,
+    )
+    dialog.categories.setCurrentItem(item)
+    picker = dialog.findChild(MidiSourcePicker)
+    assert picker is not None and picker.currentIndex() == 1
+    assert "disconnected" in picker.status.text()
+    picker.activated.emit(1)
     assert process.waitForStarted(1000)
     process.closeWriteChannel()
     assert process.waitForFinished(2000)
-    assert "unavailable" in midi.toolTip()
-    midi._refresh()
-    midi.menu().actions()[-1].trigger()
+    assert "unavailable" in picker.status.text()
+    picker.activated.emit(1)
     assert process.waitForStarted(1000)
-    view.hide()
-    assert not midi._port and process.processId() == 0
+    window.open_exercise(NoteConstruction)
+    unsupported = window._exercise_page
+    assert unsupported is not None
+    midi.note_pressed.emit(66)
+    assert unsupported.session.total == 0
+    window.open_exercise(NoteNames)
+    notes = window._exercise_page
+    assert notes is not None and notes.question is not None
+    midi.note_pressed.emit(notes.question.staff[0][0].midi)
+    assert notes.session.correct == 1
+    window.close()
+    assert process.processId() == 0
+    store().setValue("midi/source", "VMPK Output (127:0)")
+    restored = MidiInput(app)
+    assert restored.source == "VMPK Output (128:0)"
+    assert restored._process.waitForStarted(1000)
+    restored.disconnect_port()
+    restored.restore()
+    assert restored._process.waitForStarted(1000)
+    restored.select("", port="")
+    assert restored._process.processId() == 0
+    assert store().value("midi/source") == ""
 
 
 def test_unavailable_sources(app: QApplication) -> None:
@@ -125,14 +183,15 @@ def test_unavailable_sources(app: QApplication) -> None:
     app : QApplication
         Shared Qt application.
     """
-    midi = MidiInput()
+    midi = MidiInput(app)
+    picker = MidiSourcePicker(midi, status=QLabel())
     for failure, label in (
         (FileNotFoundError(), "Install alsa-utils"),
         (subprocess.TimeoutExpired("aseqdump", 1), "Could not list"),
     ):
         with patch("alto.ui.midi_input.subprocess.run", side_effect=failure):
-            midi._refresh()
-            assert label in midi.menu().actions()[-1].text()
+            picker._refresh()
+            assert label in picker.status.text()
     with patch(
         "alto.ui.midi_input.subprocess.run",
         return_value=subprocess.CompletedProcess(
@@ -141,8 +200,15 @@ def test_unavailable_sources(app: QApplication) -> None:
             b" 0:0 System Timer\n",
         ),
     ):
-        midi._refresh()
-        assert midi.menu().actions()[-1].text() == "No MIDI inputs found"
+        store().setValue("midi/source", "Missing (128:0)")
+        midi.restore()
+        picker._refresh()
+        assert picker.currentText() == "Missing (128:0)"
+        assert picker.status.text() == "No MIDI inputs found."
+        picker.activated.emit(picker.currentIndex())
+        assert midi._process.processId() == 0
+        picker.activated.emit(0)
+        assert not midi.source
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="ALSA sequencer input")
@@ -171,11 +237,12 @@ def test_identify_played_note(
     cfg = settings.note_names
     cfg.naming, cfg.require_octave = naming, octave
     cfg.key_signatures, cfg.minor_keys = set(), {0}
-    view = ExercisePage(NoteNames(), rng=random.Random(5))
+    midi = MidiInput(app)
+    view = ExercisePage(NoteNames(), rng=random.Random(5), midi_input=midi)
     view.settings_panel.next_question_mode = "Wait"
     view.show()
-    midi, q = view.toolbar.midi_input, view.question
-    assert midi is not None and q is not None
+    q = view.question
+    assert q is not None
     target = q.staff[0][0]
     if octave:
         view.control_area.answers.buttons[
@@ -216,11 +283,16 @@ def test_play_scale(app: QApplication, steps: bool) -> None:
     cfg = settings.scale_construction
     cfg.motion, cfg.keys, cfg.modes = "descending", {-6}, {"Major (Ionian)"}
     cfg.steps, cfg.octave = steps, steps
-    view = ExercisePage(ScaleConstruction(), rng=random.Random(5))
+    midi = MidiInput(app)
+    view = ExercisePage(
+        ScaleConstruction(),
+        rng=random.Random(5),
+        midi_input=midi,
+    )
     view.settings_panel.next_question_mode = "Wait"
     view.show()
-    midi, q = view.toolbar.midi_input, view.question
-    assert midi is not None and q is not None and q.construct_scale
+    q = view.question
+    assert q is not None and q.construct_scale
     scale = q.construct_scale
     foreign = next(
         n

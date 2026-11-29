@@ -21,13 +21,13 @@ With SM-2 or FSRS, a missed card returns later. If you grade correct answers you
 
 ## MIDI keyboard input
 
-On Linux, connect a USB MIDI keyboard or open the Virtual MIDI Piano Keyboard (VMPK). In VMPK, choose **Edit → MIDI Connections** and set **MIDI OUT Driver** to **ALSA**. In Alto, open **MIDI** in the exercise toolbar and select the keyboard’s output. VMPK may appear as **MIDI Out out**. You can play in the VMPK window while Alto receives the notes.
+On Linux, connect a USB MIDI keyboard or open the Virtual MIDI Piano Keyboard (VMPK). In VMPK, choose **Edit → MIDI Connections** and set **MIDI OUT Driver** to **ALSA**. In Alto, open **Settings → MIDI input** and select the keyboard’s output. VMPK may appear as **MIDI Out out**. You can play in the VMPK window while Alto receives the notes.
 
 - **Note Identification.** Play the note on the staff for note-name or scale-degree answers. Any octave counts when **Octave** is off. Use the answer buttons for **Scale**.
 - **Interval Construction.** Play the missing endpoint in the requested octave. For a perfect fifth above C4, play G4.
 - **Scale Construction.** Play the scale in the requested direction. **Undo** removes the last note. The final note submits the scale unless the question asks for whole and half steps. In that case, mark the steps on screen and choose **Answer**.
 
-Alto uses the exercise’s written spelling for matching pitches. On Ubuntu, install `alsa-utils` if the MIDI menu prompts for it. Reopen the menu after connecting a device. Choose **MIDI → Off** to disconnect, or leave the exercise.
+Alto uses the exercise’s written spelling for matching pitches. On Ubuntu, install `alsa-utils` if prompted. Open the input list again after connecting a device. Alto remembers the selected keyboard across exercises and restarts. Choose **Off** in **Settings → MIDI input** to disconnect.
 
 ## Note Identification
 

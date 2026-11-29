@@ -20,7 +20,7 @@ Alto uses [semantic versioning](https://semver.org/).
 ### Added
 
 - Alto now has a signed and notarized disk image for Apple Silicon Macs. Open the disk image and drag Alto into Applications.
-- On Linux, play answers in supported note, interval, and scale exercises with a USB MIDI keyboard or the Virtual MIDI Piano Keyboard.
+- On Linux, play answers in supported note, interval, and scale exercises with a USB MIDI keyboard or the Virtual MIDI Piano Keyboard. Choose the keyboard once in **Settings → MIDI input** for all supported exercises.
 - In Statistics, use the diagonal arrows beside the review heatmap to switch between a continuous calendar and one with gaps between months.
 - Search the documentation from the header and press Enter for all results. Code examples have a copy button, and API signatures link to their source.
 
