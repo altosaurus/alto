@@ -88,6 +88,9 @@
 
 ## Glossary entries
 
+- Add each built-in term as a JSON file under `alto/assets/glossary/<topic>/`. See the
+  [glossary authoring format](docs/plugins/api.md#one-file-per-term) for playable examples, practice links, and plugin contributions.
+
 - Match existing glossary entries with a definition, a short explanation, relevant practice links, and an interactive visual
   example. Use the shared example controls to cycle through examples and play their notes when the concept involves sound.
 - Choose an illustration that lets the learner see or hear the defining feature. For an interval, show both endpoints.

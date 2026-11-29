@@ -5,9 +5,9 @@ order: 1
 permalink: /plugins/api/
 ---
 
-Alto’s plugin API is the contract between an instrument pack and the app. The author describes the instrument, its media, and its exercises in a UTF-8 JSON file named `pack.json`. Alto reads that file to draw the instrument, generate questions, check answers, and play feedback. You can build a pack with a text editor and your media files.
+Alto’s plugin API supports instrument packs and [glossary-only packs](#one-file-per-term). The author describes the instrument, its media, and its exercises in a UTF-8 JSON file named `pack.json`. Alto reads that file to draw the instrument, generate questions, check answers, and play feedback. You can build a pack with a text editor and your media files.
 
-## Minimum working pack
+## Minimum working instrument pack
 
 Start with a folder containing `pack.json` and a picture named `instrument.png`. The example below assumes the picture shows a keyboard with a key at pixel `[100, 80]`. Choose a point on a key in your own picture, measured from its top-left corner.
 
@@ -40,10 +40,10 @@ Start with a folder containing `pack.json` and a picture named `instrument.png`.
 
 ## What Alto checks
 
-- **Manifest.** Use the integer `2` for `format`, a nonblank pack `name`, and a pack `id` unique among installed packs. Include at least one instrument and one exercise. A pack ID such as `keyboard-parts` uses lowercase letters and digits, with single hyphens between words.
+- **Manifest.** Use the integer `2` for `format`, a nonblank pack `name`, and a pack `id` unique among installed packs. For instrument packs, include at least one instrument and one exercise. Glossary-only packs can omit both lists. A pack ID such as `keyboard-parts` uses lowercase letters and digits, with single hyphens between words.
 - **Instruments and media.** Each instrument needs its own ID, a name, and a readable PNG, WebP, or JPEG. Write paths relative to `pack.json` and include every file you reference. Recordings are optional. When you supply them, map each pitch to a mono 16-bit PCM WAV file.
 - **Exercises.** Give each exercise a unique ID, a plain-text title, and the ID of an instrument in the same pack. For `image-choice`, each question needs a prompt, a point inside the picture, at least two distinct choices, and an answer that matches one choice exactly. For `fingerboard-notes`, calibrate at least two strings on the instrument and list the pitches to practice on each selected string. For `keyboard-intervals`, declare at least one keyboard on the instrument.
-- **Optional content.** Alto also validates any lessons, glossary entries, and links you include. Use IDs from the same pack when linking these activities. An invalid entry prevents the whole pack from loading.
+- **Optional content.** Alto also validates any lessons, glossary entries, and links you include. Use IDs from the same pack when linking activities. Glossary entries can also link to built-in lessons and exercises. An invalid entry prevents the whole pack from loading.
 
 To try the example, zip `pack.json` and `instrument.png` together so both appear at the root of the ZIP. Install it through **Menu → Tools → Plugins… → Install plugin from file…** and restart Alto. Open **Instruments → Parts of a Keyboard** and choose **Key**. Loading a pack locally requires no listing in the registered plugins table.
 
@@ -108,7 +108,7 @@ All five fields are optional. Use plain text for the description and versions, a
 | `format` | The integer `2` selects this version of the pack API. |
 | Pack `name` | Required. Enter a nonblank text string at the top level, such as `"name": "Viola Instrument Pack"`. Alto shows it during installation and removal. |
 | Pack `id` | Unique among installed packs. Use lowercase letters, digits, and single hyphens between words. The same spelling rules apply to instrument and exercise IDs. |
-| `instruments` | A nonempty list. Each instrument requires `id`, `name`, and `image`. Instrument IDs are unique within the pack. |
+| `instruments` | A nonempty list for instrument packs. Each instrument requires `id`, `name`, and `image`. Instrument IDs are unique within the pack. |
 | `strings` | Required for `fingerboard-notes`. Two or more distinct open pitches in ascending order. Each entry requires `open`, `nut`, and `bridge`. Coordinates must lie inside the source image. |
 | Pitch spelling | Uppercase A through G, optional `#` or `b`, then an octave from 0 through 8. Examples include `C4` (middle C), `F#4`, and `Bb3`. |
 | `correct_answer_animation` | Optional per instrument. Set `file` to a pack-relative animated GIF and `anchor` to `image` or `string`. A string anchor requires calibrated strings. |
@@ -123,9 +123,9 @@ All five fields are optional. Use plain text for the description and versions, a
 | `sound_info` | Optional per instrument, for the summary under **Menu → Settings → Sound → Instruments**. Use plain text, at most 800 characters each, in any of `summary`, `source`, `source_url` (an `https` link), `performer`, `recorded`, `includes`, `terms`, and `note`. Say "not stated" when you do not know the performer. Alto adds the pack name, the note range, and the size itself. The viola example credits TinySOL, its recording location and years, its CC BY 4.0 terms, and how the takes were prepared. |
 | Exercise `description` and `prompt` | Optional. `description` is one to a few sentences of plain text, at most 400 characters, shown with the exercise. `prompt` is the question on each card of a `fingerboard-notes` exercise, at most 120 characters. Without them Alto uses short neutral wording that names the strings. Image-choice questions always carry their own `prompt`. |
 | Picture question `view`, `marker_size`, and `focus` | Optional on each `image-choice` question. `view` names one of the instrument's `views`; leave it out for the main picture. `marker_size` is the dot's diameter in picture pixels, from 6 to 200; leave it out for a large part. `focus` is `[left, top, width, height]` in picture pixels, at least 40 wide and tall and inside the picture, and it must contain the marked `point`. Alto shows only that region, so a small part such as a nut or a string is easy to see. Without `focus` the whole picture is shown. |
-| `exercises` | A nonempty list. Each exercise requires a unique `id`, a plain-text `title`, a `type`, and an `instrument` ID from the same pack. Use `notes` for `fingerboard-notes`, `questions` for `image-choice`, and the fields described under [Keyboard intervals](#keyboard-intervals) for `keyboard-intervals`. |
+| `exercises` | A nonempty list for instrument packs. Each exercise requires a unique `id`, a plain-text `title`, a `type`, and an `instrument` ID from the same pack. Use `notes` for `fingerboard-notes`, `questions` for `image-choice`, and the fields described under [Keyboard intervals](#keyboard-intervals) for `keyboard-intervals`. |
 | Exercise `icon` and `lessons` | Optional. `icon` is an SVG file for the exercise's tile. `lessons` lists up to five lesson `id`s that teach it. See [Linking lessons and exercises](#linking-lessons-and-exercises). |
-| `glossary` | Optional list of up to 40 glossary entries. See [Glossary entries](#glossary-entries). |
+| `glossary` | Optional inline entries. Alto also discovers term files under `glossary/<topic>/`. Each pack can supply up to 40 entries total. See [Glossary entries](#glossary-entries). |
 | Exercise `settings` | Optional on `fingerboard-notes`. An object with any of `sound` (a label of at most 30 characters), `range` (one clef name), `accidentals` and `octave` (each `true`). See [Settings for a note exercise](#settings-for-a-note-exercise). |
 | `notes` | Each key is an open pitch from the selected instrument. Its list contains the notes to practice on that string, from open through one octave above it. The same pitch on two strings makes two distinct cards. |
 | `questions` | One or more questions. Each has a plain-text `prompt`, a `point` in original image pixels from the top left, at least two distinct plain-text `choices`, and an `answer` exactly matching a choice. Optional `note` sets the pitch for correct-answer playback. |
@@ -256,9 +256,43 @@ A pack can add terms to Alto's **Glossary**. Entries are listed alphabetically w
 | `term` and `definition` | Required. The term is at most 40 characters, listed as you write it. The definition is at most 500 characters of plain text, with `**bold**` for the term itself. |
 | `guide` | Optional, at most 500 characters: how to recognize or use the term. |
 | `picture` and `caption` | Optional. `picture` takes the same fields as a lesson picture, except a note on a string: `instrument`, `point`, `view`, `marker_size`, `focus`, and `marker`. `caption` is at most 120 characters and goes under it. An entry without a picture shows text alone. |
-| `exercises` and `lessons` | Optional. Up to five `id`s each from this pack. The exercise tiles and the lesson tiles open that activity directly. |
+| `exercises` and `lessons` | Optional. Up to five built-in or pack-local IDs per list. The exercise tiles and the lesson tiles open that activity directly. |
 
-A pack can have up to 40 entries. If two plugins supply the same term, Alto skips the second pack at startup and reports the conflict. A term that Alto already has is listed twice, the plugin's with the plugin's name after it.
+### One file per term
+
+Alto reads `glossary/<topic>/<id>.json` inside a pack folder or ZIP. Each file contains one entry with the same fields as an inline entry. The filename supplies its ID unless the entry declares an explicit `id`. Use lowercase letters, digits, and single hyphens for file IDs. Moving a file between topic folders preserves its ID. Term names, aliases, and IDs must be unique within each pack. When different packs supply the same term, Alto lists both and identifies their sources.
+
+For a glossary-only pack, place this `pack.json` at the root:
+
+```json
+{"format": 2, "id": "harmony-lab", "name": "Harmony Lab"}
+```
+
+Save this entry as `glossary/chords/triad.json` relative to the manifest:
+
+```json
+{
+  "term": "triad",
+  "definition": "In a triad, three chord tones can be arranged in thirds.",
+  "guide": "Listen to C, E, and G in turn, then hear them together.",
+  "examples": [
+    {"pitches": "C4 E4 G4 C4+E4+G4", "caption": "C major, separately and together"}
+  ],
+  "exercises": ["ChordQualities"]
+}
+```
+
+Zip the manifest and the `glossary` directory together, install the ZIP from **Tools → Plugins**, and restart Alto. Open **Glossary**, search for the term, and use **Hear example**. Authors can also place an editable pack folder in their plugins directory.
+
+For a built-in contribution, add the same JSON file under `alto/assets/glossary/<topic>/`. Copy an existing term as a starting point. Run `pytest tests/test_glossary.py` and open the term in Alto. The [entry schema](https://github.com/altosaurus/alto/blob/main/alto/assets/glossary/entry.schema.json) describes the fields for editors. In a built-in term file, the optional editor hint `"$schema": "../entry.schema.json"` points to the local copy.
+
+Source checkouts and editable installs read the term files the first time you open the glossary in each session. Release builds validate those same files and bundle the terms and aliases in one catalog. Installed plugins contribute their own terms when Alto loads the pack.
+
+- **Practice links.** Use built-in exercise class names and lesson keys, or the IDs of activities declared by the pack. Pack-local IDs take precedence.
+- **Pitched examples.** Separate onsets with spaces and stack simultaneous pitches with `+`. Choose a `clef` or set `signature` from −7 to 7. Set the entry's `display` to `keyboard` or `circle` for those views. A staff melody with `label_steps: true` shows half and whole steps.
+- **Rhythm examples.** Give `rhythm` as space-separated onsets, such as `quarter~quarter quarter`. Set `meter`, `bpm`, and optional `counts`. Use one pitch per onset for a melody, or omit pitches for metronome clicks. A generated example such as `{"pulse": {"beats": 2, "divisions": 3}}` supplies notation, counts, and clicks together.
+- **Aliases and pictures.** Give alternate search names in `aliases`. An instrument pack can supply a captioned `picture` in place of playable examples. Text-only entries also work.
+
 
 ## Keyboard intervals
 

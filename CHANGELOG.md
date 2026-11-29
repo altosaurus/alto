@@ -7,6 +7,8 @@ Alto uses [semantic versioning](https://semver.org/).
 
 ### Added
 
+- Glossary contributors can add one JSON file per term. Plugins can supply playable glossary examples or a standalone glossary pack.
+
 - The glossary includes playable examples for tertian harmony, triads, seventh chords, and bass position.
 
 - The glossary has playable examples for time signature, compound single, syncopation, tuplet, beam, durational symbol, and metronome.

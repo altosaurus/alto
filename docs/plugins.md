@@ -6,7 +6,7 @@ children: plugins
 permalink: /plugins/
 ---
 
-An Alto plugin adds an instrument and practice material to the app. Each plugin is an instrument pack that pairs artwork with exercises. It can also include recordings, lessons, and glossary entries. For example, a learner can identify a note marked on a fingerboard, hear its pitch, or open a lesson about that instrument.
+An Alto plugin can add instruments, exercises, lessons, or glossary entries. Instrument packs pair artwork with exercises and can include recordings. For example, a learner can identify a note marked on a fingerboard, hear its pitch, or open a lesson about that instrument. A [glossary-only pack]({{ '/plugins/api/' | relative_url }}#one-file-per-term) can contribute vocabulary and playable examples on its own.
 
 Find the registration code in the table below. In Alto, choose **Menu → Tools → Plugins… → Install plugin by code…** and enter the code. Alto downloads the latest release from the registered repository. Restart Alto to use the plugin. To get a newer release later, select the installed plugin and choose **Update selected plugin**. You can also install a downloaded ZIP with **Install plugin from file…**. Installed exercises appear under **Instruments**.
 
