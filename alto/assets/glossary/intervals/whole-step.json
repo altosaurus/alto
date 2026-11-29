@@ -1,0 +1,24 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "whole step",
+  "definition": "A whole step, also called a whole tone, is an interval of two half steps. On a piano, exactly one key lies between the two pitches.",
+  "guide": "Trace the two half steps between the highlighted keys. From C to D you pass over C♯. From E to F♯ you pass over F.",
+  "examples": [
+    {
+      "pitches": "C4 D4",
+      "caption": "C to D · C♯ lies between"
+    },
+    {
+      "pitches": "E4 F#4",
+      "caption": "E to F♯ · F lies between"
+    }
+  ],
+  "exercises": [
+    "KeyboardIntervals",
+    "ScaleConstruction"
+  ],
+  "lessons": [
+    "scale-identification"
+  ],
+  "display": "keyboard"
+}

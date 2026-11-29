@@ -1,0 +1,40 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "tuplet",
+  "definition": "A tuplet fits a group of equal notes into a different span than their usual values imply. A number above or below the group shows how many notes share that span.",
+  "guide": "Find the group marked 3. Its three eighth notes share one quarter-note beat. Switch to 6/8 and find the 2. Those two eighth notes share one dotted quarter-note beat.",
+  "examples": [
+    {
+      "caption": "Triplet · three eighth notes in the time of two",
+      "rhythm": "triplet-eighth triplet-eighth triplet-eighth quarter",
+      "meter": [
+        2,
+        4
+      ],
+      "counts": [
+        "1",
+        "la",
+        "li",
+        "2"
+      ]
+    },
+    {
+      "caption": "Duplet · two eighth notes in the time of three",
+      "rhythm": "duplet-eighth duplet-eighth dotted-quarter",
+      "bpm": 150,
+      "meter": [
+        6,
+        8
+      ],
+      "counts": [
+        "1",
+        "&",
+        "2"
+      ]
+    }
+  ],
+  "exercises": [
+    "BeatIdentification",
+    "BeatConstruction"
+  ]
+}

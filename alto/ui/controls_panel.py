@@ -1,0 +1,455 @@
+"""
+The controls guide on the help pane's Controls tab: how to answer an
+exercise with the mouse and the keyboard, with pictures of the staff at
+each step.
+
+Examples
+--------
+>>> from alto.exercises.library import (
+...     ChordConstruction,
+...     NoteNames,
+... )
+>>> controls_panel_for(NoteNames()) is None
+True
+>>> panel = controls_panel_for(ChordConstruction())
+>>> assert panel is not None
+>>> len(panel.pictures), len(panel.keycaps) > 0
+(3, True)
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtWidgets import (
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QVBoxLayout,
+    QWidget,
+)
+
+from alto.exercises.base import Exercise
+from alto.exercises.library import ChordConstruction
+from alto.theory.pitch import Note
+from alto.ui.icons import (
+    MOUSE_CLICK,
+    MOUSE_RIGHT_CLICK,
+    MOUSE_WHEEL,
+    svg_icon,
+)
+from alto.ui.staff_input import ScaleInput
+from alto.ui.widgets import vertical_scroll_area
+from alto.ui.zoom import px
+
+CONTROLS_WIDTH = 420  # width of the open help pane with a guide, at 100% zoom
+PICTURE_WIDTH = 190  # width of a staff picture at 100% zoom
+MOUSE_SIZE = 28  # size of a mouse picture at 100% zoom
+# lines and spaces kept above and below a picture's staff, in gaps
+PICTURE_MARGIN = 3
+KEYCAP_STYLE = (
+    "QLabel {"
+    " border: 1px solid palette(mid);"
+    " border-bottom-width: 2px;"
+    " border-radius: 4px;"
+    " background: palette(base);"
+    " padding: 0 5px;"
+    "}"
+)
+
+
+@dataclass(frozen=True)
+class MouseStep:
+    """
+    One thing to do with the mouse, shown on a picture of the staff.
+
+    Attributes
+    ----------
+    placed : tuple of str
+        The chord's notes already on the staff.
+    text : str
+        What to do and what it does, as simple HTML.
+    mouse : tuple of str
+        Mouse pictures from `alto.ui.icons`, one for each way to do it.
+    description : str
+        The picture in words, for a screen reader.
+    pointer : str or None, default None
+        The note the pointer is over, drawn pale where it would go.
+    sign : int or None, default None
+        The sign chosen for the next note.
+    selected : str or None, default None
+        The note selected, drawn in blue.
+
+    Examples
+    --------
+    >>> MouseStep(
+    ...     placed=("C4",),
+    ...     text="Click.",
+    ...     mouse=(MOUSE_CLICK,),
+    ...     description="A staff.",
+    ... ).selected is None
+    True
+    """
+
+    placed: tuple[str, ...]
+    text: str
+    mouse: tuple[str, ...]
+    description: str
+    pointer: str | None = None
+    sign: int | None = None
+    selected: str | None = None
+
+
+CHORD_MOUSE = (
+    MouseStep(
+        placed=("C4",),
+        pointer="E4",
+        text=(
+            "<b>Click</b> a line or space to place the next note. A pale "
+            "note shows where it will go."
+        ),
+        mouse=(MOUSE_CLICK,),
+        description=(
+            "A staff with C placed and a pale E above it where the next "
+            "note will go."
+        ),
+    ),
+    MouseStep(
+        placed=("C4",),
+        pointer="E4",
+        sign=-1,
+        text=(
+            "<b>Right-click</b> or <b>turn the wheel</b> over an empty line "
+            "or space to give the next note a sign: none, ♯ or ♭. Then "
+            "click to place it."
+        ),
+        mouse=(
+            MOUSE_RIGHT_CLICK,
+            MOUSE_WHEEL,
+        ),
+        description="A staff with C placed and a pale E flat above it.",
+    ),
+    MouseStep(
+        placed=(
+            "C4",
+            "E4",
+            "G4",
+        ),
+        selected="E4",
+        text=(
+            "<b>Click</b> a note to select it, in blue, and click it again "
+            "to let go. Right-click it or turn the wheel on it to change "
+            "its sign. Click the <b>×</b> beside a note you placed to "
+            "remove it."
+        ),
+        mouse=(MOUSE_CLICK,),
+        description=(
+            "A staff with the chord C, E, G. The E is selected, in blue, "
+            "with a remove button beside it."
+        ),
+    ),
+)
+
+CHORD_KEYS = (
+    (
+        ("↑", "↓"),
+        "Move the next note a line or space. Moving onto a note selects it.",
+    ),
+    (
+        ("Page Up", "Page Down"),
+        "Move it an octave.",
+    ),
+    (
+        ("A", "…", "G"),
+        "Jump to the nearest note with that name.",
+    ),
+    (
+        ("←", "→"),
+        (
+            "Step the selected note's sign, or the next note's, through "
+            "none, ♯ and ♭."
+        ),
+    ),
+    (
+        ("+", "-", "0"),
+        "Give it a sharp, a flat or a natural.",
+    ),
+    (
+        ("Return",),
+        "Place the note. Once every note is placed, answer.",
+    ),
+    (
+        ("Delete",),
+        "Remove the selected note, if you placed it.",
+    ),
+    (
+        ("Backspace",),
+        "Undo the last change.",
+    ),
+)
+
+
+def chord_picture(step: MouseStep) -> ScaleInput:
+    """
+    Draw a step on a small chord staff that only shows, and does not
+    take, the mouse or the keyboard.
+
+    Parameters
+    ----------
+    step : MouseStep
+        The notes placed, the pointer's note and its sign, and the note
+        selected.
+
+    Returns
+    -------
+    ScaleInput
+        The staff, drawn as the exercise draws it.
+
+    Examples
+    --------
+    >>> chosen = chord_picture(CHORD_MOUSE[2])
+    >>> [str(n) for n in chosen.notes], str(chosen.focus)
+    (['C4', 'E4', 'G4'], 'E4')
+    >>> signed = chord_picture(CHORD_MOUSE[1])
+    >>> [str(n) for n in signed.columns[0]]
+    ['C4', 'E♭4']
+    """
+    staff = ScaleInput()
+    staff.compact = True
+    staff.margin = PICTURE_MARGIN
+    staff.reset_scale("treble", slots=3, stacked=True)
+    staff.fit_height("treble")
+    for name in step.placed:
+        staff.place_next(Note.parse(name))
+    if step.sign is not None:
+        staff.accidental = step.sign
+        staff.refresh_preview()
+    if step.selected is not None:
+        start = staff.caret if staff.caret is not None else staff.caret_start()
+        staff.move_cursor(Note.parse(step.selected).diatonic - start)
+    if step.pointer is not None:
+        staff.show_note(Note.parse(step.pointer))
+    staff.setFixedWidth(px(PICTURE_WIDTH))
+    staff.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+    staff.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+    staff.setAccessibleName(step.description)
+    return staff
+
+
+def keycap(name: str) -> QLabel:
+    """
+    Draw a key's name on a key cap.
+
+    Parameters
+    ----------
+    name : str
+        The key's name. An ellipsis is written plainly, between caps.
+
+    Returns
+    -------
+    QLabel
+        The key cap.
+
+    Examples
+    --------
+    >>> keycap("Return").text()
+    'Return'
+    >>> keycap("…").styleSheet()
+    ''
+    """
+    label = QLabel(name)
+    if name != "…":
+        label.setStyleSheet(KEYCAP_STYLE)
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        label.setMinimumWidth(px(24))
+    return label
+
+
+class ControlsPanel(QWidget):
+    """
+    Explain how to answer with the mouse and the keyboard.
+
+    Attributes
+    ----------
+    pictures : list of ScaleInput
+        The staff pictures of the mouse steps, in order.
+    keycaps : list of QLabel
+        The key caps of the keyboard list, in order.
+
+    Examples
+    --------
+    >>> panel = ControlsPanel(
+    ...     intro="Use either.",
+    ...     mouse=CHORD_MOUSE[:1],
+    ...     keys=CHORD_KEYS[:1],
+    ... )
+    >>> len(panel.pictures), [k.text() for k in panel.keycaps]
+    (1, ['↑', '↓'])
+    """
+
+    def __init__(
+        self,
+        intro: str,
+        *,
+        mouse: tuple[MouseStep, ...],
+        keys: tuple[tuple[tuple[str, ...], str], ...],
+    ) -> None:
+        """
+        Lay out the mouse steps with their pictures, then the keys,
+        under the help pane's switch, which names the guide.
+
+        Parameters
+        ----------
+        intro : str
+            A sentence or two above the lists.
+        mouse : tuple of MouseStep
+            The mouse steps, each with a picture of the staff.
+            Keyword-only.
+        keys : tuple of (tuple of str, str)
+            The keys and what they do. Keyword-only.
+
+        Examples
+        --------
+        The lists scroll under the introduction when the pane is short.
+        """
+        super().__init__()
+        self.pictures: list[ScaleInput] = []
+        self.keycaps: list[QLabel] = []
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        about = QLabel(intro)
+        about.setWordWrap(True)
+        layout.addWidget(about)
+        body = QWidget()
+        contents = QVBoxLayout(body)
+        contents.setContentsMargins(0, px(4), px(4), 0)
+        contents.setSpacing(px(10))
+        contents.addWidget(QLabel("<b>Mouse</b>"))
+        for step in mouse:
+            contents.addWidget(self._mouse_row(step))
+        contents.addSpacing(px(8))
+        contents.addWidget(QLabel("<b>Keyboard</b>"))
+        contents.addWidget(self._key_list(keys))
+        contents.addStretch()
+        layout.addWidget(vertical_scroll_area(body), 1)
+
+    def _mouse_row(self, step: MouseStep) -> QWidget:
+        """
+        Put a step's staff picture beside its mouse pictures and text.
+
+        Parameters
+        ----------
+        step : MouseStep
+            The step to show.
+
+        Returns
+        -------
+        QWidget
+            The row.
+
+        Examples
+        --------
+        The picture is on the left and the words wrap beside it.
+        """
+        row = QWidget()
+        lay = QHBoxLayout(row)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(px(10))
+        picture = chord_picture(step)
+        self.pictures.append(picture)
+        lay.addWidget(picture, 0, Qt.AlignmentFlag.AlignTop)
+        words = QVBoxLayout()
+        words.setSpacing(px(4))
+        icons = QHBoxLayout()
+        icons.setSpacing(px(2))
+        ink = self.palette().text().color()
+        for drawing in step.mouse:
+            icon = QLabel()
+            icon.setPixmap(
+                svg_icon(drawing, color=ink, size=MOUSE_SIZE).pixmap(
+                    QSize(px(MOUSE_SIZE), px(MOUSE_SIZE)),
+                ),
+            )
+            icons.addWidget(icon)
+        icons.addStretch()
+        words.addLayout(icons)
+        text = QLabel(step.text)
+        text.setWordWrap(True)
+        text.setAlignment(Qt.AlignmentFlag.AlignTop)
+        words.addWidget(text)
+        words.addStretch()
+        lay.addLayout(words, 1)
+        return row
+
+    def _key_list(
+        self,
+        keys: tuple[tuple[tuple[str, ...], str], ...],
+    ) -> QWidget:
+        """
+        List the keys on their caps, with what each does beside them.
+
+        Parameters
+        ----------
+        keys : tuple of (tuple of str, str)
+            The keys and what they do.
+
+        Returns
+        -------
+        QWidget
+            A two-column grid.
+
+        Examples
+        --------
+        Each row's keys share the left-hand column.
+        """
+        grid_box = QWidget()
+        grid = QGridLayout(grid_box)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(px(12))
+        grid.setVerticalSpacing(px(8))
+        for row, (names, meaning) in enumerate(keys):
+            caps = QHBoxLayout()
+            caps.setSpacing(px(4))
+            for name in names:
+                cap = keycap(name)
+                caps.addWidget(cap)
+                self.keycaps.append(cap)
+            caps.addStretch()
+            grid.addLayout(caps, row, 0, Qt.AlignmentFlag.AlignTop)
+            text = QLabel(meaning)
+            text.setWordWrap(True)
+            grid.addWidget(text, row, 1, Qt.AlignmentFlag.AlignTop)
+        grid.setColumnStretch(1, 1)
+        return grid_box
+
+
+def controls_panel_for(exercise: Exercise) -> ControlsPanel | None:
+    """
+    Return the controls guide for an exercise's help pane.
+
+    Parameters
+    ----------
+    exercise : Exercise
+        The exercise.
+
+    Returns
+    -------
+    ControlsPanel or None
+        The guide, or None for an exercise without one.
+
+    Examples
+    --------
+    >>> from alto.exercises.library import NoteNames
+    >>> controls_panel_for(NoteNames()) is None
+    True
+    """
+    return (
+        ControlsPanel(
+            "Build the chord with the mouse, the keyboard, or both.",
+            mouse=CHORD_MOUSE,
+            keys=CHORD_KEYS,
+        )
+        if isinstance(exercise, ChordConstruction)
+        else None
+    )

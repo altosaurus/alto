@@ -10,15 +10,15 @@ import tempfile
 import wave
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath, PureWindowsPath
+from typing import TYPE_CHECKING
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
-from PySide6.QtCore import QSize
-from PySide6.QtGui import QImageReader
-
-from alto.audio import Instrument
 from alto.instrument_info import InstrumentInfo
 from alto.theory.pitch import Note
+
+if TYPE_CHECKING:
+    from alto.audio import Instrument
 
 Point = tuple[float, float]
 
@@ -1184,6 +1184,9 @@ def read_picture_file(
         If the picture is missing, unreadable, or larger than 16
         megapixels.
     """
+    # Glossary builds validate pack fields without loading Qt.
+    from PySide6.QtGui import QImageReader  # noqa: PLC0415
+
     image = files.asset(name, extensions=(".png", ".webp", ".jpg", ".jpeg"))
     assert isinstance(
         name,
@@ -1468,6 +1471,11 @@ def read_instrument(
     ValueError
         If a required field, string, image, or recording is invalid.
     """
+    # Only reading instrument media requires the desktop runtime.
+    from PySide6.QtGui import QImageReader  # noqa: PLC0415
+
+    from alto.audio import Instrument  # noqa: PLC0415
+
     if not isinstance(row, dict):
         raise ValueError("Each instrument must be an object.")
     key = f"pack.{pack}.{identifier(row.get('id'))}"
@@ -1475,7 +1483,7 @@ def read_instrument(
     if not isinstance(label, str) or not label.strip():
         raise ValueError(f"Give {key} an instrument name.")
     image, picture_size = read_picture_file(files, name=row.get("image"))
-    size = QSize(*picture_size)
+    width, height = picture_size
     strings = row.get("strings", [])
     if not isinstance(strings, list) or len(strings) == 1:
         raise ValueError(
@@ -1492,8 +1500,8 @@ def read_instrument(
         nut, bridge = (
             image_point(
                 string.get(field),
-                width=size.width(),
-                height=size.height(),
+                width=width,
+                height=height,
             )
             for field in ("nut", "bridge")
         )
@@ -1622,7 +1630,7 @@ def read_instrument(
     return PackInstrument(
         key,
         image,
-        (size.width(), size.height()),
+        picture_size,
         tuple(calibrated),
         sound,
         animation,

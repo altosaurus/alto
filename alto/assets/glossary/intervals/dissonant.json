@@ -1,0 +1,22 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "dissonant",
+  "definition": "Two notes are called dissonant when they create tension together in a musical style. Moving to a more settled sound is called resolution.",
+  "guide": "Listen to the first pair, then hear where it goes. Over C, B rises a half step to another C. In the next example, both notes of a tritone move: F falls to E and B rises to C.",
+  "examples": [
+    {
+      "pitches": "C4+B4 C4+C5",
+      "caption": "Major seventh resolving to an octave"
+    },
+    {
+      "pitches": "F4+B4 E4+C5",
+      "caption": "Tritone resolving to a minor sixth"
+    }
+  ],
+  "exercises": [
+    "IntervalNames"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

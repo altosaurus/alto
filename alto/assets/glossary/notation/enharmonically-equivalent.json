@@ -1,0 +1,23 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "enharmonically equivalent",
+  "definition": "Two notes are enharmonically equivalent when they have different written names but sound at the same pitch in equal temperament.",
+  "guide": "Play each pair. The notehead moves to a different staff position, yet you hear one piano key struck twice. Even a white key can have two names.",
+  "examples": [
+    {
+      "pitches": "F#4 Gb4",
+      "caption": "F♯ and G♭ share a black key"
+    },
+    {
+      "pitches": "B#4 C5",
+      "caption": "B♯ and C share a white key"
+    }
+  ],
+  "exercises": [
+    "NoteNames",
+    "KeyboardNotes"
+  ],
+  "lessons": [
+    "pitches-and-notes"
+  ]
+}

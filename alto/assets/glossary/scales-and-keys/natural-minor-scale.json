@@ -1,0 +1,25 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "natural minor scale",
+  "definition": "A natural minor scale rises from its tonic by whole, half, whole, whole, half, whole, and whole steps. It uses the notes of the minor key signature.",
+  "guide": "Find the two half steps, marked H. In A minor they fall between B and C and between E and F. Switch to E minor and hear the same pattern from a different tonic.",
+  "examples": [
+    {
+      "pitches": "A3 B3 C4 D4 E4 F4 G4 A4",
+      "caption": "A natural minor · no sharps or flats"
+    },
+    {
+      "pitches": "E4 F#4 G4 A4 B4 C5 D5 E5",
+      "caption": "E natural minor · one sharp",
+      "signature": 1
+    }
+  ],
+  "exercises": [
+    "ScaleIdentification",
+    "ScaleConstruction"
+  ],
+  "lessons": [
+    "scale-identification"
+  ],
+  "label_steps": true
+}

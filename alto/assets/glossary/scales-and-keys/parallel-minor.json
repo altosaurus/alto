@@ -1,0 +1,24 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "parallel minor",
+  "definition": "The parallel minor of a major key is the minor key with the same home note, or tonic. C minor is the parallel minor of C major.",
+  "guide": "Play C major, then switch to C natural minor. Both scales begin and end on C. Listen for E, A, and B moving down a half step to E♭, A♭, and B♭.",
+  "examples": [
+    {
+      "pitches": "C4 D4 E4 F4 G4 A4 B4 C5",
+      "caption": "C major"
+    },
+    {
+      "pitches": "C4 D4 Eb4 F4 G4 Ab4 Bb4 C5",
+      "caption": "C natural minor",
+      "signature": -3
+    }
+  ],
+  "exercises": [
+    "ScaleIdentification",
+    "KeySignatures"
+  ],
+  "lessons": [
+    "key-signatures"
+  ]
+}

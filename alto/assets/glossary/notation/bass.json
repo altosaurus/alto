@@ -1,0 +1,25 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "bass",
+  "definition": "The bass is the lowest sounding part of a piece of music. At any moment, the lowest note in a chord is its bass note. Bass can also mean a low singing voice or an instrument that plays the low part.",
+  "guide": "Listen to the single note, then follow it as the chord sounds. Both examples use the notes of a C major chord. C is its root, the note the chord is named for. Switch examples to hear E take over as the bass.",
+  "examples": [
+    {
+      "pitches": "C3 C3+E3+G3",
+      "caption": "C in the bass · C major",
+      "clef": "bass"
+    },
+    {
+      "pitches": "E3 E3+G3+C4",
+      "caption": "E in the bass · C major",
+      "clef": "bass"
+    }
+  ],
+  "exercises": [
+    "ArpeggioNames",
+    "NoteNames"
+  ],
+  "lessons": [
+    "clef-basics"
+  ]
+}

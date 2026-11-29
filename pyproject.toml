@@ -80,9 +80,13 @@ package = [
 [project.gui-scripts]
 alto = "alto.__main__:main"
 
+[tool.setuptools]
+include-package-data = false  # Only the assets listed below go in the wheel.
+
 [tool.setuptools.package-data]
 alto = [
     "assets/excerpts/*/*",
+    "assets/glossary/entry.schema.json",
     "assets/piano/*",
     "assets/metronome/*",
     "assets/samples/SOURCE.txt",

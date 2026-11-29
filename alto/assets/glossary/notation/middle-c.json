@@ -1,0 +1,24 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "middle C",
+  "definition": "Middle C is the C near the center of a piano keyboard. Its name in scientific pitch notation is C4.",
+  "guide": "Switch clefs and listen. The same piano key is written on the first short line below the treble staff or the first short line above the bass staff.",
+  "examples": [
+    {
+      "pitches": "C4",
+      "caption": "Middle C below the treble staff"
+    },
+    {
+      "pitches": "C4",
+      "caption": "Middle C above the bass staff",
+      "clef": "bass"
+    }
+  ],
+  "exercises": [
+    "KeyboardNotes",
+    "NoteConstruction"
+  ],
+  "lessons": [
+    "clef-basics"
+  ]
+}

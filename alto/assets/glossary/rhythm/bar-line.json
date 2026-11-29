@@ -1,0 +1,41 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "bar line",
+  "definition": "A bar line is a vertical line across the staff that marks the boundary of a measure. It is also spelled “barline.”",
+  "guide": "Count the four quarter notes and find the single line to their right. Switch examples to see a double bar line, which often marks a change of section.",
+  "examples": [
+    {
+      "caption": "Single bar line at the end of a measure",
+      "rhythm": "quarter quarter quarter quarter",
+      "meter": [
+        4,
+        4
+      ],
+      "counts": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "bar_line": "Barline"
+    },
+    {
+      "caption": "Double bar line at a section boundary",
+      "rhythm": "quarter quarter quarter quarter",
+      "meter": [
+        4,
+        4
+      ],
+      "counts": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "bar_line": "Double barline"
+    }
+  ],
+  "exercises": [
+    "NotationIdentification"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "consonant",
+  "definition": "Two notes are called consonant when they sound relatively stable together in a musical style. In tonal music a consonant interval can give a phrase a place to rest.",
+  "guide": "Listen to C and G together, then switch to C and E. The fifth sounds open and the third has a different color, but either can sound settled. Alto’s interval exercise also counts a perfect fourth as consonant. In a piece, a fourth above the bass can create tension.",
+  "examples": [
+    {
+      "pitches": "C4+G4",
+      "caption": "C with G · a perfect fifth"
+    },
+    {
+      "pitches": "C4+E4",
+      "caption": "C with E · a major third"
+    }
+  ],
+  "exercises": [
+    "IntervalNames"
+  ],
+  "lessons": [
+    "intervals"
+  ]
+}

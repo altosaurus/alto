@@ -1,0 +1,29 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "duple meter",
+  "definition": "Duple means grouped in twos. In duple meter, each measure has two main beats.",
+  "guide": "Tap once on each number. In 2/4, say “1 & 2 &.” In 6/8, say “1 la li 2 la li.” Your foot still taps twice per measure.",
+  "examples": [
+    {
+      "pulse": {
+        "beats": 2,
+        "divisions": 2
+      }
+    },
+    {
+      "pulse": {
+        "beats": 2,
+        "divisions": 3
+      }
+    }
+  ],
+  "exercises": [
+    "BeatConstruction",
+    "BeatIdentification",
+    "NotationIdentification",
+    "RythmicEquations"
+  ],
+  "aliases": [
+    "duple"
+  ]
+}

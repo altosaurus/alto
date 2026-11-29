@@ -1,0 +1,29 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "quadruple meter",
+  "definition": "Quadruple means grouped in fours. In quadruple meter, each measure has four main beats. Beat one usually feels strongest, with a lighter emphasis on beat three.",
+  "guide": "Tap “1, 2, 3, 4” in both examples. Listen for the strongest click on one and a lighter accent on three. In 12/8, say three syllables for each tap.",
+  "examples": [
+    {
+      "pulse": {
+        "beats": 4,
+        "divisions": 2
+      }
+    },
+    {
+      "pulse": {
+        "beats": 4,
+        "divisions": 3
+      }
+    }
+  ],
+  "exercises": [
+    "BeatConstruction",
+    "BeatIdentification",
+    "NotationIdentification",
+    "RythmicEquations"
+  ],
+  "aliases": [
+    "quadruple"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "../entry.schema.json",
+  "term": "relative keys",
+  "definition": "Relative keys are a major key and a minor key with the same key signature. The tonic of the relative minor lies a minor third below the tonic of the relative major.",
+  "guide": "Play both phrases. Each has one sharp, F♯. The first phrase settles on G. The second settles on E, the tonic of G major’s relative minor.",
+  "examples": [
+    {
+      "pitches": "G4 B4 D5 F#4 G4",
+      "caption": "G major · listen for the return to G",
+      "signature": 1
+    },
+    {
+      "pitches": "E4 G4 B4 F#4 E4",
+      "caption": "E minor · listen for the return to E",
+      "signature": 1
+    }
+  ],
+  "exercises": [
+    "CircleOfFifths",
+    "KeySignatures"
+  ],
+  "lessons": [
+    "key-signatures"
+  ]
+}

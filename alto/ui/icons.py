@@ -677,6 +677,19 @@ HELP = (
     '<circle cx="12" cy="16.9" r="1.15" fill="COLOR"/>'
 )
 
+# Mouse actions: a mouse with the part to use filled in blue, the
+# color of a selected note.
+_MOUSE_STROKE = 'fill="none" stroke="COLOR" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"'
+_MOUSE = f'<rect x="4.5" y="1.5" width="15" height="21" rx="7.5" {_MOUSE_STROKE}/><path d="M4.5 10h15M12 1.5V10" {_MOUSE_STROKE}/>'
+_MOUSE_PRESSED = 'fill="#3584e4"'
+MOUSE_CLICK = (
+    f'<path d="M12 1.5a7.5 7.5 0 0 0-7.5 7.5v1H12z" {_MOUSE_PRESSED}/>{_MOUSE}'
+)
+MOUSE_RIGHT_CLICK = (
+    f'<path d="M12 1.5a7.5 7.5 0 0 1 7.5 7.5v1H12z" {_MOUSE_PRESSED}/>{_MOUSE}'
+)
+MOUSE_WHEEL = f'{_MOUSE}<rect x="10.2" y="3.4" width="3.6" height="5.4" rx="1.8" {_MOUSE_PRESSED}/>'
+
 # Reference: an open book.
 BOOK = (
     '<path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.5-.4 6.5 0 8.5 1.5M12 6.5c2-1.5 5-1.9 8.5-1.5v13c-3.5-.4-6.5 0-8.5 1.5M12 6.5v13" '

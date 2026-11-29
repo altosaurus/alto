@@ -5,7 +5,7 @@ nav_group: Using Alto
 permalink: /exercises/
 ---
 
-Each exercise has a **?** button with a short explanation. Open the sliders button to change an exercise’s settings.
+Each exercise has a **?** button that opens a short explanation in a pane on the right. Open the sliders button to change an exercise’s settings.
 
 Hover over an answer button to see its keyboard shortcut. In Note, Interval, Scale, and Chord Construction, use the arrow keys to move the note and Return to place it. For keyboard practice in Notation Identification, choose **Answer Button** under **Question Type**. [Shortcuts]({{ '/shortcuts/' | relative_url }})
 
@@ -580,6 +580,9 @@ the note and you hear its new pitch. A selected note you placed has a **×** bes
 go of it; once every note is placed, a click on an empty line or space also lets go. **Undo** takes back the last change. Only the exact spelling counts, so
 G♯ is not A♭. Chords that would need a double sharp or a double flat, such as Cdim7, are not asked. Press **Answer** (or
 Return) when every note is placed. A wrong chord is cleared so that you can try again, and a right one plays back.
+
+In the help pane (**?**), the **Controls** tab sums up these mouse and keyboard controls, with a picture of the staff
+for each mouse step. **About** has the rest of the help. The pane opens on the tab you chose last.
 
 By default Alto asks the four triads and dominant 7th chords on the treble and bass staves. In the exercise settings you
 can choose:
