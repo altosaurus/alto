@@ -7,6 +7,8 @@ Alto uses [semantic versioning](https://semver.org/).
 
 ### Added
 
+- The **Pitches and Notes** lesson has a playable keyboard. Click a key to hear it, or use Tab, the arrow keys and Space. A new step, **Play the white keys**, asks for a white key by name and you answer by playing it. The octave step's keyboard can be played too.
+
 - The glossary includes playable examples for tertian harmony, triads, seventh chords, and bass position.
 
 - The glossary has playable examples for time signature, compound single, syncopation, tuplet, beam, durational symbol, and metronome.

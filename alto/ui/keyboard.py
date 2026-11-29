@@ -2,7 +2,8 @@
 The on-screen piano keyboard, drawn to real proportions, and a miniature
 of the whole piano for choosing a span of keys.
 
-`KeyboardWidget` shows a range of keys and can highlight one.
+`KeyboardWidget` shows a range of keys and can highlight one. It can
+also be played: each key that is clicked sounds and is announced.
 `KeyboardSpan` shows all 88 keys in miniature, shades the
 range that will be asked, and can be dragged to change it. Colors and
 materials come from `keyboard_styles`.
@@ -21,10 +22,13 @@ from PySide6.QtCore import (
     QPointF,
     QRectF,
     Qt,
+    QTimer,
     Signal,
 )
 from PySide6.QtGui import (
     QColor,
+    QFocusEvent,
+    QKeyEvent,
     QMouseEvent,
     QPainter,
     QPainterPath,
@@ -39,11 +43,16 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from alto.audio import sounds
 from alto.settings import (
     KEYBOARD_DEFAULT,
     KEYBOARD_FULL,
 )
-from alto.theory.pitch import NATURAL_LETTER_INDEX, NATURAL_SEMITONES
+from alto.theory.pitch import (
+    NATURAL_LETTER_INDEX,
+    NATURAL_SEMITONES,
+    Note,
+)
 from alto.ui import keyboard_styles
 from alto.ui.keyboard_styles import (
     KeyboardStyle,
@@ -53,6 +62,7 @@ from alto.ui.zoom import px
 
 WHITE_PITCH_CLASSES = NATURAL_SEMITONES
 EDGE_REACH = 11.0  # px either side of a span's edge that grabs it
+TAP_MS = 220  # how long a key played from the keyboard stays lit
 PAD = 10.0  # frame padding
 
 
@@ -73,6 +83,35 @@ BLACK_CENTER = {
 KEY_LENGTH, BLACK_WIDTH, BLACK_LENGTH = 6.2, 0.58, 0.63
 # px; keeps a short range from making a keyboard taller than the window
 MAX_KEY_WIDTH = 38.0
+
+
+def key_name(midi: int) -> str:
+    """
+    Name a piano key: a white key by its letter, a black key by both
+    of its usual spellings.
+
+    Parameters
+    ----------
+    midi : int
+        The key's MIDI number.
+
+    Returns
+    -------
+    str
+        The name, with its octave number.
+
+    Examples
+    --------
+    >>> key_name(60), key_name(61)
+    ('C4', 'C♯4 or D♭4')
+    """
+    octave, semitone = divmod(midi, 12)
+    octave -= 1  # MIDI 60 is middle C, C4
+    if semitone in WHITE_PITCH_CLASSES:
+        return str(Note(octave, letter=WHITE_INDEX[semitone]))
+    sharp = Note(octave, letter=WHITE_INDEX[semitone - 1], accidental=1)
+    flat = Note(octave, letter=WHITE_INDEX[semitone + 1], accidental=-1)
+    return f"{sharp} or {flat}"
 
 
 def _bottom_rounded(
@@ -162,6 +201,14 @@ class KeyboardWidget(QWidget):
     key_length : float
         How long a natural key is drawn, in key widths. A piano's is
         6.2, and a harpsichord's keys can be shorter.
+    playable : bool
+        Whether clicking a key plays it; see `set_playable`.
+    focus_key : int
+        The key the Left and Right arrows move to, and Space or Return
+        plays, while a playable keyboard has keyboard focus.
+    key_pressed : Signal
+        Emitted with the MIDI number of a key the learner clicks, while
+        the keyboard is playable.
 
     Examples
     --------
@@ -172,6 +219,8 @@ class KeyboardWidget(QWidget):
     ... )  # C3 to C5, until another range is shown
     (48, 72)
     """
+
+    key_pressed = Signal(int)
 
     def __init__(
         self,
@@ -199,13 +248,14 @@ class KeyboardWidget(QWidget):
         super().__init__(parent)
         self.lo, self.hi = KEYBOARD_DEFAULT
         self._label_middle_c = label_middle_c
-        if label_middle_c:
-            self.setAccessibleDescription(
-                (
-                    "The bracket marks two black keys. The white key "
-                    "immediately to their left is labeled C."
-                ),
-            )
+        # what a screen reader hears about the keyboard itself
+        self._about = (
+            "The bracket marks two black keys. The white key "
+            "immediately to their left is labeled C."
+            if label_middle_c
+            else ""
+        )
+        self.setAccessibleDescription(self._about)
         self.highlight: int | None = None
         self.additional_highlights: set[int] = set()
         self.style_override: KeyboardStyle | None = (
@@ -219,6 +269,17 @@ class KeyboardWidget(QWidget):
             self.palette().color(QPalette.ColorRole.Highlight),
         )
         self.key_length = KEY_LENGTH
+        self.playable = False
+        self._held: int | None = None  # the key the mouse holds down
+        # the chosen key is outlined only while the computer keyboard,
+        # not the mouse, is in use
+        self._keys_in_use = False
+        self.focus_key = 60
+        # a key played from the keyboard lights up for a moment
+        self._tap = QTimer(self)
+        self._tap.setSingleShot(True)
+        self._tap.setInterval(TAP_MS)
+        self._tap.timeout.connect(lambda: self._hold(None))
         self.setSizePolicy(
             QSizePolicy.Policy.Expanding,
             QSizePolicy.Policy.Fixed,
@@ -393,6 +454,321 @@ class KeyboardWidget(QWidget):
         super().resizeEvent(event)
         self._fit_height()
 
+    def _frame(self) -> tuple[float, float, float, float]:
+        """
+        Return where the keys are drawn, below any bracket above them.
+
+        Returns
+        -------
+        tuple of (float, float, float, float)
+            The left edge and top of the keys, the width of a white key
+            and its length, in pixels.
+
+        Examples
+        --------
+        >>> keyboard = KeyboardWidget()
+        >>> keyboard.resize(590, 263)
+        >>> frame = keyboard._frame()
+        >>> frame[0] == keyboard.pad, frame[3] == frame[2] * KEY_LENGTH
+        (True, True)
+        """
+        kw = self._key_width()
+        left = (self.width() - len(self._whites()) * kw) / 2  # centered
+        return left, self.pad + self.style.rail, kw, kw * self.key_length
+
+    def _black_left(
+        self,
+        midi: int,
+        *,
+        left: float,
+        kw: float,
+    ) -> float:
+        """
+        Return the left edge of a black key at its real position.
+
+        Parameters
+        ----------
+        midi : int
+            The black key.
+        left : float
+            The left edge of the keys. Keyword-only.
+        kw : float
+            The width of a white key. Keyword-only.
+
+        Returns
+        -------
+        float
+            The black key's left edge, in pixels.
+
+        Examples
+        --------
+        >>> keyboard = KeyboardWidget()
+        >>> # C#3 starts on C3 and ends on D3, the second white key
+        >>> 0 < keyboard._black_left(49, left=0.0, kw=10.0) < 10
+        True
+        """
+        whites = self._whites()
+        first = 7 * (whites[0] // 12) + WHITE_INDEX[whites[0] % 12]
+        center = 7 * (midi // 12) + BLACK_CENTER[midi % 12]
+        width = kw * BLACK_WIDTH * self.style.narrow
+        return left + (center - first) * kw - width / 2
+
+    def key_at(self, pos: QPointF) -> int | None:
+        """
+        Return the key under a point.
+
+        Parameters
+        ----------
+        pos : QPointF
+            The position in the widget.
+
+        Returns
+        -------
+        int or None
+            The MIDI number of the black key drawn there, else of the
+            white key; None off the keys.
+
+        Examples
+        --------
+        >>> keyboard = KeyboardWidget()
+        >>> keyboard.resize(590, 263)
+        >>> keys_left, keys_top, white, length = keyboard._frame()
+        >>> # low on the first white key, then high on C#3
+        >>> keyboard.key_at(
+        ...     QPointF(keys_left + white / 2, keys_top + length - 5)
+        ... )
+        48
+        >>> keyboard.key_at(QPointF(keys_left + white, keys_top + 5))
+        49
+        >>> keyboard.key_at(QPointF(2, 2)) is None
+        True
+        """
+        whites = self._whites()
+        left, top, kw, kh = self._frame()
+        x, y = pos.x(), pos.y() - self._annotation_height()
+        if not whites or not left <= x < left + len(whites) * kw:
+            return None
+        if not top <= y <= top + kh:
+            return None
+        if y <= top + kh * BLACK_LENGTH:
+            width = kw * BLACK_WIDTH * self.style.narrow
+            for midi in range(self.lo, self.hi + 1):
+                if midi % 12 in WHITE_PITCH_CLASSES:
+                    continue
+                edge = self._black_left(midi, left=left, kw=kw)
+                if edge <= x <= edge + width:
+                    return midi
+        return whites[int((x - left) // kw)]
+
+    def set_playable(self, playable: bool) -> None:
+        """
+        Let the learner play the keyboard: a click sounds the key under
+        the pointer, lights it while the button is held, and emits
+        `key_pressed`. Dragging across the keys plays each one. With
+        keyboard focus, the Left and Right arrows choose a key and
+        Space or Return plays it. Only Tab gives the keyboard focus, so
+        a click leaves focus where it was.
+
+        Parameters
+        ----------
+        playable : bool
+            Whether clicking a key plays it.
+
+        Examples
+        --------
+        >>> keyboard = KeyboardWidget()
+        >>> keyboard.set_playable(True)
+        >>> hand = Qt.CursorShape.PointingHandCursor
+        >>> keyboard.cursor().shape() == hand
+        True
+        """
+        self.playable = playable
+        if playable:
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
+            self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        else:
+            self.unsetCursor()
+            self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.focus_key = min(max(self.focus_key, self.lo), self.hi)
+
+    def _press(self, midi: int) -> None:
+        """
+        Play a key and announce it, as a click or Space does.
+
+        Parameters
+        ----------
+        midi : int
+            The key.
+
+        Examples
+        --------
+        Clicking E4 plays it, makes it the chosen key and emits
+        `key_pressed` with 64.
+        """
+        self.focus_key = midi
+        self._hold(midi)
+        self.key_pressed.emit(midi)
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        """
+        Move between keys with the Left and Right arrows, and play the
+        chosen key with Space or Return.
+
+        Parameters
+        ----------
+        event : QKeyEvent
+            The key that was pressed on the computer keyboard.
+
+        Examples
+        --------
+        From middle C, Right then Space plays C♯4.
+        """
+        key = event.key()
+        if not self.playable:
+            super().keyPressEvent(event)
+        elif key in {Qt.Key.Key_Left, Qt.Key.Key_Right}:
+            step = 1 if key == Qt.Key.Key_Right else -1
+            self.focus_key = min(max(self.focus_key + step, self.lo), self.hi)
+            self._keys_in_use = True
+            self._announce_focus()
+            self.update()
+        elif key in {Qt.Key.Key_Space, Qt.Key.Key_Return, Qt.Key.Key_Enter}:
+            self._press(self.focus_key)
+            self._tap.start()
+        else:
+            super().keyPressEvent(event)
+
+    def _announce_focus(self) -> None:
+        """
+        Name the chosen key for a screen reader.
+
+        Examples
+        --------
+        >>> keyboard = KeyboardWidget()
+        >>> keyboard.focus_key = 61
+        >>> keyboard._announce_focus()
+        >>> keyboard.accessibleDescription()
+        'C♯4 or D♭4 chosen. Press Space to play it.'
+        """
+        chosen = f"{key_name(self.focus_key)} chosen. Press Space to play it."
+        self.setAccessibleDescription(f"{self._about} {chosen}".strip())
+
+    def focusInEvent(self, event: QFocusEvent) -> None:
+        """
+        Outline the chosen key when the computer keyboard brings focus
+        here.
+
+        Parameters
+        ----------
+        event : QFocusEvent
+            The focus change.
+
+        Examples
+        --------
+        Tabbing to the keyboard outlines middle C.
+        """
+        super().focusInEvent(event)
+        self._keys_in_use = event.reason() != Qt.FocusReason.MouseFocusReason
+        if self.playable:
+            self._announce_focus()
+        self.update()
+
+    def focusOutEvent(self, event: QFocusEvent) -> None:
+        """
+        Hide the chosen key's outline when focus leaves.
+
+        Parameters
+        ----------
+        event : QFocusEvent
+            The focus change.
+
+        Examples
+        --------
+        The outline goes when the learner tabs away.
+        """
+        super().focusOutEvent(event)
+        self.update()
+
+    def _hold(self, midi: int | None) -> None:
+        """
+        Light the key the mouse holds down and play it, or let go.
+
+        Parameters
+        ----------
+        midi : int or None
+            The key now held, or None for none.
+
+        Examples
+        --------
+        >>> keyboard = KeyboardWidget()
+        >>> keyboard._hold(None)  # letting go of nothing plays nothing
+        >>> keyboard._held is None
+        True
+        """
+        if midi == self._held:
+            return
+        self._held = midi
+        if midi is not None:
+            sounds.play_midi(midi)
+        self.update()
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        """
+        Play the key under a left click, while the keyboard is playable.
+
+        Parameters
+        ----------
+        event : QMouseEvent
+            The click.
+
+        Examples
+        --------
+        Clicking middle C plays it and emits `key_pressed` with 60.
+        """
+        if not self.playable or event.button() != Qt.MouseButton.LeftButton:
+            super().mousePressEvent(event)
+            return
+        midi = self.key_at(event.position())
+        if midi is not None:
+            self._keys_in_use = False  # no outline left behind the click
+            self._press(midi)
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        """
+        Play each new key the held mouse slides onto.
+
+        Parameters
+        ----------
+        event : QMouseEvent
+            The movement.
+
+        Examples
+        --------
+        A drag from C to E plays C, D and E in turn.
+        """
+        if self._held is None:
+            super().mouseMoveEvent(event)
+            return
+        midi = self.key_at(event.position())
+        if midi is not None:
+            self._hold(midi)
+
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        """
+        Let go of the held key.
+
+        Parameters
+        ----------
+        event : QMouseEvent
+            The release.
+
+        Examples
+        --------
+        The key stops being lit when the button comes up.
+        """
+        self._hold(None)
+        super().mouseReleaseEvent(event)
+
     def show_key(
         self,
         midi: int | None,
@@ -496,6 +872,26 @@ class KeyboardWidget(QWidget):
         self.update()
 
     # drawing
+    def _lit(self) -> set[int]:
+        """
+        Return the keys drawn in the highlight color.
+
+        Returns
+        -------
+        set of int
+            The highlighted keys and the key the mouse holds down.
+
+        Examples
+        --------
+        >>> keyboard = KeyboardWidget()
+        >>> keyboard.show_keys([60, 64])
+        >>> sorted(keyboard._lit())
+        [60, 64]
+        """
+        held = set() if self._held is None else {self._held}
+        main = set() if self.highlight is None else {self.highlight}
+        return main | self.additional_highlights | held
+
     def paintEvent(self, _: QPaintEvent) -> None:
         """
         Draw the case, the keys, the highlighted key and the style's
@@ -519,14 +915,8 @@ class KeyboardWidget(QWidget):
         if not whites:
             return
         style, pad = self.style, self.pad
-        kw = self._key_width()
         n = len(whites)
-        left = (self.width() - n * kw) / 2  # center the keys
-        top = pad + style.rail
-        kh = kw * self.key_length
-        first = (
-            7 * (whites[0] // 12) + WHITE_INDEX[whites[0] % 12]
-        )  # absolute white-key number of the leftmost key
+        left, top, kw, kh = self._frame()
         annotation_height = self._annotation_height()
         if annotation_height:
             c_left = left + whites.index(60) * kw
@@ -594,7 +984,7 @@ class KeyboardWidget(QWidget):
         radius = min(style.round, kw * 0.14)
         edge = 2.5 if style.thick else 1.0
         for i, midi in enumerate(whites):
-            on = midi == self.highlight or midi in self.additional_highlights
+            on = midi in self._lit()
             path = _bottom_rounded(
                 left + i * kw + style.gap / 2,
                 y=top,
@@ -636,9 +1026,8 @@ class KeyboardWidget(QWidget):
         for midi in range(self.lo, self.hi + 1):
             if midi % 12 in WHITE_PITCH_CLASSES:
                 continue
-            center = 7 * (midi // 12) + BLACK_CENTER[midi % 12]
-            x = left + (center - first) * kw - bw / 2
-            on = midi == self.highlight or midi in self.additional_highlights
+            x = self._black_left(midi, left=left, kw=kw)
+            on = midi in self._lit()
             path = _bottom_rounded(
                 x,
                 y=top - 1,
@@ -701,6 +1090,49 @@ class KeyboardWidget(QWidget):
             label_box = QRectF(0, 0, diameter, diameter)
             label_box.moveCenter(center)
             p.drawText(label_box, Qt.AlignmentFlag.AlignCenter, "C")
+        if self.playable and self._keys_in_use and self.hasFocus():
+            self._draw_focus(p, left=left, top=top, kw=kw)
+
+    def _draw_focus(
+        self,
+        p: QPainter,
+        *,
+        left: float,
+        top: float,
+        kw: float,
+    ) -> None:
+        """
+        Outline the key chosen with the arrows.
+
+        Parameters
+        ----------
+        p : QPainter
+            The painter, already moved below any bracket.
+        left : float
+            The left edge of the keys. Keyword-only.
+        top : float
+            The top of the keys. Keyword-only.
+        kw : float
+            The width of a white key. Keyword-only.
+
+        Examples
+        --------
+        A focused keyboard outlines middle C until an arrow moves on.
+        """
+        midi, kh = self.focus_key, kw * self.key_length
+        if midi % 12 in WHITE_PITCH_CLASSES:
+            box = QRectF(left + self._whites().index(midi) * kw, top, kw, kh)
+        else:
+            box = QRectF(
+                self._black_left(midi, left=left, kw=kw),
+                top,
+                kw * BLACK_WIDTH * self.style.narrow,
+                kh * BLACK_LENGTH,
+            )
+        pen = QPen(self.palette().color(QPalette.ColorRole.Highlight), 3)
+        p.setPen(pen)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawRoundedRect(box.adjusted(1.5, 1.5, -1.5, -1.5), 3, 3)
 
     @staticmethod
     def _outline(

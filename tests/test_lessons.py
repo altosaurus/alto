@@ -658,7 +658,7 @@ def test_staff_sample_highlights_follow_playback(
     "step",
     [
         PITCHES_AND_NOTES.steps[0],
-        PITCHES_AND_NOTES.steps[4],
+        PITCHES_AND_NOTES.steps[5],
         INTERVALS.steps[1],
         Step(
             title="Chord and melody",
@@ -892,7 +892,7 @@ def test_pitch_lesson_questions_match_their_examples(
     app : QApplication
         The shared Qt application.
     """
-    listening, keyboard, _, staff, _, _ = PITCHES_AND_NOTES.steps
+    listening, keyboard, _, _, staff, _, _ = PITCHES_AND_NOTES.steps
     assert listening.hear == (("C4",), ("G4",))
     for step, answer in ((listening, "Second"), (keyboard, "D"), (staff, "A")):
         view = StepView(step)
