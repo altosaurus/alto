@@ -492,7 +492,7 @@
       <button type="button" class="nav-toggle" data-category="midi_input" aria-controls="nav-api/alto.ui.midi_input" aria-expanded="true" aria-label="Collapse midi_input" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.midi_input"><li><a class="row" href="../../alto.ui.midi_input/class-midiinput/">MidiInput</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.midi_input"><li><a class="row" href="../../alto.ui.midi_input/function-input_sources/">input_sources</a></li><li><a class="row" href="../../alto.ui.midi_input/class-midiinput/">MidiInput</a></li><li><a class="row" href="../../alto.ui.midi_input/class-midisourcepicker/">MidiSourcePicker</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.motion/">motion</a>
       <button type="button" class="nav-toggle" data-category="motion" aria-controls="nav-api/alto.ui.motion" aria-expanded="true" aria-label="Collapse motion" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -763,14 +763,14 @@
 <h1>ExporterSession</h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="alto.ui.anki_exporter.ExporterSession">
-<span id="exportersession"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.anki_exporter.</span></span><span class="sig-name descname"><span class="pre">ExporterSession</span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/191141a0cd09cd5113babb90315599958d601435/alto/ui/anki_exporter.py#L1170"><span class="pre">Source</span></a></dt>
+<span id="exportersession"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.anki_exporter.</span></span><span class="sig-name descname"><span class="pre">ExporterSession</span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/c3924a16fbe21c73d4cfb415b97762a146aeacee/alto/ui/anki_exporter.py#L1172"><span class="pre">Source</span></a></dt>
 <dd><p>Manage a modeless Qt window with its own exercise settings and Qt
 settings store.</p>
 <p><strong>Constructor</strong></p>
 <p>Start with no exporter open.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.ui.anki_exporter.ExporterSession.open">
-<span id="exportersessionopen"></span><span class="sig-name descname"><span class="pre">open</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">learner</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">alto.learning.Learner</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">selected</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/191141a0cd09cd5113babb90315599958d601435/alto/ui/anki_exporter.py#L1181"><span class="pre">Source</span></a></dt>
+<span id="exportersessionopen"></span><span class="sig-name descname"><span class="pre">open</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">learner</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">alto.learning.Learner</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">selected</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/c3924a16fbe21c73d4cfb415b97762a146aeacee/alto/ui/anki_exporter.py#L1183"><span class="pre">Source</span></a></dt>
 <dd><p>Raise the existing exporter or spawn a window for the active
 profile.</p>
 <table class="docutils align-default" id="id1">
@@ -801,14 +801,14 @@ profile.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.ui.anki_exporter.ExporterSession.sync_theme">
-<span id="exportersessionsync_theme"></span><span class="sig-name descname"><span class="pre">sync_theme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/191141a0cd09cd5113babb90315599958d601435/alto/ui/anki_exporter.py#L1254"><span class="pre">Source</span></a></dt>
+<span id="exportersessionsync_theme"></span><span class="sig-name descname"><span class="pre">sync_theme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/c3924a16fbe21c73d4cfb415b97762a146aeacee/alto/ui/anki_exporter.py#L1256"><span class="pre">Source</span></a></dt>
 <dd><p>Forward the selected palette and any custom colors to an open
 exporter.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.ui.anki_exporter.ExporterSession.close">
-<span id="exportersessionclose"></span><span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/191141a0cd09cd5113babb90315599958d601435/alto/ui/anki_exporter.py#L1271"><span class="pre">Source</span></a></dt>
+<span id="exportersessionclose"></span><span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/c3924a16fbe21c73d4cfb415b97762a146aeacee/alto/ui/anki_exporter.py#L1273"><span class="pre">Source</span></a></dt>
 <dd><p>Close the command pipe so the exporter can finish its current
 write and exit normally.</p>
 </dd></dl>

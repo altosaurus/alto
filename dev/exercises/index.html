@@ -492,7 +492,7 @@
       <button type="button" class="nav-toggle" data-category="midi_input" aria-controls="nav-api/alto.ui.midi_input" aria-expanded="true" aria-label="Collapse midi_input" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.midi_input"><li><a class="row" href="../api/alto.ui.midi_input/class-midiinput/">MidiInput</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.midi_input"><li><a class="row" href="../api/alto.ui.midi_input/function-input_sources/">input_sources</a></li><li><a class="row" href="../api/alto.ui.midi_input/class-midiinput/">MidiInput</a></li><li><a class="row" href="../api/alto.ui.midi_input/class-midisourcepicker/">MidiSourcePicker</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../api/alto.ui.motion/">motion</a>
       <button type="button" class="nav-toggle" data-category="motion" aria-controls="nav-api/alto.ui.motion" aria-expanded="true" aria-label="Collapse motion" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -773,14 +773,14 @@
 <p>With SM-2 or FSRS, a missed card returns later. If you grade correct answers yourself, choosing <strong>Hard</strong>, <strong>Good</strong>, or <strong>Easy</strong> schedules the card and advances to the next question. <a class="reference external" href="../practice/">Spaced repetition</a></p>
 <section id="midi-keyboard-input">
 <h2>MIDI keyboard input</h2>
-<p>On Linux, connect a USB MIDI keyboard or open the Virtual MIDI Piano Keyboard (VMPK). In VMPK, choose <strong>Edit → MIDI Connections</strong> and set <strong>MIDI OUT Driver</strong> to <strong>ALSA</strong>. In Alto, open <strong>MIDI</strong> in the exercise toolbar and select the keyboard’s output. VMPK may appear as <strong>MIDI Out out</strong>. You can play in the VMPK window while Alto receives the notes.</p>
+<p>On Linux, connect a USB MIDI keyboard or open the Virtual MIDI Piano Keyboard (VMPK). In VMPK, choose <strong>Edit → MIDI Connections</strong> and set <strong>MIDI OUT Driver</strong> to <strong>ALSA</strong>. In Alto, open <strong>Settings → MIDI input</strong> and select the keyboard’s output. VMPK may appear as <strong>MIDI Out out</strong>. You can play in the VMPK window while Alto receives the notes.</p>
 <ul class="simple">
 <li><p><strong>Note Identification.</strong> Play the note on the staff for note-name or scale-degree answers. Any octave counts when <strong>Octave</strong> is off. Use the answer buttons for <strong>Scale</strong>.</p></li>
 <li><p><strong>Interval Construction.</strong> Play the missing endpoint in the requested octave. For a perfect fifth above C4, play G4.</p></li>
 <li><p><strong>Chord Construction.</strong> Play the chord’s notes one at a time or together, in any order. <strong>Undo</strong> takes back the last change.</p></li>
 <li><p><strong>Scale Construction.</strong> Play the scale in the requested direction. <strong>Undo</strong> removes the last note. The final note submits the scale unless the question asks for whole and half steps. In that case, mark the steps on screen and choose <strong>Answer</strong>.</p></li>
 </ul>
-<p>Alto uses the exercise’s written spelling for matching pitches. On Ubuntu, install <code class="docutils literal notranslate"><span class="pre">alsa-utils</span></code> if the MIDI menu prompts for it. Reopen the menu after connecting a device. Choose <strong>MIDI → Off</strong> to disconnect, or leave the exercise.</p>
+<p>Alto uses the exercise’s written spelling for matching pitches. On Ubuntu, install <code class="docutils literal notranslate"><span class="pre">alsa-utils</span></code> if prompted. Open the input list again after connecting a device. Alto remembers the selected keyboard across exercises and restarts. Choose <strong>Off</strong> in <strong>Settings → MIDI input</strong> to disconnect.</p>
 </section>
 <section id="note-identification">
 <h2>Note Identification</h2>
@@ -801,8 +801,8 @@ exercise with these single-staff clefs. The staff interval exercises also offer 
 The degree question names the reference key. C major and A minor both have a blank signature, but E is degree 3 of C major and degree 5 of A natural minor. Caret labels use accidental prefixes,
 while function labels use words such as <strong>Raised Supertonic</strong> and <strong>Lowered Mediant</strong>.
 In <strong>Scale</strong>, the clue pairs the degree with <strong>M</strong> for major or <strong>m</strong> for minor. Choose the tonic (the first note of the scale).
-For F♯ with <strong>3̂ M</strong>, choose <strong>D</strong>. For G♯ with <strong>7̂ m harmonic</strong>, choose <strong>A</strong>.
-Each selected minor key can appear as <strong>natural</strong>, <strong>harmonic</strong>, <strong>melodic (asc.)</strong>, or <strong>melodic (desc.)</strong>.
+For F♯ with <strong>3̂ M</strong>, choose <strong>D</strong>. For D♯ with <strong>7̂ m(H)</strong>, choose <strong>Em(H)</strong>.
+The suffix identifies the minor scale form. For E minor, <strong>Em(N)</strong> is natural, <strong>Em(H)</strong> is harmonic, <strong>Em(M+)</strong> is ascending melodic, and <strong>Em(M-)</strong> is descending melodic.
 Melodic minor questions use only <strong>6̂</strong> and <strong>7̂</strong>. Both are raised on the way up and return to their natural minor pitches on the way down.
 All 15 major keys are available initially in <strong>Scale</strong>. <strong>Scale Key</strong> remembers this answer type’s selections separately from note naming,
 and <strong>Buttons</strong> controls how many choices appear.</p></li>
@@ -841,6 +841,7 @@ when it contains the symbol and the bundled Bravura font otherwise. Glyph codes 
 <li><p><strong>Beat and meter</strong>. Read the time signature at the start of the rhythm and look at how ordinary eighth notes divide
 the beat. Groups of two are <strong>simple</strong> and groups of three are <strong>compound</strong>. Then count the main beats in one
 measure, including rests. Two beats are <strong>duple</strong>, three are <strong>triple</strong>, and four are <strong>quadruple</strong>.</p></li>
+<li><p><strong>Division of the beat</strong>. Click the button showing the group of two or three beamed eighth notes that fills one main beat. In 3/4, a quarter-note beat divides into <strong>two equal parts</strong>. In 6/8, a dotted quarter-note beat divides into <strong>three equal parts</strong>. A tuplet changes how you play that group of notes while the underlying beat division stays the same.</p></li>
 </ul>
 <p>For example, 3/4 and 6/8 both fit six eighth notes per measure. In 3/4, three groups of two make <strong>simple triple</strong>.
 In 6/8, two groups of three make <strong>compound duple</strong>.</p>

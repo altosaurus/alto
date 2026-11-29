@@ -23,8 +23,8 @@
     <link rel="icon" href="../../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../../about/" />
     <link rel="search" title="Search" href="../../../search/" />
-    <link rel="next" title="alto.ui.motion" href="../../alto.ui.motion/" />
-    <link rel="prev" title="alto.ui.midi_input" href="../" />
+    <link rel="next" title="MidiSourcePicker" href="../class-midisourcepicker/" />
+    <link rel="prev" title="input_sources" href="../function-input_sources/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
@@ -492,7 +492,7 @@
       <button type="button" class="nav-toggle" data-category="midi_input" aria-controls="nav-api/alto.ui.midi_input" aria-expanded="true" aria-label="Collapse midi_input" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.midi_input"><li><a class="row" href="#" aria-current="page">MidiInput</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.midi_input"><li><a class="row" href="../function-input_sources/">input_sources</a></li><li><a class="row" href="#" aria-current="page">MidiInput</a></li><li><a class="row" href="../class-midisourcepicker/">MidiSourcePicker</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.motion/">motion</a>
       <button type="button" class="nav-toggle" data-category="motion" aria-controls="nav-api/alto.ui.motion" aria-expanded="true" aria-label="Collapse motion" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -763,38 +763,27 @@
 <h1>MidiInput</h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="alto.ui.midi_input.MidiInput">
-<span id="midiinput"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.midi_input.</span></span><span class="sig-name descname"><span class="pre">MidiInput</span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/191141a0cd09cd5113babb90315599958d601435/alto/ui/midi_input.py#L18"><span class="pre">Source</span></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">PySide6.QtWidgets.QToolButton</span></code></p>
-<p>Select one ALSA sequencer source and forward its key presses on the
-Qt event loop.</p>
+<span id="midiinput"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.midi_input.</span></span><span class="sig-name descname"><span class="pre">MidiInput</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtCore.QObject</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/c3924a16fbe21c73d4cfb415b97762a146aeacee/alto/ui/midi_input.py#L56"><span class="pre">Source</span></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">PySide6.QtCore.QObject</span></code></p>
+<p>Own the shared ALSA keyboard subscription.</p>
 <p><strong>Constructor</strong></p>
-<p>Create the source menu with input turned off.</p>
+<p>Restore the saved keyboard when it is available.</p>
 <dl class="py method">
-<dt class="sig sig-object py" id="alto.ui.midi_input.MidiInput.disconnect_port">
-<span id="midiinputdisconnect_port"></span><span class="sig-name descname"><span class="pre">disconnect_port</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/191141a0cd09cd5113babb90315599958d601435/alto/ui/midi_input.py#L136"><span class="pre">Source</span></a></dt>
-<dd><p>Release the input when the learner turns it off or leaves the
-exercise.</p>
+<dt class="sig sig-object py" id="alto.ui.midi_input.MidiInput.restore">
+<span id="midiinputrestore"></span><span class="sig-name descname"><span class="pre">restore</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/c3924a16fbe21c73d4cfb415b97762a146aeacee/alto/ui/midi_input.py#L74"><span class="pre">Source</span></a></dt>
+<dd><p>Apply the saved input at startup or after settings change.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="alto.ui.midi_input.MidiInput.hideEvent">
-<span id="midiinputhideevent"></span><span class="sig-name descname"><span class="pre">hideEvent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtGui.QHideEvent</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/191141a0cd09cd5113babb90315599958d601435/alto/ui/midi_input.py#L151"><span class="pre">Source</span></a></dt>
-<dd><p>Release the MIDI connection when its input control disappears.</p>
-<table class="docutils align-default" id="id1">
-<caption><span class="caption-text">Parameters</span></caption>
-<thead>
-<tr class="row-odd"><th class="head"><p>Parameter</p></th>
-<th class="head"><p>Type</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">event</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">QHideEvent</span></code></p></td>
-<td><p>Notification that the control is hidden.</p></td>
-</tr>
-</tbody>
-</table>
+<dt class="sig sig-object py" id="alto.ui.midi_input.MidiInput.select">
+<span id="midiinputselect"></span><span class="sig-name descname"><span class="pre">select</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">port</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/c3924a16fbe21c73d4cfb415b97762a146aeacee/alto/ui/midi_input.py#L94"><span class="pre">Source</span></a></dt>
+<dd><p>Save the selected source and apply it immediately.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.midi_input.MidiInput.disconnect_port">
+<span id="midiinputdisconnect_port"></span><span class="sig-name descname"><span class="pre">disconnect_port</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/c3924a16fbe21c73d4cfb415b97762a146aeacee/alto/ui/midi_input.py#L141"><span class="pre">Source</span></a></dt>
+<dd><p>Stop listening and keep the saved source.</p>
 </dd></dl>
 
 </dd></dl>
@@ -805,20 +794,20 @@ exercise.</p>
           
           <nav class="page-nav" aria-label="Previous and next pages">
             
-            <a class="prev" rel="prev" href="../">
+            <a class="prev" rel="prev" href="../function-input_sources/">
               <span class="np-label">Previous</span>
               <span class="np-title">
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg>
-                alto.ui.midi_input
+                input_sources
                 
               </span>
             </a>
             
-            <a class="next" rel="next" href="../../alto.ui.motion/">
+            <a class="next" rel="next" href="../class-midisourcepicker/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                alto.ui.motion
+                MidiSourcePicker
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>
