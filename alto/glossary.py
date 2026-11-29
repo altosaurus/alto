@@ -1,6 +1,8 @@
 """Discover built-in glossary entries by topic."""
 
 import json
+from collections.abc import Iterator, Mapping
+from functools import cached_property
 from pathlib import Path
 
 from alto.exercises import REGISTRY
@@ -60,4 +62,48 @@ def load_glossary(folder: Path) -> dict[str, GlossaryTerm]:
     return terms
 
 
-TERMS = load_glossary(GLOSSARY_DIR)
+class _BuiltinTerms(Mapping[str, GlossaryTerm]):
+    """Load the shared catalog the first time a caller reads it."""
+
+    @cached_property
+    def _entries(self) -> dict[str, GlossaryTerm]:
+        """Import the catalog when a glossary view first needs it."""
+        from alto._glossary_catalog import ENTRIES  # noqa: PLC0415
+
+        return ENTRIES
+
+    def __getitem__(self, name: str) -> GlossaryTerm:
+        """
+        Look up a term or alias.
+
+        Returns
+        -------
+        GlossaryTerm
+            The entry shared by all its searchable names.
+        """
+        return self._entries[name]
+
+    def __iter__(self) -> Iterator[str]:
+        """
+        Enumerate the catalog.
+
+        Returns
+        -------
+        Iterator of str
+            The term names and aliases in source order.
+        """
+        return iter(self._entries)
+
+    def __len__(self) -> int:
+        """
+        Count searchable names.
+
+        Returns
+        -------
+        int
+            Number of terms and aliases combined.
+        """
+        return len(self._entries)
+
+
+TERMS: Mapping[str, GlossaryTerm] = _BuiltinTerms()

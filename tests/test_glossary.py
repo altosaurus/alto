@@ -4,6 +4,9 @@ glossary.
 """
 
 import json
+import runpy
+import subprocess
+import sys
 from dataclasses import replace
 from itertools import pairwise
 from pathlib import Path
@@ -12,9 +15,10 @@ from unittest.mock import patch
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
+from scripts.build_glossary import write_catalog
 
 from alto.audio import sounds
-from alto.glossary import load_glossary
+from alto.glossary import GLOSSARY_DIR, load_glossary
 from alto.glossary_examples import read_example
 from alto.theory.pitch import Note
 from alto.ui import engraving
@@ -47,6 +51,49 @@ _RHYTHMS_MS = {
     "durational symbol": [(600, 600, 1200)] * 2,
     "metronome": [(1000,) * 4, (1000,) * 8],
 }
+
+
+def test_app_import_defers_glossary_loading() -> None:
+    """Defer the catalog until the first lookup in a fresh session."""
+    program = """
+import sys
+import alto.ui.main_window
+from alto.glossary import TERMS
+assert 'alto._glossary_catalog' not in sys.modules
+assert TERMS['triad'].name == 'triad'
+assert 'alto._glossary_catalog' in sys.modules
+"""
+    subprocess.run([sys.executable, "-c", program], check=True)
+
+
+def test_packaged_catalog_matches_all_source_entries(tmp_path: Path) -> None:
+    """
+    Compare built terms, examples, and alias identities with the JSON.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Temporary directory for the generated module.
+    """
+    module = tmp_path / "_glossary_catalog.py"
+    write_catalog(GLOSSARY_DIR, output=module)
+    with patch("alto.glossary.load_glossary", side_effect=AssertionError):
+        catalog = runpy.run_path(str(module))["ENTRIES"]
+    assert catalog == TERMS
+    assert all(entry is catalog[entry.name] for entry in catalog.values())
+
+
+def test_glossary_build_rejects_missing_sources(tmp_path: Path) -> None:
+    """
+    Reject a release that would ship an empty catalog.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Empty source directory.
+    """
+    with pytest.raises(ValueError, match="No glossary terms"):
+        write_catalog(tmp_path, output=tmp_path / "catalog.py")
 
 
 def test_glossary_playback_matches_the_displayed_music(
