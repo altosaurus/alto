@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import runpy
 import shutil
 import subprocess
 from pathlib import Path
@@ -28,6 +29,42 @@ RELEASE = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
 DOWNLOAD = (ROOT / "scripts/download-candidate.sh").read_text(encoding="utf-8")
 PUBLISH = (ROOT / "scripts/publish-candidate.sh").read_text(encoding="utf-8")
 BUILD = (WORKFLOWS / "build-packages.yml").read_text(encoding="utf-8")
+
+
+def test_macos_glossary_asset_inventory(tmp_path: Path) -> None:
+    """
+    Check the schema and ordinary assets while excluding catalog inputs.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Temporary source and bundle asset directories.
+    """
+    check_assets = runpy.run_path(
+        str(ROOT / "packaging/macos/check_bundle.py"),
+    )["check_assets"]
+    source = tmp_path / "source"
+    bundled = tmp_path / "bundle"
+    schema = Path("glossary/entry.schema.json")
+    term = Path("glossary/scales-and-keys/harmonic-minor-scale.json")
+    for root in (source, bundled):
+        (root / term.parent).mkdir(parents=True)
+        (root / schema).write_bytes(b"schema")
+        (root / "icon.svg").write_bytes(b"icon")
+    (source / term).write_bytes(b"term")
+    check_assets(source, bundled=bundled)
+
+    (bundled / term).write_bytes(b"term")
+    with pytest.raises(ValueError, match="Unexpected asset: .*harmonic-minor"):
+        check_assets(source, bundled=bundled)
+    (bundled / term).unlink()
+    (bundled / schema).unlink()
+    with pytest.raises(ValueError, match="Missing asset: .*entry.schema"):
+        check_assets(source, bundled=bundled)
+    (bundled / schema).write_bytes(b"schema")
+    (bundled / "icon.svg").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="Asset mismatch: icon.svg"):
+        check_assets(source, bundled=bundled)
 
 
 def test_every_workflow_is_valid_yaml_with_jobs() -> None:
