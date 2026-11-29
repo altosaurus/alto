@@ -221,7 +221,9 @@ class Question:
         Keyword-only.
     starting_slots : list of int
         Zero-based positions of the accidentals already printed in an
-        Order of Keys question.
+        Order of Keys question, or of the notes of `construct_scale`
+        already on the staff in a Chord Construction question, which
+        are written without their signs for the learner to add.
     construct_scale : list of Note or None
         The notes of a scale to place on the staff one after another,
         left to right: the answer is the whole row.
@@ -230,6 +232,10 @@ class Question:
         The steps between the notes of `construct_scale`, each "W"
         (whole) or "H" (half), to mark once the notes are placed;
         None if the steps are not asked. Keyword-only.
+    stacked : bool, default False
+        The notes of `construct_scale` are a chord: they are placed in
+        one column, in any order, rather than left to right.
+        Keyword-only.
     notes_only : bool, default False
         Show note names without a scale degree context. Keyword-only.
     any_octave : bool, default False
@@ -357,6 +363,8 @@ class Question:
         # are asked too
         None
     )
+    # the notes of `construct_scale` form a chord, placed in one column
+    stacked: bool = False
     notes_only: bool = False
     any_octave: bool = False
     # the scale must be in the octave of `construct_scale`, not in any
@@ -559,10 +567,34 @@ class Question:
         ...     ),
         ... )
         (True, False)
+
+        A chord's notes count in any order, but each must be in the
+        same octave as the others, so the chord stays in root position:
+
+        >>> chord = Question(
+        ...     "Place C.",
+        ...     choices=[],
+        ...     answer="C4 E4 G4",
+        ...     construct_scale=[
+        ...         Note.parse(n) for n in ("C4", "E4", "G4")
+        ...     ],
+        ...     stacked=True,
+        ... )
+        >>> (
+        ...     chord.check_scale(
+        ...         [Note.parse(n) for n in ("G5", "C5", "E5")]
+        ...     ),
+        ...     chord.check_scale(
+        ...         [Note.parse(n) for n in ("E4", "G4", "C5")]
+        ...     ),
+        ... )
+        (True, False)
         """
         scale = self.construct_scale
         if scale is None or len(notes) != len(scale):
             return False
+        if self.stacked:  # a chord: the notes may be placed in any order
+            notes = sorted(notes, key=lambda n: (n.diatonic, n.accidental))
         if any(
             a.letter != b.letter or a.accidental != b.accidental
             for a, b in zip(notes, scale, strict=True)
@@ -572,6 +604,74 @@ class Question:
             a.octave - b.octave for a, b in zip(notes, scale, strict=True)
         }
         return shifts == {0} if self.exact_octave else len(shifts) == 1
+
+    @property
+    def given_notes(self) -> list[Note]:
+        """
+        Return the notes of `construct_scale` already on the staff.
+
+        Returns
+        -------
+        list of Note
+            The notes at `starting_slots`, which the learner does not
+            place, as they are drawn. A chord's are written without
+            their signs, for the learner to add.
+
+        Examples
+        --------
+        >>> chord = [Note.parse(n) for n in ("D4", "F#4", "A4")]
+        >>> q = Question(
+        ...     "Place D.",
+        ...     choices=[],
+        ...     answer="D4 F♯4 A4",
+        ...     construct_scale=chord,
+        ...     stacked=True,
+        ...     starting_slots=[0, 1],
+        ... )
+        >>> [str(n) for n in q.given_notes]
+        ['D4', 'F4']
+        >>> row = replace(q, stacked=False)
+        >>> [str(n) for n in row.given_notes]
+        ['D4', 'F♯4']
+        >>> Question("", choices=[], answer="").given_notes
+        []
+        """
+        scale = self.construct_scale or []
+        given = [scale[i] for i in self.starting_slots if i < len(scale)]
+        if self.stacked:
+            return [replace(n, accidental=0) for n in given]
+        return given
+
+    def construct_columns(self, notes: list[Note]) -> list[list[Note]]:
+        """
+        Group notes placed for `construct_scale` into staff columns.
+
+        Parameters
+        ----------
+        notes : list of Note
+            The notes, in the order they were placed.
+
+        Returns
+        -------
+        list of list of Note
+            One column holding every note for a chord (`stacked`), or
+            one column per note for a scale.
+
+        Examples
+        --------
+        >>> placed = [Note.parse("C4"), Note.parse("E4")]
+        >>> scale = Question("", choices=[], answer="")
+        >>> len(scale.construct_columns(placed))
+        2
+        >>> chord = Question("", choices=[], answer="", stacked=True)
+        >>> chord.construct_columns(placed) == [placed]
+        True
+        >>> chord.construct_columns([])
+        []
+        """
+        if self.stacked:
+            return [list(notes)] if notes else []
+        return [[note] for note in notes]
 
     def check_steps(self, steps: list[str]) -> bool:
         """

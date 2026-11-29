@@ -41,7 +41,10 @@ from alto.exercises import (
 from alto.exercises.library import RythmicEquations
 from alto.theory.note_naming import DEGREE_NAMINGS, spell
 from alto.theory.pitch import Note
-from alto.ui import icons
+from alto.ui import (
+    icons,
+    music_size,
+)
 from alto.ui.circle import question_circle
 from alto.ui.fingerboard import FingerboardWidget
 from alto.ui.keyboard import KeyboardWidget
@@ -159,7 +162,7 @@ class QuestionPreview(QDialog):
             lay.addWidget(prompt)
 
         q = question
-        scale = [[n] for n in q.construct_scale or []]
+        scale = q.construct_columns(q.construct_scale or [])
         staff = None
         if q.staff or q.show_staff or q.construct is not None or scale:
             staff = StaffWidget(max_step=MAX_STEP)
@@ -186,6 +189,7 @@ class QuestionPreview(QDialog):
                 notation_target=q.notation_target,
                 caption=q.caption,
             )
+            staff.set_music_scale(music_size.factor())
             lay.addWidget(staff, alignment=Qt.AlignmentFlag.AlignHCenter)
         if (
             q.circle is not None
@@ -202,6 +206,7 @@ class QuestionPreview(QDialog):
             if q.key_staff:
                 key_staff = keyboard_key_staff()
                 key_staff.show_notes([], clef="treble", key=q.key)
+                key_staff.set_music_scale(music_size.factor())
                 lay.addWidget(
                     key_staff,
                     alignment=Qt.AlignmentFlag.AlignHCenter,

@@ -25,6 +25,7 @@ Each line connects a subclass to its immediate parent. The links open the class 
     - [`PackExercise`]({{ '/api/alto.exercises.packs/class-packexercise/' | relative_url }})
       - One class per installed pack exercise, such as `pack.viola.first-position` (Viola Note Identification)
   - [`BeatConstruction`]({{ '/api/alto.exercises.library/class-beatconstruction/' | relative_url }}) · Beat Construction
+  - [`ChordConstruction`]({{ '/api/alto.exercises.library/class-chordconstruction/' | relative_url }}) · Chord Construction
   - [`IntervalConstruction`]({{ '/api/alto.exercises.library/class-intervalconstruction/' | relative_url }}) · Interval Construction
   - [`IntervalNames`]({{ '/api/alto.exercises.library/class-intervalnames/' | relative_url }}) · Interval Identification
   - [`KeyboardIntervals`]({{ '/api/alto.exercises.library/class-keyboardintervals/' | relative_url }}) · Keyboard Interval Identification
@@ -41,7 +42,7 @@ Each line connects a subclass to its immediate parent. The links open the class 
 
 **Answer choices.** In Beat Identification, `make_question()` writes two measures, sets the correct meter, and supplies the eligible answer labels. The inherited `ChoiceExercise.generate()` then calls `limit_buttons()`. With **Limited** selected, it samples distractors while keeping the choices needed for a correct answer. Each exercise class has its own button settings. [ChoiceExercise.generate]({{ '/api/alto.exercises.base/class-choiceexercise/#choiceexercisegenerate' | relative_url }})
 
-**Constructed answers.** In Beat Construction, `generate()` supplies the rhythm and the meter. The learner marks beat positions in both measures. Note, Interval, and Scale Construction likewise ask the learner to place notes. Key Signature Construction uses the sharp/flat fork, while Order of Keys asks for the position of each accidental. These exercises inherit directly from `Exercise`. Their editing and submission buttons operate on the answer the learner is building.
+**Constructed answers.** In Beat Construction, `generate()` supplies the rhythm and the meter. The learner marks beat positions in both measures. Note, Interval, Scale, and Chord Construction likewise ask the learner to place notes. Chord Construction reuses the Scale Construction staff with `Question.stacked` set, so the notes share one column and count in any order. Key Signature Construction uses the sharp/flat fork, while Order of Keys asks for the position of each accidental. These exercises inherit directly from `Exercise`. Their editing and submission buttons operate on the answer the learner is building.
 
 ## Exceptions to the button pattern
 

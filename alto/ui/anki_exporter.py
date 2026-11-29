@@ -163,7 +163,9 @@ def card_fields(
         staff.interval_voices = exercise.interval_voices
         staff.clef_hidden = bool(q.place_clef)
         staff.show_notes(
-            q.placement_columns(None) if q.construct else q.staff,
+            q.placement_columns(None)
+            if q.construct
+            else q.construct_columns(q.given_notes) or q.staff,
             clef=q.clef,
             key=0 if q.build_key or q.place_signature else key,
             value=q.value,
@@ -206,7 +208,7 @@ def card_fields(
             solution = (
                 q.placement_columns(q.construct)
                 if q.construct
-                else [[note] for note in q.construct_scale or []]
+                else q.construct_columns(q.construct_scale or [])
             )
             staff.show_notes(
                 solution or q.staff,

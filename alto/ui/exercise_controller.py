@@ -939,8 +939,10 @@ class ExerciseController(QObject):
             or self.busy
         ):
             return
+        # list a chord's notes from the bottom, in whatever order placed
+        shown = sorted(notes) if q.stacked else notes
         label = " ".join(
-            note_name(n, naming=settings.note_names.naming) for n in notes
+            note_name(n, naming=settings.note_names.naming) for n in shown
         )
         if q.construct_steps is not None:
             label += " | " + " ".join(steps)
@@ -949,7 +951,7 @@ class ExerciseController(QObject):
                 "scale",
                 q.check_scale(notes) and q.check_steps(steps),
                 label,
-                notes=[[n] for n in notes],
+                notes=q.construct_columns(notes),
             ),
         )
 

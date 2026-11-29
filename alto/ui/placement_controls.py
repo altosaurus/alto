@@ -116,7 +116,7 @@ class PlacementControls(QWidget):
             can_undo = bool(beats.marks)
             can_answer = can_undo and beats.feedback is not False
         else:
-            can_undo = sequence is not None and bool(sequence.notes)
+            can_undo = sequence is not None and sequence.can_undo
             can_answer = (
                 question.build_key
                 or bool(question.place_clef)

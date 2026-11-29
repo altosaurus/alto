@@ -17,7 +17,7 @@ the selected one's settings appear on the right. **Restore defaults…** resets 
 
 ### Appearance
 
-Expand **Appearance** in the left sidebar to choose **Theme**, **Notation style**, **Keyboard style**, or **Transitions**.
+Expand **Appearance** in the left sidebar to choose **Theme**, **Notation style**, **Keyboard style**, **Transitions**, or **Music size**.
 
 **Theme.** The themes are in a list on the left. The right side is the theme's card: its name, three pictures of the window one
 above another. Beside the Light and Dark pictures are squares of that version's colors, and the window, accent and ink colors
@@ -108,6 +108,11 @@ There are twenty-nine in all, and they fall into a few families:
 - **One card after another:** Cascade, Wave, Fall in, Scatter, Drop and pop.
 
 The choice applies the next time you flip the switch.
+
+**Music size.** How large the music of a question is drawn: the staff, and with it the clefs, notes and signs, on the
+staff you read and the one you place notes on. Set **Music size** from 50% to 200%, in steps of 10; the default is 140%, and 100% is the size the staff is built at.
+A sample staff below the field is drawn at the size you choose, and the question on screen follows the change at once.
+The size applies on top of the zoom (Ctrl and Plus or Minus), which makes everything in Alto larger or smaller together.
 
 ### Sound
 

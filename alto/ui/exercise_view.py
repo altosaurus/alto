@@ -54,6 +54,7 @@ from alto.exercises.base import (
     Question,
 )
 from alto.exercises.library import (
+    ChordConstruction,
     IntervalConstruction,
     NoteNames,
     OrderOfKeys,
@@ -173,6 +174,7 @@ class ExerciseView(QWidget):
                     NoteNames,
                     IntervalConstruction,
                     ScaleConstruction,
+                    ChordConstruction,
                 ),
             ),
         )
@@ -397,6 +399,7 @@ class ExerciseView(QWidget):
                 ("PgUp", "pageup"),
                 ("PgDown", "pagedown"),
                 ("Home", "home"),
+                ("Delete", "delete"),
             )
         ]
         self._letter_keys = [
