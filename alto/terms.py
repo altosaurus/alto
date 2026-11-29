@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import partial
+from pathlib import Path
 
 from alto.exercises.base import (
     FingerboardPosition,
@@ -12,6 +15,7 @@ from alto.exercises.base import (
 )
 from alto.glossary_examples import GlossaryExample, read_example
 from alto.instrument_packs import (
+    PackFiles,
     PackInstrument,
     identifier,
     read_text,
@@ -361,3 +365,47 @@ def read_term(
         exercises=links[0],
         lessons=links[1],
     )
+
+
+def glossary_rows(files: PackFiles, *, inline: object) -> object:
+    """
+    Collect inline entries and term files from one plugin.
+
+    Returns
+    -------
+    object
+        Combined rows for validation or the original manifest value.
+
+    Raises
+    ------
+    ValueError
+        If the files exceed the entry limit or contain invalid JSON.
+    """
+    if files.archive is None:
+        names = sorted(
+            p.relative_to(files.root).as_posix()
+            for p in files.root.glob("glossary/*/*.json")
+        )
+    else:
+        names = sorted(
+            name
+            for name in files.archive.namelist()
+            if re.fullmatch(r"glossary/[^/]+/[^/]+\.json", name)
+        )
+    if not names:
+        return inline
+    rows = [] if inline is None else inline
+    if not isinstance(rows, list) or len(rows) + len(names) > TERM_LIMIT:
+        raise ValueError("List up to 40 glossary entries per pack.")
+    combined = list(rows)
+    for name in names:
+        try:
+            path = files.asset(name, extensions=(".json",))
+            row = json.loads(path.read_text(encoding="utf-8-sig"))
+            if not isinstance(row, dict):
+                raise ValueError("Expected a glossary entry object.")
+            row.setdefault("id", Path(name).stem)
+            combined.append(row)
+        except ValueError as error:
+            raise ValueError(f"{name}: {error}") from error
+    return combined

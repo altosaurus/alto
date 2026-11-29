@@ -12,6 +12,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import Mock
+from zipfile import ZipFile
 
 import pytest
 from PySide6.QtCore import QPoint, QPointF, Qt
@@ -20,7 +21,8 @@ from PySide6.QtWidgets import QApplication
 
 from alto.audio import INSTRUMENT_BY_KEY, sounds
 from alto.exercises.base import REGISTRY, FingerboardPosition, PicturePosition
-from alto.exercises.packs import load_packs, read_pack
+from alto.exercises.packs import install_pack, load_packs, read_pack
+from alto.glossary import GLOSSARY_DIR
 from alto.instrument_packs import INSTALLED
 from alto.lessons import LESSONS, Lesson, register_lesson
 from alto.terms import PLUGIN_TERMS, PluginTerm, register_term
@@ -1185,3 +1187,135 @@ def test_bad_glossary_entries_are_refused(
     """
     with pytest.raises(ValueError, match=message):
         read_pack(_edited(tmp_path, edit=edit))
+
+
+def test_glossary_only_zip_plays_built_in_term(
+    app: QApplication,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Install an unchanged core term as a glossary-only plugin.
+
+    Parameters
+    ----------
+    app : QApplication
+        Shared Qt application.
+    tmp_path : Path
+        Private installation folder.
+    monkeypatch : pytest.MonkeyPatch
+        Captures the chord sent to playback.
+    """
+    del app
+    source = tmp_path / "harmony.zip"
+    with ZipFile(source, "w") as archive:
+        archive.writestr(
+            "pack.json",
+            json.dumps({"format": 2, "id": "harmony", "name": "Harmony Lab"}),
+        )
+        archive.write(
+            GLOSSARY_DIR / "chords/triad.json",
+            "glossary/chords/triad.json",
+        )
+    folder = tmp_path / "installed"
+    assert install_pack(source, folder=folder) == "Harmony Lab"
+    assert load_packs(folder) == []
+    assert not any(
+        cls.__name__.startswith("pack.harmony.") for cls in REGISTRY
+    )
+    assert PLUGIN_TERMS["pack.harmony.triad"].exercises == (
+        "ChordQualities",
+        "ArpeggioNames",
+    )
+    page = GlossaryPage()
+    page.search.setText("triad (Harmony Lab)")
+    played = Mock()
+    monkeypatch.setattr(sounds, "play_notes", played)
+    page.next_example.click()
+    page.hear.click()
+    columns = page.example_staff.columns
+    assert played.call_args.args[0] == columns
+    assert [note.name for note in columns[-1]] == ["C", "E♭", "G"]
+    page.close()
+
+
+def test_broken_glossary_file_leaves_pack_unregistered(tmp_path: Path) -> None:
+    """
+    Report invalid playable content before registering any pack term.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Editable glossary-only pack.
+    """
+    pack = tmp_path / "local"
+    topic = pack / "glossary" / "rhythm"
+    topic.mkdir(parents=True)
+    (pack / "pack.json").write_text(
+        '{"format":2,"name":"Rhythm","id":"rhythm"}',
+    )
+    (topic / "meter.json").write_text(
+        '{"term":"meter","definition":"Groups beats."}',
+    )
+    (topic / "pulse.json").write_text(
+        json.dumps(
+            {
+                "term": "pulse",
+                "definition": "Tap along.",
+                "examples": [{"pulse": {"beats": 0}}],
+            },
+        ),
+    )
+    problems = load_packs(tmp_path)
+    assert (
+        len(problems) == 1
+        and "pulse" in problems[0]
+        and "beats" in problems[0]
+    )
+    assert not PLUGIN_TERMS
+
+
+@pytest.mark.parametrize(
+    ("inline_count", "file_content", "message"),
+    [
+        (40, "{}", "40 glossary entries"),
+        (0, "[]", "demo.json"),
+        (0, "{", "demo.json"),
+    ],
+)
+def test_glossary_pack_file_errors(
+    tmp_path: Path,
+    inline_count: int,
+    file_content: str,
+    message: str,
+) -> None:
+    """
+    Apply the pack limit across sources and identify broken term files.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Editable plugin directory.
+    inline_count : int
+        Number of entries in the manifest.
+    file_content : str
+        Text of the additional term file.
+    message : str
+        Expected diagnostic.
+    """
+    topic = tmp_path / "glossary" / "notation"
+    topic.mkdir(parents=True)
+    (topic / "demo.json").write_text(file_content)
+    manifest = tmp_path / "pack.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "format": 2,
+                "name": "Demo",
+                "id": "demo",
+                "glossary": [{}] * inline_count,
+            },
+        ),
+    )
+    with pytest.raises(ValueError, match=message):
+        read_pack(manifest)
