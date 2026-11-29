@@ -269,7 +269,14 @@ def test_identify_played_note(
 
 @pytest.mark.skipif(sys.platform != "linux", reason="ALSA sequencer input")
 def test_play_chord(app: QApplication) -> None:
-    """Grade a chord played top to bottom on the shared MIDI input."""
+    """
+    Grade a chord played top to bottom on the shared MIDI input.
+
+    Parameters
+    ----------
+    app : QApplication
+        Shared Qt application.
+    """
     midi = MidiInput(app)
     view = ExercisePage(
         ChordConstruction(),
