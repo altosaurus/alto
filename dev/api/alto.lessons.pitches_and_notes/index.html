@@ -23,7 +23,7 @@
     <link rel="icon" href="../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../about/" />
     <link rel="search" title="Search" href="../../search/" />
-    <link rel="next" title="alto.lessons.scale_identification" href="../alto.lessons.scale_identification/" />
+    <link rel="next" title="find_white_key" href="function-find_white_key/" />
     <link rel="prev" title="read_picture" href="../alto.lessons.packs/function-read_picture/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
@@ -272,7 +272,12 @@
       <button type="button" class="nav-toggle" data-category="packs" aria-controls="nav-api/alto.lessons.packs" aria-expanded="true" aria-label="Collapse packs" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.lessons.packs"><li><a class="row" href="../alto.lessons.packs/function-inline/">inline</a></li><li><a class="row" href="../alto.lessons.packs/function-read_lessons/">read_lessons</a></li><li><a class="row" href="../alto.lessons.packs/function-read_picture/">read_picture</a></li></ul></li><li><a class="row" href="#" aria-current="page">pitches_and_notes</a></li><li><a class="row" href="../alto.lessons.scale_identification/">scale_identification</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.lessons.packs"><li><a class="row" href="../alto.lessons.packs/function-inline/">inline</a></li><li><a class="row" href="../alto.lessons.packs/function-read_lessons/">read_lessons</a></li><li><a class="row" href="../alto.lessons.packs/function-read_picture/">read_picture</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="#" aria-current="page">pitches_and_notes</a>
+      <button type="button" class="nav-toggle" data-category="pitches_and_notes" aria-controls="nav-api/alto.lessons.pitches_and_notes" aria-expanded="true" aria-label="Collapse pitches_and_notes" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.lessons.pitches_and_notes"><li><a class="row" href="function-find_white_key/">find_white_key</a></li></ul></li><li><a class="row" href="../alto.lessons.scale_identification/">scale_identification</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.theory/">theory</a>
       <button type="button" class="nav-toggle" data-category="theory" aria-controls="nav-api/alto.theory" aria-expanded="true" aria-label="Collapse theory" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -462,7 +467,7 @@
       <button type="button" class="nav-toggle" data-category="keyboard" aria-controls="nav-api/alto.ui.keyboard" aria-expanded="true" aria-label="Collapse keyboard" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.keyboard"><li><a class="row" href="../alto.ui.keyboard/class-keyboardwidget/">KeyboardWidget</a></li><li><a class="row" href="../alto.ui.keyboard/class-keyboardspan/">KeyboardSpan</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.keyboard"><li><a class="row" href="../alto.ui.keyboard/function-key_name/">key_name</a></li><li><a class="row" href="../alto.ui.keyboard/class-keyboardwidget/">KeyboardWidget</a></li><li><a class="row" href="../alto.ui.keyboard/class-keyboardspan/">KeyboardSpan</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.keyboard_styles/">keyboard_styles</a>
       <button type="button" class="nav-toggle" data-category="keyboard_styles" aria-controls="nav-api/alto.ui.keyboard_styles" aria-expanded="true" aria-label="Collapse keyboard_styles" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -777,6 +782,25 @@
   <section id="module-alto.lessons.pitches_and_notes">
 <span id="alto-lessons-pitches-and-notes"></span><h1>alto.lessons.pitches_and_notes</h1>
 <p>A first lesson connecting a sound, a piano key, and a written note.</p>
+<section id="functions">
+<h2>Functions</h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="function-find_white_key/"><span class="doc">find_white_key</span></a> — Ask for a white key between D4 and B4, to be played on the lesson keyboard.</p></li>
+</ul>
+<script type="application/json" id="api-fragments">{"find_white_key": "function-find_white_key/"}</script><script>
+  // Follow bookmarks to the class, function or method on its component page.
+  function followApiFragment() {
+    const key = location.hash.slice(1);
+    if (!key) return;
+    const targets = JSON.parse(document.getElementById("api-fragments").textContent);
+    if (Object.hasOwn(targets, key)) location.replace(targets[key]);
+  }
+  followApiFragment();
+  window.addEventListener("hashchange", followApiFragment);
+</script>
+<div class="toctree-wrapper compound">
+</div>
+</section>
 </section>
 
 
@@ -792,11 +816,11 @@
               </span>
             </a>
             
-            <a class="next" rel="next" href="../alto.lessons.scale_identification/">
+            <a class="next" rel="next" href="function-find_white_key/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                alto.lessons.scale_identification
+                find_white_key
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>
