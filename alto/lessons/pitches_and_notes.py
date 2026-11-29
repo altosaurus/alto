@@ -2,7 +2,50 @@
 A first lesson connecting a sound, a piano key, and a written note.
 """
 
+import random
+
 from alto.lessons.base import Lesson, Staff, Step, Task
+from alto.theory.pitch import Note
+
+WHITE_LETTERS = "CDEFGAB"
+
+
+def find_white_key(rng: random.Random) -> Task:
+    """
+    Ask for a white key between D4 and B4, to be played on the lesson
+    keyboard.
+
+    Parameters
+    ----------
+    rng : random.Random
+        Chooses the letter.
+
+    Returns
+    -------
+    Task
+        The question, answered by playing the key.
+
+    Examples
+    --------
+    >>> task = find_white_key(random.Random(1))
+    >>> task.prompt, sorted(task.keys)
+    ('Click the white key named <b>E</b>.', [64])
+    """
+    letter = rng.choice(WHITE_LETTERS[1:])
+    steps = WHITE_LETTERS.index(letter)
+    return Task(
+        prompt=f"Click the white key named <b>{letter}</b>.",
+        keys=frozenset({Note.parse(f"{letter}4").midi}),
+        hint=(
+            "Start at the labeled C and say the letters as you move right "
+            "one white key at a time: C D E F G A B."
+        ),
+        explanation=(
+            f"{letter} is {steps} white "
+            f"{'key' if steps == 1 else 'keys'} to the right of C."
+        ),
+    )
+
 
 PITCHES_AND_NOTES = Lesson(
     key="pitches-and-notes",
@@ -82,6 +125,22 @@ PITCHES_AND_NOTES = Lesson(
             ),
         ),
         Step(
+            title="Play the white keys",
+            text=(
+                "<p>Now play the keyboard yourself. Click any key to hear "
+                "it, or drag across the keys. Start at the labeled C and "
+                "play the white keys to its right, one at a time: "
+                "<b>C D E F G A B</b>, then C again. Each one sounds a "
+                "little higher than the last.</p>"
+                "<p>With the computer keyboard, press Tab to reach the "
+                "piano, the Left and Right arrows to choose a key, and "
+                "Space to play it.</p>"
+            ),
+            label_middle_c=True,
+            playable_keyboard=True,
+            make_task=find_white_key,
+        ),
+        Step(
             title="Octaves and note names",
             text=(
                 "<p>Play C, then the next C above it. Both have the same "
@@ -94,6 +153,7 @@ PITCHES_AND_NOTES = Lesson(
                 " B4 share the number 4.</p>"
             ),
             keyboard_note="C5",
+            playable_keyboard=True,
             hear=(("C4",), ("C5",)),
             hear_label="Hear middle C, then the highlighted C",
         ),

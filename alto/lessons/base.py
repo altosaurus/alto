@@ -41,8 +41,9 @@ class Task:
     """
     One small question inside a lesson step.
 
-    It is answered either by clicking a cell of the circle (`cells`) or
-    by pressing one of `choices`.
+    It is answered by clicking a cell of the circle (`cells`), by
+    pressing one of `choices`, or by playing a key of the step's
+    keyboard (`keys`).
 
     Attributes
     ----------
@@ -70,6 +71,9 @@ class Task:
         For a question answered by clicking the step's instrument
         picture: each right place as the x and y of its centre and its
         radius, in the picture's own pixels.
+    keys : frozenset of int
+        For a question answered by playing the step's keyboard, the
+        MIDI numbers of the right keys.
 
     Examples
     --------
@@ -99,6 +103,7 @@ class Task:
     clef: str = ""
     key: int = 0
     targets: tuple[tuple[float, float, float], ...] = ()
+    keys: frozenset[int] = frozenset()
 
     def hits(self, x: float, *, y: float) -> bool:
         """
@@ -132,15 +137,15 @@ class Task:
             for cx, cy, radius in self.targets
         )
 
-    def check(self, answer: tuple[str, int] | str) -> bool:
+    def check(self, answer: tuple[str, int] | str | int) -> bool:
         """
         Say whether an answer is right.
 
         Parameters
         ----------
-        answer : tuple of (str, int) or str
-            A cell that was clicked, or the text of a button that was
-            pressed.
+        answer : tuple of (str, int) or str or int
+            A cell that was clicked, the text of a button that was
+            pressed, or the MIDI number of a key that was played.
 
         Returns
         -------
@@ -164,7 +169,16 @@ class Task:
         ...     correct="A",
         ... ).check(("outer", 0))
         False
+        >>> Task(
+        ...     prompt="?",
+        ...     hint="",
+        ...     explanation="",
+        ...     keys=frozenset({62}),
+        ... ).check(62)
+        True
         """
+        if isinstance(answer, int):
+            return answer in self.keys
         if isinstance(answer, str):
             return bool(self.correct) and answer == self.correct
         return answer in self.cells
@@ -267,6 +281,10 @@ class Step:
         Numerator and denominator for the rhythm example.
     label_middle_c : bool
         Label middle C and bracket the pair of black keys beside it.
+    playable_keyboard : bool
+        Show the lesson keyboard and let the learner play it: each key
+        sounds when clicked, and a task with `Task.keys` is answered on
+        it.
 
     Examples
     --------
@@ -298,6 +316,7 @@ class Step:
     hear_instrument: str = ""
     single_question: bool = False
     label_middle_c: bool = False
+    playable_keyboard: bool = False
     rhythm: tuple[str, ...] = ()
     rhythm_meter: tuple[int, int] = (4, 4)
 

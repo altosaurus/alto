@@ -496,9 +496,17 @@ class StepView(QWidget):
             )
             self.staves.append(staff)
         self.keyboard: KeyboardWidget | None = None
-        if step.keyboard_note or step.hear_display == "keyboard":
-            self.keyboard = KeyboardWidget(label_middle_c=step.label_middle_c)
+        if (
+            step.keyboard_note
+            or step.hear_display == "keyboard"
+            or step.playable_keyboard
+        ):
+            keyboard = KeyboardWidget(label_middle_c=step.label_middle_c)
+            self.keyboard = keyboard
             self._highlight_sample(None)
+            if step.playable_keyboard:
+                keyboard.set_playable(True)
+                keyboard.key_pressed.connect(self._key_played)
         self.illustration: _IllustratedStep | None = None
         if (
             self.staves
@@ -894,6 +902,8 @@ class StepView(QWidget):
         self.again.hide()
         self.feedback.hide()
         self.choice_buttons = []
+        if self.keyboard is not None and task.keys:
+            self._highlight_sample(None)  # take away the last answer
         if (
             self.staves and self.step.task_staff
             # the staff beside the words follows the task: its clef, or
@@ -1017,6 +1027,59 @@ class StepView(QWidget):
             spot=None,
         )
 
+    def _key_played(self, midi: int) -> None:
+        """
+        Handle a key the learner played: it answers a question that asks
+        for a key, and otherwise only sounds.
+
+        Parameters
+        ----------
+        midi : int
+            The key that was played.
+
+        Examples
+        --------
+        >>> from alto.lessons.pitches_and_notes import (
+        ...     PITCHES_AND_NOTES,
+        ... )
+        >>> step = next(
+        ...     s
+        ...     for s in PITCHES_AND_NOTES.steps
+        ...     if s.playable_keyboard
+        ... )
+        >>> view = StepView(step, rng=random.Random(1))
+        >>> assert view.task is not None
+        >>> view._key_played(min(view.task.keys))
+        >>> "Right" in view.feedback.text()
+        True
+        """
+        task = self.task
+        if task is None or not task.keys or self._done:
+            return
+        self._respond(
+            task.check(midi),
+            answer=midi,
+            button=None,
+            spot=None,
+        )
+
+    def _show_key(self, midi: int) -> None:
+        """
+        Light the right key once a question on the keyboard is over.
+
+        Parameters
+        ----------
+        midi : int
+            The key to light.
+
+        Examples
+        --------
+        The key played, or the one given away, stays lit until the next
+        question.
+        """
+        if self.keyboard is not None:
+            self.keyboard.show_keys([midi], span=(60, 72))
+
     def _clicked(self, x: float, y: float) -> None:  # noqa: PLR0917  (a Qt slot: the signal passes positional arguments)
         """
         Handle a click on the instrument picture: it answers a question
@@ -1056,7 +1119,7 @@ class StepView(QWidget):
         self,
         correct: bool,
         *,
-        answer: tuple[str, int] | str | None,
+        answer: tuple[str, int] | str | int | None,
         button: QPushButton | None,
         spot: tuple[float, float] | None,
     ) -> None:
@@ -1067,9 +1130,9 @@ class StepView(QWidget):
         ----------
         correct : bool
             Whether the answer was right.
-        answer : tuple of (str, int) or str or None
-            The cell or button, or None for a click on the picture.
-            Keyword-only.
+        answer : tuple of (str, int) or str or int or None
+            The cell, button or key, or None for a click on the
+            picture. Keyword-only.
         button : QPushButton or None
             The button that was pressed, if it was a button.
             Keyword-only.
@@ -1097,6 +1160,8 @@ class StepView(QWidget):
                 self._show(self.circle, ring=answer[0], place=answer[1])
             if self.picture is not None and spot is not None:
                 self.picture.show_target(spot)
+            if task.keys and isinstance(answer, int):
+                self._show_key(answer)
             return
         self._wrong += 1
         if button is not None:
@@ -1112,6 +1177,8 @@ class StepView(QWidget):
                 self.picture.show_target(
                     (task.targets[0][0], task.targets[0][1]),
                 )
+            if task.keys:
+                self._show_key(min(task.keys))
         else:
             prompt = (
                 "Try again." if self.step.single_question else "Not quite."

@@ -46,6 +46,9 @@ A step has some reading, and may have:
 - **A keyboard.** Pitches and Notes starts with a bracket over two black keys and a C on the white key just to their left.
   The labels stay in place while the first two notes play and when you identify C’s neighbor. When you play a keyboard
   example, follow the keys as each note sounds. Chord tones light together. The original highlights return when playback stops.
+  Some keyboards can be played: click a key to hear it, or drag across the keys. Without a mouse, press Tab to reach the
+  keyboard, the Left and Right arrows to choose a key, and Space to play it. In **Play the white keys**, the small exercise
+  asks for a white key by name, and you answer by playing it.
 - **Staves.** The clef lesson shows staves beside the reading, each with a clef, sometimes a note, and a line under it. In a
   small exercise the staff changes with the question.
 - **The circle of fifths.** Click a key, or use the arrow keys, to see its key signature and its chords. Some steps have **Down a
