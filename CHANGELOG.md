@@ -7,6 +7,8 @@ Alto uses [semantic versioning](https://semver.org/).
 
 ### Added
 
+- The glossary includes playable examples for tertian harmony, triads, seventh chords, and bass position.
+
 - The glossary has playable examples for time signature, compound single, syncopation, tuplet, beam, durational symbol, and metronome.
 
 - Beat Identification’s **Rhythm Component** setting includes **Division of the beat**. Click the symbol showing two or three beamed eighth notes to identify the division of one main beat.

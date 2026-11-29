@@ -821,6 +821,78 @@ TERMS = {
         exercises=("ArpeggioNames", "NoteNames"),
         lesson="clef-basics",
     ),
+    "tertian": _Term(
+        definition=(
+            "Tertian describes harmony built from thirds. To see the pattern, "
+            "arrange the chord tones so that each skips one letter name on "
+            "the way to the next."
+        ),
+        guide=(
+            "Start on F. Skip G to reach A, then skip B to reach C. Hear "
+            "the three notes separately and then together. Switch examples "
+            "to hear what happens when you add one more third."
+        ),
+        examples=(
+            _Example("F4 A4 C5 F4+A4+C5", "Two thirds · F–A–C"),
+            _Example("F4 A4 C5 E5 F4+A4+C5+E5", "Three thirds · F–A–C–E"),
+        ),
+        exercises=("IntervalNames", "ChordQualities"),
+        lesson="intervals",
+    ),
+    "triad": _Term(
+        definition=(
+            "A triad has three distinct chord tones that can be stacked "
+            "in thirds. Read the stack from bottom to top to find the "
+            "root, third, and fifth."
+        ),
+        guide=(
+            "Listen for the middle note. Lowering E to E♭ changes the "
+            "C major triad to C minor. The root C and the fifth G stay "
+            "in place."
+        ),
+        examples=(
+            _Example("E4 C4+E4+G4", "C major · E is the third"),
+            _Example("Eb4 C4+Eb4+G4", "C minor · E♭ is the third"),
+        ),
+        exercises=("ChordQualities", "ArpeggioNames"),
+    ),
+    "seventh chord": _Term(
+        definition=(
+            "A seventh chord extends a triad by one more third. Its four "
+            "chord tones are the root, third, fifth, and seventh."
+        ),
+        guide=(
+            "Both examples start with a C major triad. Listen for the "
+            "fourth note joining it. Adding B gives you a C major seventh "
+            "chord. Switch examples to hear how a B♭ gives the same "
+            "triad a dominant seventh sound."
+        ),
+        examples=(
+            _Example("C4+E4+G4 C4+E4+G4+B4", "C major seventh · add B"),
+            _Example("C4+E4+G4 C4+E4+G4+Bb4", "C dominant seventh · add B♭"),
+        ),
+        exercises=("ChordQualities", "ArpeggioNames"),
+    ),
+    "bass position": _Term(
+        definition=(
+            "A chord’s bass position tells you which chord tone sounds "
+            "lowest. The root in the bass gives root position. The third, "
+            "fifth, or seventh in the bass gives first, second, or third "
+            "inversion, respectively."
+        ),
+        guide=(
+            "Each example plays the bass note alone before the chord. "
+            "Cycle through the positions of C major seventh. C stays the "
+            "root while each of the four notes takes a turn in the bass."
+        ),
+        examples=(
+            _Example("C4 C4+E4+G4+B4", "Root position · C in the bass"),
+            _Example("E4 E4+G4+C5+B5", "First inversion · E in the bass"),
+            _Example("G4 G4+C5+E5+B5", "Second inversion · G in the bass"),
+            _Example("B3 B3+E4+G4+C5", "Third inversion · B in the bass"),
+        ),
+        exercises=("ArpeggioNames",),
+    ),
     "grand staff": _Term(
         definition="A grand staff is a pair of staves joined by a brace and "
         "read together. "
