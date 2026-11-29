@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from alto import settings
+from alto.audio import sounds
 from alto.exercises.base import Exercise, Question
 from alto.exercises.library import (
     BEAT_METERS,
@@ -33,12 +34,16 @@ from alto.exercises.library import (
     NoteNames,
     RythmicEquations,
     beat_meter,
+    given_text,
 )
 from alto.exercises.packs import PackExercise
 from alto.learning.practice_session import PracticeSession
 from alto.theory.note_naming import DEGREE_NAMINGS, note_name, note_words
 from alto.theory.pitch import ACCIDENTAL_SYMBOLS, Note
-from alto.ui import motion
+from alto.ui import (
+    motion,
+    music_size,
+)
 from alto.ui.circle import FifthsCircle
 from alto.ui.colors import (
     CORRECT_ANSWER_COLOR,
@@ -184,6 +189,7 @@ class QuestionView(QWidget):
         if exercise is not None:
             self._build_placement_controls(exercise)
             self._build_rhythm_display(exercise)
+        music_size.signals.changed.connect(self.apply_music_size)
 
     def _display(
         self,
@@ -421,7 +427,33 @@ class QuestionView(QWidget):
                 self.set_accidental(
                     -1 if q.starting_slots and q.key < 0 else 1,
                 )
+        self.apply_music_size()
         return named_meter
+
+    def apply_music_size(self) -> None:
+        """
+        Draw the question's staves at the music size chosen in
+        Settings.
+
+        Examples
+        --------
+        >>> from alto.exercises.library import ChordConstruction
+        >>> import random
+        >>> chords = ChordConstruction()
+        >>> view = QuestionView(chords)
+        >>> q = chords.generate(random.Random(1))
+        >>> _ = view.show_question(q, interval_voices=False)
+        >>> gap = view.scale_input.GAP
+        >>> music_size.set_percent(150)
+        True
+        >>> view.scale_input.GAP == gap / 1.4 * 1.5
+        True
+        >>> music_size.set_percent(music_size.DEFAULT)
+        True
+        """
+        scale = music_size.factor()
+        for staff in self.findChildren(StaffWidget):
+            staff.set_music_scale(scale)
 
     @property
     def active_beat_editor(self) -> BeatPlacementStaff | None:
@@ -569,6 +601,8 @@ class QuestionView(QWidget):
                         self.cycle_accidental,
                     )
                     self.editor.step_selected.connect(self.show_step)
+                    self.editor.target_changed.connect(self.show_sign)
+                    self.editor.sign_changed.connect(self.sound_note)
             elif isinstance(self.editor, KeyFork):
                 self.editor.changed.connect(self.fork_changed)
             if isinstance(self.editor, ScaleInput):
@@ -593,10 +627,13 @@ class QuestionView(QWidget):
         elif isinstance(editor, ScaleInput) and q.construct_scale is not None:
             editor.reset_scale(
                 q.clef,
-                slots=len(q.construct_scale),
+                slots=len(q.construct_scale) - len(q.given_notes),
                 caption=q.caption,
                 with_steps=q.construct_steps is not None,
                 key=q.key,
+                stacked=q.stacked,
+                given=q.given_notes,
+                subcaption=given_text(q),
             )
         elif isinstance(editor, StaffInput):
             editor.reset(
@@ -1159,6 +1196,8 @@ class QuestionView(QWidget):
             and (q.construct is not None or q.construct_scale is not None)
             and q.accidentals
         ):
+            if self.signs_have_no_target:
+                return  # no note selected, and none left to place
             order = (
                 [
                     None,
@@ -1271,7 +1310,66 @@ class QuestionView(QWidget):
         False
         """
         q = self.displayed_question
-        return q is not None and self.places_notes and not q.build_key
+        return (
+            q is not None
+            and (self.places_notes or self.builds_chord)
+            and not q.build_key
+        )
+
+    @property
+    def builds_chord(self) -> bool:
+        """
+        Report whether a chord is being built on the staff, where notes
+        can be placed, removed and given signs until it is answered.
+
+        Returns
+        -------
+        bool
+            True for a chord on the staff.
+
+        Examples
+        --------
+        >>> from alto.exercises.library import NoteNames
+        >>> QuestionView(NoteNames()).builds_chord
+        False
+        """
+        q = self.displayed_question
+        return q is not None and q.places_sequence and self.scale_input.stacked
+
+    @property
+    def signs_have_no_target(self) -> bool:
+        """
+        Report whether a chord's signs have no note to change: none is
+        selected and every note is placed.
+
+        Returns
+        -------
+        bool
+            True when the sign buttons and keys have nothing to act on.
+
+        Examples
+        --------
+        >>> import random
+        >>> from alto.exercises.library import ChordConstruction
+        >>> from alto.ui.exercise_page import ExercisePage
+        >>> view = ExercisePage(
+        ...     ChordConstruction(), rng=random.Random(2)
+        ... )
+        >>> music = view.question_view
+        >>> music.signs_have_no_target  # the next note takes the signs
+        False
+        >>> q = view.question
+        >>> assert q is not None and q.construct_scale is not None
+        >>> for note in q.construct_scale:
+        ...     music.scale_input.place_next(note)
+        >>> music.signs_have_no_target
+        True
+        """
+        return (
+            self.builds_chord
+            and self.scale_input.focus is None
+            and self.scale_input.complete
+        )
 
     def update_placement(self) -> None:
         """
@@ -1308,7 +1406,7 @@ class QuestionView(QWidget):
         note, sequence = q.construct is not None, q.places_sequence
         clef = bool(q.place_clef)
         beat_editor = self.active_beat_editor
-        placing_notes = self.places_notes
+        placing_notes = self.places_notes or self.builds_chord
         live = self.accepts_input
         # One button for each symbol that can be chosen, the chosen one
         # pressed.
@@ -1321,7 +1419,9 @@ class QuestionView(QWidget):
         )
         self.pitch_row.setVisible(placing_notes and not q.place_signature)
         self.accidental_buttons[0].setVisible(not q.place_signature)
-        self.accidental_row.setEnabled(live and placing_notes)
+        self.accidental_row.setEnabled(
+            live and placing_notes and not self.signs_have_no_target,
+        )
         self.accidental_row.setVisible(
             q.place_signature or (q.accidentals and placing_notes),
         )
@@ -1394,6 +1494,8 @@ class QuestionView(QWidget):
         q = self.interactive_question
         if q and q.place_signature:
             self.scale_input.set_note_color(None)
+        elif self.scale_input.stacked:  # the staff keeps a chord's signs
+            self.show_sign()
         elif self.scale_input.accidental is not None:
             self.set_accidental(None)
         self.update_placement()
@@ -1411,6 +1513,99 @@ class QuestionView(QWidget):
         self.redraw_keyboards()
         if self.circle is not None:
             self.circle.update()
+
+    def _chord_note_text(self, note: Note) -> tuple[str, str]:
+        """
+        Say which note of a chord is selected, and how to change or
+        remove it.
+
+        Parameters
+        ----------
+        note : Note
+            The note, given or placed.
+
+        Returns
+        -------
+        tuple of str and str
+            The line shown under the staff, and the same said in words
+            for a screen reader.
+
+        Examples
+        --------
+        >>> import random
+        >>> from alto import settings
+        >>> from alto.exercises.library import ChordConstruction
+        >>> from alto.ui.exercise_page import ExercisePage
+        >>> settings.chord_construction.starts = {"root"}
+        >>> view = ExercisePage(
+        ...     ChordConstruction(), rng=random.Random(2)
+        ... )
+        >>> settings.chord_construction.starts = {"none"}
+        >>> music = view.question_view
+        >>> music.jump_to_letter(music.scale_input.given[0].letter)
+        >>> music.placement_text()[0].split(":")[0]
+        'Given note selected'
+        """
+        naming = settings.note_names.naming
+        signs = (
+            "Press ← or → (or right-click, or turn the wheel) to change "
+            "its sign"
+        )
+        if note in self.scale_input.given:
+            head = "Given note selected"
+            advice = f"{signs}; click it again to let go."
+        else:
+            head = "Placed note selected"
+            advice = (
+                f"{signs}; click × beside it (or press Delete) to remove "
+                "it, or click it again to let go."
+            )
+        return (
+            f"{head}: {note_name(note, naming=naming)}. {advice}",
+            f"{head}: {note_words(note, naming=naming)}. {advice}",
+        )
+
+    def sound_note(self, note: Note) -> None:
+        """
+        Play a chord's note whose sign just changed, so the change is
+        heard as well as seen, unless the exercise makes no sound.
+
+        Parameters
+        ----------
+        note : Note
+            The note, with its new sign.
+
+        Examples
+        --------
+        >>> sounds.enabled = False
+        >>> QuestionView().sound_note(Note.parse("C#4"))
+        >>> sounds.enabled = True
+        """
+        if self.exercise is None or self.exercise.has_sound:
+            sounds.play_notes([[note]])
+
+    def show_sign(self) -> None:
+        """
+        Light the sign button of the sign the staff now uses: on a
+        chord, that of the selected note, or the next note's.
+
+        Examples
+        --------
+        >>> import random
+        >>> from alto.exercises.library import ChordConstruction
+        >>> from alto.ui.exercise_page import ExercisePage
+        >>> view = ExercisePage(
+        ...     ChordConstruction(), rng=random.Random(2)
+        ... )
+        >>> view.question_view.scale_input.accidental = 1
+        >>> view.question_view.show_sign()
+        >>> view.question_view.accidental_buttons[1].isChecked()
+        True
+        """
+        sign = self.scale_input.accidental
+        for a, b in self.accidental_buttons.items():
+            b.setChecked(sign is not None and a == sign)
+        self.update_placement()
 
     def placement_text(self) -> tuple[str, str]:
         """
@@ -1462,6 +1657,8 @@ class QuestionView(QWidget):
                 )
             return text, text
         if q.construct_scale is not None:
+            if self.scale_input.focus is not None:
+                return self._chord_note_text(self.scale_input.focus)
             if self.scale_input.placing_steps:
                 number, of = (
                     len(self.scale_input.steps) + 1,
@@ -1489,6 +1686,12 @@ class QuestionView(QWidget):
                         ". Press W or H to choose, then Return to mark it."
                     ),
                 )
+            if self.scale_input.done and self.scale_input.stacked:
+                text = (
+                    "Every note is placed. Press Return to answer, or "
+                    "select a note to change it."
+                )
+                return text, text
             if self.scale_input.done:
                 return (
                     "Everything is placed. Press Return to answer.",
@@ -1544,8 +1747,9 @@ class QuestionView(QWidget):
         Parameters
         ----------
         name : str
-            "up", "down", "left", "right", "pageup", "pagedown" or
-            "home".
+            "up", "down", "left", "right", "pageup", "pagedown",
+            "home" or "delete" (which removes a chord's placed note at
+            the caret).
 
         Examples
         --------
@@ -1595,6 +1799,8 @@ class QuestionView(QWidget):
             self.cycle_accidental(1)
         elif name == "left":
             self.cycle_accidental(-1)
+        elif name == "delete":
+            self.scale_input.remove_selected()
 
     def move_caret(self, steps: int) -> None:
         """
@@ -1846,6 +2052,8 @@ class QuestionView(QWidget):
             )
             if kind == "note":
                 self.note_input.show_note(result.note)
+            elif kind == "scale" and self.scale_input.stacked:
+                self.scale_input.show_note(None)  # no note is chosen now
         if result.correct:
             if kind in ("midi", "notation"):
                 self.restore_prompt(q)
@@ -1885,10 +2093,13 @@ class QuestionView(QWidget):
         elif kind == "scale" and q.construct_scale is not None:
             self.scale_input.reset_scale(
                 q.clef,
-                slots=len(q.construct_scale),
+                slots=len(q.construct_scale) - len(q.given_notes),
                 caption=q.caption,
                 with_steps=q.construct_steps is not None,
                 key=q.key,
+                stacked=q.stacked,
+                given=q.given_notes,
+                subcaption=given_text(q),
             )
 
     @staticmethod
@@ -2137,7 +2348,7 @@ class QuestionView(QWidget):
             notes = [n for n in editor.entered_signature() if n is not None]
             self.signature_submitted.emit(notes)
         elif isinstance(editor, ScaleInput) and editor.done:
-            self.scale_submitted.emit(list(editor.notes), list(editor.steps))
+            self.scale_submitted.emit(editor.entered, list(editor.steps))
 
     def enter_midi_note(self, note: Note) -> None:
         """

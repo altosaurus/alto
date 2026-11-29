@@ -17,7 +17,11 @@ Construction']
 from __future__ import annotations
 
 import random
-from collections.abc import Iterator, Mapping
+from collections.abc import (
+    Iterator,
+    Mapping,
+    Sequence,
+)
 from copy import deepcopy
 from dataclasses import asdict, replace
 from functools import lru_cache
@@ -3439,6 +3443,506 @@ ARPEGGIO_WINDOWS = {
     "mezzo": (Note(3, letter=1), Note(5, letter=3)),  # D3..F5
     "baritone": (Note(2, letter=2), Note(4, letter=4)),  # E2..G4
 }
+
+
+# What each chord type adds after the root in a chord symbol, in each
+# of `settings.CHORD_SYMBOL_STYLES`: letters (C, Cm, Cdim, Cmaj7) or
+# the signs of jazz lead sheets (C, C−, C°, CΔ7).
+_LETTER_SUFFIXES: dict[str, str] = {
+    "major": "",
+    "minor": "m",
+    "diminished": "dim",
+    "augmented": "aug",
+    "major 7th": "maj7",
+    "dominant 7th": "7",
+    "minor 7th": "m7",
+    "half-diminished 7th": "m7♭5",
+    "diminished 7th": "dim7",
+}
+_SIGN_SUFFIXES: dict[str, str] = {
+    "major": "",
+    "minor": "−",
+    "diminished": "°",
+    "augmented": "+",
+    "major 7th": "Δ7",
+    "dominant 7th": "7",
+    "minor 7th": "−7",
+    "half-diminished 7th": "ø7",
+    "diminished 7th": "°7",
+}
+CHORD_SYMBOLS: Mapping[str, Mapping[str, str]] = MappingProxyType(
+    {
+        "letters": MappingProxyType(_LETTER_SUFFIXES),
+        "symbols": MappingProxyType(_SIGN_SUFFIXES),
+    },
+)
+
+
+def chord_symbol(
+    root: Note,
+    *,
+    chord_type: str,
+    style: str = "letters",
+) -> str:
+    """
+    Write a chord the way a lead sheet does.
+
+    Parameters
+    ----------
+    root : Note
+        The chord's root; its octave is left out.
+    chord_type : str
+        A key of `CHORDS`, such as "minor 7th". Keyword-only.
+    style : str, default "letters"
+        "letters" (Cdim, Cmaj7) or "symbols" (C°, CΔ7). Keyword-only.
+
+    Returns
+    -------
+    str
+        The root's name followed by the type's suffix.
+
+    Examples
+    --------
+    >>> chord_symbol(Note.parse("C4"), chord_type="major")
+    'C'
+    >>> chord_symbol(
+    ...     Note.parse("Bb3"),
+    ...     chord_type="half-diminished 7th",
+    ... )
+    'B♭m7♭5'
+    >>> chord_symbol(
+    ...     Note.parse("Bb3"),
+    ...     chord_type="half-diminished 7th",
+    ...     style="symbols",
+    ... )
+    'B♭ø7'
+    """
+    return f"{root.name}{CHORD_SYMBOLS[style][chord_type]}"
+
+
+def chord_type_of(notes: list[Note]) -> str:
+    """
+    Name the type of a root-position chord from its notes.
+
+    Parameters
+    ----------
+    notes : list of Note
+        The chord, lowest note first.
+
+    Returns
+    -------
+    str
+        The key of `CHORDS` whose intervals build these notes.
+
+    Raises
+    ------
+    ValueError
+        If the notes are not a chord of `CHORDS` in root position.
+
+    Examples
+    --------
+    >>> chord_type_of([Note.parse(n) for n in ("D4", "F4", "A4")])
+    'minor'
+    >>> chord_type_of([Note.parse(n) for n in ("D4", "A4")])
+    Traceback (most recent call last):
+    ValueError: the notes are not a chord in root position
+    """
+    for kind, intervals in CHORDS.items():
+        if build(notes[0], intervals=intervals) == notes:
+            return kind
+    raise ValueError("the notes are not a chord in root position")
+
+
+@register
+class ChordConstruction(Exercise):
+    """
+    Place the notes of a chord, named by its symbol, on a blank staff.
+
+    Examples
+    --------
+    >>> q = ChordConstruction().generate(random.Random(3))
+    >>> chord = q.construct_scale or []
+    >>> q.stacked, len(chord) in (3, 4), q.check_scale(chord[::-1])
+    (True, True, True)
+    """
+
+    name = "Chord Construction"
+    category = "Chords"
+    description = "Place the notes of a named chord on the staff."
+    par_seconds = 12.0
+
+    def settings_signature(self) -> str:
+        """
+        Return what identifies the settings that shape these questions.
+
+        Returns
+        -------
+        str
+            The clefs and chord types in force.
+
+        Examples
+        --------
+        >>> "major" in ChordConstruction().settings_signature()
+        True
+        """
+        # How chords are written does not change which chords are asked.
+        parts = vars(settings.chord_construction).copy()
+        del parts["symbols"]
+        return signature(parts)
+
+    def refresh(self, question: Question) -> Question:
+        """
+        Write a stored chord in the chord symbols chosen now.
+
+        Parameters
+        ----------
+        question : Question
+            The question as it was stored.
+
+        Returns
+        -------
+        Question
+            The same chord, captioned in the current style.
+
+        Examples
+        --------
+        >>> from alto import settings
+        >>> q = chord_question(
+        ...     [Note.parse(n) for n in ("C4", "E4", "G4", "B4")],
+        ...     chord_type="major 7th",
+        ...     clef="treble",
+        ... )
+        >>> settings.chord_construction.symbols = "symbols"
+        >>> again = ChordConstruction().refresh(q)
+        >>> settings.chord_construction.symbols = "letters"
+        >>> again.caption, again.item_key() == q.item_key()
+        ('CΔ7', True)
+        >>> plain = Question("?", choices=["A"], answer="A")
+        >>> ChordConstruction().refresh(plain) is plain
+        True
+        """
+        notes = question.construct_scale
+        if not notes:
+            return question
+        return chord_question(
+            notes,
+            chord_type=chord_type_of(notes),
+            clef=question.clef,
+            style=settings.chord_construction.symbols,
+            given=question.starting_slots,
+        )
+
+    def instructions(self) -> str:
+        """
+        Return the help text for the exercise.
+
+        Returns
+        -------
+        str
+            Simple HTML.
+
+        Examples
+        --------
+        >>> "root position" in ChordConstruction().instructions()
+        True
+        >>> "Δ7 for major 7th" in ChordConstruction().instructions()
+        False
+        """
+        style = settings.chord_construction.symbols
+        text = [
+            (
+                "<b>Chord Construction</b><br>A chord symbol is under the "
+                "blank staff. Place the chord's notes in root position, "
+                "stacked in thirds above the root: three notes for a "
+                "triad, four for a seventh chord. Any octave will do, and "
+                "you can place the notes in any order. Press Answer (or "
+                "Return) once every note is placed."
+            ),
+            (
+                "Some notes of the chord may already be on the staff, "
+                "written without their signs: its root, third, fifth or "
+                "seventh, as the line under the chord's name says. Place "
+                "the rest around them, in the octave they set, and give "
+                "each note the sharp or flat it needs, the given ones "
+                "too."
+            ),
+            (
+                "What follows the root gives the chord type: "
+                + ", ".join(
+                    f"{CHORD_SYMBOLS[style][kind] or 'nothing'} for {kind}"
+                    for kind in CHORDS
+                )
+                + "."
+            ),
+            (
+                "The staff has no key signature, so a note that needs a "
+                "sharp or a flat needs its own sign. Right click an "
+                "empty line or space, or turn the mouse wheel over it, "
+                "to step the next note through no sign, ♯ and ♭, then "
+                "click to place it. Click a note to select it (in blue) "
+                "and click it again to let go; right click or the wheel "
+                "on a note selects it and changes its sign, and you hear "
+                "it change. The sign buttons change the selected note, "
+                "or the next one when none is selected. Click the × "
+                "beside a selected note you placed to remove it. Only "
+                "the exact spelling counts, so G♯ is not A♭."
+            ),
+            (
+                "The Up and Down arrows move the next note a line or "
+                "space, Page Up and Page Down an octave, and a letter "
+                "from A to G jumps to that note. Press Return to place "
+                "it. The caret selects a note it moves onto; the Left "
+                "and Right arrows change the selected note's sign, and "
+                "Delete removes it if you placed it. Undo (or Backspace) "
+                "takes back the last change. A wrong chord is cleared so "
+                "that you can try again."
+            ),
+            (
+                "Use the sliders button to choose the clefs and the "
+                "chord types."
+            ),
+        ]
+        return "<br><br>".join(text)
+
+    def generate(self, rng: random.Random) -> Question:
+        """
+        Name a chord to be placed on the staff.
+
+        Parameters
+        ----------
+        rng : random.Random
+            The random number generator.
+
+        Returns
+        -------
+        Question
+            A blank staff captioned with the chord symbol, such as
+            'E♭m7'. The chord's notes in root position, lowest first,
+            are stored in `construct_scale`.
+
+        Raises
+        ------
+        RuntimeError
+            If no chord fits the chosen clefs and chord types.
+
+        Examples
+        --------
+        >>> q = ChordConstruction().generate(random.Random(8))
+        >>> q.caption in q.explanation, q.answer.count(" ") in (2, 3)
+        (True, True)
+        """
+        cfg = settings.chord_construction
+        for _ in range(500):
+            chord_type = rng.choice(cfg.active_types())
+            clef = rng.choice(cfg.active_clefs())
+            root = Note(
+                4,
+                letter=rng.randrange(7),
+                accidental=rng.choice((-1, 0, 1)),
+            )
+            if (root.letter, root.accidental) in (
+                (2, 1),
+                (6, 1),
+                (0, -1),
+                (3, -1),
+            ):  # E♯ B♯ C♭ F♭ are not worth asking
+                continue
+            notes = build(root, intervals=CHORDS[chord_type])
+            if any(abs(n.accidental) > 1 for n in notes):
+                continue  # the sign buttons have no double sharp or flat
+            low, high = (n.diatonic for n in ARPEGGIO_WINDOWS[clef])
+            fits = [
+                shift
+                for shift in range(-28, 29, 7)
+                if notes[0].diatonic + shift >= low
+                and notes[-1].diatonic + shift <= high
+            ]
+            if fits:
+                octaves = rng.choice(fits) // 7
+                notes = [replace(n, octave=n.octave + octaves) for n in notes]
+                return chord_question(
+                    notes,
+                    chord_type=chord_type,
+                    clef=clef,
+                    style=cfg.symbols,
+                    given=rng.choice(cfg.start_choices(len(notes))),
+                )
+        raise RuntimeError("no chord fits the chosen settings")
+
+
+# a chord's tones from the root, in words and as the given ones are
+# listed under the chord's name
+CHORD_TONE_WORDS = (
+    "root",
+    "third",
+    "fifth",
+    "seventh",
+)
+CHORD_TONE_NAMES = (
+    "Root",
+    "3rd",
+    "5th",
+    "7th",
+)
+
+
+def chord_question(
+    notes: list[Note],
+    *,
+    chord_type: str,
+    clef: str,
+    style: str = "letters",
+    given: Sequence[int] = (),
+) -> Question:
+    """
+    Build the Chord Construction question for a chosen chord.
+
+    Parameters
+    ----------
+    notes : list of Note
+        The chord in root position, lowest first.
+    chord_type : str
+        A key of `CHORDS`, such as "major". Keyword-only.
+    clef : str
+        The clef of the blank staff. Keyword-only.
+    style : str, default "letters"
+        How the chord symbol is written, "letters" or "symbols".
+        Keyword-only.
+    given : sequence of int, default ()
+        Which of the chord's tones are already on the staff, counting
+        from the root as 0: 1 is the third, 2 the fifth and 3 the
+        seventh. None leaves the staff blank. Given notes are written
+        without their signs, which the learner adds, and fix the octave
+        the chord has to be placed in. Keyword-only.
+
+    Returns
+    -------
+    Question
+        The question, captioned with the chord symbol. The prompt does
+        not name the chord, so a chord is the same card in either style.
+
+    Examples
+    --------
+    >>> chord = [Note.parse(n) for n in ("D4", "F#4", "A4", "C5")]
+    >>> q = chord_question(
+    ...     chord,
+    ...     chord_type="dominant 7th",
+    ...     clef="treble",
+    ... )
+    >>> q.caption, q.answer, q.explanation
+    ('D7', 'D4 F♯4 A4 C5', 'D7 (D dominant 7th): D F♯ A C')
+    >>> part = chord_question(
+    ...     chord,
+    ...     chord_type="dominant 7th",
+    ...     clef="treble",
+    ...     given=[2],
+    ... )
+    >>> part.prompt.startswith(
+    ...     "Place the rest of the chord around its fifth, then"
+    ... )
+    True
+    >>> [str(n) for n in part.given_notes], part.exact_octave
+    (['A4'], True)
+    >>> given_text(part)
+    'Given: 5th'
+    >>> pair = chord_question(
+    ...     chord,
+    ...     chord_type="dominant 7th",
+    ...     clef="treble",
+    ...     given=[0, 1],
+    ... )
+    >>> pair.prompt.split(",")[0]
+    'Place the rest of the chord above its root and third'
+    >>> given_text(pair)
+    'Given: Root, 3rd'
+    >>> whole = chord_question(
+    ...     chord,
+    ...     chord_type="dominant 7th",
+    ...     clef="treble",
+    ...     given=range(4),
+    ... )
+    >>> whole.prompt
+    'Give each note of the chord the sign it needs.'
+    """
+    symbol = chord_symbol(notes[0], chord_type=chord_type, style=style)
+    slots = sorted({tone for tone in given if 0 <= tone < len(notes)})
+    rest = [tone for tone in range(len(notes)) if tone not in slots]
+    if not slots:
+        prompt = "Place the notes of the chord on the staff, in root position."
+    elif not rest:
+        prompt = "Give each note of the chord the sign it needs."
+    else:
+        where = (
+            "above"
+            if min(rest) > max(slots)
+            else "below"
+            if max(rest) < min(slots)
+            else "around"
+        )
+        words = [CHORD_TONE_WORDS[tone] for tone in slots]
+        named = (
+            words[0]
+            if len(words) == 1
+            else f"{', '.join(words[:-1])} and {words[-1]}"
+        )
+        prompt = (
+            f"Place the rest of the chord {where} its {named}, then give "
+            "each note the sign it needs."
+        )
+    return Question(
+        prompt,
+        starting_slots=slots,
+        exact_octave=bool(slots),
+        choices=[],
+        answer=" ".join(f"{n.name}{n.octave}" for n in notes),
+        clef=clef,
+        construct_scale=notes,
+        stacked=True,
+        accidentals=True,
+        caption=symbol,
+        explanation=(
+            f"{symbol} ({notes[0].name} {chord_type}): "
+            + " ".join(n.name for n in notes)
+        ),
+    )
+
+
+def given_text(question: Question) -> str:
+    """
+    Name the tones of a chord question that are already on the staff,
+    for the line under the chord's name.
+
+    Parameters
+    ----------
+    question : Question
+        A Chord Construction question, or any other.
+
+    Returns
+    -------
+    str
+        Such as "Given: 5th"; empty when nothing is given or the
+        question is not a chord's.
+
+    Examples
+    --------
+    >>> chord = [Note.parse(n) for n in ("C4", "E4", "G4")]
+    >>> given_text(
+    ...     chord_question(
+    ...         chord,
+    ...         chord_type="major",
+    ...         clef="treble",
+    ...         given=[0],
+    ...     )
+    ... )
+    'Given: Root'
+    >>> given_text(Question("?", choices=["A"], answer="A"))
+    ''
+    """
+    if not question.stacked or not question.starting_slots:
+        return ""
+    return "Given: " + ", ".join(
+        CHORD_TONE_NAMES[slot] for slot in question.starting_slots
+    )
 
 
 @register

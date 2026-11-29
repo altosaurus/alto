@@ -220,6 +220,7 @@ SHARED_SETTINGS = (
     "keyboard_intervals",
     "construction",
     "arpeggio",
+    "chord_construction",
     "key_signatures",
     "key_construction",
     "order_of_keys",

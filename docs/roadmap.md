@@ -78,7 +78,7 @@ Chord construction and staff-to-keyboard practice are next. Ear training and rhy
 | Chord quality | Identify root-position triads and seventh chords on the staff. | {{ complete }} |
 | Arpeggio inversions | Name the chord type and inversion from its notes written in succession. | {{ complete }} |
 | Roman numerals on the circle of fifths | Name the highlighted chord by Roman numeral in a major key. | {{ complete }} |
-| Chord construction | Spell a named triad or seventh chord by placing its notes on the staff. | Planned |
+| Chord construction | Spell a named triad or seventh chord by placing its notes on the staff. | {{ complete }} |
 | Block-chord inversions | Identify the root, bass, and inversion when the chord tones are written together. | Planned |
 | Diatonic function and minor-key harmony | Label or build chords in a major or minor key, including chords that use a raised degree in minor. | Planned |
 | Cadences and progressions | Identify a cadence or analyze a short progression across different voicings. | Planned |

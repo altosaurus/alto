@@ -13,10 +13,15 @@ True
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from dataclasses import replace
+
 from PySide6.QtCore import (
     QEvent,
     QPointF,
+    QRectF,
     Qt,
+    QVariantAnimation,
     Signal,
 )
 from PySide6.QtGui import (
@@ -39,7 +44,11 @@ from alto.theory.pitch import (
     Note,
     key_accidental,
 )
-from alto.ui import engraving
+from alto.ui import (
+    engraving,
+    motion,
+)
+from alto.ui.colors import blend
 from alto.ui.notation import current as current_style
 from alto.ui.staff import (
     BOTTOM_LINE,
@@ -60,6 +69,22 @@ PREVIEW = QColor(
     228,
     170,
 )  # the note that follows the pointer
+SELECTED = QColor(
+    53,
+    132,
+    228,
+)  # the note of a chord that the signs change
+FLASH = QColor(
+    255,
+    149,
+    0,
+)  # a note whose sign just changed, fading back to `SELECTED`
+FLASH_MS = 400
+REMOVE_HOVER = QColor(
+    214,
+    57,
+    57,
+)  # the × beside the selected note, under the pointer
 
 
 class StaffInput(StaffWidget):
@@ -183,6 +208,7 @@ class StaffInput(StaffWidget):
         self.given_note = columns[0][0] if columns else None
         self.interval_voices = self.given_note is not None
         self.column_colors.clear()
+        self.note_colors.clear()
         self.show_notes(
             columns,
             clef=clef,
@@ -613,6 +639,17 @@ class ScaleInput(StaffInput):
     A staff you click to place the notes of a scale one after another,
     left to right, and then, if asked, its steps.
 
+    A stacked staff places the notes of a chord instead: every note goes
+    in the same column, in any order. Its lowest notes may be given,
+    without their signs. The note the pointer would place is previewed
+    on an empty line or space, and a right click or the wheel there
+    steps its sign before a click places it. A click on a note selects
+    it, a click on the selected note lets go of it, and a right click or
+    the wheel on a note selects it and steps its sign. The sign buttons
+    and keys change the selected note's sign, or the next note's when
+    none is selected. A selected note that was placed has a × beside
+    it, which removes it. The caret selects a note it moves onto.
+
     The next note follows the pointer, snapped to a line or space, in
     the place it will take. Each click puts it there and
     moves on to the next place. The places are all drawn from the start,
@@ -635,6 +672,11 @@ class ScaleInput(StaffInput):
         Emitted with 1 or -1 for each notch of the mouse wheel while
         notes are placed: the owner moves on to the next sign
         (1) or back to the one before (-1).
+    target_changed : Signal
+        Emitted when another note of a chord is selected, or none:
+        `accidental` is then that note's sign.
+    sign_changed : Signal
+        Emitted with a chord's note after its sign changes, to be heard.
     notes : list of Note
         The notes placed so far, left to right.
     steps : list of str
@@ -643,6 +685,14 @@ class ScaleInput(StaffInput):
         How many notes the scale has.
     with_steps : bool
         Whether the steps are asked for too.
+    stacked : bool
+        Whether the notes form a chord in one column.
+    given : list of Note
+        Notes of the chord already on the staff, drawn in the staff's
+        ink; the learner places the others and may change their signs.
+    focus : Note or None
+        The selected note of a chord, which the signs change, drawn in
+        `SELECTED`; None when no note is selected.
     pending_step : str
         The step that a left click would mark next, "W" or "H".
 
@@ -675,6 +725,8 @@ class ScaleInput(StaffInput):
     notes_changed = Signal()
     step_selected = Signal(str)
     accidental_stepped = Signal(int)
+    target_changed = Signal()
+    sign_changed = Signal(object)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         """
@@ -695,8 +747,23 @@ class ScaleInput(StaffInput):
         self.steps: list[str] = []
         self.slots = 8
         self.with_steps = False
+        self.stacked = False
+        self.given: list[Note] = []
+        self.focus: Note | None = None
+        # a chord's given and placed notes before each change, for Undo
+        self._history: list[tuple[list[Note], list[Note]]] = []
+        self._hover: Note | None = None  # the pointer's or caret's note
+        self._next: int | None = None  # the next note's sign, if any
+        self._over_remove = False  # the pointer is on the ×
         self.pending_step = "W"
         self._wheel = 0  # the part of a wheel notch not yet used
+        # a selected note whose sign changes flashes, then settles
+        self._flash = QVariantAnimation(self)
+        self._flash.setDuration(FLASH_MS)
+        self._flash.setStartValue(0.0)
+        self._flash.setEndValue(1.0)
+        self._flash.valueChanged.connect(lambda _: self._redraw(self._hover))
+        self.caret_moved.connect(self._select_at_caret)
 
     def reset_scale(
         self,
@@ -706,6 +773,9 @@ class ScaleInput(StaffInput):
         caption: str = "",
         with_steps: bool = False,
         key: int = 0,
+        stacked: bool = False,
+        given: Sequence[Note] = (),
+        subcaption: str = "",
     ) -> None:
         """
         Clear the staff for a new scale: a staff with room for its
@@ -727,6 +797,14 @@ class ScaleInput(StaffInput):
             positive, flats if negative. It is the staff's, not
             the scale's: a note placed without a sign takes the sign the
             signature gives its letter. Keyword-only.
+        stacked : bool, default False
+            Place the notes as a chord, all in one column. Keyword-only.
+        given : sequence of Note, default ()
+            Notes of a stacked chord that are already on the staff, on
+            top of the `slots` the learner fills. Keyword-only.
+        subcaption : str, default ""
+            A smaller line under the caption, such as which of a
+            chord's tones are given. Keyword-only.
 
         Examples
         --------
@@ -748,6 +826,17 @@ class ScaleInput(StaffInput):
         >>> staff.reset_scale("bass", slots=8, key=-2)
         >>> staff.key
         -2
+        >>> staff.reset_scale(
+        ...     "treble",
+        ...     slots=0,
+        ...     stacked=True,
+        ...     given=[Note.parse("A4")],
+        ...     subcaption="Given: 5th",
+        ... )
+        >>> [str(n) for n in staff.entered], staff.done
+        (['A4'], True)
+        >>> staff.subcaption
+        'Given: 5th'
         """
         (
             self.notes,
@@ -756,9 +845,19 @@ class ScaleInput(StaffInput):
             self.with_steps,
             self.pending_step,
         ) = [], [], slots, with_steps, "W"
+        self.stacked = stacked
+        self.given = list(given) if stacked else []
+        self.focus, self._history, self._hover = None, [], None
+        self._next = None
+        self._over_remove = False
+        self._flash.stop()
         # the staff keeps its width whatever signature it is given
         self.key_room = MAX_ACCIDENTALS
         self.reset(clef, key=key, caption=caption)
+        self.subcaption = subcaption
+        # given notes keep the staff's ink whatever color the answer
+        # turns the others
+        self.inked_notes = self.given
         self.set_note_color(None)
         self._redraw(None)
 
@@ -870,7 +969,53 @@ class ScaleInput(StaffInput):
         ...     sorted(staff.column_colors),
         ... )
         ([1, 1, 0, 0], [1])
+
+        A chord's notes share one column, with the pointer's note in the
+        preview color and the selected note in `SELECTED`:
+
+        >>> staff.reset_scale("treble", slots=3, stacked=True)
+        >>> staff.place_next(Note.parse("C4"))
+        >>> staff._select(staff.notes[0])
+        >>> staff._redraw(Note.parse("E4"))
+        >>> [len(column) for column in staff.columns], [
+        ...     (str(note), color.alpha())
+        ...     for (_, note), color in staff.note_colors.items()
+        ... ]
+        ([2], [('C4', 255), ('E4', 170)])
+
+        The pointer on a note only tints it; it stays unselected:
+
+        >>> staff.focus = None
+        >>> staff._redraw(Note.parse("C4"))
+        >>> [str(n) for n in staff.columns[0]], staff.focus
+        (['C4'], None)
         """
+        self.note_colors = {}
+        if self.stacked:
+            self.column_colors = {}
+            chord = [*self.given, *self.notes]
+            self._hover = preview
+            chosen = None if self.locked else self.focus
+            if chosen is not None:
+                self.note_colors[0, chosen] = self._selected_color()
+            on = (
+                None
+                if preview is None or self.locked
+                else self.note_on(preview.diatonic)
+            )
+            if on is None:
+                if preview is not None and not self.locked:
+                    if not self.complete:
+                        ghost = self._next_note(preview.diatonic)
+                        self.note_colors[0, ghost] = PREVIEW
+                        chord.append(ghost)
+            elif chosen is None or on.diatonic != chosen.diatonic:
+                self.note_colors[0, on] = PREVIEW
+            self.columns = [chord]
+            self.wedges, self.wedge_colors = [], {}
+            self.fit_width()
+            self.update()
+            return
         columns = [[n] for n in self.notes]
         self.column_colors = {}
         if preview is not None and not self.complete:
@@ -977,14 +1122,389 @@ class ScaleInput(StaffInput):
         >>> staff.notes
         []
         """
-        if self.locked or not (self.steps or self.notes):
+        if self.locked or not self.can_undo:
             return
-        if self.steps:
-            self.steps.pop()
+        if self.stacked:  # the chord as it was before the last change
+            self.given, self.notes = self._history.pop()
+            self.inked_notes = self.given
+            # the selected note stays selected, with its sign as it was
+            self._select(
+                None
+                if self.focus is None
+                else self.note_on(self.focus.diatonic),
+            )
+            self._redraw(self._hover)
         else:
-            self.notes.pop()
-        self._redraw(None)
+            if self.steps:
+                self.steps.pop()
+            else:
+                self.notes.pop()
+            self._redraw(None)
         self.notes_changed.emit()
+
+    @property
+    def entered(self) -> list[Note]:
+        """
+        Return the notes to hand in: a chord's given notes, with the
+        signs chosen for them, and the placed ones.
+
+        Returns
+        -------
+        list of Note
+            The given notes, then the placed ones in the order placed.
+
+        Examples
+        --------
+        >>> staff = ScaleInput()
+        >>> staff.reset_scale(
+        ...     "treble",
+        ...     slots=1,
+        ...     stacked=True,
+        ...     given=[Note.parse("E4")],
+        ... )
+        >>> staff.place_next(Note.parse("G4"))
+        >>> [str(n) for n in staff.entered]
+        ['E4', 'G4']
+        """
+        return [*self.given, *self.notes]
+
+    @property
+    def can_undo(self) -> bool:
+        """
+        Report whether there is anything for Undo to take back.
+
+        Returns
+        -------
+        bool
+            True once a note or a step is placed or, on a chord, any
+            change is made.
+
+        Examples
+        --------
+        >>> staff = ScaleInput()
+        >>> staff.reset_scale("treble", slots=3, stacked=True)
+        >>> staff.can_undo
+        False
+        >>> staff.place_next(Note.parse("C4"))
+        >>> staff.can_undo
+        True
+        """
+        if self.stacked:
+            return bool(self._history)
+        return bool(self.steps or self.notes)
+
+    def note_on(self, diatonic: int) -> Note | None:
+        """
+        Return the note of a chord on a line or space, if there is one.
+
+        Parameters
+        ----------
+        diatonic : int
+            The line or space, as a staff step.
+
+        Returns
+        -------
+        Note or None
+            The given or placed note there, or None.
+
+        Examples
+        --------
+        >>> staff = ScaleInput()
+        >>> staff.reset_scale(
+        ...     "treble",
+        ...     slots=2,
+        ...     stacked=True,
+        ...     given=[Note.parse("E4")],
+        ... )
+        >>> str(staff.note_on(Note.parse("E4").diatonic))
+        'E4'
+        >>> staff.note_on(Note.parse("F4").diatonic) is None
+        True
+        """
+        return next(
+            (n for n in self.entered if n.diatonic == diatonic),
+            None,
+        )
+
+    def _select(self, note: Note | None) -> None:
+        """
+        Select a note of a chord, or none, for the signs to change.
+
+        Parameters
+        ----------
+        note : Note or None
+            A given or placed note, or None to let go.
+
+        Examples
+        --------
+        >>> staff = ScaleInput()
+        >>> staff.reset_scale(
+        ...     "treble",
+        ...     slots=2,
+        ...     stacked=True,
+        ...     given=[Note.parse("F#4")],
+        ... )
+        >>> staff._select(staff.given[0])
+        >>> str(staff.focus), staff.accidental
+        ('F♯4', 1)
+        >>> staff._select(None)  # the signs are the next note's again
+        >>> staff.focus, staff.accidental
+        (None, None)
+        """
+        before = self.focus
+        self.focus = note
+        self.accidental = (note.accidental or None) if note else self._next
+        if note != before:
+            self.target_changed.emit()
+
+    def _step_next(self, direction: int) -> None:
+        """
+        Step the sign of the note a chord would get next: no sign, ♯ and
+        ♭ (and ♮ under a key signature), then around again.
+
+        Parameters
+        ----------
+        direction : int
+            1 for the next sign, -1 for the one before.
+
+        Examples
+        --------
+        >>> staff = ScaleInput()
+        >>> staff.reset_scale("treble", slots=1, stacked=True)
+        >>> staff._step_next(1)
+        >>> staff.accidental
+        1
+        >>> staff._step_next(-1)
+        >>> staff._step_next(-1)
+        >>> staff.accidental
+        -1
+        """
+        order: list[int | None] = (
+            [None, 1, -1, 0] if self.key else [None, 1, -1]
+        )
+        current = self._next if self._next in order else None
+        self._next = order[(order.index(current) + direction) % len(order)]
+        if self.focus is None:  # the signs show the next note's
+            self.accidental = self._next
+            self.target_changed.emit()
+        self._redraw(self._hover)
+
+    def _select_at_caret(self) -> None:
+        """
+        Select the note of a chord that the caret has moved onto.
+
+        Moving the caret is deliberate, unlike drifting the pointer, so
+        the note it lands on is selected; an empty line or space keeps
+        the selection.
+
+        Examples
+        --------
+        >>> staff = ScaleInput()
+        >>> staff.reset_scale(
+        ...     "treble",
+        ...     slots=1,
+        ...     stacked=True,
+        ...     given=[Note.parse("B4")],
+        ... )
+        >>> staff.move_cursor(0)  # onto the given B
+        >>> str(staff.focus)
+        'B4'
+        >>> staff.move_cursor(1)  # an empty space: B stays selected
+        >>> str(staff.focus)
+        'B4'
+        """
+        if not self.stacked or self.locked or self.caret is None:
+            return
+        on = self.note_on(self.caret)
+        if on is not None:
+            self._select(on)
+            self._redraw(self.caret_note())
+
+    def _next_note(self, diatonic: int) -> Note:
+        """
+        Return the note a chord gets on a line or space when it is
+        placed: with the sign chosen for it, or the one the key
+        signature gives it.
+
+        Parameters
+        ----------
+        diatonic : int
+            The line or space, as a staff step.
+
+        Returns
+        -------
+        Note
+            The note, whatever sign the selected note has.
+
+        Examples
+        --------
+        >>> staff = ScaleInput()
+        >>> staff.reset_scale("treble", slots=1, stacked=True)
+        >>> staff.accidental = 1  # a selected note's sign
+        >>> str(staff._next_note(Note.parse("F4").diatonic))
+        'F4'
+        >>> staff._step_next(-1)
+        >>> str(staff._next_note(Note.parse("F4").diatonic))
+        'F♭4'
+        """
+        low, high = RANGE_LIMITS[self.clef]
+        diatonic = min(max(diatonic, low), high)
+        return Note.from_diatonic(
+            diatonic,
+            accidental=(
+                self._next
+                if self._next is not None
+                else key_accidental(diatonic % 7, count=self.key)
+            ),
+        )
+
+    def _selected_color(self) -> QColor:
+        """
+        Give the color of the selected note: `SELECTED`, or on its way
+        there from `FLASH` just after its sign changed.
+
+        Returns
+        -------
+        QColor
+            The color to draw the selected note in.
+
+        Examples
+        --------
+        >>> ScaleInput()._selected_color() == SELECTED
+        True
+        """
+        if self._flash.state() == QVariantAnimation.State.Stopped:
+            return SELECTED
+        return blend(FLASH, b=SELECTED, t=float(self._flash.currentValue()))
+
+    def _change(
+        self,
+        *,
+        given: list[Note],
+        notes: list[Note],
+    ) -> None:
+        """
+        Change a chord's notes, remembering them as they were for Undo.
+
+        Parameters
+        ----------
+        given : list of Note
+            The given notes, with their signs. Keyword-only.
+        notes : list of Note
+            The placed notes. Keyword-only.
+
+        Examples
+        --------
+        >>> staff = ScaleInput()
+        >>> staff.reset_scale("treble", slots=3, stacked=True)
+        >>> staff._change(given=[], notes=[Note.parse("C4")])
+        >>> staff.notes, staff.can_undo
+        ([Note(octave=4, letter=0, accidental=0)], True)
+        """
+        self._history.append((self.given, self.notes))
+        self.given, self.notes = given, notes
+        self.inked_notes = given
+
+    def refresh_preview(self) -> None:
+        """
+        Redraw the note that would be placed after the sign changes or,
+        on a chord, give the selected note the sign (with none selected,
+        it is the next note's).
+
+        The note flashes and is announced with `sign_changed`, to be
+        heard.
+
+        Examples
+        --------
+        >>> staff = ScaleInput()
+        >>> staff.reset_scale(
+        ...     "treble",
+        ...     slots=2,
+        ...     stacked=True,
+        ...     given=[Note.parse("C4")],
+        ... )
+        >>> heard = []
+        >>> _ = staff.sign_changed.connect(heard.append)
+        >>> staff.move_cursor(0)  # onto the given C, selecting it
+        >>> staff.accidental = 1
+        >>> staff.refresh_preview()
+        >>> [str(n) for n in staff.given], str(staff.focus), heard
+        (['C♯4'], 'C♯4', [Note(octave=4, letter=0, accidental=1)])
+        """
+        if not self.stacked:
+            super().refresh_preview()
+            return
+        on = self.focus
+        if on is None:  # the sign is the next note's
+            self._next = self.accidental
+        elif not self.locked:
+            if on.accidental != (self.accidental or 0):
+                signed = replace(on, accidental=self.accidental or 0)
+                self._change(
+                    given=[signed if n == on else n for n in self.given],
+                    notes=[signed if n == on else n for n in self.notes],
+                )
+                self.focus = signed
+                motion.play(self._flash)
+                self.notes_changed.emit()
+                self.sign_changed.emit(signed)
+        self._redraw(self._hover)
+
+    def remove_selected(self) -> None:
+        """
+        Remove the selected note of a chord, if it is a placed one.
+
+        Given notes stay.
+
+        Examples
+        --------
+        >>> staff = ScaleInput()
+        >>> staff.reset_scale("treble", slots=2, stacked=True)
+        >>> staff.move_cursor(0)
+        >>> staff.place_caret()
+        >>> staff.move_cursor(0)  # the caret selects the note it is on
+        >>> staff.remove_selected()
+        >>> staff.notes, staff.focus, staff.can_undo
+        ([], None, True)
+        """
+        on = self.focus
+        if self.stacked and on is not None and not self.locked:
+            if self._remove(on.diatonic):
+                self._select(None)
+                self._redraw(self._hover)
+
+    def _remove(self, diatonic: int) -> bool:
+        """
+        Take a placed note of a chord off a line or space.
+
+        Parameters
+        ----------
+        diatonic : int
+            The line or space, as a staff step.
+
+        Returns
+        -------
+        bool
+            True if a placed note was there and is gone.
+
+        Examples
+        --------
+        >>> staff = ScaleInput()
+        >>> staff.reset_scale(
+        ...     "treble",
+        ...     slots=1,
+        ...     stacked=True,
+        ...     given=[Note.parse("C4")],
+        ... )
+        >>> staff._remove(Note.parse("C4").diatonic)  # given: it stays
+        False
+        """
+        kept = [n for n in self.notes if n.diatonic != diatonic]
+        if len(kept) == len(self.notes):
+            return False
+        self._change(given=self.given, notes=kept)
+        self.notes_changed.emit()
+        return True
 
     def wheelEvent(self, event: QWheelEvent) -> None:
         """
@@ -992,9 +1512,12 @@ class ScaleInput(StaffInput):
         place, or the step to mark.
 
         While notes are placed each notch asks the owner to move on to
-        the next sign (up) or back to the one before (down).
-        While steps are marked each notch switches between whole and
-        half. Once everything is placed it does nothing.
+        the next sign (up) or back to the one before (down). On a chord
+        the wheel works where the pointer is: on a note it selects that
+        note and steps its sign, and on an empty line or space it steps
+        the sign of the note a click would place there. While steps are
+        marked each notch switches between whole and half. Once a scale
+        is placed it does nothing.
 
         Parameters
         ----------
@@ -1033,14 +1556,27 @@ class ScaleInput(StaffInput):
         >>> signs, staff.pending_step
         ([1], 'H')
         """
-        if self.locked or self.done:
+        on = (
+            self.note_on(self.note_at(event.position().y()).diatonic)
+            if self.stacked
+            else None
+        )
+        if self.locked or (self.done and on is None):
             event.ignore()
             return
         event.accept()
         self._wheel += event.angleDelta().y()
         notches = int(self._wheel / WHEEL_NOTCH)  # whole notches, toward zero
         self._wheel -= notches * WHEEL_NOTCH
-        if self.placing_steps:
+        if self.stacked:
+            if on is not None and notches:
+                self._select(on)
+            for _ in range(abs(notches)):
+                if on is None:
+                    self._step_next(1 if notches > 0 else -1)
+                else:
+                    self.accidental_stepped.emit(1 if notches > 0 else -1)
+        elif self.placing_steps:
             if abs(notches) % 2:  # two notches are back where they started
                 self.toggle_step()
         else:
@@ -1070,8 +1606,25 @@ class ScaleInput(StaffInput):
         ...     Note.from_diatonic(staff.caret_start())
         ... )  # the note before
         'D4'
+        >>> staff.reset_scale(
+        ...     "treble",
+        ...     slots=2,
+        ...     stacked=True,
+        ...     given=[Note.parse("E4")],
+        ... )
+        >>> str(
+        ...     Note.from_diatonic(staff.caret_start())
+        ... )  # the given note
+        'E4'
+        >>> staff.place_next(Note.parse("G4"))
+        >>> [str(n) for n in staff.columns[0]], staff.inked_notes
+        (['E4', 'G4'], [Note(octave=4, letter=2, accidental=0)])
         """
-        return self.notes[-1].diatonic if self.notes else super().caret_start()
+        if self.notes:
+            return self.notes[-1].diatonic
+        if self.given:  # a chord carries on from its highest given note
+            return self.given[-1].diatonic
+        return super().caret_start()
 
     def place_next(self, note: Note | None = None) -> None:
         """
@@ -1106,7 +1659,17 @@ class ScaleInput(StaffInput):
                 )
                 self.caret = caret
                 note = self.note_for(caret)
-            self.notes.append(note)
+            if self.stacked:
+                if self.note_on(note.diatonic) is not None:
+                    return  # a line or space holds one note of a chord
+                note = self._next_note(note.diatonic)
+                self._change(given=self.given, notes=[*self.notes, note])
+                self._next = None  # the sign is used up
+                if self.focus is None:
+                    self.accidental = None
+                    self.target_changed.emit()
+            else:
+                self.notes.append(note)
         elif self.placing_steps:
             self.steps.append(self.pending_step)
             self.pending_step = (
@@ -1143,6 +1706,14 @@ class ScaleInput(StaffInput):
         Place the next note or mark the next step on a left click;
         change the sign or the step on a right click.
 
+        On a chord a left click places a note on an empty line or space,
+        selects another note, or lets go of the selected one, and a
+        click on the × beside a selected placed note removes it; with
+        every note placed, a click on an empty line or space lets go of
+        the selection. A right click on a note selects it and steps its
+        sign; on an empty line or space it steps the sign of the note a
+        click would place there.
+
         Parameters
         ----------
         event : QMouseEvent
@@ -1175,6 +1746,9 @@ class ScaleInput(StaffInput):
         """
         if self.locked:
             return
+        if self.stacked:
+            self._press_chord(event)
+            return
         if event.button() == Qt.MouseButton.RightButton:
             if self.placing_steps:
                 self.toggle_step()
@@ -1187,6 +1761,253 @@ class ScaleInput(StaffInput):
             self.place_next(
                 None if self.complete else self.note_at(event.position().y()),
             )
+
+    def remove_rect(self) -> QRectF | None:
+        """
+        Return where the × that removes the selected note of a chord is:
+        beside its head, if it is a placed note.
+
+        The area is at least 24 pixels square at 100%, larger than the
+        × drawn in it, so it is easy to hit.
+
+        Returns
+        -------
+        QRectF or None
+            The area a click on removes the note in, or None when no
+            placed note is selected or the staff is not painted yet.
+
+        Examples
+        --------
+        >>> staff = ScaleInput()
+        >>> staff.reset_scale("treble", slots=1, stacked=True)
+        >>> staff.resize(600, 300)
+        >>> staff.place_next(Note.parse("E4"))
+        >>> staff._select(staff.notes[0])
+        >>> _ = staff.grab()  # painting finds where the note is
+        >>> cross = staff.remove_rect()
+        >>> cross is not None and cross.width() >= 24
+        True
+        >>> staff._select(None)
+        >>> staff.remove_rect() is None
+        True
+        """
+        on = self.focus
+        if (
+            not self.stacked
+            or self.locked
+            or on is None
+            or on not in self.notes
+        ):
+            return None
+        head = self.note_points.get((0, on))
+        if head is None:
+            return None
+        side = max(24 * self.size_scale, 1.5 * self.GAP)
+        center = QPointF(head.x() + 2.2 * self.GAP, head.y())
+        return QRectF(
+            center.x() - side / 2,
+            center.y() - side / 2,
+            side,
+            side,
+        )
+
+    def paintEvent(self, _: QPaintEvent) -> None:
+        """
+        Paint the staff and, beside a selected placed note of a chord,
+        the × that removes it, red under the pointer.
+
+        Parameters
+        ----------
+        _ : QPaintEvent
+            The paint event.
+
+        Examples
+        --------
+        >>> staff = ScaleInput()
+        >>> staff.reset_scale("treble", slots=1, stacked=True)
+        >>> staff.resize(600, 300)
+        >>> staff.place_next(Note.parse("E4"))
+        >>> staff._select(staff.notes[0])
+        >>> _ = staff.grab()
+        >>> staff.remove_rect() is not None
+        True
+        """
+        super().paintEvent(_)
+        if self.stacked:
+            self._paint_remove()
+
+    def _paint_remove(self) -> None:
+        """
+        Draw the × beside the selected placed note of a chord: a white
+        cross on a round button, blue or, under the pointer, red.
+
+        Examples
+        --------
+        >>> ScaleInput()._paint_remove()  # nothing selected: nothing
+        """
+        cross = self.remove_rect()
+        if cross is None:
+            return
+        radius = max(8 * self.size_scale, 0.55 * self.GAP)
+        arm = radius * 0.45
+        center = cross.center()
+        with QPainter(self) as p:
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(REMOVE_HOVER if self._over_remove else SELECTED)
+            p.drawEllipse(center, radius, radius)
+            pen = QPen(QColor("white"), max(1.5, radius * 0.22))
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            p.setPen(pen)
+            p.drawLine(
+                center + QPointF(-arm, -arm),
+                center + QPointF(arm, arm),
+            )
+            p.drawLine(
+                center + QPointF(-arm, arm),
+                center + QPointF(arm, -arm),
+            )
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        """
+        Show the note under the pointer or, on the × beside a selected
+        note, light the × instead.
+
+        Parameters
+        ----------
+        event : QMouseEvent
+            The mouse move.
+
+        Examples
+        --------
+        >>> staff = ScaleInput()
+        >>> staff.reset_scale("treble", slots=1, stacked=True)
+        >>> staff.resize(600, 300)
+        >>> staff.place_next(Note.parse("E4"))
+        >>> staff._select(staff.notes[0])
+        >>> _ = staff.grab()
+        >>> area = staff.remove_rect()
+        >>> assert area is not None
+        >>> point = area.center()
+        >>> staff.mouseMoveEvent(
+        ...     QMouseEvent(
+        ...         QEvent.Type.MouseMove,
+        ...         point,
+        ...         point,
+        ...         Qt.MouseButton.NoButton,
+        ...         Qt.MouseButton.NoButton,
+        ...         Qt.KeyboardModifier.NoModifier,
+        ...     )
+        ... )
+        >>> staff.over_remove
+        True
+        """
+        cross = self.remove_rect()
+        over = cross is not None and cross.contains(event.position())
+        if over != self._over_remove:
+            self._over_remove = over
+            self.update()
+        if over:
+            self.show_note(None)  # only the × lights
+        else:
+            super().mouseMoveEvent(event)
+
+    def leaveEvent(self, event: QEvent) -> None:
+        """
+        Put out the × and the pointer's note when the pointer leaves.
+
+        Parameters
+        ----------
+        event : QEvent
+            The leave event.
+
+        Examples
+        --------
+        >>> staff = ScaleInput()
+        >>> staff.leaveEvent(QEvent(QEvent.Type.Leave))
+        >>> staff.over_remove
+        False
+        """
+        self._over_remove = False
+        super().leaveEvent(event)
+
+    @property
+    def over_remove(self) -> bool:
+        """
+        Report whether the pointer is on the × beside the selected note.
+
+        Returns
+        -------
+        bool
+            True while a click would remove the selected note.
+
+        Examples
+        --------
+        >>> ScaleInput().over_remove
+        False
+        """
+        return self._over_remove
+
+    def _press_chord(self, event: QMouseEvent) -> None:
+        """
+        Act on a click on a chord's staff, as `mousePressEvent` tells.
+
+        Parameters
+        ----------
+        event : QMouseEvent
+            The mouse press, on an unlocked chord.
+
+        Examples
+        --------
+        >>> from PySide6.QtCore import QPointF
+        >>> staff = ScaleInput()
+        >>> staff.reset_scale("treble", slots=1, stacked=True)
+        >>> staff.resize(600, 300)
+        >>> point = QPointF(
+        ...     150, staff.staff_bottoms()["treble"]
+        ... )
+        >>> press = QMouseEvent(
+        ...     QEvent.Type.MouseButtonPress,
+        ...     point,
+        ...     point,
+        ...     Qt.MouseButton.LeftButton,
+        ...     Qt.MouseButton.LeftButton,
+        ...     Qt.KeyboardModifier.NoModifier,
+        ... )
+        >>> staff.mousePressEvent(press)  # places E4
+        >>> [str(n) for n in staff.notes], staff.focus
+        (['E4'], None)
+        >>> staff.mousePressEvent(press)  # selects it
+        >>> str(staff.focus)
+        'E4'
+        >>> staff.mousePressEvent(press)  # the selected note: let go
+        >>> [str(n) for n in staff.notes], staff.focus
+        (['E4'], None)
+        """
+        y = event.position().y()
+        here = self.note_at(y).diatonic
+        self.caret = None
+        on = self.note_on(here)
+        cross = self.remove_rect()
+        if event.button() == Qt.MouseButton.LeftButton:
+            if cross is not None and cross.contains(event.position()):
+                self.remove_selected()
+            elif on is None:
+                if self.complete:
+                    self._select(None)
+                else:
+                    self.place_next(Note.from_diatonic(here))
+            elif self.focus is not None and self.focus.diatonic == here:
+                self._select(None)
+            else:
+                self._select(on)
+        elif event.button() == Qt.MouseButton.RightButton:
+            if on is not None:
+                self._select(on)
+                self.accidental_cycled.emit()
+            elif not self.complete:
+                self._step_next(1)
+        self._redraw(self.note_at(y))
 
 
 class SignatureInput(ScaleInput):
@@ -1355,7 +2176,7 @@ class SignatureInput(ScaleInput):
             draw_signature_sign(
                 painter,
                 sign=note.accidental,
-                x=self.side + KEY_OFFSET + i * KEY_STEP,
+                x=self.side + (KEY_OFFSET + i * KEY_STEP) * self.size_scale,
                 y=y,
                 gap=self.GAP,
                 color=ink,

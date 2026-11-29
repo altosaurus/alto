@@ -145,7 +145,9 @@ class ExerciseFeedback(QObject):
             )
             return
         if result.notes and exercise.has_sound:
-            scale = q.construct_scale is not None or isinstance(
+            scale = (
+                q.construct_scale is not None and not q.stacked
+            ) or isinstance(
                 exercise,
                 ScaleIdentification,
             )

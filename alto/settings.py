@@ -22,6 +22,7 @@ from dataclasses import (
 )
 from fractions import Fraction
 from functools import cache
+from itertools import combinations
 from typing import ClassVar
 
 from alto.circle_schemes import (
@@ -1296,6 +1297,180 @@ class ArpeggioSettings(ClefChoice, KeyChoice):
 
 
 arpeggio = ArpeggioSettings()
+
+
+# How Chord Construction writes a chord: with letters (Cdim, Cmaj7) or
+# with symbols (C°, CΔ7).
+CHORD_SYMBOL_STYLES = (
+    "letters",
+    "symbols",
+)
+
+
+# Which notes of the chord Chord Construction may put on the staff
+# before the learner starts: none, or its root, third, fifth or seventh.
+# Given notes are written without their signs, and the learner places
+# the rest around them.
+CHORD_STARTS = (
+    "none",
+    "root",
+    "third",
+    "fifth",
+    "seventh",
+)
+# How the chosen starting notes are given: one of them at a time, all
+# of them together, or any combination of them.
+CHORD_START_MODES = (
+    "single",
+    "cumulative",
+    "mixed",
+)
+
+
+@dataclass
+class ChordConstructionSettings(ClefChoice):
+    """
+    The settings of the chord construction exercise.
+
+    Attributes
+    ----------
+    clefs : set of str
+        The clefs the chord is placed on, any of `CLEFS`.
+    types : set of str
+        The chord types to ask, from `ARPEGGIO_TYPES`. Keyword-only.
+    symbols : str, default "letters"
+        How chords are written, one of `CHORD_SYMBOL_STYLES`: "letters"
+        (Cdim, Cmaj7) or "symbols" (C°, CΔ7). Keyword-only.
+    starts : set of str
+        Which notes of the chord may already be on the staff, from
+        `CHORD_STARTS`. "none" asks for some chords on a blank staff.
+        Keyword-only.
+    start_mode : str, default "single"
+        How the chosen starting notes are given, one of
+        `CHORD_START_MODES`: "single" gives one of them, "cumulative"
+        all of them together, and "mixed" any combination of them.
+        Keyword-only.
+
+    Examples
+    --------
+    >>> ChordConstructionSettings().symbols
+    'letters'
+    >>> ChordConstructionSettings().active_types()
+    ['major', 'minor', 'diminished', 'augmented', 'dominant 7th']
+    """
+
+    clefs: set[str] = field(
+        default_factory=lambda: {"treble", "bass"},
+    )  # any of CLEFS
+    _: KW_ONLY
+    types: set[str] = field(
+        default_factory=lambda: {*ARPEGGIO_TRIADS, "dominant 7th"},
+    )
+    symbols: str = "letters"
+    starts: set[str] = field(default_factory=lambda: {"none"})
+    start_mode: str = "single"
+
+    def start_choices(self, tones: int) -> list[tuple[int, ...]]:
+        """
+        Return the sets of tones a chord may start with, to choose from.
+
+        Parameters
+        ----------
+        tones : int
+            How many notes the chord has: 3 for a triad, which has no
+            seventh, or 4.
+
+        Returns
+        -------
+        list of tuple of int
+            Each set as the tones given, counting from the root as 0;
+            the empty set is a blank staff. It is offered when "none"
+            is chosen, or when no chosen tone is in the chord.
+
+        Examples
+        --------
+        >>> cfg = ChordConstructionSettings(
+        ...     starts={"none", "root", "fifth"}
+        ... )
+        >>> cfg.start_choices(4)
+        [(), (0,), (2,)]
+        >>> cfg.start_mode = "cumulative"
+        >>> cfg.start_choices(4)
+        [(), (0, 2)]
+        >>> cfg.start_mode = "mixed"
+        >>> cfg.start_choices(4)
+        [(), (0,), (2,), (0, 2)]
+        >>> triad = ChordConstructionSettings(starts={"seventh"})
+        >>> triad.start_choices(3)  # no seventh: a blank staff
+        [()]
+        """
+        chosen = [
+            CHORD_STARTS.index(start) - 1
+            for start in self.active_starts()
+            if start != "none"
+        ]
+        given = [tone for tone in chosen if tone < tones]
+        blank = "none" in self.active_starts() or not given
+        choices: list[tuple[int, ...]] = []
+        if blank:
+            choices.append(())
+        if self.start_mode == "cumulative" and given:
+            choices.append(tuple(given))
+        elif self.start_mode == "mixed":
+            choices.extend(
+                group
+                for size in range(1, len(given) + 1)
+                for group in combinations(given, size)
+            )
+        else:
+            choices.extend((tone,) for tone in given)
+        return choices
+
+    def active_starts(self) -> list[str]:
+        """
+        Return the starts to choose from, in the order of
+        `CHORD_STARTS`.
+
+        Returns
+        -------
+        list of str
+            The chosen starts, or "none" if none are chosen.
+
+        Examples
+        --------
+        >>> ChordConstructionSettings(
+        ...     starts={"seventh", "root"}
+        ... ).active_starts()
+        ['root', 'seventh']
+        >>> ChordConstructionSettings(starts=set()).active_starts()
+        ['none']
+        """
+        return [s for s in CHORD_STARTS if s in self.starts] or ["none"]
+
+    def active_types(self) -> list[str]:
+        """
+        Return the chord types to ask, triads first and then seventh
+        chords.
+
+        Returns
+        -------
+        list of str
+            The chosen types in the order of `ARPEGGIO_TYPES`, or
+            "major" if none are chosen.
+
+        Examples
+        --------
+        >>> ChordConstructionSettings(
+        ...     types={"minor 7th", "minor"}
+        ... ).active_types()
+        ['minor', 'minor 7th']
+        >>> ChordConstructionSettings(types=set()).active_types()
+        ['major']
+        """
+        return [t for t in ARPEGGIO_TYPES if t in self.types] or ["major"]
+
+
+chord_construction = ChordConstructionSettings()
 
 
 # Key signature identification: read the signature on a staff and name
