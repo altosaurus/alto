@@ -269,9 +269,9 @@ TERMS = {
         lesson="duration",
     ),
     "tie": _Term(
-        definition="A tie is a curved line joining two notes of the same "
-        "pitch. Play the first note and hold it for the combined length "
-        "of both notes.",
+        definition="When you see a tie, play the pitch once and hold it "
+        "for the full duration of both written notes. Look for the "
+        "curve between two noteheads at the same pitch.",
         guide="Count three clicks. In the first example C sounds on clicks "
         "one and two. In the tied example C holds through the second "
         "click. G enters on the third click both times.",
@@ -894,10 +894,10 @@ TERMS = {
         exercises=("ArpeggioNames",),
     ),
     "grand staff": _Term(
-        definition="A grand staff is a pair of staves joined by a brace and "
-        "read together. "
-        "Piano scores usually put a treble clef on the upper staff and "
-        "a bass clef on the lower one.",
+        definition="In piano music, look for the brace at the left. It "
+        "groups two staves into a grand staff so you can read both parts "
+        "together. The upper part usually uses treble clef and the lower "
+        "part uses bass clef.",
         guide="Follow the notes across the gap. Middle C can be written "
         "on one ledger line below the treble "
         "staff or one above the bass staff. Here it is written just "
