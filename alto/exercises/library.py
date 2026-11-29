@@ -3681,30 +3681,14 @@ class ChordConstruction(Exercise):
             ),
             (
                 "The staff has no key signature, so a note that needs a "
-                "sharp or a flat needs its own sign. Right click an "
-                "empty line or space, or turn the mouse wheel over it, "
-                "to step the next note through no sign, ♯ and ♭, then "
-                "click to place it. Click a note to select it (in blue) "
-                "and click it again to let go; right click or the wheel "
-                "on a note selects it and changes its sign, and you hear "
-                "it change. The sign buttons change the selected note, "
-                "or the next one when none is selected. Click the × "
-                "beside a selected note you placed to remove it. Only "
-                "the exact spelling counts, so G♯ is not A♭."
+                "sharp or a flat needs its own sign. Only the exact "
+                "spelling counts, so G♯ is not A♭. A wrong chord is "
+                "cleared so that you can try again."
             ),
             (
-                "The Up and Down arrows move the next note a line or "
-                "space, Page Up and Page Down an octave, and a letter "
-                "from A to G jumps to that note. Press Return to place "
-                "it. The caret selects a note it moves onto; the Left "
-                "and Right arrows change the selected note's sign, and "
-                "Delete removes it if you placed it. Undo (or Backspace) "
-                "takes back the last change. A wrong chord is cleared so "
-                "that you can try again."
-            ),
-            (
-                "Use the sliders button to choose the clefs and the "
-                "chord types."
+                "<b>Controls</b> shows how to place, select, change and "
+                "remove notes with the mouse and the keyboard. Use the "
+                "sliders button to choose the clefs and the chord types."
             ),
         ]
         return "<br><br>".join(text)

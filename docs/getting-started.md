@@ -290,7 +290,7 @@ Click the highlighted shuffle icon again to turn it off.
 During an exercise or lesson, **Exercises / Lessons** switches the list while keeping your activity on screen. Selecting
 an item starts or resumes it. The top-left pane button hides and shows the list without leaving your activity.
 **Statistics** and **Browse database** are at the top right. The sliders button opens the exercise's own settings, and **?**
-explains it.
+explains it, each in a pane on the right.
 
 {% include shot.html src="filtered-exercise.png" alt="Note Identification with two exercises in the navigation pane, Shuffle enabled, and the Easy, Good, and Hard intervals beside the staff" caption="The navigation pane lists the same two exercises as the filtered grid. The blue shuffle button stays available while you practice." %}
 

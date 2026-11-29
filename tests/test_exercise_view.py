@@ -22,6 +22,7 @@ from alto import settings
 from alto.audio import sounds
 from alto.exercises.library import (
     ArpeggioNames,
+    ChordConstruction,
     ChordQualities,
     CircleOfFifths,
     IntervalNames,
@@ -1790,3 +1791,44 @@ def test_numeric_rhythm_blanks_have_one_balancing_answer(
         "2",
         "Count in quarter notes.",
     )
+
+
+def test_help_opens_in_a_pane_that_follows_the_settings(
+    app: QApplication,
+) -> None:
+    """
+    Check that the "?" button opens the help in a side pane, closes the
+    settings pane, and shows help written for the current settings.
+
+    Parameters
+    ----------
+    app : QApplication
+        The shared Qt application.
+    """
+    view = view_of(ChordConstruction())
+    view.show()
+    pane, help_btn = view.help_pane, view.toolbar.help_btn
+    assert pane.isHidden()
+    view.toolbar.gear.setChecked(True)
+    help_btn.click()
+    pane.animation.setCurrentTime(pane.animation.duration())
+    assert pane.isVisible() and pane.maximumWidth() == pane.open_width
+    assert not view.toolbar.gear.isChecked()
+    assert (
+        view.help_panel.text.text()
+        == ChordConstruction()
+        .instructions()
+        .removeprefix(
+            "<b>Chord Construction</b><br>",
+        )
+    )
+    help_btn.setChecked(False)
+    settings.chord_construction.symbols = "symbols"
+    try:
+        help_btn.setChecked(True)
+        assert "Δ7 for major 7th" in view.help_panel.text.text()
+    finally:
+        settings.chord_construction.symbols = "letters"
+    pane.collapse_button.click()
+    assert not help_btn.isChecked()
+    view.close()

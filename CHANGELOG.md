@@ -17,6 +17,8 @@ Alto uses [semantic versioning](https://semver.org/).
 
 - **Chord Construction** asks for a chord by its symbol, such as Cm7 or F♯dim, and you place its notes in root position on the staff. Choose the clefs, the chord types, starting notes (its root, 3rd, 5th or 7th already on the staff without their signs, given one at a time, all together or in any combination; you place the rest around them and add the sharps and flats), and whether chords are written with letters (Cdim, Cmaj7) or symbols (C°, CΔ7) in its settings.
 
+- In **Chord Construction**, the help pane has a **Controls** tab that shows how to place, select, change and remove notes with the mouse, with pictures of the staff, and lists the keys that do the same. The pane opens on the tab you chose last.
+
 - **Settings → Appearance → Music size** sets how large a question's staff and notes are drawn, from 50% to 200%, apart from the zoom.
 
 - A **Copy question details** button in every exercise toolbar copies the question on screen, its settings, and your answers for a bug report. **Help → Report an issue** opens a new bug report form with your Alto version and operating system filled in. **Help → Request a feature** opens a new feature request form.
@@ -26,6 +28,8 @@ Alto uses [semantic versioning](https://semver.org/).
 - Note Identification remembers treble ranges that extend above C7 when Alto reopens.
 
 ### Changed
+
+- An exercise's **?** button opens its help in a pane on the right, like the settings, instead of a popup. Opening one pane closes the others.
 
 - On Linux, choose a keyboard once in **Settings → MIDI input** to use it across supported exercises.
 

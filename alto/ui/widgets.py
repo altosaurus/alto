@@ -1,6 +1,6 @@
 """
 Small widgets shared by several screens: the sidebar toggle, the help
-button and a segmented control.
+button and pane, and a segmented control.
 
 Examples
 --------
@@ -10,13 +10,13 @@ Examples
 
 from __future__ import annotations
 
+import html
 from collections.abc import (
     Callable,
     Sequence,
 )
 
 from PySide6.QtCore import (
-    QPoint,
     QSize,
     Qt,
     Signal,
@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QScrollArea,
+    QStackedWidget,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -41,6 +42,10 @@ from alto.ui.icons import (
     SIDEBAR_CLOSED,
     SIDEBAR_OPEN,
     set_svg_icon,
+)
+from alto.ui.store import (
+    int_value,
+    store,
 )
 from alto.ui.zoom import px
 
@@ -287,103 +292,177 @@ class SidebarToggle(QToolButton):
         )
 
 
+HELP_WIDTH = 380  # width of the open help pane at 100% zoom
+# the help pane's tab chosen last: 0 for About, 1 for Controls
+HELP_TAB_SETTING = "ui/helpTab"
+
+
 class HelpButton(QToolButton):
     """
-    A "?" button that opens a small popover with help text.
-
-    Click anywhere else to close it.
+    A "?" button that opens and closes the help pane beside an exercise.
 
     Examples
     --------
-    >>> HelpButton(
-    ...     lambda: "<b>Press the right note.</b>"
-    ... ).toolTip()
-    'How this exercise works'
+    >>> button = HelpButton()
+    >>> button.toolTip(), button.isCheckable()
+    ('How this exercise works', True)
+    """
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        """
+        Create the button, unchecked.
+
+        Parameters
+        ----------
+        parent : QWidget or None, default None
+            The widget that owns the button.
+
+        Examples
+        --------
+        >>> HelpButton().isChecked()
+        False
+        """
+        super().__init__(parent)
+        self.setAutoRaise(True)
+        self.setCheckable(True)
+        set_svg_icon(self, HELP)
+        self.setIconSize(QSize(px(24), px(24)))
+        self.setToolTip("How this exercise works")
+        self.setAccessibleName("How this exercise works")
+
+
+class HelpPanel(QWidget):
+    """
+    Show an exercise's help in a pane: its name, then the help text and,
+    for an exercise that has one, a guide to its controls, with a switch
+    between the two.
+
+    The switch remembers the tab chosen last, for every exercise.
+
+    Attributes
+    ----------
+    text : QLabel
+        The help text, as simple HTML.
+    switch : SegmentedControl or None
+        Switches between **About** and **Controls**, or None without a
+        controls guide.
+    pages : QStackedWidget
+        The help text and, after it, the controls guide.
+
+    Examples
+    --------
+    >>> texts = iter(["<b>First</b>", "<b>Second</b>"])
+    >>> panel = HelpPanel(lambda: next(texts), title="Demo")
+    >>> panel.text.text(), panel.switch is None
+    ('<b>First</b>', True)
+    >>> panel.refresh()  # the text follows the current settings
+    >>> panel.text.text()
+    '<b>Second</b>'
     """
 
     def __init__(
         self,
         text_provider: Callable[[], str],
         *,
-        parent: QWidget | None = None,
+        title: str,
+        controls: QWidget | None = None,
     ) -> None:
         """
-        Create the button.
+        Lay out the heading, the switch and the pages.
 
         Parameters
         ----------
         text_provider : callable
-            Called with no arguments each time the help is shown, so the
-            text can follow the current settings. It returns simple
-            HTML.
-        parent : QWidget or None, default None
-            The widget that owns the button. Keyword-only.
+            Called with no arguments for the text, now and on each
+            `refresh`, so it can follow the current settings. It
+            returns simple HTML. A first line that repeats the title in
+            bold is left out, since the heading names the exercise.
+        title : str
+            The heading, the exercise's name. Keyword-only.
+        controls : QWidget or None, default None
+            A guide to the exercise's mouse and keyboard controls, shown
+            under **Controls**. Keyword-only.
 
         Examples
         --------
-        >>> calls = []
-        >>> button = HelpButton(
-        ...     lambda: calls.append(1) or "help"
+        >>> panel = HelpPanel(
+        ...     lambda: "<b>Demo</b><br>Press Return.",
+        ...     title="Demo",
+        ...     controls=QLabel("Keys"),
         ... )
-        >>> # the text is not asked for until the button is clicked
-        >>> calls
-        []
+        >>> panel.text.text(), panel.switch is not None
+        ('Press Return.', True)
         """
-        super().__init__(parent)
+        super().__init__()
         # called each time, so the text can follow the current settings
         self._text = text_provider
-        self.setAutoRaise(True)
-        set_svg_icon(self, HELP)
-        self.setIconSize(QSize(px(24), px(24)))
-        self.setToolTip("How this exercise works")
-        self.setAccessibleName("How this exercise works")
-        self.clicked.connect(self.show_help)
-        self._popup: QWidget | None = None
+        self._title = title
+        self.text = QLabel()
+        self.text.setWordWrap(True)
+        self.text.setTextFormat(Qt.TextFormat.RichText)
+        self.text.setAlignment(Qt.AlignmentFlag.AlignTop)
+        self.text.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByMouse,
+        )
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(px(8))
+        heading = QLabel(f"<h3>{html.escape(title)}</h3>")
+        layout.addWidget(heading)
+        self.pages = QStackedWidget()
+        self.pages.addWidget(vertical_scroll_area(self.text))
+        self.switch: SegmentedControl | None = None
+        if controls is not None:
+            self.pages.addWidget(controls)
+            switch = SegmentedControl(["About", "Controls"])
+            switch.setAccessibleName("Help pages")
+            row = QHBoxLayout()
+            row.addWidget(switch)
+            row.addStretch()
+            layout.addLayout(row)
+            switch.chosen.connect(self._show_page)
+            chosen = int_value(store(), key=HELP_TAB_SETTING, default=0)
+            switch.set_current(min(max(chosen, 0), 1))
+            self.pages.setCurrentIndex(switch.current())
+            self.switch = switch
+        layout.addWidget(self.pages, 1)
+        self.refresh()
 
-    def show_help(self) -> None:
+    def _show_page(self, number: int) -> None:
         """
-        Open the popover under the button, right-aligned with it.
+        Show a page and remember it for the next time help opens.
+
+        Parameters
+        ----------
+        number : int
+            0 for **About**, 1 for **Controls**.
 
         Examples
         --------
-        >>> HelpButton(
-        ...     lambda: "<b>Help</b>"
-        ... ).show_help()  # doctest: +SKIP
+        >>> panel = HelpPanel(
+        ...     lambda: "Help", title="Demo", controls=QLabel("Keys")
+        ... )
+        >>> panel._show_page(0)
+        >>> panel.pages.currentIndex()
+        0
         """
-        popup = QWidget(
-            self,
-            Qt.WindowType.Popup
-            | Qt.WindowType.FramelessWindowHint
-            | Qt.WindowType.NoDropShadowWindowHint,
-        )
-        popup.setAttribute(
-            Qt.WidgetAttribute.WA_TranslucentBackground,
-        )  # lets the card's rounded corners show
-        card = QFrame(popup)
-        card.setObjectName("helpCard")
-        label = QLabel(self._text())
-        label.setWordWrap(True)
-        label.setTextFormat(Qt.TextFormat.RichText)
-        label.setFixedWidth(px(340))
-        inner = QVBoxLayout(card)
-        inner.setContentsMargins(
-            16,
-            14,
-            16,
-            14,
-        )
-        inner.addWidget(label)
-        outer = QVBoxLayout(popup)
-        outer.setContentsMargins(0, 0, 0, 0)
-        outer.addWidget(card)
-        popup.adjustSize()
-        # right-aligned under the button
-        below = self.mapToGlobal(
-            QPoint(self.width() - popup.width(), self.height() + 4),
-        )
-        popup.move(max(below.x(), 8), below.y())
-        popup.show()
-        self._popup = popup
+        self.pages.setCurrentIndex(number)
+        store().setValue(HELP_TAB_SETTING, number)
+
+    def refresh(self) -> None:
+        """
+        Ask for the help text again and show it.
+
+        Examples
+        --------
+        >>> panel = HelpPanel(lambda: "Help", title="Demo")
+        >>> panel.refresh()
+        >>> panel.text.text()
+        'Help'
+        """
+        text = self._text()
+        repeated = f"<b>{self._title}</b><br>"
+        self.text.setText(text.removeprefix(repeated))
 
 
 class SegmentedControl(QFrame):
