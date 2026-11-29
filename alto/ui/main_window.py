@@ -117,6 +117,7 @@ from alto.ui.lesson_nav import (
     LessonNav,
     section_item,
 )
+from alto.ui.midi_input import MidiInput
 from alto.ui.notation import load_style as load_notation_style
 from alto.ui.plugins_dialog import PluginsDialog
 from alto.ui.profile_dialog import (
@@ -512,6 +513,9 @@ class MainWindow(QMainWindow):
         self._settings: AppSettingsDialog | None = (
             None  # the settings, while they are open
         )
+        self._midi_input = (
+            MidiInput(self) if sys.platform.startswith("linux") else None
+        )
         self._exporter = ExporterSession()
         # who is practicing, and their history; None practices without
         # recording
@@ -561,6 +565,8 @@ class MainWindow(QMainWindow):
         >>> closeEvent()  # doctest: +SKIP
         """
         self._exporter.close()
+        if self._midi_input is not None:
+            self._midi_input.disconnect_port()
         store().setValue("ui/windowGeometry", self.saveGeometry())
         super().closeEvent(event)
 
@@ -1466,7 +1472,11 @@ class MainWindow(QMainWindow):
         view = (
             old
             if old is not None and type(old.controller.exercise) is cls
-            else ExercisePage(cls(), learner=self.learner)
+            else ExercisePage(
+                cls(),
+                learner=self.learner,
+                midi_input=self._midi_input,
+            )
         )
         if view is not old:
             view.controller.shuffle_requested.connect(self._shuffle_exercise)
@@ -1569,7 +1579,11 @@ class MainWindow(QMainWindow):
             self._settings.raise_()
             self._settings.activateWindow()
             return
-        dialog = AppSettingsDialog(self, learner=self.learner)
+        dialog = AppSettingsDialog(
+            self,
+            learner=self.learner,
+            midi_input=self._midi_input,
+        )
         dialog.theme_selected.connect(self._exporter.sync_theme)
         dialog.scheduler_changed.connect(self.home.refresh_counts)
         dialog.scheduler_changed.connect(self._scheduler_changed)
@@ -1617,6 +1631,8 @@ class MainWindow(QMainWindow):
             if key.startswith(("profile/", "lessons/"))
         }
         import_settings(retained)
+        if self._midi_input is not None:
+            self._midi_input.restore()
         for name in (
             "note_names",
             "intervals",
@@ -2788,6 +2804,8 @@ class MainWindow(QMainWindow):
             db.profile(int_value(store(), key="profile/last", default=-1))
             or profiles[0],
         )
+        if self._midi_input is not None:
+            self._midi_input.restore()
         apply_theme(saved_theme())
         # a new window loads every setting, and draws every icon and
         # color in the theme again

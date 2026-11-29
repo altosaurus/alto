@@ -8,6 +8,7 @@ from __future__ import annotations
 import gc
 import json
 import os
+import sys
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
@@ -1249,6 +1250,7 @@ def test_updates_page_shows_version_and_remembers_whether_to(
         "\u2003Instruments",
         "\u2003Metronome",
         "Updates",
+        *(["MIDI input"] if sys.platform.startswith("linux") else []),
     ]
     dialog.categories.setCurrentRow(names.index("Updates"))
     page = dialog.pages.currentWidget()

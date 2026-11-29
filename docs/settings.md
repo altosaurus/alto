@@ -143,6 +143,10 @@ Select **High pip**, **Low pip**, or **Pencil click** in the list to read about 
 
 {% include shot.html src="settings-metronome.png" alt="Metronome settings with three sounds on the left and the selected sound’s description and preview on the right" %}
 
+### MIDI input
+
+On Linux, select a keyboard to play answers in supported exercises. The device list refreshes when you open it. Choose **Off** to stop listening. [MIDI setup and supported exercises]({{ '/exercises/' | relative_url }}#midi-keyboard-input).
+
 ### Updates
 
 **Automatically check for new releases daily** is on by default. When a new release is available and the main grid is active, Alto asks whether you want to update.
