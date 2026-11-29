@@ -7,6 +7,8 @@ Alto uses [semantic versioning](https://semver.org/).
 
 ### Added
 
+- Beat Identification’s **Rhythm Component** setting includes **Division of the beat**. Choose whether one main beat divides into two or three equal parts.
+
 - In Note Identification, choose **Answer Type → Scale** to identify a scale from a written note, its degree and a major or minor cue. **Staff Key** controls the signature drawn beside the clef, and **Scale Key** uses the Major and Minor tabs from Scale Construction to select reference keys. Minor scale labels show the form, for example **Em(H)**, **Em(M-)**, **Em(M+)**, and **Em(N)**.
 
 - A **Copy question details** button in every exercise toolbar copies the question on screen, its settings, and your answers for a bug report. **Help → Report an issue** opens a new bug report form with your Alto version and operating system filled in. **Help → Request a feature** opens a new feature request form.

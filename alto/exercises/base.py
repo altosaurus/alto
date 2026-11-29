@@ -264,6 +264,9 @@ class Question:
         into the excerpt manifest. Keyword-only.
     rhythm : tuple of str, default ()
         Written rhythm values in reading order. Keyword-only.
+    rhythm_meter : tuple of int or None
+        Written time signature when the rhythm answer identifies only
+        the beat division. Keyword-only.
     place_clef : str, default ""
         The clef to put on a blank staff: the answer is a clef symbol
         (G, C or F) and a place on the staff, not a button.
@@ -395,6 +398,7 @@ class Question:
     notation_target: tuple[str, int] | None = None
     notation_excerpt: str | None = None
     rhythm: tuple[str, ...] = ()
+    rhythm_meter: tuple[int, int] | None = None
 
     def check_placed(self, note: Note) -> bool:
         """
@@ -911,6 +915,8 @@ class Question:
             data.append(self.notation_excerpt)
         if self.rhythm:
             data.append(["rhythm", self.rhythm])
+        if self.rhythm_meter is not None:
+            data.append(["rhythm meter", self.rhythm_meter])
         if self.keyboard_notes:
             data.append([spelled(n) for n in self.keyboard_notes])
         if self.notes_only:
@@ -1056,6 +1062,8 @@ class Question:
         d["accept"] = tuple(d.get("accept", ()))
         d["required"] = tuple(d.get("required", ()))
         d["rhythm"] = tuple(d.get("rhythm", ()))
+        if d.get("rhythm_meter") is not None:
+            d["rhythm_meter"] = tuple(d["rhythm_meter"])
         return cls(**d)
 
 

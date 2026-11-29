@@ -646,7 +646,11 @@ class IntervalSettings(StaffRangeSettings):
 intervals = IntervalSettings()
 interval_construction = IntervalSettings()
 
-BEAT_RHYTHM_COMPONENTS = ("Time signature", "Beat and meter")
+BEAT_RHYTHM_COMPONENTS = (
+    "Time signature",
+    "Beat and meter",
+    "Division of the beat",
+)
 beat_rhythm_component = "Time signature"
 BEAT_NOTE_TYPES = (
     "whole",

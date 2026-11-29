@@ -5834,7 +5834,7 @@ def beat_meter(answer: str) -> tuple[int, int]:
 @register
 class BeatIdentification(ChoiceExercise):
     """
-    Identify the time signature or classify the meter of a rhythm.
+    Identify the time signature, meter, or beat division of a rhythm.
 
     Examples
     --------
@@ -5845,12 +5845,14 @@ class BeatIdentification(ChoiceExercise):
 
     name = "Beat Identification"
     category = "Rhythm"
-    description = "Read two measures and identify the time signature or meter."
+    description = (
+        "Identify the time signature, meter, or beat division in two measures."
+    )
     has_sound = False
 
     def practice_signature(self) -> str:
         """
-        Keep separate review settings for the two rhythm components.
+        Keep separate review settings for each rhythm component.
 
         Returns
         -------
@@ -5894,6 +5896,13 @@ class BeatIdentification(ChoiceExercise):
                 "one measure. Two beats are duple, three are triple, and "
                 "four are quadruple."
             )
+        elif settings.beat_rhythm_component == "Division of the beat":
+            task = (
+                "Choose how many equal parts normally make up one main "
+                "beat. In 3/4, a quarter-note beat divides into two "
+                "eighth notes. In 6/8, a dotted quarter-note beat "
+                "divides into three eighth notes."
+            )
         else:
             task = (
                 "Choose the time signature that fits both measures. Count the "
@@ -5926,8 +5935,8 @@ class BeatIdentification(ChoiceExercise):
         >>> q.prompt
         'What is the time signature?'
         """
-        classify = settings.beat_rhythm_component == "Beat and meter"
-        meters = _BEAT_CLASSIFICATIONS if classify else BEAT_METERS
+        component = settings.beat_rhythm_component
+        classify = component != "Time signature"
         values = frozenset(settings.beat_note_types["beatIdentification"])
         answer, rhythm = _beat_example(
             rng,
@@ -5942,11 +5951,20 @@ class BeatIdentification(ChoiceExercise):
                 rhythm=rhythm,
                 values=values,
             )
+        if component == "Division of the beat":
+            simple, compound = "Two equal parts", "Three equal parts"
+            return Question(
+                "How many equal parts normally make up one main beat?",
+                choices=[simple, compound],
+                answer=simple if answer.startswith("Simple ") else compound,
+                rhythm=rhythm,
+                rhythm_meter=beat_meter(answer),
+            )
         return Question(
             "What are the beat and meter?"
             if classify
             else "What is the time signature?",
-            choices=list(meters),
+            choices=list(_BEAT_CLASSIFICATIONS if classify else BEAT_METERS),
             answer=answer,
             rhythm=rhythm,
         )

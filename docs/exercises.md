@@ -91,6 +91,7 @@ Under **Rhythm Component**, choose what to identify in two measures of rhythm.
 - **Beat and meter**. Read the time signature at the start of the rhythm and look at how ordinary eighth notes divide
   the beat. Groups of two are **simple** and groups of three are **compound**. Then count the main beats in one
   measure, including rests. Two beats are **duple**, three are **triple**, and four are **quadruple**.
+- **Division of the beat**. Choose how many equal parts normally make up one main beat. In 3/4, a quarter-note beat divides into **two equal parts**. In 6/8, a dotted quarter-note beat divides into **three equal parts**. A tuplet changes how you play that group of notes while the underlying beat division stays the same.
 
 For example, 3/4 and 6/8 both fit six eighth notes per measure. In 3/4, three groups of two make **simple triple**.
 In 6/8, two groups of three make **compound duple**.

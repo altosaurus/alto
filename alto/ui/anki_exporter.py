@@ -271,7 +271,7 @@ def card_fields(
         rhythm = MeterStaff()
         rhythm.show_score(
             q.rhythm,
-            meter=beat_meter(q.answer),
+            meter=q.rhythm_meter or beat_meter(q.answer),
             show_signature=q.answer not in BEAT_METERS,
         )
         rhythm.resize(rhythm.sizeHint())
