@@ -2,6 +2,11 @@
 
 - Use American English spelling, grammar, vocabulary, and idioms in code, comments, docstrings, documentation, and user-facing text.
 - Use branches in the existing Alto repository for new work.
+- Leave changes uncommitted until the user explicitly asks to commit the current work. Each request applies only
+  to the work it covers.
+- “Commit and PR” means review the staged changes, make one commit per logical step, then push the branch and
+  open or update the pull request. Split changes within a file when they belong to different steps. Keep an
+  implementation and its tests together when they form one step.
 - Do not create nested Git repositories or separate worktrees unless the user explicitly requests them.
 
 ## Functional programming
