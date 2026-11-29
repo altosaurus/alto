@@ -34,6 +34,13 @@ _RHYTHMS_MS = {
     "dot": [(600, 600), (900, 300)],
     "beat": [(600, 600, 600, 600), (1200, 1200)],
     "tempo": [(1000,) * 4, (500,) * 4],
+    "time signature": [(300,) * 12, (200,) * 12],
+    "compound single": [(750, 750), (250,) * 6],
+    "syncopation": [(600,) * 4, (600, 300, 900, 600)],
+    "tuplet": [(200, 200, 200, 600), (300, 300, 600)],
+    "beam": [(300, 300, 600), (150, 150, 150, 150, 600)],
+    "durational symbol": [(600, 600, 1200)] * 2,
+    "metronome": [(1000,) * 4, (1000,) * 8],
 }
 
 
@@ -48,6 +55,7 @@ def test_glossary_playback_matches_the_displayed_music(
     app : QApplication
         The shared Qt application.
     """
+    assert _RHYTHMS_MS.keys() <= TERMS.keys()
     page = GlossaryPage()
     page.show()
     with (
@@ -76,7 +84,7 @@ def test_glossary_playback_matches_the_displayed_music(
                 notes.reset_mock()
                 page.hear.click()
                 assert page.meter_staff.isVisible() == bool(example.rhythm)
-                click_only = bool(example.rhythm) and term != "tie"
+                click_only = bool(example.rhythm) and not example.pitches
                 assert (page.hear.text() == "▶  Hear rhythm") == bool(
                     example.rhythm,
                 )
@@ -91,6 +99,12 @@ def test_glossary_playback_matches_the_displayed_music(
                     assert clicks.call_args.kwargs["levels"] == (
                         example.click_levels or (1.0,) * len(durations)
                     )
+                    for token, level in zip(
+                        example.rhythm.split(),
+                        clicks.call_args.kwargs["levels"],
+                        strict=True,
+                    ):
+                        assert (level == 0) == token.endswith("-rest")
                     highlight = clicks.call_args.kwargs["on_step"]
                     sounds._sample_step = highlight
                 else:

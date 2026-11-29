@@ -32,7 +32,7 @@ The staff stores the pitches in columns, sizes itself to fit the music, and requ
 
 #### 2. Toolbar
 
-`ExerciseView` creates an `ExerciseToolbar` and places it above the staff. The toolbar owns the score, help button, and exercise tools. It shows the book button when the exercise has a reference and the MIDI selector when the exercise supports MIDI on Linux. Clicking the sliders button tells the view to open or close the settings pane. [ExerciseToolbar]({{ '/api/alto.ui.exercise_toolbar/class-exercisetoolbar/' | relative_url }})
+`ExerciseView` creates an `ExerciseToolbar` and places it above the staff. The toolbar owns the score, help button, and exercise tools. It shows the book button when the exercise has a reference. Clicking the sliders button tells the view to open or close the settings pane. [ExerciseToolbar]({{ '/api/alto.ui.exercise_toolbar/class-exercisetoolbar/' | relative_url }})
 
 {% include exercise-view-source.html name="toolbar" %}
 

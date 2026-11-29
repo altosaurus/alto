@@ -38,12 +38,12 @@ if TYPE_CHECKING:
     from PySide6.QtWidgets import QApplication
 
 
-@pytest.mark.parametrize("component", ["Time signature", "Beat and meter"])
+@pytest.mark.parametrize("component", settings.BEAT_RHYTHM_COMPONENTS)
 def test_questions_fill_two_measures_and_survive_storage(
     component: str,
 ) -> None:
     """
-    Check all six answers against the written rhythm in both modes.
+    Check every answer against the written rhythm in all six meters.
 
     Parameters
     ----------
@@ -67,13 +67,24 @@ def test_questions_fill_two_measures_and_survive_storage(
     rng = random.Random(1)
     seen = set()
     keys = set()
+    seen_meters = set()
     for _ in range(100):
         question = exercise.generate(rng)
         seen.add(question.answer)
         keys.add(question.item_key())
-        assert question.choices == list(meters)
-        numerator, denominator = meters[question.answer]
-        assert beat_meter(question.answer) == (numerator, denominator)
+        if component == "Division of the beat":
+            assert question.rhythm_meter is not None
+            numerator, denominator = question.rhythm_meter
+            assert question.choices == ["Two equal parts", "Three equal parts"]
+            expected = (
+                "Two equal parts" if denominator == 4 else "Three equal parts"
+            )
+            assert question.answer == expected
+        else:
+            assert question.choices == list(meters)
+            numerator, denominator = meters[question.answer]
+            assert beat_meter(question.answer) == (numerator, denominator)
+        seen_meters.add((numerator, denominator))
         capacity = numerator * RHYTHM_DURATIONS["whole"] / denominator
         completed = 0
         running = 0.0
@@ -98,7 +109,12 @@ def test_questions_fill_two_measures_and_survive_storage(
         )
         assert restored == question
         assert restored.item_key() == question.item_key()
-    assert seen == set(meters)
+    assert seen_meters == set(BEAT_METERS.values())
+    assert seen == (
+        {"Two equal parts", "Three equal parts"}
+        if component == "Division of the beat"
+        else set(meters)
+    )
     assert len(keys) > len(seen)
 
 
@@ -108,6 +124,7 @@ def test_questions_fill_two_measures_and_survive_storage(
         ("beatConstruction", "Time signature"),
         ("beatIdentification", "Time signature"),
         ("beatIdentification", "Beat and meter"),
+        ("beatIdentification", "Division of the beat"),
     ],
 )
 def test_note_type_selections_fill_both_measures(
@@ -135,7 +152,7 @@ def test_note_type_selections_fill_both_measures(
         for selection in combinations(settings.BEAT_NOTE_TYPES, size):
             settings.beat_note_types[prefix] = set(selection)
             q = exercise.generate(rng)
-            top, bottom = beat_meter(q.answer)
+            top, bottom = q.rhythm_meter or beat_meter(q.answer)
             bar = top * RHYTHM_DURATIONS["whole"] / bottom
             total = 0.0
             if prefix == "beatConstruction":
@@ -541,7 +558,14 @@ def test_exercise_view_scores_the_time_signature(app: QApplication) -> None:
     view.close()
 
 
-def test_rhythm_component_menu_and_review(app: QApplication) -> None:
+@pytest.mark.parametrize(
+    "component",
+    ["Beat and meter", "Division of the beat"],
+)
+def test_rhythm_component_menu_and_review(
+    app: QApplication,
+    component: str,
+) -> None:
     """
     Switch components, score a classification, and restore the choice.
 
@@ -549,6 +573,8 @@ def test_rhythm_component_menu_and_review(app: QApplication) -> None:
     ----------
     app : QApplication
         Application for the settings menu and practice view.
+    component : str
+        Alternate component selected in the submenu.
     """
     app.setStyleSheet(app_style(app.palette()))
     exercise = BeatIdentification()
@@ -569,18 +595,21 @@ def test_rhythm_component_menu_and_review(app: QApplication) -> None:
     motion.settle()
     page = panel.stack.currentWidget()
     assert page is not None and view.question is original
-    default, classify = page.findChildren(QRadioButton)
+    default, classify, divide = page.findChildren(QRadioButton)
     assert default.isChecked() and classify.text() == "Beat and meter"
+    assert divide.text() == "Division of the beat"
     gaps = []
     for height in (520, 900):
         view.resize(820, height)
         app.processEvents()
-        assert default.isVisible() and classify.isVisible()
+        assert (
+            default.isVisible() and classify.isVisible() and divide.isVisible()
+        )
         gaps.append(classify.y() - default.geometry().bottom())
     assert gaps[0] == gaps[1] and gaps[0] > 0
 
-    classify.click()
-    assert row.value.text() == "Beat and meter"
+    (classify if component == "Beat and meter" else divide).click()
+    assert row.value.text() == component
     assert exercise.settings_signature() != ""
     assert exercise.review_question(original, same_settings=False) is None
     question = view.question
@@ -588,15 +617,19 @@ def test_rhythm_component_menu_and_review(app: QApplication) -> None:
         question is not None
         and question.prompt == view.question_view.prompt.text()
     )
-    assert question.prompt == "What are the beat and meter?"
-    top, bottom = beat_meter(question.answer)
+    if component == "Beat and meter":
+        assert question.prompt == "What are the beat and meter?"
+        assert "duple" in exercise.instructions()
+    else:
+        assert "equal parts" in question.prompt
+        assert "dotted quarter-note beat" in exercise.instructions()
+    top, bottom = question.rhythm_meter or beat_meter(question.answer)
     assert view.question_view.beat_staff.meter == (top, bottom)
     assert view.question_view.beat_staff._signature_visible
     assert (
         view.question_view.beat_staff.accessibleName()
         == f"{top}/{bottom} rhythm"
     )
-    assert "duple" in exercise.instructions()
     page.findChildren(QToolButton)[0].click()
     motion.settle()
     assert panel.stack.currentIndex() == 0 and view.question is question
@@ -609,11 +642,19 @@ def test_rhythm_component_menu_and_review(app: QApplication) -> None:
         and not button.shortcut().isEmpty()
         for button in view.control_area.answers.buttons
     )
-    next(
-        b
-        for b in view.control_area.answers.buttons
-        if b.text() == question.answer
-    ).click()
+    buttons = view.control_area.answers.buttons
+    if component == "Division of the beat":
+        assert [
+            button.accessibleName() for button in buttons
+        ] == question.choices
+        assert all(
+            not button.text() and not button.icon().isNull()
+            for button in buttons
+        )
+        assert buttons[0].iconSize().width() < buttons[1].iconSize().width()
+    else:
+        assert [button.text() for button in buttons] == question.choices
+    buttons[question.choices.index(question.answer)].click()
     assert view.session.answered
 
     settings.beat_rhythm_component = "Time signature"
@@ -621,7 +662,7 @@ def test_rhythm_component_menu_and_review(app: QApplication) -> None:
     restored = settings_panel_for(exercise)
     assert any(
         r.accessibleName() == "Rhythm Component"
-        and r.value.text() == "Beat and meter"
+        and r.value.text() == component
         for r in restored.findChildren(MenuRow)
     )
     assert exercise.review_question(question, same_settings=True) == question
@@ -629,17 +670,18 @@ def test_rhythm_component_menu_and_review(app: QApplication) -> None:
     cfg = exercise.button_settings()
     cfg.button_mode, cfg.button_count = "limited", 3
     limited = exercise.generate(random.Random(8))
-    assert len(limited.choices) == 3 and limited.answer in limited.choices
+    assert len(limited.choices) == (3 if component == "Beat and meter" else 2)
+    assert limited.answer in limited.choices
 
 
-@pytest.mark.parametrize("component", ["Time signature", "Beat and meter"])
+@pytest.mark.parametrize("component", settings.BEAT_RHYTHM_COMPONENTS)
 def test_anki_card_renders_the_question_without_the_answer(
     app: QApplication,
     tmp_path: Path,
     component: str,
 ) -> None:
     """
-    Include the signature on the front only for meter classification.
+    Show the signature on cards that ask about meter or division.
 
     Parameters
     ----------
@@ -660,8 +702,8 @@ def test_anki_card_renders_the_question_without_the_answer(
         exercise=exercise,
     )
     assert question.answer not in front + illustration
-    top, bottom = beat_meter(question.answer)
-    label = f"{top}/{bottom}" if component == "Beat and meter" else "written"
+    top, bottom = question.rhythm_meter or beat_meter(question.answer)
+    label = "written" if component == "Time signature" else f"{top}/{bottom}"
     assert f"Two measures of {label} rhythm" in illustration
     assert answer == question.answer
     assert len(list(tmp_path.glob("*.png"))) == 1

@@ -21,6 +21,8 @@ from alto import settings as app_settings
 from alto.exercises.base import ChoiceExercise, Exercise, Question
 from alto.exercises.library import (
     BEAT_METERS,
+    COMPOUND_BEAT_DIVISION,
+    SIMPLE_BEAT_DIVISION,
     BeatIdentification,
     IntervalNames,
     KeyboardIntervals,
@@ -369,7 +371,7 @@ class AnswerControls(QWidget):
         for i, c in enumerate(q.choices):
             b = self._choice_button(
                 c,
-                label=labels[i],
+                label=q.answer_label(labels[i]),
                 named_meter=named_meter,
             )
             self._connect_choice(
@@ -474,6 +476,16 @@ class AnswerControls(QWidget):
         else:
             button = DegreeButton(label)
             button.setMinimumHeight(px(40))
+        if isinstance(self.exercise, BeatIdentification) and choice in (
+            SIMPLE_BEAT_DIVISION,
+            COMPOUND_BEAT_DIVISION,
+        ):
+            count = 2 if choice == SIMPLE_BEAT_DIVISION else 3
+            picture = ValuePictures(["eighth"] * count, scale=1.3)
+            picture.beam_count = 1
+            button.setText("")
+            button.setAccessibleName(choice)
+            picture.label_button(button)
         if (
             isinstance(self.exercise, RythmicEquations)
             and choice in RHYTHM_SYMBOL_NAMES

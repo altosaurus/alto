@@ -1,7 +1,13 @@
 # Third-party material
 
-Alto bundles the following. Each item is used under the terms stated by its author. The source files and license
-texts are in the folders named below.
+These notices cover references consulted for Alto and third-party material used by the application.
+The entries for bundled material identify its sources and license terms.
+
+## Music theory references
+
+- Nick Schumacher and James Sullivan, [*Ear Training and Sight Singing I and II*](https://openbooks.lib.msu.edu/ear-training/). [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) except where otherwise noted.
+- Stefan Kostka, Dorothy Payne, and Byron Almén, *Tonal Harmony with an Introduction to Twentieth-Century Music*, 7th ed. (McGraw-Hill, 2013).
+- Edward Aldwell, Carl Schachter, and Allen Cadwallader, *Harmony and Voice Leading*, 4th ed. (Schirmer, 2011).
 
 ## Music fonts (`alto/assets/fonts/`)
 

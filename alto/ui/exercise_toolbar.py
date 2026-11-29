@@ -34,7 +34,6 @@ from alto.ui.icons import (
     set_svg_icon,
     svg_icon,
 )
-from alto.ui.midi_input import MidiInput
 from alto.ui.widgets import HelpButton, PracticeCounts
 from alto.ui.zoom import px
 
@@ -58,7 +57,6 @@ class ExerciseToolbar(QWidget):
     >>> toolbar = ExerciseToolbar(
     ...     lambda: "Identify the note.",
     ...     has_reference=True,
-    ...     has_midi=False,
     ... )
     >>> toolbar.gear.toolTip()
     'Exercise settings'
@@ -71,7 +69,6 @@ class ExerciseToolbar(QWidget):
         instructions: Callable[[], str],
         *,
         has_reference: bool,
-        has_midi: bool,
     ) -> None:
         """
         Arrange the exercise controls in one horizontal row.
@@ -82,8 +79,6 @@ class ExerciseToolbar(QWidget):
             Provide the current exercise instructions when help opens.
         has_reference : bool
             Whether to show the reference pane toggle.
-        has_midi : bool
-            Whether to offer the MIDI input selector.
 
         Examples
         --------
@@ -131,9 +126,6 @@ class ExerciseToolbar(QWidget):
         )
         if self.book_btn is not None:
             row.addWidget(self.book_btn)
-        self.midi_input = MidiInput() if has_midi else None
-        if self.midi_input is not None:
-            row.addWidget(self.midi_input)
         self.sound_btn = QToolButton()
         self.sound_btn.setAutoRaise(True)
         self.sound_btn.setIconSize(QSize(px(24), px(24)))
@@ -211,7 +203,6 @@ class ExerciseToolbar(QWidget):
         >>> toolbar = ExerciseToolbar(
         ...     lambda: "",
         ...     has_reference=False,
-        ...     has_midi=False,
         ... )
         >>> toolbar.show_counts((3, 2, 1), "new")
         >>> toolbar.queue_counts.isHidden()
@@ -239,7 +230,6 @@ class ExerciseToolbar(QWidget):
         >>> toolbar = ExerciseToolbar(
         ...     lambda: "",
         ...     has_reference=False,
-        ...     has_midi=False,
         ... )
         >>> toolbar.show_copied()
         >>> toolbar.copy_btn.accessibleDescription()
@@ -288,7 +278,6 @@ class ExerciseToolbar(QWidget):
         >>> toolbar = ExerciseToolbar(
         ...     lambda: "",
         ...     has_reference=False,
-        ...     has_midi=False,
         ... )
         >>> toolbar.show_copied()
         >>> toolbar._restore_copy_icon()

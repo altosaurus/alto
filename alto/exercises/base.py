@@ -40,6 +40,7 @@ from dataclasses import (
 from functools import cache
 from typing import Any
 
+from alto.theory.note_naming import MINOR_SCALE_SUFFIXES
 from alto.theory.pitch import Note
 
 
@@ -269,6 +270,9 @@ class Question:
         into the excerpt manifest. Keyword-only.
     rhythm : tuple of str, default ()
         Written rhythm values in reading order. Keyword-only.
+    rhythm_meter : tuple of int or None
+        Written time signature when the rhythm answer identifies only
+        the beat division. Keyword-only.
     place_clef : str, default ""
         The clef to put on a blank staff: the answer is a clef symbol
         (G, C or F) and a place on the staff, not a button.
@@ -402,6 +406,7 @@ class Question:
     notation_target: tuple[str, int] | None = None
     notation_excerpt: str | None = None
     rhythm: tuple[str, ...] = ()
+    rhythm_meter: tuple[int, int] | None = None
 
     def check_placed(self, note: Note) -> bool:
         """
@@ -788,6 +793,35 @@ class Question:
             self.key if self.staff_signature is None else self.staff_signature
         )
 
+    def answer_label(self, choice: str) -> str:
+        """
+        Format a choice for display while preserving its grading value.
+
+        Parameters
+        ----------
+        choice : str
+            Answer text or tonic to display.
+
+        Returns
+        -------
+        str
+            The tonic and form for minor scale identification, or the
+            supplied text for other answers.
+
+        Examples
+        --------
+        >>> q = Question(
+        ...     "", choices=[], answer="E melodic minor",
+        ...     identify_scale=True, minor_form="melodic (desc.)",
+        ... )
+        >>> q.answer_label(q.answer)
+        'Em(M-)'
+        """
+        if self.identify_scale and self.minor_form in MINOR_SCALE_SUFFIXES:
+            tonic = choice.partition(" ")[0]
+            return tonic + MINOR_SCALE_SUFFIXES[self.minor_form]
+        return choice
+
     def check(self, choice: str) -> bool:
         """
         Report whether a chosen answer is right.
@@ -981,6 +1015,8 @@ class Question:
             data.append(self.notation_excerpt)
         if self.rhythm:
             data.append(["rhythm", self.rhythm])
+        if self.rhythm_meter is not None:
+            data.append(["rhythm meter", self.rhythm_meter])
         if self.keyboard_notes:
             data.append([spelled(n) for n in self.keyboard_notes])
         if self.notes_only:
@@ -1072,6 +1108,10 @@ class Question:
             mode = "natural minor" if minor else "major"
             d["choices"] = [f"{choice} {mode}" for choice in d["choices"]]
             d["answer"] = f"{d['answer']} {mode}"
+        if d["identify_scale"] and d["minor_form"] in MINOR_SCALE_SUFFIXES:
+            degree, separator, form = d.get("caption", "").partition(" m ")
+            if separator and form == d["minor_form"]:
+                d["caption"] = f"{degree} {MINOR_SCALE_SUFFIXES[form]}"
         if d.get("picture") is not None:
             picture = d["picture"]
             d["picture"] = PicturePosition(
@@ -1122,6 +1162,8 @@ class Question:
         d["accept"] = tuple(d.get("accept", ()))
         d["required"] = tuple(d.get("required", ()))
         d["rhythm"] = tuple(d.get("rhythm", ()))
+        if d.get("rhythm_meter") is not None:
+            d["rhythm_meter"] = tuple(d["rhythm_meter"])
         return cls(**d)
 
 

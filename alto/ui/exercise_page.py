@@ -13,11 +13,18 @@ from PySide6.QtWidgets import (
 
 from alto.audio import sounds
 from alto.exercises.base import Exercise, Question
+from alto.exercises.library import (
+    ChordConstruction,
+    IntervalConstruction,
+    NoteNames,
+    ScaleConstruction,
+)
 from alto.learning import Learner
 from alto.report import QuestionDetails
 from alto.ui.exercise_controller import AnswerResult, ExerciseController
 from alto.ui.exercise_feedback import ExerciseFeedback
 from alto.ui.exercise_view import ExerciseView
+from alto.ui.midi_input import MidiInput
 from alto.ui.settings_panel import settings_panel_for
 
 
@@ -37,6 +44,7 @@ class ExercisePage(ExerciseView):
         *,
         rng: random.Random | None = None,
         learner: Learner | None = None,
+        midi_input: MidiInput | None = None,
         parent: QWidget | None = None,
     ) -> None:
         """
@@ -50,6 +58,8 @@ class ExercisePage(ExerciseView):
             Random source for question selection.
         learner : Learner or None
             Active profile and scheduler, if any.
+        midi_input : MidiInput or None
+            Shared keyboard input for supported exercises.
         parent : QWidget or None
             Qt object that owns this instance.
 
@@ -73,8 +83,16 @@ class ExercisePage(ExerciseView):
         self.feedback = ExerciseFeedback(self, controller=controller)
         self.toolbar.sound_btn.clicked.connect(self._toggle_sound)
         self.toolbar.set_sound_enabled(sounds.enabled)
-        if self.toolbar.midi_input is not None:
-            self.toolbar.midi_input.note_pressed.connect(self._place_midi)
+        if midi_input is not None and isinstance(
+            exercise,
+            (
+                NoteNames,
+                IntervalConstruction,
+                ScaleConstruction,
+                ChordConstruction,
+            ),
+        ):
+            midi_input.note_pressed.connect(self._place_midi)
         controller.graded.connect(self._play_feedback)
         controller.question_started.connect(self._enable_copy)
         self.toolbar.copy_btn.clicked.connect(self.copy_question_details)
@@ -106,7 +124,7 @@ class ExercisePage(ExerciseView):
     def _place_midi(self, pitch: int) -> None:
         """
         Use a played pitch to identify a note, place an interval
-        endpoint, or enter the next scale note.
+        endpoint, or enter a scale or chord tone.
 
         Parameters
         ----------

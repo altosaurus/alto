@@ -20,6 +20,9 @@
 
 ## Prose style
 
+- Use references to verify facts and standard musical terminology. Write glossary definitions, lessons, exercise
+  prompts, and help text in your own words. Avoid copying passages verbatim or closely paraphrasing a source
+  sentence by sentence. Keep established terms such as “time signature” intact.
 - Prefer short noun phrases for section headings in documentation, lessons, and in-app help. Name the specific topic
   readers will find in the section. Use parallel phrasing for related headings, such as “Major keys with sharps” and
   “Major keys with flats.”

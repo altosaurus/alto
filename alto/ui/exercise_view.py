@@ -23,7 +23,6 @@ True
 
 from __future__ import annotations
 
-import sys
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import (
@@ -53,13 +52,7 @@ from alto.exercises.base import (
     Exercise,
     Question,
 )
-from alto.exercises.library import (
-    ChordConstruction,
-    IntervalConstruction,
-    NoteNames,
-    OrderOfKeys,
-    ScaleConstruction,
-)
+from alto.exercises.library import OrderOfKeys
 from alto.learning.calendar import DEFAULT_SCHEDULER
 from alto.learning.practice_session import PracticeSession
 from alto.ui.colors import (
@@ -167,16 +160,6 @@ class ExerciseView(QWidget):
         self.toolbar = ExerciseToolbar(
             instructions=exercise.instructions,
             has_reference=self.reference_panel is not None,
-            has_midi=sys.platform.startswith("linux")
-            and isinstance(
-                exercise,
-                (
-                    NoteNames,
-                    IntervalConstruction,
-                    ScaleConstruction,
-                    ChordConstruction,
-                ),
-            ),
         )
         self.question_view = self._create_question_view(exercise)
         self.control_area = self._create_control_area(exercise)

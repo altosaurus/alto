@@ -340,15 +340,12 @@ def capture(
 
     original = ev.ExercisePage.__init__
     # noinspection PyShadowingNames
-    ev.ExercisePage.__init__ = (
-        lambda self, exercise, *, rng=None, parent=None, learner=None: (
-            original(
-                self,
-                exercise,
-                rng=random.Random(5),
-                parent=parent,
-                learner=learner,
-            )
+    ev.ExercisePage.__init__ = lambda self, exercise, *, rng=None, **options: (
+        original(
+            self,
+            exercise,
+            rng=random.Random(5),
+            **options,
         )
     )
 

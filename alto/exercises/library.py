@@ -57,7 +57,11 @@ from alto.theory.fifths import (
     numeral_chords,
 )
 from alto.theory.key_signatures import written_signature
-from alto.theory.note_naming import DEGREE_NAMINGS, spell
+from alto.theory.note_naming import (
+    DEGREE_NAMINGS,
+    MINOR_SCALE_SUFFIXES,
+    spell,
+)
 from alto.theory.pitch import (
     MAJOR_KEYS,
     NATURAL_LETTER_INDEX,
@@ -461,10 +465,11 @@ class NoteNames(ChoiceExercise):
             return (
                 "Read the note and the clue beneath it, then choose the "
                 "tonic (the first note of the scale). M means major and m "
-                "means minor. For F♯ with 3̂ M, choose D. Minor clues "
-                "specify natural, harmonic, or melodic minor. Melodic "
-                "minor questions ask about 6̂ and 7̂, the degrees that "
-                "change between ascending and descending."
+                "means minor. For F♯ with 3̂ M, choose D. "
+                "For minor keys, (N) means natural, (H) harmonic, (M+) "
+                "ascending melodic, and (M-) descending melodic. For D♯ "
+                "with 7̂ m(H), choose Em(H). Melodic minor questions use "
+                "6̂ and 7̂, the degrees that change with direction."
             )
         text = (
             "<b>Note Identification</b><br>A note is shown on the staff. "
@@ -826,7 +831,7 @@ class NoteNames(ChoiceExercise):
             note = replace(note, accidental=pitches[index].accidental)
             degree = f"{index + 1}̂"
             mode = f"{minor_form.split()[0]} minor" if minor else "major"
-            cue = f"m {minor_form}" if minor else "M"
+            cue = MINOR_SCALE_SUFFIXES[minor_form] if minor else "M"
             direction = minor_form.partition(" ")[2]
             scale_name = f"{tonic} {mode}"
             description = f"{scale_name} {direction}".rstrip()
@@ -6276,6 +6281,9 @@ class NotationIdentification(ChoiceExercise):
         )
 
 
+SIMPLE_BEAT_DIVISION = "Two equal parts"
+COMPOUND_BEAT_DIVISION = "Three equal parts"
+
 _BEAT_CLASSIFICATIONS = {
     "Simple duple": (2, 4),
     "Simple triple": (3, 4),
@@ -6333,7 +6341,7 @@ def beat_meter(answer: str) -> tuple[int, int]:
 @register
 class BeatIdentification(ChoiceExercise):
     """
-    Identify the time signature or classify the meter of a rhythm.
+    Identify the time signature, meter, or beat division of a rhythm.
 
     Examples
     --------
@@ -6344,12 +6352,14 @@ class BeatIdentification(ChoiceExercise):
 
     name = "Beat Identification"
     category = "Rhythm"
-    description = "Read two measures and identify the time signature or meter."
+    description = (
+        "Identify the time signature, meter, or beat division in two measures."
+    )
     has_sound = False
 
     def practice_signature(self) -> str:
         """
-        Keep separate review settings for the two rhythm components.
+        Keep separate review settings for each rhythm component.
 
         Returns
         -------
@@ -6393,6 +6403,13 @@ class BeatIdentification(ChoiceExercise):
                 "one measure. Two beats are duple, three are triple, and "
                 "four are quadruple."
             )
+        elif settings.beat_rhythm_component == "Division of the beat":
+            task = (
+                "Choose the group of eighth notes that fills one main "
+                "beat. In 3/4, a quarter-note beat divides into two "
+                "eighth notes. In 6/8, a dotted quarter-note beat "
+                "divides into three eighth notes."
+            )
         else:
             task = (
                 "Choose the time signature that fits both measures. Count the "
@@ -6425,8 +6442,8 @@ class BeatIdentification(ChoiceExercise):
         >>> q.prompt
         'What is the time signature?'
         """
-        classify = settings.beat_rhythm_component == "Beat and meter"
-        meters = _BEAT_CLASSIFICATIONS if classify else BEAT_METERS
+        component = settings.beat_rhythm_component
+        classify = component != "Time signature"
         values = frozenset(settings.beat_note_types["beatIdentification"])
         answer, rhythm = _beat_example(
             rng,
@@ -6441,11 +6458,21 @@ class BeatIdentification(ChoiceExercise):
                 rhythm=rhythm,
                 values=values,
             )
+        if component == "Division of the beat":
+            return Question(
+                "How many equal parts normally make up one main beat?",
+                choices=[SIMPLE_BEAT_DIVISION, COMPOUND_BEAT_DIVISION],
+                answer=SIMPLE_BEAT_DIVISION
+                if answer.startswith("Simple ")
+                else COMPOUND_BEAT_DIVISION,
+                rhythm=rhythm,
+                rhythm_meter=beat_meter(answer),
+            )
         return Question(
             "What are the beat and meter?"
             if classify
             else "What is the time signature?",
-            choices=list(meters),
+            choices=list(_BEAT_CLASSIFICATIONS if classify else BEAT_METERS),
             answer=answer,
             rhythm=rhythm,
         )

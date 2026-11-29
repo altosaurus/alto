@@ -1006,9 +1006,9 @@ class ValuePictures(_Picture):
                 p.setBrush(text)
                 p.drawEllipse(QPointF(x + self.W - 2, y), 1.1, 1.1)
 
-        if self.beam_count and len(self.values) == 2:
+        if self.beam_count and len(self.values) >= 2:
             left = self.HEAD_X + self.GAP * 0.45
-            right = left + self.W + self.SPACING
+            right = left + (len(self.values) - 1) * (self.W + self.SPACING)
             top = self.HEAD_Y - engraving.STEM_LENGTH["quarter"] * self.GAP
             for beam in range(self.beam_count):
                 p.fillRect(

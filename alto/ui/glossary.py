@@ -32,7 +32,10 @@ from PySide6.QtWidgets import (
 from alto.audio import sounds
 from alto.exercises import REGISTRY
 from alto.lessons import LESSONS
-from alto.settings import RHYTHM_DURATIONS
+from alto.settings import (
+    RHYTHM_DURATIONS,
+    beat_note,
+)
 from alto.terms import (
     PLUGIN_TERMS,
     PluginTerm,
@@ -102,7 +105,7 @@ class _Example:
             round(
                 60_000
                 / self.bpm
-                * sum(RHYTHM_DURATIONS[v] for v in group.split("~"))
+                * sum(beat_note(v)[2] for v in group.split("~"))
                 / quarter,
             )
             for group in self.rhythm.split()
@@ -348,6 +351,178 @@ TERMS = {
             "NotationIdentification",
             "RythmicEquations",
         ),
+    ),
+    "time signature": _Term(
+        definition="A time signature tells you how much written time fits "
+        "in a measure. In a numbered signature, the bottom number names "
+        "a note value and the top number tells how many of that value "
+        "fill one measure.",
+        guide="Find the two numbers at the left of the rhythm. In 3/4, "
+        "three quarter notes fill a measure. In 6/8, six eighth notes "
+        "fill it. Listen for three groups of two in the first example "
+        "and two groups of three in the second.",
+        examples=(
+            _meter_example(3, divisions=2),
+            _meter_example(2, divisions=3),
+        ),
+        exercises=("BeatIdentification", "BeatConstruction"),
+        lesson="duration",
+    ),
+    "compound single": _Term(
+        definition="Compound single is a meter felt as one main beat per "
+        "measure. That beat divides into three equal parts. A fast 3/4 "
+        "can be felt this way, with a dotted half note as the pulse.",
+        guide="Tap once with each dotted half note. Keep tapping at the "
+        "same speed in the next example. Say “one la li” with the three "
+        "quarter notes between one tap and the next.",
+        examples=(
+            _Example(
+                "",
+                "One tap per measure · dotted half notes",
+                meter=(3, 4),
+                rhythm="dotted-half dotted-half",
+                bpm=240,
+                counts=("1", "1"),
+            ),
+            _Example(
+                "",
+                "The same pulse · three quarter notes per tap",
+                meter=(3, 4),
+                rhythm="quarter quarter quarter quarter quarter quarter",
+                bpm=240,
+                counts=("1", "la", "li") * 2,
+                click_levels=(1.0, 0.35, 0.35) * 2,
+            ),
+        ),
+        exercises=("BeatIdentification",),
+    ),
+    "syncopation": _Term(
+        definition="Syncopation shifts emphasis to a weak beat or part "
+        "of a beat. A note that starts between beats and holds across "
+        "the next strong beat can create this effect.",
+        guide="Tap with the steady clicks and listen for the higher note. "
+        "It starts on beat three in the first example. In the second, "
+        "it comes in on the “and” of two. The tie carries it through "
+        "beat three while your taps stay steady.",
+        examples=(
+            _Example(
+                "C4 C4 G4 C4",
+                "On the beat · G starts on three",
+                rhythm="quarter quarter quarter quarter",
+                counts=("1", "2", "3", "4"),
+            ),
+            _Example(
+                "C4 C4 G4 C4",
+                "Syncopated · G starts before three",
+                rhythm="quarter eighth eighth~quarter quarter",
+                counts=("1", "2", "&", "4"),
+            ),
+        ),
+        exercises=("BeatConstruction",),
+        lesson="duration",
+    ),
+    "tuplet": _Term(
+        definition="A tuplet fits a group of equal notes into a different "
+        "span than their usual values imply. A number above or below "
+        "the group shows how many notes share that span.",
+        guide="Find the group marked 3. Its three eighth notes share "
+        "one quarter-note beat. Switch to 6/8 and find the 2. Those "
+        "two eighth notes share one dotted quarter-note beat.",
+        examples=(
+            _Example(
+                "",
+                "Triplet · three eighth notes in the time of two",
+                meter=(2, 4),
+                rhythm="triplet-eighth triplet-eighth triplet-eighth quarter",
+                counts=("1", "la", "li", "2"),
+            ),
+            _Example(
+                "",
+                "Duplet · two eighth notes in the time of three",
+                meter=(6, 8),
+                rhythm="duplet-eighth duplet-eighth dotted-quarter",
+                bpm=150,
+                counts=("1", "&", "2"),
+            ),
+        ),
+        exercises=("BeatIdentification", "BeatConstruction"),
+    ),
+    "beam": _Term(
+        definition="A beam is a thick line joining the stems of notes "
+        "that would otherwise have flags. Beams often group notes "
+        "within a beat. One beam joins eighth notes, and two beams "
+        "join sixteenth notes.",
+        guide="Follow the beam over the first beat. Tap once for the "
+        "whole group and again for the quarter note that follows. "
+        "Switch examples and count how many notes fit under two beams.",
+        examples=(
+            _Example(
+                "",
+                "One beam · two eighth notes",
+                meter=(2, 4),
+                rhythm="eighth eighth quarter",
+                counts=("1", "&", "2"),
+            ),
+            _Example(
+                "",
+                "Two beams · four sixteenth notes",
+                meter=(2, 4),
+                rhythm="sixteenth sixteenth sixteenth sixteenth quarter",
+                counts=("1", "e", "&", "a", "2"),
+            ),
+        ),
+        exercises=("BeatIdentification", "RythmicEquations"),
+        lesson="duration",
+    ),
+    "durational symbol": _Term(
+        definition="A durational symbol is a written sign that shows how "
+        "long a sound or silence lasts. Notes and rests both have "
+        "values such as quarter and half.",
+        guide="Count four beats. The open notehead with a stem marks a "
+        "half note starting on beat three. Switch examples and find the "
+        "half rest in its place. The last two beats now pass in silence.",
+        examples=(
+            _Example(
+                "C4 C4 G4",
+                "Half note · hold G for two beats",
+                rhythm="quarter quarter half",
+                counts=("1", "2", "3–4"),
+            ),
+            _Example(
+                "",
+                "Half rest · two beats of silence",
+                rhythm="quarter quarter half-rest",
+                counts=("1", "2", "3–4"),
+                click_levels=(1.0, 1.0, 0.0),
+            ),
+        ),
+        exercises=("RythmicEquations", "NotationIdentification"),
+        lesson="duration",
+    ),
+    "metronome": _Term(
+        definition="A metronome is a device or app that marks a steady "
+        "pulse at a chosen tempo. Its setting in beats per minute "
+        "(BPM) tells you how many clicks sound in one minute.",
+        guide="Tap once per click. At 60 BPM, each tap is one second "
+        "after the last. Switch examples to hear a louder click on "
+        "beat one of each measure. Keep the taps equally far apart.",
+        examples=(
+            _Example(
+                "",
+                "60 BPM · four even clicks",
+                rhythm="quarter quarter quarter quarter",
+                bpm=60,
+            ),
+            _Example(
+                "",
+                "60 BPM · an accent every four clicks",
+                rhythm="quarter quarter quarter quarter " * 2,
+                bpm=60,
+                click_levels=(1.0, 0.5, 0.5, 0.5) * 2,
+            ),
+        ),
+        exercises=("BeatConstruction",),
+        lesson="duration",
     ),
     "measure": _Term(
         definition="A measure, also called a bar, is a span of music set "
@@ -645,6 +820,78 @@ TERMS = {
         ),
         exercises=("ArpeggioNames", "NoteNames"),
         lesson="clef-basics",
+    ),
+    "tertian": _Term(
+        definition=(
+            "Tertian describes harmony built from thirds. To see the pattern, "
+            "arrange the chord tones so that each skips one letter name on "
+            "the way to the next."
+        ),
+        guide=(
+            "Start on F. Skip G to reach A, then skip B to reach C. Hear "
+            "the three notes separately and then together. Switch examples "
+            "to hear what happens when you add one more third."
+        ),
+        examples=(
+            _Example("F4 A4 C5 F4+A4+C5", "Two thirds · F–A–C"),
+            _Example("F4 A4 C5 E5 F4+A4+C5+E5", "Three thirds · F–A–C–E"),
+        ),
+        exercises=("IntervalNames", "ChordQualities"),
+        lesson="intervals",
+    ),
+    "triad": _Term(
+        definition=(
+            "A triad has three distinct chord tones that can be stacked "
+            "in thirds. Read the stack from bottom to top to find the "
+            "root, third, and fifth."
+        ),
+        guide=(
+            "Listen for the middle note. Lowering E to E♭ changes the "
+            "C major triad to C minor. The root C and the fifth G stay "
+            "in place."
+        ),
+        examples=(
+            _Example("E4 C4+E4+G4", "C major · E is the third"),
+            _Example("Eb4 C4+Eb4+G4", "C minor · E♭ is the third"),
+        ),
+        exercises=("ChordQualities", "ArpeggioNames"),
+    ),
+    "seventh chord": _Term(
+        definition=(
+            "A seventh chord extends a triad by one more third. Its four "
+            "chord tones are the root, third, fifth, and seventh."
+        ),
+        guide=(
+            "Both examples start with a C major triad. Listen for the "
+            "fourth note joining it. Adding B gives you a C major seventh "
+            "chord. Switch examples to hear how a B♭ gives the same "
+            "triad a dominant seventh sound."
+        ),
+        examples=(
+            _Example("C4+E4+G4 C4+E4+G4+B4", "C major seventh · add B"),
+            _Example("C4+E4+G4 C4+E4+G4+Bb4", "C dominant seventh · add B♭"),
+        ),
+        exercises=("ChordQualities", "ArpeggioNames"),
+    ),
+    "bass position": _Term(
+        definition=(
+            "A chord’s bass position tells you which chord tone sounds "
+            "lowest. The root in the bass gives root position. The third, "
+            "fifth, or seventh in the bass gives first, second, or third "
+            "inversion, respectively."
+        ),
+        guide=(
+            "Each example plays the bass note alone before the chord. "
+            "Cycle through the positions of C major seventh. C stays the "
+            "root while each of the four notes takes a turn in the bass."
+        ),
+        examples=(
+            _Example("C4 C4+E4+G4+B4", "Root position · C in the bass"),
+            _Example("E4 E4+G4+C5+B5", "First inversion · E in the bass"),
+            _Example("G4 G4+C5+E5+B5", "Second inversion · G in the bass"),
+            _Example("B3 B3+E4+G4+C5", "Third inversion · B in the bass"),
+        ),
+        exercises=("ArpeggioNames",),
     ),
     "grand staff": _Term(
         definition="A grand staff is a pair of staves joined by a brace and "
@@ -1515,14 +1762,14 @@ class GlossaryPage(QWidget):
         QShortcut(QKeySequence(Qt.Key.Key_Escape), self, self.back.emit)
 
     def _filter(self, text: str) -> None:
-        """Filter the term list and select the first visible match."""
+        """Prefer an exact term over the first partial match."""
+        query = text.casefold().strip()
         first = None
         for row in range(self.terms.count()):
             item = self.terms.item(row)
-            item.setHidden(
-                text.casefold().strip() not in item.text().casefold(),
-            )
-            if first is None and not item.isHidden():
+            name = item.text().casefold()
+            item.setHidden(query not in name)
+            if not item.isHidden() and (first is None or name == query):
                 first = item
         self.terms.setCurrentRow(
             self.terms.row(first) if first is not None else -1,

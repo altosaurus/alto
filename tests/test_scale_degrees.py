@@ -865,7 +865,8 @@ def test_mixed_keys_and_minor_scale_buttons(app: QApplication) -> None:
     for q in cards:
         assert q.minor and q.written_key == 0 and q.identify_scale
         degree = 5 if q.key == 0 else 1
-        assert q.caption == f"{degree}̂ m {q.minor_form}"
+        suffix = {"natural": "m(N)", "harmonic": "m(H)"}[q.minor_form]
+        assert q.caption == f"{degree}̂ {suffix}"
         mode = q.minor_form.split()[0]
         assert set(q.choices) == {f"A {mode} minor", f"E {mode} minor"}
     assert {q.minor_form for q in cards} == {"natural", "harmonic"}
@@ -874,7 +875,11 @@ def test_mixed_keys_and_minor_scale_buttons(app: QApplication) -> None:
     q = view.question
     assert q and q.minor and view.question_view.staff.caption == q.caption
     assert view.question_view.prompt.isHidden()
-    assert {b.text() for b in view.control_area.answers.buttons} == {"A", "E"}
+    suffix = {"natural": "m(N)", "harmonic": "m(H)"}[q.minor_form]
+    assert {b.text() for b in view.control_area.answers.buttons} == {
+        f"A{suffix}",
+        f"E{suffix}",
+    }
     assert all(b.icon().isNull() for b in view.control_area.answers.buttons)
     view.control_area.answers.buttons[q.choices.index(q.answer)].click()
     assert view.session.answered
@@ -898,6 +903,12 @@ def test_minor_forms_spell_raised_degrees_and_survive_review() -> None:
         "melodic (asc.)": "Melodic minor",
         "melodic (desc.)": "Natural minor (Aeolian)",
     }
+    suffixes = {
+        "natural": "m(N)",
+        "harmonic": "m(H)",
+        "melodic (asc.)": "m(M+)",
+        "melodic (desc.)": "m(M-)",
+    }
     for form in forms:
         expected = {6, 7} if form.startswith("melodic") else set(range(1, 8))
         for key in cfg.scale_minor_keys:
@@ -911,7 +922,12 @@ def test_minor_forms_spell_raised_degrees_and_survive_review() -> None:
         pitches = build(tonic, intervals=SCALES[forms[q.minor_form]])
         degree = int(q.caption[0])
         assert q.staff[0][0].name == pitches[degree - 1].name
-        assert q.caption == f"{degree}̂ m {q.minor_form}"
+        suffix = suffixes[q.minor_form]
+        assert q.caption == f"{degree}̂ {suffix}"
+        assert q.answer_label(q.answer) == tonic.name + suffix
+        legacy = q.to_dict()
+        legacy["caption"] = f"{degree}̂ m {q.minor_form}"
+        assert type(q).from_dict(legacy) == q
         assert q.check(q.answer)
         restored = type(q).from_dict(q.to_dict())
         refreshed = exercise.review_question(restored, same_settings=False)

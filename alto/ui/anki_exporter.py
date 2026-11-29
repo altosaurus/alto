@@ -273,7 +273,7 @@ def card_fields(
         rhythm = MeterStaff()
         rhythm.show_score(
             q.rhythm,
-            meter=beat_meter(q.answer),
+            meter=q.rhythm_meter or beat_meter(q.answer),
             show_signature=q.answer not in BEAT_METERS,
         )
         rhythm.resize(rhythm.sizeHint())
@@ -284,7 +284,9 @@ def card_fields(
                 label=f"Two measures of {rhythm.accessibleName().lower()}",
             ),
         )
-    solution_text = " and ".join(q.required) if q.required else q.answer
+    solution_text = (
+        " and ".join(q.required) if q.required else q.answer_label(q.answer)
+    )
     if isinstance(exercise, RythmicEquations):
         terms = []
         for term in q.prompt.split():

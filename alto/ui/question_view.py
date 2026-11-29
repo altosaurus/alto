@@ -1029,7 +1029,7 @@ class QuestionView(QWidget):
             if q.rhythm:
                 self.beat_staff.show_score(
                     q.rhythm,
-                    meter=beat_meter(q.answer),
+                    meter=q.rhythm_meter or beat_meter(q.answer),
                     show_signature=named_meter,
                 )
         if isinstance(self.exercise, (BeatConstruction, BeatIdentification)):

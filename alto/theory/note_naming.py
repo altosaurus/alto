@@ -2,7 +2,18 @@
 
 from __future__ import annotations
 
+from types import MappingProxyType
+
 from alto.theory.pitch import ACCIDENTAL_SYMBOLS, LETTERS, Note, key_accidental
+
+MINOR_SCALE_SUFFIXES = MappingProxyType(
+    {
+        "natural": "m(N)",
+        "harmonic": "m(H)",
+        "melodic (asc.)": "m(M+)",
+        "melodic (desc.)": "m(M-)",
+    },
+)
 
 DEGREE_NAMINGS = ("degrees", "functions")
 FUNCTION_ALTERATIONS = {

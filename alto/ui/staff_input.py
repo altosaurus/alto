@@ -1658,11 +1658,14 @@ class ScaleInput(StaffInput):
                     self.caret_start() if self.caret is None else self.caret
                 )
                 self.caret = caret
-                note = self.note_for(caret)
+                note = (
+                    self._next_note(caret)
+                    if self.stacked
+                    else self.note_for(caret)
+                )
             if self.stacked:
                 if self.note_on(note.diatonic) is not None:
                     return  # a line or space holds one note of a chord
-                note = self._next_note(note.diatonic)
                 self._change(given=self.given, notes=[*self.notes, note])
                 self._next = None  # the sign is used up
                 if self.focus is None:
@@ -1996,7 +1999,7 @@ class ScaleInput(StaffInput):
                 if self.complete:
                     self._select(None)
                 else:
-                    self.place_next(Note.from_diatonic(here))
+                    self.place_next(self._next_note(here))
             elif self.focus is not None and self.focus.diatonic == here:
                 self._select(None)
             else:

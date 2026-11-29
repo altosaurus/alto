@@ -342,4 +342,4 @@ class QuestionPreview(QDialog):
                 octave=not q.any_octave,
                 minor=q.minor,
             )
-        return q.answer
+        return q.answer_label(q.answer)
