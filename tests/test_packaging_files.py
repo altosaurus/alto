@@ -346,8 +346,9 @@ def test_library_sources_fall_back_to_the_archive_and_are_kept(
 ) -> None:
     """
     Check that the library sources come from Ubuntu's archive when
-    Launchpad fails, that a later build reuses the kept copy without
-    downloading, and that sources no longer needed are removed.
+    Launchpad fails, that the build then stops asking Launchpad, that a
+    later build reuses the kept copy without downloading, and that
+    sources no longer needed are removed.
 
     The build workflow keeps the folder between builds with the cache.
 
@@ -362,18 +363,21 @@ def test_library_sources_fall_back_to_the_archive_and_are_kept(
     collect_sources = helper["collect_sources"]
     library = helper["Library"]
     orig = b"upstream source"
-    dsc = (
-        "Checksums-Sha256:\n"
-        f" {hashlib.sha256(orig).hexdigest()} 15 dbus_1.12.orig.tar.gz\n"
-    )
-    # Only the universe component has it, so the main one is tried
+    digest = hashlib.sha256(orig).hexdigest()
+    served = {}
+    # Only the universe component has dbus, so the main one is tried
     # first and misses.
-    pool = f"{helper['ARCHIVE']}/universe/d/dbus"
-    served = {
-        f"{pool}/dbus_1.12-1ubuntu1.dsc": dsc.encode(),
-        f"{pool}/dbus_1.12.orig.tar.gz": orig,
-    }
+    for pool, name in (
+        ("universe/d/dbus", "dbus_1.12"),
+        ("main/f/flac", "flac_1.3"),
+    ):
+        folder = f"{helper['ARCHIVE']}/{pool}"
+        served[f"{folder}/{name}-1ubuntu1.dsc"] = (
+            f"Checksums-Sha256:\n {digest} 15 {name}.orig.tar.gz\n"
+        ).encode()
+        served[f"{folder}/{name}.orig.tar.gz"] = orig
     downloads = []
+    asked_launchpad = []
 
     def launchpad_down(url: str) -> Never:
         """
@@ -389,6 +393,7 @@ def test_library_sources_fall_back_to_the_archive_and_are_kept(
         subprocess.CalledProcessError
             Always.
         """
+        asked_launchpad.append(url)
         raise subprocess.CalledProcessError(22, ["curl", url])
 
     def download(url: str, *, to: Path) -> bool:
@@ -426,21 +431,36 @@ def test_library_sources_fall_back_to_the_archive_and_are_kept(
         source_version="1.12-1ubuntu1",
         sha256="",
     )
-    for build in ("first", "second"):
-        collect_sources(
-            [dbus],
-            archive=tmp_path / f"{build}.tar",
-            cache=cache,
-        )
-        with tarfile.open(tmp_path / f"{build}.tar") as tar:
-            assert sorted(tar.getnames()) == [
-                "SHA256SUMS",
-                "dbus_1.12-1ubuntu1",
-                "dbus_1.12-1ubuntu1/dbus_1.12-1ubuntu1.dsc",
-                "dbus_1.12-1ubuntu1/dbus_1.12.orig.tar.gz",
-            ]
+    flac = library(
+        "libFLAC.so.8",
+        package="libflac8",
+        version="1.3-1ubuntu1",
+        source="flac",
+        source_version="1.3-1ubuntu1",
+        sha256="",
+    )
+    collect_sources(
+        [dbus, flac],
+        archive=tmp_path / "first.tar",
+        cache=cache,
+    )
+    # Launchpad failed for dbus, so flac came straight from the archive:
+    # dbus's .dsc missed in main, then three files and flac's two.
+    assert len(asked_launchpad) == 1 and len(downloads) == 5
+    collect_sources(
+        [dbus],
+        archive=tmp_path / "second.tar",
+        cache=cache,
+    )
+    with tarfile.open(tmp_path / "second.tar") as tar:
+        assert sorted(tar.getnames()) == [
+            "SHA256SUMS",
+            "dbus_1.12-1ubuntu1",
+            "dbus_1.12-1ubuntu1/dbus_1.12-1ubuntu1.dsc",
+            "dbus_1.12-1ubuntu1/dbus_1.12.orig.tar.gz",
+        ]
     assert [path.name for path in cache.iterdir()] == ["dbus_1.12-1ubuntu1"]
-    assert len(downloads) == 3  # the first build only: main, then universe
+    assert len(downloads) == 5  # the second build reused the kept copy
     (cache / "dbus_1.12-1ubuntu1" / "dbus_1.12.orig.tar.gz").write_bytes(
         b"changed",
     )

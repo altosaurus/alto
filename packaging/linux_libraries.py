@@ -809,10 +809,11 @@ def fetch_source(
     *,
     source_version: str,
     folder: Path,
-) -> None:
+    launchpad_first: bool = True,
+) -> bool:
     """
     Download one source package version into a folder, from Launchpad
-    or, if that fails, from Ubuntu's archive.
+    or Ubuntu's archive, trying the other if the first fails.
 
     Parameters
     ----------
@@ -822,17 +823,29 @@ def fetch_source(
         Its exact version.
     folder : Path
         The folder to download it into, emptied first.
+    launchpad_first : bool, optional
+        Whether to try Launchpad before the archive. A build passes
+        False once Launchpad has failed, so an outage costs its retries
+        once rather than for every package.
+
+    Returns
+    -------
+    bool
+        Whether the package came from Launchpad.
 
     Raises
     ------
     SystemExit
         If neither has the whole package.
     """
-    for fetch in (from_launchpad, from_archive):
+    fetchers = [from_launchpad, from_archive]
+    if not launchpad_first:
+        fetchers.reverse()
+    for fetch in fetchers:
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir(parents=True)
         if fetch(source, source_version=source_version, folder=folder):
-            return
+            return fetch is from_launchpad
         print(
             f"Could not download {source} {source_version} with "
             f"{fetch.__name__}",
@@ -855,7 +868,8 @@ def collect_sources(
     in one uncompressed tar archive.
 
     Each source package is in a folder named after it and its version.
-    The archives in it are compressed already.
+    The archives in it are compressed already. Packages come from
+    Launchpad until it fails, and then from Ubuntu's archive first.
 
     Parameters
     ----------
@@ -891,6 +905,7 @@ def collect_sources(
         store.mkdir(parents=True, exist_ok=True)
         listing = []
         names = set()
+        launchpad_first = True
         for source, source_version in wanted:
             # Debian's file names leave out the version's epoch, the
             # number before a colon.
@@ -899,10 +914,11 @@ def collect_sources(
             if complete(folder):
                 print(f"Reusing {folder.name} from {store}")
             else:
-                fetch_source(
+                launchpad_first = fetch_source(
                     source,
                     source_version=source_version,
                     folder=folder,
+                    launchpad_first=launchpad_first,
                 )
             dscs = list(folder.glob("*.dsc"))
             if len(dscs) != 1:
