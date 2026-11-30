@@ -32,13 +32,14 @@ from alto.exercises.library import (
 )
 from alto.theory.pitch import Note
 from alto.ui import notation
-from alto.ui import settings_panel as sp
 from alto.ui.app_settings import AppSettingsDialog
 from alto.ui.pictures import CLEF_NAMES
 from alto.ui.practice.settings.arpeggio import ArpeggioSettingsPanel
+from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.practice.settings.note_construction import (
     NoteConstructionSettingsPanel,
 )
+from alto.ui.practice.settings.note_names import NoteNameSettingsPanel
 
 # noinspection PyProtectedMember
 from alto.ui.staff import (
@@ -250,10 +251,10 @@ def test_arpeggio_windows_sit_same_way_on_every_clef_but_treble() -> None:
 @pytest.mark.parametrize(
     "panel_class, config, expect_grand",
     [
-        (sp.NoteNameSettingsPanel, settings.note_names, True),
+        (NoteNameSettingsPanel, settings.note_names, True),
         (NoteConstructionSettingsPanel, settings.construction, True),
         (ArpeggioSettingsPanel, settings.arpeggio, False),
-        (sp.KeySignatureSettingsPanel, settings.key_signatures, False),
+        (KeySignatureSettingsPanel, settings.key_signatures, False),
     ],
 )
 def test_the_clef_pages_list_the_clefs_one_under_another_with_their_names(

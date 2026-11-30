@@ -48,7 +48,7 @@ For construction questions, the same answer area displays its `PlacementControls
 
 #### 4. Settings pane
 
-The page asks the settings panel factory for the controls that belong to the active exercise. For Note Identification, the factory chooses the panel that builds the **Clefs**, **Range**, and other note-name settings. [Settings panel factory]({{ '/api/alto.ui.settings_panel/function-settings_panel_for/' | relative_url }}) · [Note Identification settings panel]({{ '/api/alto.ui.settings_panel/class-notenamesettingspanel/' | relative_url }})
+The page asks the settings panel factory for the controls that belong to the active exercise. For Note Identification, the factory chooses the panel that builds the **Clefs**, **Range**, and other note-name settings. [Settings panel factory]({{ '/api/alto.ui.settings_panel/function-settings_panel_for/' | relative_url }}) · [Note Identification settings panel]({{ '/api/alto.ui.practice.settings.note_names/class-notenamesettingspanel/' | relative_url }})
 
 {% include exercise-view-source.html name="panel" %}
 
@@ -104,7 +104,7 @@ Open the gear and turn on **Octave** while a note is on screen. Watch for a new 
 
 1. `NoteNameSettingsPanel` receives the toggle. Its inherited `_octave_toggled()` in `alto/ui/settings_menu.py` sets `cfg.require_octave`, saves the settings, and emits `changed`. The controller connects that signal to its next-question method.
 2. Inspect `q.answer` and `q.octaves` at the same breakpoint as before. For a question showing middle C, the expected answer is now `"C4"`. The exercise fills `q.octaves` from the enabled clefs’ pitch ranges. The view sees that second set of choices and presents both rows.
-3. Select the octave first. The button stays selected and the score stays put. Now select the note name. Once both parts are present, the controller combines them in name–octave order and checks the result. Both parts form one submission. A wrong pair records one failed attempt and flashes both selections. [NoteNameSettingsPanel]({{ '/api/alto.ui.settings_panel/class-notenamesettingspanel/' | relative_url }})
+3. Select the octave first. The button stays selected and the score stays put. Now select the note name. Once both parts are present, the controller combines them in name–octave order and checks the result. Both parts form one submission. A wrong pair records one failed attempt and flashes both selections. [NoteNameSettingsPanel]({{ '/api/alto.ui.practice.settings.note_names/class-notenamesettingspanel/' | relative_url }})
 
 ## Question material and feedback settings
 

@@ -40,7 +40,6 @@ from alto.learning import (
 from alto.theory.scales import format_key_signature
 from alto.ui import exercise_settings as es
 from alto.ui import motion
-from alto.ui import settings_panel as sp
 from alto.ui.colors import CORRECT_ANSWER_COLOR
 from alto.ui.home import (
     EXERCISE_ICONS,
@@ -60,6 +59,7 @@ from alto.ui.key_fork import (
     route,
 )
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.store import store
 
@@ -976,7 +976,7 @@ def test_the_settings_pane_saves_under_its_own_name(app: QApplication) -> None:
     view = ExercisePage(KeySignatureConstruction(), rng=random.Random(4))
     pane = view.settings_panel
     assert (
-        isinstance(pane, sp.KeySignatureSettingsPanel)
+        isinstance(pane, KeySignatureSettingsPanel)
         and pane.cfg is settings.key_construction
     )
     pane.modes.boxes["Dorian"].setChecked(True)

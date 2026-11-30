@@ -57,7 +57,7 @@ from alto.ui.practice.settings.notation import NotationSettingsPanel
 from alto.ui.practice.settings.note_construction import (
     NoteConstructionSettingsPanel,
 )
-from alto.ui.settings_panel import NoteNameSettingsPanel
+from alto.ui.practice.settings.note_names import NoteNameSettingsPanel
 
 NOW = 1_700_000_000.0
 

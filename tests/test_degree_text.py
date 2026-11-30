@@ -22,7 +22,7 @@ from alto.ui.degree_text import (
     draw_degree_text,
 )
 from alto.ui.pictures import NamePicture
-from alto.ui.settings_panel import NoteNameSettingsPanel
+from alto.ui.practice.settings.note_names import NoteNameSettingsPanel
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QApplication

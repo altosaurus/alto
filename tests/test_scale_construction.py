@@ -50,13 +50,13 @@ from alto.theory.pitch import (
 )
 from alto.ui import exercise_settings as es
 from alto.ui import motion
-from alto.ui import settings_panel as sp
 from alto.ui.home import (
     EXERCISE_ICONS,
     ExerciseCard,
 )
 from alto.ui.key_fork import KeyFork
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.staff import (
     BOTTOM_LINE,
@@ -1089,7 +1089,7 @@ def test_the_settings_pane_saves_under_its_own_name(app: QApplication) -> None:
     view = ExercisePage(ScaleConstruction(), rng=random.Random(4))
     pane = view.settings_panel
     assert (
-        isinstance(pane, sp.KeySignatureSettingsPanel)
+        isinstance(pane, KeySignatureSettingsPanel)
         and pane.cfg is settings.scale_construction
     )
     pane.key_list.boxes[5].setChecked(False)
@@ -2009,7 +2009,7 @@ def test_the_switch_for_steps_is_in_the_settings_and_is_saved(
     view = ExercisePage(ScaleConstruction(), rng=random.Random(4))
     pane = view.settings_panel
     assert (
-        isinstance(pane, sp.KeySignatureSettingsPanel)
+        isinstance(pane, KeySignatureSettingsPanel)
         and pane.steps_row is not None
     )
     assert not pane.steps_row.isOn()
@@ -2028,7 +2028,7 @@ def test_the_switch_for_steps_is_in_the_settings_and_is_saved(
     assert settings.scale_construction.steps is False
     other = ExercisePage(KeySignatures(), rng=random.Random(4)).settings_panel
     assert (
-        isinstance(other, sp.KeySignatureSettingsPanel)
+        isinstance(other, KeySignatureSettingsPanel)
         and other.steps_row is None
     )  # only scale construction has it
 
@@ -2384,7 +2384,7 @@ def test_the_settings_have_a_staff_key_signature_apart_from_the_scales(
     view = ExercisePage(ScaleConstruction(), rng=random.Random(4))
     pane = view.settings_panel
     assert (
-        isinstance(pane, sp.KeySignatureSettingsPanel)
+        isinstance(pane, KeySignatureSettingsPanel)
         and pane.staff_keys_row is not None
         and pane.staff_key_list is not None
     )
@@ -2453,7 +2453,7 @@ def test_the_names_of_the_rows_fit_beside_their_pictures(
     app.setFont(wider)
     try:
         settings.scale_construction.staff_keys = set(range(-7, 8))
-        pane = sp.KeySignatureSettingsPanel(
+        pane = KeySignatureSettingsPanel(
             settings.scale_construction,
             prefix="scaleConstruction",
         )
@@ -2491,7 +2491,7 @@ def test_the_other_key_exercises_have_one_key_signature_setting(
     """
     other = ExercisePage(KeySignatures(), rng=random.Random(4)).settings_panel
     assert (
-        isinstance(other, sp.KeySignatureSettingsPanel)
+        isinstance(other, KeySignatureSettingsPanel)
         and other.staff_keys_row is None
         and other.staff_key_list is None
     )
@@ -2810,7 +2810,7 @@ def test_the_octave_switch_is_in_the_settings_for_scale_construction_only(
     view = ExercisePage(ScaleConstruction(), rng=random.Random(4))
     pane = view.settings_panel
     assert (
-        isinstance(pane, sp.KeySignatureSettingsPanel)
+        isinstance(pane, KeySignatureSettingsPanel)
         and pane.octave_row is not None
         and pane.steps_row is not None
     )
@@ -2839,7 +2839,7 @@ def test_the_octave_switch_is_in_the_settings_for_scale_construction_only(
     )
     other = ExercisePage(KeySignatures(), rng=random.Random(4)).settings_panel
     assert (
-        isinstance(other, sp.KeySignatureSettingsPanel)
+        isinstance(other, KeySignatureSettingsPanel)
         and other.octave_row is None
     )
 

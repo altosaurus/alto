@@ -238,8 +238,11 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │     ├─` [`arpeggio.py`]({{ source }}/alto/ui/practice/settings/arpeggio.py) | Builds Arpeggio Names’ settings panel: clefs, arpeggio types, inversions, and key signatures. | Planned |
 | `   │     ├─` [`chord_construction.py`]({{ source }}/alto/ui/practice/settings/chord_construction.py) | Builds Chord Construction’s settings panel: clefs, chord qualities, inversions, symbols, and starting notes. | Planned |
 | `   │     ├─` [`clef_basics.py`]({{ source }}/alto/ui/practice/settings/clef_basics.py) | Builds Clef Basics’ settings panel: the kind of question and the clefs asked about. | Planned |
+| `   │     ├─` [`key_signatures.py`]({{ source }}/alto/ui/practice/settings/key_signatures.py) | Builds the settings panel shared by the key signature and scale exercises: clefs, scales, and key signatures. | Planned |
+| `   │     ├─` [`keyboard_notes.py`]({{ source }}/alto/ui/practice/settings/keyboard_notes.py) | Builds Keyboard Notes’ settings panel: range, black keys, octave numbers, key signatures, and note names. | Planned |
 | `   │     ├─` [`notation.py`]({{ source }}/alto/ui/practice/settings/notation.py) | Builds Notation Identification’s settings panel: the kind of question and the terms asked about. | Planned |
-| `   │     └─` [`note_construction.py`]({{ source }}/alto/ui/practice/settings/note_construction.py) | Builds Note Construction’s settings panel: clefs, staff key, question type, and octave. | Planned |
+| `   │     ├─` [`note_construction.py`]({{ source }}/alto/ui/practice/settings/note_construction.py) | Builds Note Construction’s settings panel: clefs, staff key, question type, and octave. | Planned |
+| `   │     └─` [`note_names.py`]({{ source }}/alto/ui/practice/settings/note_names.py) | Builds Note Identification’s settings panel and the note naming page it shares with Keyboard Notes. | Planned |
 | `   ├─` [`practice_limits.py`]({{ source }}/alto/ui/practice_limits.py) | Provides controls for daily card allowances by profile and exercise. | Planned |
 | `   ├─` [`profile_dialog.py`]({{ source }}/alto/ui/profile_dialog.py) | Lets learners choose the profile that holds their practice history. | Planned |
 | `   ├─` [`question_preview.py`]({{ source }}/alto/ui/question_preview.py) | Recreates a stored question and its answer in a preview window. | Planned |
