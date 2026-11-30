@@ -62,11 +62,11 @@ from alto.theory.fifths import (
 from alto.theory.scales import format_key_signature
 from alto.ui import motion
 from alto.ui.colors import CORRECT_ANSWER_COLOR, blend
-from alto.ui.engraving import (
+from alto.ui.notation import current as current_style
+from alto.ui.notation.engraving import (
     accidental_width,
     draw_accidental,
 )
-from alto.ui.notation import current as current_style
 from alto.ui.staff import (
     StaffWidget,
     draw_key_signature,

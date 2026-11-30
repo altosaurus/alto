@@ -46,7 +46,7 @@ from alto.theory.pitch import (
     MAJOR_KEYS,
     Note,
 )
-from alto.ui import engraving, zoom
+from alto.ui import zoom
 from alto.ui.colors import blend
 from alto.ui.degree_text import (
     degree_tooltip,
@@ -54,6 +54,7 @@ from alto.ui.degree_text import (
 )
 from alto.ui.icons import set_palette_icon
 from alto.ui.notation import current as current_style
+from alto.ui.notation import engraving
 from alto.ui.staff import (
     BOTTOM_LINE,
     CLEF_EXTENT,

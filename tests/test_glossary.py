@@ -25,9 +25,9 @@ from alto.glossary import (
 )
 from alto.glossary_examples import read_example
 from alto.theory.pitch import Note
-from alto.ui import engraving
 from alto.ui.glossary import GlossaryPage
 from alto.ui.meter_staff import MeterStaff
+from alto.ui.notation import engraving
 
 _STEPS = {
     "major scale": [(2, 2, 1, 2, 2, 2, 1)] * 2,

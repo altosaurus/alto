@@ -522,8 +522,8 @@ Alto draws notes with fonts that follow the [SMuFL](https://www.smufl.org/) stan
 
 1. Put the font file and its license in `alto/assets/fonts/`.
 2. Add its stem anchors and engraving defaults to `engraving.json`, read from the font's SMuFL metadata file.
-3. Register the file name in `_FILES` in `alto/ui/engraving.py`.
-4. Add a `NotationStyle` to `STYLES` in `alto/ui/notation.py`.
+3. Register the file name in `_FILES` in `alto/ui/notation/engraving.py`.
+4. Add a `NotationStyle` to `STYLES` in `alto/ui/notation/style.py`.
 5. Record the font in `THIRD_PARTY_NOTICES.md`.
 
 Only add fonts whose license allows redistribution, such as the SIL Open Font License.

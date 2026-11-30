@@ -71,9 +71,9 @@ from alto.learning import (  # noqa: E402
 from alto.ui import (  # noqa: E402
     keyboard_styles,
     motion,
-    notation,
     zoom,
 )
+from alto.ui.notation import style as notation_style  # noqa: E402
 
 
 @pytest.fixture(scope="session")
@@ -299,9 +299,9 @@ def _isolated_state() -> Iterator[None]:
         app.setPalette(look[1])
 
     # noinspection PyProtectedMember
-    notation._current = notation.BY_KEY[notation.DEFAULT]
+    notation_style._current = notation_style.BY_KEY[notation_style.DEFAULT]
     # noinspection PyProtectedMember
-    notation._baritone = notation.DEFAULT_BARITONE
+    notation_style._baritone = notation_style.DEFAULT_BARITONE
 
     keyboard_styles._current = keyboard_styles.BY_KEY[keyboard_styles.DEFAULT]
     # noinspection PyProtectedMember

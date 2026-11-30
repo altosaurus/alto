@@ -68,16 +68,20 @@ from alto.theory.pitch import (
     Note,
     key_accidental,
 )
-from alto.ui import engraving, zoom
+from alto.ui import zoom
 from alto.ui.degree_text import draw_degree_text
 from alto.ui.notation import (
     NotationStyle,
     clef_shape,
+    engraving,
     on_redraw,
 )
 from alto.ui.notation import current as current_style
-from alto.ui.notes import draw_note
-from alto.ui.score_excerpt import ScoreExcerpt, score_artwork
+from alto.ui.notation.notes import draw_note
+from alto.ui.notation.score_excerpt import (
+    ScoreExcerpt,
+    score_artwork,
+)
 from alto.ui.zoom import px
 
 # Chord noteheads also carry their pitch so each head can be pointed to

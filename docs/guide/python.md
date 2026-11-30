@@ -105,7 +105,7 @@ value now: `lambda _=False, k=key: self.show_table(k)`.
 ## `functools.cache`
 
 `@cache` memoizes a function: the first call with given arguments computes the result and later calls return the stored one.
-`alto/ui/engraving.py` uses it so each glyph outline is built once. Two consequences: arguments must be hashable (immutable),
+`alto/ui/notation/engraving.py` uses it so each glyph outline is built once. Two consequences: arguments must be hashable (immutable),
 and Pyright cannot always see through the decorator, so type information is sometimes lost at the call site.
 
 ## Random numbers you can repeat

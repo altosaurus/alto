@@ -33,7 +33,6 @@ from alto.theory.pitch import Note
 from alto.ui import (
     keyboard_styles,
     notation,
-    notes,
     pictures,
     theme,
 )
@@ -41,6 +40,7 @@ from alto.ui.keyboard import (
     KeyboardSpan,
     KeyboardWidget,
 )
+from alto.ui.notation import notes
 from alto.ui.staff import (
     BOTTOM_LINE,
     KEY_STEP,
