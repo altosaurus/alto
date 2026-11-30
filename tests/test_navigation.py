@@ -854,7 +854,7 @@ def test_shuffle_uses_matching_exercises_from_another_category(
         < home.category_filter.mapTo(window, QPoint()).x()
     )
     window.search_field.setText("keyboard")
-    assert set(window._shuffle_choices()) == {KeyboardNotes, KeyboardIntervals}
+    assert set(window.shuffle.choices()) == {KeyboardNotes, KeyboardIntervals}
     home._filter_leaves[KeyboardIntervals.name].setCheckState(
         0,
         Qt.CheckState.Unchecked,
@@ -1100,7 +1100,7 @@ def test_shuffle_prefers_another_category_with_cards_ready(
     )
     window.open_exercise(NoteNames)
     window.shuffle_button.click()
-    window._shuffle_exercise()
+    window.navigation.shuffle_requested.emit()
     assert (
         window.nav.currentItem()
         is window.browser.exercise_rows[KeyboardIntervals]
@@ -1109,7 +1109,7 @@ def test_shuffle_prefers_another_category_with_cards_ready(
     assert view is not None and view.question is not None
     view.submit(view.question.answer, button=None)
     window.open_exercise(NoteNames)
-    window._shuffle_exercise()
+    window.navigation.shuffle_requested.emit()
     assert (
         window.nav.currentItem() is window.browser.exercise_rows[KeyboardNotes]
     )
@@ -1253,7 +1253,7 @@ def test_shuffle_after_filtering_out_the_current_exercise(
             for cls, row in window.browser.exercise_rows.items()
             if not row.isHidden()
         ]
-        == window._shuffle_choices()
+        == window.shuffle.choices()
         == [KeyboardNotes]
     )
     view.settings_panel.next_question_mode = "Wait"

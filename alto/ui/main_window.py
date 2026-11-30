@@ -14,9 +14,7 @@ Examples
 
 from __future__ import annotations
 
-import random
 import sys
-import time
 from functools import partial
 from importlib import metadata
 
@@ -29,7 +27,6 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import (
     QCloseEvent,
-    QColor,
     QGuiApplication,
     QPalette,
 )
@@ -49,7 +46,7 @@ from alto.exercises.packs import (
     InstalledPlugin,
 )
 from alto.learning import Learner
-from alto.learning.calendar import CALENDAR_SCHEDULERS, DEFAULT_SCHEDULER
+from alto.learning.calendar import DEFAULT_SCHEDULER
 from alto.ui import (
     backup_flow,
     icons,
@@ -62,8 +59,9 @@ from alto.ui.app_settings import AppSettingsDialog, load_metronome_click
 from alto.ui.database_page import DatabasePage
 from alto.ui.exercise_page import ExercisePage
 from alto.ui.exercise_settings import load_exercise_settings
+from alto.ui.exercise_shuffle import ExerciseShuffle
 from alto.ui.glossary import GlossaryPage
-from alto.ui.icons import set_svg_icon, svg_icon
+from alto.ui.icons import set_svg_icon
 from alto.ui.instrument_picker import load_instrument
 from alto.ui.keyboard_styles import load_style as load_keyboard_style
 from alto.ui.midi_input import MidiInput
@@ -86,7 +84,6 @@ from alto.ui.store import (
     store,
 )
 from alto.ui.theme import (
-    STUDIO,
     apply_theme,
     saved_theme,
 )
@@ -339,20 +336,11 @@ class MainWindow(QMainWindow):
         )
         self.navigation.changed.connect(self._show_mode_control)
         self.navigation.changed.connect(self._update_sidebar_button)
-        self.navigation.shuffle_requested.connect(self._shuffle_exercise)
         self.search_field.installEventFilter(self)
         self.search_field.textChanged.connect(self.home.set_search)
         self.splitter.layout_changed.connect(self._update_sidebar_button)
-        self.shuffle_button.toggled.connect(self._update_shuffle_button)
-        self.shuffle_button.clicked.connect(
-            lambda checked: (
-                self._shuffle_exercise()
-                if checked and self.stack.currentWidget() is self.home
-                else None
-            ),
-        )
         self.home.filters_changed.connect(self.browser.filter_navigation)
-        self.home.filters_changed.connect(self._update_shuffle_button)
+        self.shuffle = ExerciseShuffle(self.navigation)
         self.stack.currentChanged.connect(self._show_mode_control)
         self.stack.currentChanged.connect(self.browser.show_nav)
         self.stack.currentChanged.connect(self.home.page_changed)
@@ -478,137 +466,6 @@ class MainWindow(QMainWindow):
         True
         """
         self.splitter.toggle()
-
-    def _shuffle_choices(self) -> list[type[Exercise]]:
-        """
-        Find all exercises included in the filtered navigation list.
-
-        Returns
-        -------
-        list of type of Exercise
-            Exercises eligible for the next shuffle.
-
-        Examples
-        --------
-        >>> bool(MainWindow()._shuffle_choices())
-        True
-        """
-        return [
-            cls
-            for cls, item in self.browser.exercise_rows.items()
-            if not item.isHidden()
-        ]
-
-    def _update_shuffle_button(self) -> None:
-        """
-        Show shuffle during exercise practice and explain when the
-        filters leave no choices.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window._update_shuffle_button()
-        """
-        current = self.stack.currentWidget()
-        on_exercise_grid = (
-            current is self.home and self.home.mode == "exercises"
-        )
-        self.shuffle_button.setVisible(
-            on_exercise_grid or isinstance(current, ExercisePage),
-        )
-        active = self.shuffle_button.isChecked()
-        if active:
-            icons.set_palette_icon(
-                self.shuffle_button,
-                lambda palette: svg_icon(
-                    icons.SHUFFLE,
-                    color=QColor(
-                        STUDIO[1].accent
-                        if palette.button().color().lightness() < 128
-                        else STUDIO[0].accent,
-                    ),
-                ),
-            )
-        else:
-            set_svg_icon(self.shuffle_button, icons.SHUFFLE)
-        choices = self._shuffle_choices()
-        self.shuffle_button.setEnabled(active or bool(choices))
-        if self.navigation.exercise_page is not None:
-            self.navigation.exercise_page.controller.shuffle_answers = (
-                active
-                and choices
-                != [
-                    type(self.navigation.exercise_page.controller.exercise),
-                ]
-            )
-        if active:
-            tip = "Turn off exercise shuffle"
-        elif choices:
-            tip = "Shuffle selected exercises after each answer"
-        else:
-            tip = "No exercises match your filters"
-        self.shuffle_button.setToolTip(tip)
-
-    def _shuffle_exercise(self) -> None:
-        """
-        Open a random eligible exercise through the same navigation as
-        its tile.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window._shuffle_exercise()
-        >>> isinstance(
-        ...     window.stack.currentWidget(),
-        ...     ExercisePage,
-        ... )
-        True
-        """
-        choices = self._shuffle_choices()
-        view = self.navigation.exercise_page
-        current = type(view.controller.exercise) if view is not None else None
-        groups: dict[str, list[type[Exercise]]] = {}
-        for cls in choices:
-            if cls is not current:
-                groups.setdefault(cls.category, []).append(cls)
-        categories = list(groups)
-        random.shuffle(categories)
-        if current is not None and current.category in groups:
-            categories.remove(current.category)
-            categories.append(current.category)
-        learner = self.learner
-        mode = learner.mode if learner else DEFAULT_SCHEDULER
-        now = time.time()
-        for category in categories:
-            exercises = groups[category]
-            random.shuffle(exercises)
-            for exercise in exercises:
-                if (
-                    learner
-                    and mode in CALENDAR_SCHEDULERS
-                    and not any(
-                        learner.calendar.counts(
-                            exercise(),
-                            profile=learner.profile.id,
-                            mode=mode,
-                            now=now,
-                        ),
-                    )
-                ):
-                    continue
-                self.open_exercise(exercise)
-                return
-        if view is not None and current in choices:
-            if self.stack.currentWidget() is view:
-                view.next_question()
-            else:
-                self.open_exercise(current)
-        elif categories:
-            self.open_exercise(
-                groups[categories[0]][0],
-            )  # Show the scheduler's caught-up message.
-        else:
-            self.show_home()
 
     def open_exercise(self, cls: type[Exercise] | None) -> None:
         """
@@ -995,7 +852,7 @@ class MainWindow(QMainWindow):
             current in (self.home, self.empty_page)
             or isinstance(current, ExercisePage),
         )
-        self._update_shuffle_button()
+        self.shuffle.refresh()
         show_back = (
             current is self.home and activity_section is not None
         ) or isinstance(
