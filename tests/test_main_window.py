@@ -67,7 +67,6 @@ from alto.report import (
 from alto.ui import icons, motion, profile_dialog
 from alto.ui import main_window as mw
 from alto.ui.colors import blend_name
-from alto.ui.exercise_settings import save_keyboard_intervals
 from alto.ui.home import (
     CARD_W,
     EXERCISE_ICONS,
@@ -78,6 +77,7 @@ from alto.ui.lessons.lesson import LessonsPage
 from alto.ui.main_window import MainWindow
 from alto.ui.pictures import ClefPictures
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.exercise_settings import save_keyboard_intervals
 from alto.ui.practice.settings.keyboard_intervals import (
     KeyboardIntervalSettingsPanel,
 )

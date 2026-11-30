@@ -8,7 +8,7 @@ rows, switches, checklists and editors those pages are made of, and the
 panels' shared base classes: `ExerciseSettingsPanel`
 (navigation and saving), `ClefsPanel` (a Clefs page) and
 `StaffRangePanel` (a Range page per clef). The panels themselves are
-in `alto.ui.settings_panel` and `alto.ui.pack_settings_panel`.
+in `settings_panel` and `pack_settings_panel`.
 
 Examples
 --------
@@ -103,7 +103,7 @@ from alto.ui.pictures import (
     ValuePictures,
     _Picture,
 )
-from alto.ui.practice_limits import DailyLimitsEditor
+from alto.ui.practice.settings.practice_limits import DailyLimitsEditor
 from alto.ui.widgets import vertical_scroll_area
 from alto.ui.widgets.dropdown import FieldComboBox
 from alto.ui.zoom import (

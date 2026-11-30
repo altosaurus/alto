@@ -32,9 +32,9 @@ from alto.ui import (
 from alto.ui import (
     main_window as mw,
 )
-from alto.ui.exercise_settings import save_note_names
 from alto.ui.instrument_picker import save_instrument
 from alto.ui.main_window import MainWindow
+from alto.ui.practice.settings.exercise_settings import save_note_names
 from alto.ui.profile_dialog import remember_profile
 from alto.ui.store import (
     export_settings,

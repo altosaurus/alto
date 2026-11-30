@@ -75,14 +75,14 @@ from alto.ui.practice.key_fork import (
 )
 from alto.ui.practice.options_guide import options_guide_for
 from alto.ui.practice.question_view import QuestionView
+from alto.ui.practice.settings.settings_panel import (
+    ExerciseSettingsPanel,
+    settings_panel_for,
+)
 from alto.ui.practice.side_pane import SidePane
 from alto.ui.reference import (
     REFERENCE_WIDTH,
     reference_panel_for,
-)
-from alto.ui.settings_panel import (
-    ExerciseSettingsPanel,
-    settings_panel_for,
 )
 from alto.ui.widgets import (
     HELP_WIDTH,

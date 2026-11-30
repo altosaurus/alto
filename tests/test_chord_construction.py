@@ -47,7 +47,6 @@ from alto.theory.scales import (
     CHORDS,
     build,
 )
-from alto.ui import exercise_settings as es
 from alto.ui import motion
 from alto.ui.home import (
     EXERCISE_ICONS,
@@ -61,6 +60,7 @@ from alto.ui.notation.staff_input import (
     ScaleInput,
 )
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings import exercise_settings as es
 from alto.ui.practice.settings.chord_construction import (
     ChordConstructionSettingsPanel,
 )

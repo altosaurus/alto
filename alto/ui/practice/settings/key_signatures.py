@@ -4,7 +4,7 @@ clefs, scales, and key signatures.
 
 Key Signatures, Order of Keys, Key Signature Construction, Scale
 Identification and Scale Construction each get one, with their own
-settings. `alto.ui.settings_panel.settings_panel_for` builds it.
+settings. `settings_panel_for` in `settings_panel` builds it.
 
 Examples
 --------
@@ -24,8 +24,8 @@ from PySide6.QtWidgets import (
 
 from alto import settings
 from alto.settings import CLEFS
-from alto.ui.exercise_settings import save_key_settings
-from alto.ui.settings_menu import (
+from alto.ui.practice.settings.exercise_settings import save_key_settings
+from alto.ui.practice.settings.settings_menu import (
     ChoiceChecklist,
     ClefsPanel,
     KeyChecklist,

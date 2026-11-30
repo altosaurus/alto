@@ -1,8 +1,12 @@
 """
-The settings panels of the built-in exercises, one module per family.
+The exercises' settings panels and the settings behind them.
 
-`alto.ui.settings_panel.settings_panel_for` picks the panel for an
-exercise from `alto.ui.settings_panel.PANELS`. A family's module holds
-its panel class and any helpers only that panel uses; shared rows and
-pages are in `alto.ui.settings_menu`.
+`settings_panel_for` in `settings_panel` picks the panel for an
+exercise from `PANELS` in `settings_panel`. The built-in exercises'
+panels are here, one module per family; plugin exercises' panels are
+in `pack_settings_panel`. The rows, pages and base classes they are
+built from are in `settings_menu`, with the interval range slider
+(`interval_range`), the circle of fifths color pages (`circle_colors`)
+and the daily card allowances (`practice_limits`). Loading and saving
+every exercise's settings is in `exercise_settings`.
 """

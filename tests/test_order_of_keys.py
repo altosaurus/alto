@@ -13,7 +13,6 @@ from alto.exercises.library import OrderOfKeys
 from alto.theory import key_signatures
 from alto.theory.pitch import Note
 from alto.ui import motion
-from alto.ui.exercise_settings import load_order_of_keys
 from alto.ui.main_window import MainWindow
 from alto.ui.notation import STYLES
 from alto.ui.notation.staff import (
@@ -24,6 +23,7 @@ from alto.ui.notation.staff import (
 )
 from alto.ui.notation.staff_input import SignatureInput
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.exercise_settings import load_order_of_keys
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 
 

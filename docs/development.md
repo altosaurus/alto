@@ -452,7 +452,7 @@ request calls for a shared preference or the exercises already share it.
 #### Exercise option vocabulary
 
 The template exercise gives you a place to try the option in Alto. Its panel is in its own module under
-`alto/ui/practice/settings/`, and the named helpers are in `alto/ui/settings_menu.py`. Start with the option’s effect on the question or answer to choose among variants.
+`alto/ui/practice/settings/`, and the named helpers are in `alto/ui/practice/settings/settings_menu.py`. Start with the option’s effect on the question or answer to choose among variants.
 
 | Option to request | What the learner gets | Template to reuse |
 | --- | --- | --- |
@@ -485,7 +485,7 @@ it currently lives inside one panel, share that implementation while preserving 
 When a new option needs a distinct interaction, describe the difference from its closest template. Add a vocabulary
 entry when introducing a reusable option or variant so it can be requested by name next time.
 
-1. Give the option a row on the exercise settings menu. Use the shared `MenuRow` in `alto/ui/settings_menu.py` with
+1. Give the option a row on the exercise settings menu. Use the shared `MenuRow` in `alto/ui/practice/settings/settings_menu.py` with
    the option name, a short summary of the current selection, and the chevron. For a standalone on/off setting,
    such as **Octave**, an inline `Switch` in a row without a chevron is appropriate. Two named modes, such as
    **Click on Staff** and **Answer Button**, belong together in a submenu.

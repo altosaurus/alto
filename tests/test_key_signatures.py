@@ -37,9 +37,9 @@ from alto.theory.scales import (
     build,
     mode_tonic,
 )
-from alto.ui import exercise_settings as es
 from alto.ui import motion
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings import exercise_settings as es
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.store import store

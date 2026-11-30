@@ -80,7 +80,7 @@ from alto.ui.notation.staff import (
     StaffWidget,
 )
 from alto.ui.pictures import ClefPictures
-from alto.ui.practice_limits import DailyLimitsEditor
+from alto.ui.practice.settings.practice_limits import DailyLimitsEditor
 from alto.ui.preferences.theme_cards import (
     ThemeCard,
     ThemeThumb,

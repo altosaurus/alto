@@ -32,12 +32,12 @@ from alto.theory.scales import (
     INVERSION_NAMES,
     arpeggio,
 )
-from alto.ui import (
+from alto.ui import motion
+from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings import (
     exercise_settings,
-    motion,
     settings_panel,
 )
-from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.practice.settings.arpeggio import ArpeggioSettingsPanel
 
 if TYPE_CHECKING:

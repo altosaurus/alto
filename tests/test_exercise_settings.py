@@ -6,7 +6,7 @@ back.
 from PySide6.QtCore import QByteArray
 
 from alto import settings
-from alto.ui.exercise_settings import (
+from alto.ui.practice.settings.exercise_settings import (
     load_circle,
     load_keyboard_intervals,
 )

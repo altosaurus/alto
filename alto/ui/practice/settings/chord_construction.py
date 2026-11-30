@@ -2,7 +2,7 @@
 The settings panel for Chord Construction: clefs, chord qualities,
 inversions, the chord symbols shown, and where the chord starts.
 
-`alto.ui.settings_panel.settings_panel_for` builds it for the exercise.
+`settings_panel_for` in `settings_panel` builds it for the exercise.
 
 Examples
 --------
@@ -27,8 +27,8 @@ from PySide6.QtWidgets import (
 from alto import settings
 from alto.exercises.library import CHORD_SYMBOLS
 from alto.settings import CLEFS
-from alto.ui.exercise_settings import save_chord_construction
-from alto.ui.settings_menu import (
+from alto.ui.practice.settings.exercise_settings import save_chord_construction
+from alto.ui.practice.settings.settings_menu import (
     ChoiceChecklist,
     ClefsPanel,
     MenuRow,

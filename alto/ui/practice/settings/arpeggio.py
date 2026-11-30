@@ -2,7 +2,7 @@
 The settings panel for Arpeggio Names: clefs, arpeggio types,
 inversions, and key signatures.
 
-`alto.ui.settings_panel.settings_panel_for` builds it for the exercise.
+`settings_panel_for` in `settings_panel` builds it for the exercise.
 
 Examples
 --------
@@ -23,8 +23,8 @@ from PySide6.QtWidgets import (
 from alto import settings
 from alto.settings import CLEFS
 from alto.theory.scales import INVERSION_NAMES
-from alto.ui.exercise_settings import save_arpeggio
-from alto.ui.settings_menu import (
+from alto.ui.practice.settings.exercise_settings import save_arpeggio
+from alto.ui.practice.settings.settings_menu import (
     ChoiceChecklist,
     ClefsPanel,
     KeyDiagram,

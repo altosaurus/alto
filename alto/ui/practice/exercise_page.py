@@ -28,7 +28,7 @@ from alto.ui.practice.exercise_controller import (
 )
 from alto.ui.practice.exercise_feedback import ExerciseFeedback
 from alto.ui.practice.exercise_view import ExerciseView
-from alto.ui.settings_panel import settings_panel_for
+from alto.ui.practice.settings.settings_panel import settings_panel_for
 
 
 class ExercisePage(ExerciseView):
