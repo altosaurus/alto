@@ -995,7 +995,7 @@ def test_tile_tracks_missed_card_until_correct(
         and "1 new card available" in totals.accessibleName()
     )
     window.open_exercise(NoteNames)
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     assert view is not None and view.question is not None
     counts = view.toolbar.queue_counts
     assert counts.isVisible() and counts.text().split(" / ")[0].endswith(
@@ -2197,7 +2197,7 @@ def test_scheduler_controls(
     ) in card.accessibleDescription()
     dialog.close()
     card.click()
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     q = view.question
     view.submit(q.answer, button=None)
     view.next_question()
@@ -2277,7 +2277,7 @@ def test_daily_limit_controls_follow_the_scheduler(app: QApplication) -> None:
     )
     assert "3 new cards available" in tile.accessibleDescription()
     tile.click()
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     panel = view.settings_panel
     editor = panel.limits_editor
     assert (
@@ -2454,7 +2454,7 @@ def test_adding_a_key_after_finishing_a_note_exercise(
     )
     assert "12 new cards available" in tile.accessibleDescription()
     tile.click()
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     for _ in range(12):
         question = view.question
         assert question is not None and question.key == 0

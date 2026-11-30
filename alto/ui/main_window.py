@@ -17,7 +17,6 @@ from __future__ import annotations
 import random
 import sys
 import time
-from dataclasses import dataclass, field
 from html import escape
 from importlib import metadata
 from os.path import samestat
@@ -25,30 +24,24 @@ from pathlib import Path
 
 from PySide6.QtCore import (
     QByteArray,
-    QEasingCurve,
     QEvent,
     QFile,
     QLockFile,
     QObject,
-    QPoint,
     QProcess,
-    QPropertyAnimation,
     QStandardPaths,
     Qt,
-    QTimer,
 )
 from PySide6.QtGui import (
     QCloseEvent,
     QColor,
     QGuiApplication,
     QPalette,
-    QPixmap,
 )
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
     QFileDialog,
-    QLabel,
     QMainWindow,
     QMessageBox,
     QVBoxLayout,
@@ -57,7 +50,6 @@ from PySide6.QtWidgets import (
 
 from alto import settings, updates
 from alto.audio import sounds
-from alto.exercises import REGISTRY
 from alto.exercises.base import Exercise
 from alto.exercises.packs import (
     InstalledPlugin,
@@ -69,7 +61,6 @@ from alto.location import database_path
 from alto.ui import (
     backup_flow,
     icons,
-    motion,
     update_flow,
     zoom,
 )
@@ -82,7 +73,6 @@ from alto.ui.glossary import GlossaryPage
 from alto.ui.icons import set_svg_icon, svg_icon
 from alto.ui.instrument_picker import load_instrument
 from alto.ui.keyboard_styles import load_style as load_keyboard_style
-from alto.ui.lesson import LessonsPage
 from alto.ui.midi_input import MidiInput
 from alto.ui.notation import load_style as load_notation_style
 from alto.ui.plugins_dialog import PluginsDialog
@@ -95,6 +85,8 @@ from alto.ui.shell.sidebar import SidebarSplitter
 from alto.ui.shell.top_bar import TopBar
 from alto.ui.shell.window_zoom import WindowZoom
 from alto.ui.shell.workspace_browser import WorkspaceBrowser
+from alto.ui.shell.workspace_navigation import WorkspaceNavigation
+from alto.ui.shell.workspace_snapshot import WorkspaceSnapshot
 from alto.ui.stats_dialog import StatsPage
 from alto.ui.store import (
     import_settings,
@@ -106,7 +98,6 @@ from alto.ui.theme import (
     apply_theme,
     saved_theme,
 )
-from alto.ui.transitions import saved_transition
 from alto.ui.widgets import (
     SidebarToggle,
 )
@@ -146,66 +137,6 @@ def default_size() -> tuple[int, int]:
         min(DEFAULT_WIDTH, int(available.width() * SCREEN_FRACTION)),
         min(DEFAULT_HEIGHT, int(available.height() * SCREEN_FRACTION)),
     )
-
-
-@dataclass(kw_only=True)
-class _PageState:
-    """
-    Remember the activity, browsing section and layout across a theme
-    rebuild.
-
-    Attributes
-    ----------
-    exercise : type of Exercise or None
-        The retained exercise's class.
-    exercise_settings : tuple of (bool, int, int) or None
-        Whether exercise settings are open, the selected settings page,
-        and its scroll position.
-    lesson : tuple of (str, int) or None
-        The retained lesson's key and step.
-    active : str
-        "exercise", "lesson" or "empty" for the workspace behind the
-        tiles.
-    lesson_parent : str
-        "exercise", "empty" or "home", the page to return to when
-        leaving a lesson.
-    overlay : str or None
-        "stats" or "database" for a utility page on top.
-    mode : str
-        "exercises" or "lessons", independently of the active activity.
-    pane : bool
-        Whether the workspace rather than tiles is selected.
-    sidebar : bool
-        Whether the sidebar is expanded in the workspace.
-    search : str
-        The search text shared by the tiles and navigation lists.
-    tile_filters : dict
-        Checked tile titles for each filtered section.
-    filters_open : bool
-        Whether the tile grid's filter sidebar is open.
-    shuffle : bool
-        Whether to change exercise categories after each answer.
-
-    Examples
-    --------
-    >>> _PageState().mode
-    'exercises'
-    """
-
-    exercise: type[Exercise] | None = None
-    exercise_settings: tuple[bool, int, int] | None = None
-    lesson: tuple[str, int] | None = None
-    active: str = "empty"
-    lesson_parent: str = "home"
-    overlay: str | None = None
-    glossary: tuple[str, str, int, int, int] | None = None
-    mode: str = "exercises"
-    pane: bool = False
-    sidebar: bool = True
-    search: str = ""
-    tile_filters: dict[str, frozenset[str]] = field(default_factory=dict)
-    filters_open: bool = False
-    shuffle: bool = False
 
 
 class MainWindow(QMainWindow):
@@ -289,20 +220,6 @@ class MainWindow(QMainWindow):
         False
         """
         super().__init__()
-        self._overlay: (
-            StatsPage | DatabasePage | GlossaryPage | LessonsPage | None
-            # the statistics, database or lesson page, while one is
-            # showing
-        ) = None
-        self._overlay_return: tuple[QWidget | None, str] | None = (
-            None  # the page and title to go back to
-        )
-        self._pane_view = False
-        self._grid_return_available = False
-        self._exercise_page: ExercisePage | None = None
-        self._lesson_page: LessonsPage | None = None
-        self._workspace_page: ExercisePage | LessonsPage | None = None
-        self._lesson_return: tuple[QWidget | None, str] | None = None
         self._settings: AppSettingsDialog | None = (
             None  # the settings, while they are open
         )
@@ -354,11 +271,6 @@ class MainWindow(QMainWindow):
         >>> window.title_label.text()
         'Alto - Music Theory'
         """
-        self._pane_view = False
-        self._exercise_page = None
-        self._lesson_page = None
-        self._workspace_page = None
-        self._lesson_return = None
         self.browser = WorkspaceBrowser(self.learner, palette=self.palette())
         self.nav = self.browser.nav
         self.lesson_nav = self.browser.lesson_nav
@@ -368,18 +280,6 @@ class MainWindow(QMainWindow):
         self.empty_page = self.browser.empty_page
         self.splitter = self.browser.splitter
         self.SIDEBAR_DEFAULT = self.browser.default_width
-        self.lesson_nav.lesson_chosen.connect(self._lesson_picked)
-        self.lesson_nav.step_chosen.connect(self._step_picked)
-        self.home.exercise_chosen.connect(self.open_exercise)
-        self.home.lesson_chosen.connect(self.open_lessons)
-        self.home.resume_button.clicked.connect(self._back_from_topbar)
-        # noinspection PyShadowingNames
-        self.nav.itemClicked.connect(
-            lambda item: self.open_exercise(
-                item.data(Qt.ItemDataRole.UserRole),
-            ),
-        )
-
         self.menu_button = AppMenuButton()
         self.profile_action = self.menu_button.profile_action
         self.import_action = self.menu_button.import_action
@@ -438,14 +338,19 @@ class MainWindow(QMainWindow):
         self.stats_button = bar.stats_button
         self.database_button = bar.database_button
         self.shuffle_button = bar.shuffle_button
-        self.database_button.clicked.connect(self.open_database)
-        self.stats_button.clicked.connect(self.open_stats)
-        self.glossary_button.clicked.connect(self.open_glossary)
+        self.navigation = WorkspaceNavigation(
+            self.browser,
+            bar=bar,
+            title=self.APP_TITLE,
+            learner=self.learner,
+            midi_input=self._midi_input,
+        )
+        self.navigation.changed.connect(self._show_mode_control)
+        self.navigation.changed.connect(self._update_sidebar_button)
+        self.navigation.shuffle_requested.connect(self._shuffle_exercise)
         self.search_field.installEventFilter(self)
         self.search_field.textChanged.connect(self.home.set_search)
         self.splitter.layout_changed.connect(self._update_sidebar_button)
-        self.pane_button.clicked.connect(self.toggle_navigation)
-        self.view_button.clicked.connect(self._toggle_tiles_workspace)
         self.shuffle_button.toggled.connect(self._update_shuffle_button)
         self.shuffle_button.clicked.connect(
             lambda checked: (
@@ -459,7 +364,6 @@ class MainWindow(QMainWindow):
         self.stack.currentChanged.connect(self._show_mode_control)
         self.stack.currentChanged.connect(self.browser.show_nav)
         self.stack.currentChanged.connect(self.home.page_changed)
-        self.home.mode_control.chosen.connect(self._mode_chosen)
         lay.addLayout(bar)
         self._show_mode_control()
         lay.addWidget(self.splitter, 1)
@@ -637,12 +541,12 @@ class MainWindow(QMainWindow):
             set_svg_icon(self.shuffle_button, icons.SHUFFLE)
         choices = self._shuffle_choices()
         self.shuffle_button.setEnabled(active or bool(choices))
-        if self._exercise_page is not None:
-            self._exercise_page.controller.shuffle_answers = (
+        if self.navigation.exercise_page is not None:
+            self.navigation.exercise_page.controller.shuffle_answers = (
                 active
                 and choices
                 != [
-                    type(self._exercise_page.controller.exercise),
+                    type(self.navigation.exercise_page.controller.exercise),
                 ]
             )
         if active:
@@ -669,7 +573,7 @@ class MainWindow(QMainWindow):
         True
         """
         choices = self._shuffle_choices()
-        view = self._exercise_page
+        view = self.navigation.exercise_page
         current = type(view.controller.exercise) if view is not None else None
         groups: dict[str, list[type[Exercise]]] = {}
         for cls in choices:
@@ -734,39 +638,7 @@ class MainWindow(QMainWindow):
         >>> window.title_label.text()
         'Key Signature Identification'
         """
-        if cls is None:
-            return
-        self.close_overlay()
-        old = self._exercise_page
-        view = (
-            old
-            if old is not None and type(old.controller.exercise) is cls
-            else ExercisePage(
-                cls(),
-                learner=self.learner,
-                midi_input=self._midi_input,
-            )
-        )
-        if view is not old:
-            view.controller.shuffle_requested.connect(self._shuffle_exercise)
-            if view.reference_panel is not None:
-                view.reference_panel.lesson_requested.connect(
-                    self.open_lessons,
-                )
-            view.toolbar.lesson_back_button.clicked.connect(
-                self._back_to_practice_lesson,
-            )
-            self.stack.addWidget(view)
-        if self._lesson_return is not None and self._lesson_return[0] is old:
-            self._lesson_return = (view, cls.name)
-        view.toolbar.lesson_back_button.hide()
-        self._exercise_page = view
-        self._workspace_page = view
-        self.home.set_mode("exercises", animate=False)
-        self.nav.setCurrentItem(self.browser.exercise_rows[cls])
-        self._show_workspace()
-        self._drop(old)
-        view.setFocus()
+        self.navigation.open_exercise(cls)
 
     def show_about(self) -> None:
         """
@@ -809,8 +681,8 @@ class MainWindow(QMainWindow):
         the exercise open.
         """
         selected = (
-            type(self._exercise_page.controller.exercise).__name__
-            if self._exercise_page is not None
+            type(self.navigation.exercise_page.controller.exercise).__name__
+            if self.navigation.exercise_page is not None
             else ""
         )
         try:
@@ -871,12 +743,12 @@ class MainWindow(QMainWindow):
         --------
         >>> MainWindow()._scheduler_changed()
         """
-        if self._exercise_page is not None:
-            self._exercise_page.controller.scheduling_changed()
-        if isinstance(self._overlay, DatabasePage):
+        if self.navigation.exercise_page is not None:
+            self.navigation.exercise_page.controller.scheduling_changed()
+        if isinstance(self.navigation.overlay, DatabasePage):
             for tab in ("answers", "questions"):
-                if self._overlay.tabs[tab].isChecked():
-                    self._overlay.show_table(tab, keep_sort=True)
+                if self.navigation.overlay.tabs[tab].isChecked():
+                    self.navigation.overlay.show_table(tab, keep_sort=True)
                     break
 
     def _restore_defaults(self) -> None:
@@ -928,8 +800,6 @@ class MainWindow(QMainWindow):
         apply_theme("system")
         self._exporter.sync_theme("system")
         self.splitter.stop_slide()
-        self._overlay = None
-        self._overlay_return = None
         for action in self.actions():
             self.removeAction(action)
         old = self.takeCentralWidget()
@@ -969,10 +839,8 @@ class MainWindow(QMainWindow):
         >>> window.centralWidget() is old_root
         False
         """
-        state = self._page_state()
+        state = WorkspaceSnapshot.capture(self.navigation)
         self.splitter.stop_slide()
-        self._overlay = None
-        self._overlay_return = None
         for action in self.actions():
             self.removeAction(action)
         if self.window_zoom.layout_percent != zoom.percent():
@@ -985,168 +853,10 @@ class MainWindow(QMainWindow):
         else:
             old = self.takeCentralWidget()
         self._build()
-        self._restore_page(state)
+        state.restore(self.navigation)
         self.splitter.finish_slide()
         if old is not None:
             old.deleteLater()
-
-    def _page_state(self) -> _PageState:
-        """
-        Remember retained activities and the independently selected
-        navigation section.
-
-        Returns
-        -------
-        _PageState
-            Activities, selected section, tile or pane view, and any
-            utility page.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window._page_state().pane
-        False
-        """
-        parent = self._lesson_return[0] if self._lesson_return else self.home
-        return _PageState(
-            exercise=type(self._exercise_page.controller.exercise)
-            if self._exercise_page is not None
-            else None,
-            exercise_settings=self._exercise_page.settings_state()
-            if self._exercise_page is not None
-            else None,
-            lesson=(
-                self._lesson_page.view.lesson.key,
-                self._lesson_page.view.current,
-            )
-            if self._lesson_page is not None
-            else None,
-            active="lesson"
-            if isinstance(self._workspace_page, LessonsPage)
-            else "exercise"
-            if self._workspace_page
-            else "empty",
-            lesson_parent="exercise"
-            if isinstance(parent, ExercisePage)
-            else "empty"
-            if parent is self.empty_page
-            else "home",
-            overlay="stats"
-            if isinstance(self._overlay, StatsPage)
-            else "database"
-            if isinstance(self._overlay, DatabasePage)
-            else "glossary"
-            if isinstance(self._overlay, GlossaryPage)
-            else None,
-            glossary=(
-                self._overlay.search.text(),
-                self._overlay.terms.currentItem().text()
-                if self._overlay.terms.currentItem()
-                else "",
-                self._overlay.activity_switch.current(),
-                self._overlay.example_index,
-                self._overlay.definition.verticalScrollBar().value(),
-            )
-            if isinstance(self._overlay, GlossaryPage)
-            else None,
-            mode=self.home.mode,
-            pane=self._pane_view,
-            sidebar=self.splitter.preferred_open,
-            search=self.search_field.text(),
-            tile_filters=self.home.tile_filters.copy(),
-            filters_open=self.home.category_filter.isChecked(),
-            shuffle=self.shuffle_button.isChecked(),
-        )
-
-    def _restore_page(self, state: _PageState) -> None:
-        """
-        Restore retained activity types and the navigation layout after
-        rebuilding.
-
-        Parameters
-        ----------
-        state : _PageState
-            The activities and navigation state to restore.
-
-        Examples
-        --------
-        >>> from alto.exercises.library import NoteNames
-        >>> window = MainWindow()
-        >>> window._restore_page(
-        ...     _PageState(
-        ...         exercise=NoteNames,
-        ...         active="exercise",
-        ...         pane=True,
-        ...     )
-        ... )
-        >>> window.title_label.text()
-        'Note Identification'
-        """
-        if state.exercise is not None:
-            self.open_exercise(state.exercise)
-            if (
-                self._exercise_page is not None
-                and state.exercise_settings is not None
-            ):
-                self._exercise_page.restore_settings_state(
-                    state.exercise_settings,
-                )
-        if state.lesson is not None:
-            self.open_lessons(state.lesson[0])
-            if self._lesson_page is not None:
-                self._lesson_page.view.go(to=state.lesson[1])
-            if state.lesson_parent != "exercise":
-                parent = (
-                    self.empty_page
-                    if state.lesson_parent == "empty"
-                    else self.home
-                )
-                self._lesson_return = (parent, self.APP_TITLE)
-        self._workspace_page = (
-            self._lesson_page
-            if state.active == "lesson"
-            else self._exercise_page
-            if state.active == "exercise"
-            else None
-        )
-        if self.home.mode != state.mode:
-            self.home.set_mode(state.mode, animate=False)
-        self.search_field.setText(state.search)
-        self.home.restore_tile_filters(
-            state.tile_filters,
-            expanded=state.filters_open,
-        )
-        self.shuffle_button.setChecked(state.shuffle)
-        self.splitter.preferred_open = state.sidebar
-        if state.pane:
-            self._show_workspace()
-        else:
-            self.show_home()
-        if state.overlay == "stats":
-            self.open_stats()
-        elif state.overlay == "database":
-            self.open_database()
-        elif state.overlay == "glossary":
-            self.open_glossary()
-            if (
-                isinstance(self._overlay, GlossaryPage)
-                and state.glossary is not None
-            ):
-                page = self._overlay
-                search, term, mode, example, scroll = state.glossary
-                page.search.setText(search)
-                for row in range(page.terms.count()):
-                    if page.terms.item(row).text() == term:
-                        page.terms.setCurrentRow(row)
-                        break
-                page.restore_view(mode=mode, example=example)
-                QTimer.singleShot(
-                    0,
-                    page,
-                    lambda: page.definition.verticalScrollBar().setValue(
-                        scroll,
-                    ),
-                )
 
     def _show_profile(self) -> None:
         """
@@ -1189,13 +899,7 @@ class MainWindow(QMainWindow):
         --------
         >>> open_glossary()  # doctest: +SKIP
         """
-        if isinstance(self._overlay, GlossaryPage):
-            self.close_overlay()
-            return
-        page = GlossaryPage()
-        page.lesson_requested.connect(self.open_lessons)
-        page.exercise_requested.connect(self._practice)
-        self._open_overlay(page, title="Glossary")
+        self.navigation.open_glossary()
 
     def open_stats(self) -> None:
         """
@@ -1216,11 +920,7 @@ class MainWindow(QMainWindow):
         'Statistics'
         >>> window.close_overlay()
         """
-        if self.learner:
-            if isinstance(self._overlay, StatsPage):
-                self.close_overlay()
-                return
-            self._open_overlay(StatsPage(self.learner), title="Statistics")
+        self.navigation.open_stats()
 
     def _show_mode_control(self) -> None:
         """
@@ -1260,11 +960,11 @@ class MainWindow(QMainWindow):
             self.view_button,
             icons.TILES,
             role=QPalette.ColorRole.Highlight
-            if not self._pane_view
+            if not self.navigation.pane_view
             else QPalette.ColorRole.WindowText,
         )
-        stats_active = isinstance(self._overlay, StatsPage)
-        glossary_active = isinstance(self._overlay, GlossaryPage)
+        stats_active = isinstance(self.navigation.overlay, StatsPage)
+        glossary_active = isinstance(self.navigation.overlay, GlossaryPage)
         self.glossary_button.setChecked(glossary_active)
         set_svg_icon(
             self.glossary_button,
@@ -1273,7 +973,7 @@ class MainWindow(QMainWindow):
             if glossary_active
             else QPalette.ColorRole.WindowText,
         )
-        database_active = isinstance(self._overlay, DatabasePage)
+        database_active = isinstance(self.navigation.overlay, DatabasePage)
         self.stats_button.setChecked(stats_active)
         self.database_button.setChecked(database_active)
         set_svg_icon(
@@ -1290,7 +990,7 @@ class MainWindow(QMainWindow):
             if database_active
             else QPalette.ColorRole.WindowText,
         )
-        activity = self._workspace_page
+        activity = self.navigation.active_page
         activity_section = (
             "exercises"
             if isinstance(activity, ExercisePage)
@@ -1307,7 +1007,7 @@ class MainWindow(QMainWindow):
         show_back = (
             current is self.home and activity_section is not None
         ) or isinstance(
-            self._overlay,
+            self.navigation.overlay,
             (StatsPage, DatabasePage, GlossaryPage),
         )
         self.home.resume_button.setVisible(show_back)
@@ -1315,47 +1015,6 @@ class MainWindow(QMainWindow):
             self.home.resume_button.setText("←  Back")
             self.home.resume_button.setAccessibleName("Back")
             self.home.resume_button.setToolTip("Back to the previous page")
-
-    def _back_from_topbar(self) -> None:
-        """
-        Return from a data page or resume the current activity from the
-        tiles.
-
-        Examples
-        --------
-        >>> _back_from_topbar()  # doctest: +SKIP
-        """
-        if isinstance(self._overlay, (StatsPage, DatabasePage, GlossaryPage)):
-            self.close_overlay()
-        else:
-            self._show_workspace()
-
-    def _mode_chosen(self) -> None:
-        """
-        Switch the browser's section without replacing the current
-        activity.
-
-        Examples
-        --------
-        >>> from alto.exercises.library import NoteNames
-        >>> window = MainWindow()
-        >>> window.open_exercise(NoteNames)
-        >>> view = window.stack.currentWidget()
-        >>> window.home.mode_control.buttons[1].click()
-        >>> window.stack.currentWidget() is view
-        True
-        >>> window.nav_stack.currentWidget() is window.lesson_nav
-        True
-        """
-        if isinstance(self._overlay, (StatsPage, DatabasePage, GlossaryPage)):
-            self.show_home()
-            return
-        self.browser.show_nav()
-        self._show_mode_control()
-        self.browser.update_empty_page()
-        self._update_sidebar_button()
-        if self._pane_view:
-            self.splitter.set_open(True, user=True)
 
     def toggle_navigation(self) -> None:
         """
@@ -1373,76 +1032,7 @@ class MainWindow(QMainWindow):
         ... )
         (True, 'Tiles')
         """
-        if self._pane_view:
-            self.toggle_sidebar()
-        else:
-            self._show_workspace()
-            self.splitter.set_open(True, user=True)
-
-    def _show_workspace(self) -> None:
-        """
-        Show the retained activity, or the empty prompt before an
-        activity begins.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window._show_workspace()
-        >>> window.stack.currentWidget() is window.empty_page
-        True
-        """
-        if isinstance(self._overlay, (StatsPage, DatabasePage, GlossaryPage)):
-            self.close_overlay()
-        self._pane_view = True
-        page = self._workspace_page
-        self._overlay = page if isinstance(page, LessonsPage) else None
-        self._overlay_return = (
-            self._lesson_return if self._overlay is not None else None
-        )
-        self.browser.update_empty_page()
-        self.title_label.setText(
-            page.controller.exercise.name
-            if isinstance(page, ExercisePage)
-            else page.view.lesson.title
-            if isinstance(page, LessonsPage)
-            else self.APP_TITLE,
-        )
-        self.stack.setCurrentWidget(
-            page if page is not None else self.empty_page,
-        )
-        self.splitter.show_workspace()
-        self.browser.show_nav()
-        self._show_mode_control()
-        self._update_sidebar_button()
-
-    def _toggle_tiles_workspace(self) -> None:
-        """
-        Switch between the tile catalog and the workspace while keeping
-        the activity in place.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window._toggle_tiles_workspace()
-        >>> window.stack.currentWidget() is window.empty_page
-        True
-        >>> window._toggle_tiles_workspace()
-        >>> window.stack.currentWidget() is window.home
-        True
-        """
-        if self.stack.currentWidget() is not self.home:
-            if self._pane_view:
-                self._grid_return_available = True
-                self._grid_return_sidebar = (
-                    self.sidebar_width() > 0 or self.splitter.preferred_open
-                )
-            self.show_home()
-        elif self._grid_return_available:
-            self._grid_return_available = False
-            self.splitter.preferred_open = self._grid_return_sidebar
-            self._show_workspace()
-        else:
-            self._show_workspace()
+        self.navigation.toggle_navigation()
 
     def show_lessons(self) -> None:
         """
@@ -1456,8 +1046,7 @@ class MainWindow(QMainWindow):
         'lessons'
         >>> window.home.set_mode("exercises")
         """
-        self.home.set_mode("lessons")
-        self.show_home()
+        self.navigation.show_lessons()
 
     def open_lessons(self, lesson: str) -> None:
         """
@@ -1481,162 +1070,7 @@ class MainWindow(QMainWindow):
         ('The Circle of Fifths', True)
         >>> window.close_overlay()
         """
-        self.close_overlay()
-        if isinstance(self._overlay, LessonsPage):
-            self.close_overlay()
-        old = self._lesson_page
-        page = (
-            old
-            if old is not None and old.view.lesson.key == lesson
-            else LessonsPage(lesson)
-        )
-        if page is not old:
-            page.practice_requested.connect(self._practice)
-            page.back.connect(self._leave_lesson)
-            page.view.stepped.connect(self.lesson_nav.select_step)
-            self.stack.addWidget(page)
-        self._lesson_return = (
-            self.stack.currentWidget(),
-            self.title_label.text(),
-        )
-        if self._exercise_page is not None:
-            self._exercise_page.toolbar.lesson_back_button.hide()
-        self._lesson_page = page
-        self._workspace_page = page
-        self.home.set_mode("lessons", animate=False)
-        self.lesson_nav.show_lesson(lesson)
-        self.lesson_nav.select_step(page.view.current)
-        self._show_workspace()
-        self._drop(old)
-
-    def _leave_lesson(self) -> None:
-        """
-        Close the open lesson and show what was open before it, with the
-        exercise list or without the list, as that page has.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window.open_lessons("circle-of-fifths")
-        >>> window._leave_lesson()
-        >>> window.stack.currentWidget() is window.home
-        True
-        """
-        self.close_overlay()
-        page = self.stack.currentWidget()
-        self._workspace_page = page if isinstance(page, ExercisePage) else None
-        if page is self.home:
-            self.show_home()
-        elif isinstance(page, ExercisePage):
-            self.home.set_mode("exercises", animate=False)
-            self._show_workspace()
-        else:
-            self._show_workspace()
-
-    def _lesson_picked(self, key: str) -> None:
-        """
-        Open the lesson whose row was clicked in the list, unless it is
-        the one that is open.
-
-        Parameters
-        ----------
-        key : str
-            The lesson's key.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window.open_lessons("circle-of-fifths")
-        >>> window._lesson_picked(
-        ...     "circle-of-fifths"
-        ... )  # already open: nothing changes
-        >>> window.close_overlay()
-        """
-        page = self._overlay
-        if isinstance(page, LessonsPage) and page.view.lesson.key == key:
-            return
-        self.open_lessons(key)
-
-    def _step_picked(self, number: int) -> None:
-        """
-        Go to the step whose row was clicked in the list.
-
-        Parameters
-        ----------
-        number : int
-            The step, from 0.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window.open_lessons("circle-of-fifths")
-        >>> window._step_picked(2)
-        >>> selected = window.lesson_nav.currentItem()
-        >>> selected is window.lesson_nav.step_items[2]
-        True
-        >>> window.close_overlay()
-        """
-        page = self._lesson_page
-        if page is not None:
-            self._workspace_page = page
-            self._show_workspace()
-            page.view.go(to=number)
-
-    def _practice(self, name: str) -> None:
-        """
-        Leave the lessons and open the exercise that a lesson ends with.
-
-        Parameters
-        ----------
-        name : str
-            The exercise's class name.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window._practice("CircleOfFifths")
-        >>> window.title_label.text()
-        'Circle of Fifths'
-        """
-        from_lesson = isinstance(self.stack.currentWidget(), LessonsPage)
-        cls = next(
-            (
-                candidate
-                for candidate in REGISTRY
-                if candidate.__name__ == name
-            ),
-            None,
-        )
-        if cls is not None:
-            self.open_exercise(cls)
-            if self._exercise_page is not None:
-                self._exercise_page.toolbar.lesson_back_button.setVisible(
-                    from_lesson,
-                )
-
-    def _back_to_practice_lesson(self) -> None:
-        """
-        Return from practice to the retained lesson and its current
-        step.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window._back_to_practice_lesson()
-        >>> window.open_lessons("circle-of-fifths")
-        >>> window._practice("CircleOfFifths")
-        >>> window._back_to_practice_lesson()
-        >>> window.title_label.text()
-        'The Circle of Fifths'
-        """
-        page = self._lesson_page
-        if page is None:
-            return
-        if self._exercise_page is not None:
-            self._exercise_page.toolbar.lesson_back_button.hide()
-        self._workspace_page = page
-        self.home.set_mode("lessons", animate=False)
-        self._show_workspace()
+        self.navigation.open_lessons(lesson)
 
     def open_database(self) -> None:
         """
@@ -1657,109 +1091,7 @@ class MainWindow(QMainWindow):
         'Database'
         >>> window.close_overlay()
         """
-        if self.learner:
-            if isinstance(self._overlay, DatabasePage):
-                self.close_overlay()
-                return
-            self._open_overlay(DatabasePage(self.learner), title="Database")
-
-    def _open_overlay(
-        self,
-        page: StatsPage | DatabasePage | GlossaryPage,
-        *,
-        title: str,
-    ) -> None:
-        """
-        Slide a utility page in from the right and remember the page to
-        return to.
-
-        Parameters
-        ----------
-        page : StatsPage or DatabasePage or GlossaryPage
-            The page to show; its Back button returns to the page it
-            replaced.
-        title : str
-            The title to show in the top bar while it is open.
-            Keyword-only.
-
-        Examples
-        --------
-        >>> from alto.learning import Database
-        >>> db = Database()
-        >>> learner = Learner(
-        ...     db, profile=db.add_profile("Ada")
-        ... )
-        >>> window = MainWindow(learner)
-        >>> window._open_overlay(
-        ...     StatsPage(learner), title="Statistics"
-        ... )
-        >>> window.stack.currentWidget() is window._overlay
-        True
-        >>> window.close_overlay()
-        """
-        backdrop = (
-            self.stack.grab()
-            if self.stack.isVisible() and saved_transition() != "none"
-            else None
-        )
-        previous = self._overlay
-        if previous is None or isinstance(previous, LessonsPage):
-            current = self.stack.currentWidget()
-            self._pane_view = current is not self.home
-            self._overlay_return = (current, self.title_label.text())
-        self._overlay = page
-        page.back.connect(self.close_overlay)
-        self.stack.addWidget(page)
-        self.stack.setCurrentWidget(page)
-        self.title_label.setText(title)
-        self._drop(previous)
-        if backdrop is not None:
-            self._slide_overlay(backdrop)
-
-    def _slide_overlay(self, backdrop: QPixmap) -> None:
-        """
-        Reveal the incoming page over a still image of the page the user
-        was viewing.
-
-        Parameters
-        ----------
-        backdrop : QPixmap
-            The stack as it appeared immediately before navigation.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window.show()
-        >>> window.open_glossary()
-        >>> isinstance(
-        ...     window.stack.currentWidget(),
-        ...     GlossaryPage,
-        ... )
-        True
-        """
-        incoming = self.stack.grab()
-        background = QLabel(self.stack)
-        background.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        background.setAlignment(
-            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop,
-        )
-        background.setPixmap(backdrop)
-        background.setGeometry(self.stack.contentsRect())
-        foreground = QLabel(background)
-        foreground.setPixmap(incoming)
-        foreground.setGeometry(background.rect())
-
-        slide = QPropertyAnimation(foreground, b"pos", background)
-        slide.setDuration(220)
-        slide.setEasingCurve(QEasingCurve.Type.OutCubic)
-        slide.setStartValue(QPoint(self.stack.width(), 0))
-        slide.setEndValue(QPoint())
-        self.stack.currentChanged.connect(slide.stop)
-        self.stack.currentChanged.connect(background.close)
-        slide.finished.connect(background.close)
-        motion.play(slide)
-        background.show()
-        background.raise_()
+        self.navigation.open_database()
 
     def close_overlay(self) -> None:
         """
@@ -1780,18 +1112,7 @@ class MainWindow(QMainWindow):
         >>> window.title_label.text()
         'Alto - Music Theory'
         """
-        page, self._overlay = self._overlay, None
-        if page is None or self._overlay_return is None:
-            return
-        previous, title = self._overlay_return
-        self._overlay_return = None
-        if previous is not None:
-            self.stack.setCurrentWidget(previous)
-        self.title_label.setText(title)
-        if isinstance(previous, LessonsPage):
-            self._overlay = previous
-            self._overlay_return = self._lesson_return
-        self._drop(page)
+        self.navigation.close_overlay()
 
     def switch_profile(self) -> None:
         """
@@ -1824,15 +1145,7 @@ class MainWindow(QMainWindow):
             # noinspection PyTypeChecker
             remember_profile(chosen)
             self._show_profile()
-            self.show_home()
-            exercise, lesson = self._exercise_page, self._lesson_page
-            self._workspace_page = self._exercise_page = self._lesson_page = (
-                None
-            )
-            self._lesson_return = None
-            self._drop(exercise)
-            self._drop(lesson)
-            self._show_mode_control()
+            self.navigation.clear_activities()
 
     def export_backup(self) -> None:
         """
@@ -1913,54 +1226,7 @@ class MainWindow(QMainWindow):
         >>> window.title_label.text()
         'Alto - Music Theory'
         """
-        if not isinstance(self._overlay, LessonsPage):
-            self.close_overlay()
-        current = self.stack.currentWidget()
-        if isinstance(current, (ExercisePage, LessonsPage)):
-            self._workspace_page = current
-        self._overlay = None
-        self._overlay_return = None
-        self._pane_view = False
-        self.title_label.setText(self.APP_TITLE)
-        self.splitter.show_tiles()
-        self.stack.setCurrentWidget(self.home)
-        self._show_mode_control()
-        self._update_sidebar_button()
-
-    def _drop(self, old: QWidget | None) -> None:
-        """
-        Remove an unused page, keeping the tiles, empty workspace and
-        retained activities.
-
-        Parameters
-        ----------
-        old : QWidget or None
-            The page that was showing before; None does nothing.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window._drop(None)
-        >>> window._drop(
-        ...     window.home
-        ... )  # the start screen is kept
-        >>> window.stack.indexOf(window.home)
-        0
-        """
-        if old is None:
-            return
-        if old in (
-            self.home,
-            self.empty_page,
-            self._exercise_page,
-            self._lesson_page,
-            self.stack.currentWidget(),
-        ):
-            return
-        # noinspection PyTypeChecker
-        self.stack.removeWidget(old)
-        # noinspection PyUnresolvedReferences
-        old.deleteLater()
+        self.navigation.show_home()
 
     def open_plugins(self) -> None:
         """

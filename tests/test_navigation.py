@@ -860,12 +860,12 @@ def test_shuffle_uses_matching_exercises_from_another_category(
         Qt.CheckState.Unchecked,
     )
     shuffle.click()
-    assert window.stack.currentWidget() is window._exercise_page
+    assert window.stack.currentWidget() is window.navigation.exercise_page
     assert (
         window.nav.currentItem() is window.browser.exercise_rows[KeyboardNotes]
     )
     assert shuffle.isVisible() and shuffle.isChecked()
-    first = window._exercise_page
+    first = window.navigation.exercise_page
     assert first is not None and not first.controller.shuffle_answers
     home.category_filter.click()
     assert (
@@ -889,7 +889,7 @@ def test_shuffle_uses_matching_exercises_from_another_category(
         and window.stack.currentWidget() is first
     )
     first.control_area.next_button.click()
-    second = window._exercise_page
+    second = window.navigation.exercise_page
     assert (
         second is not None
         and second.question is not None
@@ -910,7 +910,7 @@ def test_shuffle_uses_matching_exercises_from_another_category(
     )
     assert shuffle.isChecked()
     shuffle.click()
-    current = window._exercise_page
+    current = window.navigation.exercise_page
     assert (
         current is not None
         and current.question is not None
@@ -919,10 +919,14 @@ def test_shuffle_uses_matching_exercises_from_another_category(
     current.settings_panel.next_question_mode = "Immediately"
     current.submit(current.question.answer, button=None)
     motion.settle()  # the next question comes
-    assert window._exercise_page is current and not current.session.answered
+    assert (
+        window.navigation.exercise_page is current
+        and not current.session.answered
+    )
     shuffle.click()
     assert (
-        window._exercise_page is current and current.controller.shuffle_answers
+        window.navigation.exercise_page is current
+        and current.controller.shuffle_answers
     )
     window.rebuild()
     shuffle = window.shuffle_button
@@ -960,7 +964,7 @@ def test_shuffle_between_two_notation_exercises(window: MainWindow) -> None:
     assert shuffle.isEnabled()
     shuffle.click()
     for expected in (KeyboardNotes, NoteNames):
-        view = window._exercise_page
+        view = window.navigation.exercise_page
         assert (
             view is not None
             and view.question is not None
@@ -985,7 +989,7 @@ def test_shuffle_between_two_notation_exercises(window: MainWindow) -> None:
     shuffle.click()
     assert (
         shuffle.isChecked()
-        and window.stack.currentWidget() is window._exercise_page
+        and window.stack.currentWidget() is window.navigation.exercise_page
     )
     assert window.nav.currentItem() is window.browser.exercise_rows[NoteNames]
 
@@ -1011,7 +1015,7 @@ def test_shuffle_after_correct_audio_answer(
     window.search_field.setText("keyboard")
     window.open_exercise(KeyboardNotes)
     window.shuffle_button.click()
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     assert view is not None and view.question is not None
     view.settings_panel.next_question_mode = pace
     changes = QSignalSpy(view.controller.shuffle_requested)
@@ -1044,7 +1048,7 @@ def test_calendar_shuffle_with_no_other_cards_ready(
     learner.calendar.set_limits(profile, new_cards=0, reviews=0)
     window.search_field.setText("keyboard")
     window.shuffle_button.click()
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     assert view is not None and view.question is None
     learner.calendar.set_limits(
         profile,
@@ -1059,7 +1063,7 @@ def test_calendar_shuffle_with_no_other_cards_ready(
     view.submit(question.answer, button=None)
     view.control_area.next_button.click()
     assert (
-        window._exercise_page is view
+        window.navigation.exercise_page is view
         and view.question is not None
         and view.question is not question
     )
@@ -1101,7 +1105,7 @@ def test_shuffle_prefers_another_category_with_cards_ready(
         window.nav.currentItem()
         is window.browser.exercise_rows[KeyboardIntervals]
     )
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     assert view is not None and view.question is not None
     view.submit(view.question.answer, button=None)
     window.open_exercise(NoteNames)
@@ -1234,7 +1238,7 @@ def test_shuffle_after_filtering_out_the_current_exercise(
     window.open_exercise(NoteNames)
     window.shuffle_button.click()
     home.category_filter.click()
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     assert view is not None
     question = view.question
     home._filter_root.setCheckState(0, Qt.CheckState.Unchecked)
@@ -1255,7 +1259,7 @@ def test_shuffle_after_filtering_out_the_current_exercise(
     view.settings_panel.next_question_mode = "Wait"
     view.submit(question.answer, button=None)
     view.control_area.next_button.click()
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     assert (
         view is not None
         and isinstance(view.controller.exercise, KeyboardNotes)
@@ -1628,6 +1632,40 @@ def test_sidebar_toggle_follows_the_browsing_section(
         assert toggle.noun == noun and noun in toggle.toolTip()
 
 
+def test_rebuilt_tiles_resume_practice_and_return_to_the_lesson_step(
+    window: MainWindow,
+) -> None:
+    """
+    Keep both return destinations when rebuilding underneath a glossary.
+
+    Parameters
+    ----------
+    window : MainWindow
+        The window under test.
+    """
+    window.open_lessons("circle-of-fifths")
+    lesson = window.stack.currentWidget()
+    assert isinstance(lesson, LessonsPage)
+    lesson.view.go(to=2)
+    lesson.practice_requested.emit("CircleOfFifths")
+    window.view_button.click()
+    window.open_glossary()
+    window.rebuild()
+    window.close_overlay()
+    assert window.stack.currentWidget() is window.home
+    window.home.resume_button.click()
+    practice = window.stack.currentWidget()
+    assert isinstance(practice, ExercisePage)
+    assert practice.toolbar.lesson_back_button.isVisible()
+    practice.toolbar.lesson_back_button.click()
+    restored = window.stack.currentWidget()
+    assert isinstance(restored, LessonsPage)
+    assert (restored.view.lesson.key, restored.view.current) == (
+        "circle-of-fifths",
+        2,
+    )
+
+
 def test_restored_lesson_returns_to_its_original_page(
     window: MainWindow,
 ) -> None:
@@ -1640,10 +1678,60 @@ def test_restored_lesson_returns_to_its_original_page(
         Window browsing lessons from the tiles.
     """
     window.open_lessons("circle-of-fifths")
-    state = window._page_state()
-    window._restore_page(state)
-    assert window._lesson_return is not None
-    expected = (
-        window.empty_page if state.lesson_parent == "empty" else window.home
-    )
-    assert window._lesson_return[0] is expected
+    window.rebuild()
+    assert window.navigation.lesson_return is not None
+    assert window.navigation.lesson_return[0] is window.home
+
+
+@pytest.mark.parametrize(
+    "tool",
+    ["database_button", "stats_button", "glossary_button"],
+)
+def test_utility_toggle_returns_to_lesson_after_rebuild(
+    window: MainWindow,
+    tool: str,
+) -> None:
+    """
+    Use the same toolbar action to leave a restored utility page.
+
+    Parameters
+    ----------
+    window : MainWindow
+        The window under test.
+    tool : str
+        The toolbar button for the utility page.
+    """
+    window.open_lessons("circle-of-fifths")
+    getattr(window, tool).click()
+    utility_title = window.title_label.text()
+    window.rebuild()
+    assert window.title_label.text() == utility_title
+    getattr(window, tool).click()
+    assert isinstance(window.stack.currentWidget(), LessonsPage)
+    assert window.title_label.text() == "The Circle of Fifths"
+
+
+def test_glossary_lesson_link_keeps_the_original_empty_workspace(
+    window: MainWindow,
+) -> None:
+    """
+    Follow a glossary lesson link while a different lesson is retained.
+
+    Parameters
+    ----------
+    window : MainWindow
+        The window under test.
+    """
+    window.show_lessons()
+    window.pane_button.click()
+    assert window.stack.currentWidget() is window.empty_page
+    window.lesson_nav.lesson_chosen.emit("circle-of-fifths")
+    window.open_glossary()
+    glossary = window.stack.currentWidget()
+    assert isinstance(glossary, GlossaryPage)
+    glossary.lesson_requested.emit("pitches-and-notes")
+    lesson = window.stack.currentWidget()
+    assert isinstance(lesson, LessonsPage)
+    assert lesson.view.lesson.key == "pitches-and-notes"
+    lesson.back_button.click()
+    assert window.stack.currentWidget() is window.empty_page

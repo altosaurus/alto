@@ -408,7 +408,7 @@ def test_browser_shows_due_for_the_selected_scheduler(
 
     window = MainWindow(learner)
     window.open_database()
-    page = window._overlay
+    page = window.navigation.overlay
     assert isinstance(page, DatabasePage)
     page.tabs[tab].click()
     column = page.model.headers.index("Due")

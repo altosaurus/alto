@@ -541,7 +541,7 @@ def capture(
         wait(500)
         save(window, name=name)
         if cls == "NoteNames" and "exercise-view-anatomy" in names:
-            view = window._exercise_page
+            view = window.navigation.exercise_page
             assert view is not None
             size = window.size()
             window.resize(1340, 720)
@@ -589,7 +589,7 @@ def capture(
 
     window.open_stats()
     wait(400)
-    stats_page = window._overlay
+    stats_page = window.navigation.overlay
     assert isinstance(stats_page, StatsPage)
     stats_page.granularity.setCurrentText("Week")
     save(window, name="stats", width=1500)
@@ -609,7 +609,7 @@ def capture(
     window.open_database()
     wait(400)
     # noinspection PyProtectedMember
-    page = window._overlay
+    page = window.navigation.overlay
     assert isinstance(page, DatabasePage)
     save(window, name="database")
     if "database-questions" in names:
@@ -676,7 +676,7 @@ def capture(
             reviews=0,
         )
         window.open_exercise(NoteNames)
-        view = window._exercise_page
+        view = window.navigation.exercise_page
         assert view is not None and view.question is not None
         view.submit(view.question.answer, button=None)
         save(window, name="self-grading")
@@ -689,7 +689,7 @@ def capture(
                 reviews=None,
             )
             window.open_exercise(ClefBasics)
-            view = window._exercise_page
+            view = window.navigation.exercise_page
             assert view is not None
             view.submit("Incorrect", button=None)
             wait(800)
@@ -761,7 +761,7 @@ def capture(
     if "glossary" in names:
         window.show_home()
         window.open_glossary()
-        glossary = window._overlay
+        glossary = window.navigation.overlay
         assert isinstance(glossary, GlossaryPage)
         glossary.search.setText("minor")
         glossary.terms.setCurrentItem(

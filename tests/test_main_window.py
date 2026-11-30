@@ -798,7 +798,7 @@ def test_without_profile_nothing_recorded_and_history_buttons(
     w.open_stats()
     w.open_database()
     w.switch_profile()
-    assert w._overlay is None  # all three need a profile
+    assert w.navigation.overlay is None  # all three need a profile
     w.open_exercise(REGISTRY[0])
     current = w.stack.currentWidget()
     assert (
@@ -952,25 +952,28 @@ def test_statistics_and_database_pages_replace_current_page_and(
     window.stats_button.click()
     assert (
         window.title_label.text() == "Statistics"
-        and window.stack.currentWidget() is window._overlay
+        and window.stack.currentWidget() is window.navigation.overlay
     )
     # noinspection PyUnresolvedReferences
-    window._overlay.back.emit()
+    window.navigation.overlay.back.emit()
     assert (
         window.stack.currentWidget() is exercise
         and window.title_label.text() == REGISTRY[0].name
     )
     window.database_button.click()
-    first = window._overlay
+    first = window.navigation.overlay
     assert window.title_label.text() == "Database"
     window.open_stats()  # opening another replaces the first
     assert (
-        window._overlay is not first
+        window.navigation.overlay is not first
         and window.title_label.text() == "Statistics"
     )
     window.close_overlay()
     window.close_overlay()  # closing with nothing open is harmless
-    assert window._overlay is None and window.stack.currentWidget() is exercise
+    assert (
+        window.navigation.overlay is None
+        and window.stack.currentWidget() is exercise
+    )
 
 
 def test_switching_profile_changes_who_is_practicing_and_goes_home(
@@ -1257,11 +1260,11 @@ def test_a_rebuilt_window_shows_the_page_that_was_open(
     fresh.close_overlay()
     assert fresh.title_label.text() == REGISTRY[0].name
     fresh.open_lessons("circle-of-fifths")
-    page = fresh._overlay
+    page = fresh.navigation.overlay
     assert isinstance(page, LessonsPage)
     page.view.go(to=2)
     fresh.rebuild()
-    page = fresh._overlay
+    page = fresh.navigation.overlay
     assert isinstance(page, LessonsPage) and page.view.current == 2
     fresh.close()
 
@@ -1579,10 +1582,10 @@ def test_the_menu_has_the_shortcuts(window: MainWindow) -> None:
         "Quit",
     } <= set(actions)
     window.stats_button.click()
-    assert window._overlay is not None
+    assert window.navigation.overlay is not None
     window.close_overlay()
     window.database_button.click()
-    assert window._overlay is not None
+    assert window.navigation.overlay is not None
     window.close_overlay()
 
 
@@ -1835,7 +1838,7 @@ def retained_exercise_page(window: MainWindow) -> ExercisePage:
         The retained exercise view.
     """
     # noinspection PyProtectedMember
-    page = window._exercise_page
+    page = window.navigation.exercise_page
     assert isinstance(page, ExercisePage)
     return page
 
