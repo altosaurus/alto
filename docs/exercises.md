@@ -217,7 +217,7 @@ over them.
 
 ### Reference and lesson
 
-The book button (experimental), beside the help button, opens a reference in a pane on the right: the three symbols and
+The book button (experimental), in the toolbar at the upper right, opens a reference in a pane on the right: the three symbols and
 a
 picture of each clef with where its symbol goes. A button at the top opens the [Clef Basics lesson]({{ '/lessons/' |
 relative_url }}).
@@ -341,8 +341,10 @@ marks what you have chosen, and the staff shows that many sharps or flats as you
   toward more flats, passing through the natural sign on the way from one side to the other. The wheel works over the
   staff and the Answer button too.
 - **Press the arrow keys** (<kbd>↑</kbd> or <kbd>→</kbd> for a sharp, <kbd>↓</kbd> or <kbd>←</kbd> for a flat) wherever
-  the
-  keyboard is on the exercise screen, and <kbd>Home</kbd> to go back to the natural sign. Then press <kbd>Return</kbd>.
+  the keyboard is on the exercise screen, and <kbd>Home</kbd> to go back to the natural sign. Then press <kbd>Return</kbd>.
+
+In the help pane (**?**), the **Controls** tab sums up these mouse and keyboard controls, with a picture of the fork for
+each.
 
 A wrong signature turns the circle red and puts it back on the natural sign so you can try again; only your first try
 counts toward your score. Like Key Signature Identification, this exercise makes no sound.
@@ -353,7 +355,8 @@ In the exercise settings you can choose:
 - **Scales:** major (Ionian), Dorian, Phrygian, Lydian, Mixolydian, minor (Aeolian) and Locrian.
 - **Key signatures:** which of the fifteen signatures, from seven flats to seven sharps, can be asked.
 
-The settings are kept apart from those of Key Signature Identification.
+The settings are kept apart from those of Key Signature Identification. The help pane's **Options** tab explains each
+one, including **Next Question**.
 
 ## Order of Keys
 
@@ -530,7 +533,7 @@ A chord is spelled as its key spells it: in F♯ major the V is C♯, although t
 
 - **A right answer** brightens the cell and writes its name in it, and puts the key's staff and signature in the middle: "A major,
   3 sharps". For a numeral question all six numerals appear.
-- **The book button** (experimental), beside the help button, opens a reference in a pane on the right: a short description and
+- **The book button** (experimental), in the toolbar at the upper right, opens a reference in a pane on the right: a short description and
   an interactive circle with every key named. Click a key on either ring, or move with the arrow keys (Left and Right go around,
   Up and Down switch rings, Escape or a click in the middle starts again). The circle lights that key's six chords, shows its
   key signature in the middle, and the text underneath explains it: its sharps or flats, which key it follows, its relative

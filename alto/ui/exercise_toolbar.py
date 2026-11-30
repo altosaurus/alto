@@ -96,8 +96,6 @@ class ExerciseToolbar(QWidget):
         row.addWidget(self.queue_counts)
         self.score = QLabel()
         row.addWidget(self.score)
-        self.help_btn = HelpButton()
-        row.addWidget(self.help_btn)
         self.copy_btn = self._tool_button(
             COPY_DETAILS,
             label="Copy question details",
@@ -125,6 +123,8 @@ class ExerciseToolbar(QWidget):
         self.sound_btn.setAutoRaise(True)
         self.sound_btn.setIconSize(QSize(px(24), px(24)))
         row.addWidget(self.sound_btn)
+        self.help_btn = HelpButton()  # beside the settings it explains
+        row.addWidget(self.help_btn)
         self.gear = self._tool_button(SLIDERS, label="Exercise settings")
         row.addWidget(self.gear)
 

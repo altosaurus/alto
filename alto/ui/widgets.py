@@ -43,10 +43,7 @@ from alto.ui.icons import (
     SIDEBAR_OPEN,
     set_svg_icon,
 )
-from alto.ui.store import (
-    int_value,
-    store,
-)
+from alto.ui.store import store
 from alto.ui.zoom import px
 
 
@@ -293,7 +290,7 @@ class SidebarToggle(QToolButton):
 
 
 HELP_WIDTH = 380  # width of the open help pane at 100% zoom
-# the help pane's tab chosen last: 0 for About, 1 for Controls
+# the name of the help pane's tab chosen last, such as "Controls"
 HELP_TAB_SETTING = "ui/helpTab"
 
 
@@ -334,20 +331,21 @@ class HelpButton(QToolButton):
 class HelpPanel(QWidget):
     """
     Show an exercise's help in a pane: its name, then the help text and,
-    for an exercise that has one, a guide to its controls, with a switch
-    between the two.
+    for an exercise that has them, a guide to its controls and one to
+    its options, with a switch between them.
 
-    The switch remembers the tab chosen last, for every exercise.
+    The switch remembers the tab chosen last, by name, for every
+    exercise that has it.
 
     Attributes
     ----------
     text : QLabel
         The help text, as simple HTML.
     switch : SegmentedControl or None
-        Switches between **About** and **Controls**, or None without a
-        controls guide.
+        Switches between **About**, **Controls** and **Options**, or
+        None for help with only the text.
     pages : QStackedWidget
-        The help text and, after it, the controls guide.
+        The help text and, after it, the guides, in the switch's order.
 
     Examples
     --------
@@ -366,6 +364,7 @@ class HelpPanel(QWidget):
         *,
         title: str,
         controls: QWidget | None = None,
+        options: QWidget | None = None,
     ) -> None:
         """
         Lay out the heading, the switch and the pages.
@@ -382,6 +381,9 @@ class HelpPanel(QWidget):
         controls : QWidget or None, default None
             A guide to the exercise's mouse and keyboard controls, shown
             under **Controls**. Keyword-only.
+        options : QWidget or None, default None
+            A guide to the exercise's settings, shown under
+            **Options**. Keyword-only.
 
         Examples
         --------
@@ -392,6 +394,12 @@ class HelpPanel(QWidget):
         ... )
         >>> panel.text.text(), panel.switch is not None
         ('Press Return.', True)
+        >>> only_options = HelpPanel(
+        ...     lambda: "Help", title="Demo", options=QLabel("Clefs")
+        ... )
+        >>> assert only_options.switch is not None
+        >>> [b.text() for b in only_options.switch.buttons]
+        ['About', 'Options']
         """
         super().__init__()
         # called each time, so the text can follow the current settings
@@ -412,21 +420,52 @@ class HelpPanel(QWidget):
         self.pages = QStackedWidget()
         self.pages.addWidget(vertical_scroll_area(self.text))
         self.switch: SegmentedControl | None = None
-        if controls is not None:
-            self.pages.addWidget(controls)
-            switch = SegmentedControl(["About", "Controls"])
+        self._tabs = ["About"]
+        for name, guide in (("Controls", controls), ("Options", options)):
+            if guide is not None:
+                self._tabs.append(name)
+                self.pages.addWidget(guide)
+        if len(self._tabs) > 1:
+            switch = SegmentedControl(self._tabs)
             switch.setAccessibleName("Help pages")
             row = QHBoxLayout()
             row.addWidget(switch)
             row.addStretch()
             layout.addLayout(row)
             switch.chosen.connect(self._show_page)
-            chosen = int_value(store(), key=HELP_TAB_SETTING, default=0)
-            switch.set_current(min(max(chosen, 0), 1))
+            switch.set_current(self._remembered_tab())
             self.pages.setCurrentIndex(switch.current())
             self.switch = switch
         layout.addWidget(self.pages, 1)
         self.refresh()
+
+    def _remembered_tab(self) -> int:
+        """
+        Find the tab chosen last among this pane's tabs.
+
+        Returns
+        -------
+        int
+            Its place in the switch, or 0 for **About** when this pane
+            does not have it. A number saved by an earlier version, 1,
+            meant **Controls**.
+
+        Examples
+        --------
+        >>> store().setValue(HELP_TAB_SETTING, "Options")
+        >>> remembered = HelpPanel(
+        ...     lambda: "Help", title="Demo", options=QLabel("Clefs")
+        ... )
+        >>> remembered.pages.currentIndex()
+        1
+        >>> store().setValue(HELP_TAB_SETTING, "About")
+        """
+        chosen = store().value(HELP_TAB_SETTING, "About")
+        if chosen in (1, "1"):
+            chosen = "Controls"
+        if isinstance(chosen, str) and chosen in self._tabs:
+            return self._tabs.index(chosen)
+        return 0
 
     def _show_page(self, number: int) -> None:
         """
@@ -435,7 +474,7 @@ class HelpPanel(QWidget):
         Parameters
         ----------
         number : int
-            0 for **About**, 1 for **Controls**.
+            The tab's place in the switch: 0 for **About**.
 
         Examples
         --------
@@ -447,7 +486,7 @@ class HelpPanel(QWidget):
         0
         """
         self.pages.setCurrentIndex(number)
-        store().setValue(HELP_TAB_SETTING, number)
+        store().setValue(HELP_TAB_SETTING, self._tabs[number])
 
     def refresh(self) -> None:
         """

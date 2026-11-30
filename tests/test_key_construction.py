@@ -666,6 +666,12 @@ def test_the_screen_shows_a_blank_staff_with_the_key_name_and_the_fork(
         and view.control_area.answers.placement.answer_button.isVisibleTo(view)
     )
     assert view.control_area.answers.placement.answer_button.text() == "Answer"
+    staff = view.question_view.staff
+    # the fork is centered under the staff, not at its left edge
+    assert (
+        abs(fork.geometry().center().x() - staff.geometry().center().x()) <= 1
+    )
+    assert fork.x() > staff.x()
     assert (
         view.control_area.answers.buttons == []
         and view.question_view.editor is not None

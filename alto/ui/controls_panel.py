@@ -7,6 +7,7 @@ Examples
 --------
 >>> from alto.exercises.library import (
 ...     ChordConstruction,
+...     KeySignatureConstruction,
 ...     NoteNames,
 ... )
 >>> controls_panel_for(NoteNames()) is None
@@ -15,11 +16,16 @@ True
 >>> assert panel is not None
 >>> len(panel.pictures), len(panel.keycaps) > 0
 (3, True)
+>>> fork = controls_panel_for(KeySignatureConstruction())
+>>> assert fork is not None
+>>> len(fork.pictures)
+3
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import ClassVar
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
@@ -31,7 +37,10 @@ from PySide6.QtWidgets import (
 )
 
 from alto.exercises.base import Exercise
-from alto.exercises.library import ChordConstruction
+from alto.exercises.library import (
+    ChordConstruction,
+    KeySignatureConstruction,
+)
 from alto.theory.pitch import Note
 from alto.ui.icons import (
     MOUSE_CLICK,
@@ -39,12 +48,14 @@ from alto.ui.icons import (
     MOUSE_WHEEL,
     svg_icon,
 )
+from alto.ui.key_fork import KeyFork
 from alto.ui.staff_input import ScaleInput
 from alto.ui.widgets import vertical_scroll_area
 from alto.ui.zoom import px
 
 CONTROLS_WIDTH = 420  # width of the open help pane with a guide, at 100% zoom
 PICTURE_WIDTH = 190  # width of a staff picture at 100% zoom
+FORK_SCALE = 0.75  # a picture of the key fork, beside the real one
 MOUSE_SIZE = 28  # size of a mouse picture at 100% zoom
 # lines and spaces kept above and below a picture's staff, in gaps
 PICTURE_MARGIN = 3
@@ -99,6 +110,88 @@ class MouseStep:
     pointer: str | None = None
     sign: int | None = None
     selected: str | None = None
+
+    stacked: ClassVar[bool] = False  # the picture is beside the words
+
+    def picture(self) -> ScaleInput:
+        """
+        Draw this step on a small chord staff.
+
+        Returns
+        -------
+        ScaleInput
+            The staff, as `chord_picture` draws it.
+
+        Examples
+        --------
+        >>> len(CHORD_MOUSE[0].picture().notes)
+        1
+        """
+        return chord_picture(self)
+
+
+@dataclass(frozen=True)
+class ForkStep:
+    """
+    One thing to do with the mouse, shown on a picture of the key fork.
+
+    Attributes
+    ----------
+    value : int
+        The signature chosen: sharps if positive, flats if negative.
+    text : str
+        What to do and what it does, as simple HTML.
+    mouse : tuple of str
+        Mouse pictures from `alto.ui.icons`, one for each way to do it.
+    description : str
+        The picture in words, for a screen reader.
+    hover : int or None, default None
+        The number the pointer is over, lit a little.
+
+    Examples
+    --------
+    >>> ForkStep(
+    ...     value=2,
+    ...     text="Click.",
+    ...     mouse=(MOUSE_CLICK,),
+    ...     description="A fork.",
+    ... ).hover is None
+    True
+    """
+
+    value: int
+    text: str
+    mouse: tuple[str, ...]
+    description: str
+    hover: int | None = None
+
+    stacked: ClassVar[bool] = True  # the fork is wide: words go below
+
+    def picture(self) -> KeyFork:
+        """
+        Draw this step on a smaller key fork that only shows, and does
+        not take, the mouse or the keyboard.
+
+        Returns
+        -------
+        KeyFork
+            The fork, drawn as the exercise draws it.
+
+        Examples
+        --------
+        >>> picture = FORK_MOUSE[0].picture()
+        >>> picture.value, picture.locked
+        (0, True)
+        """
+        fork = KeyFork(scale=FORK_SCALE)
+        fork.set_value(self.value, slide=False)
+        fork.light(self.hover)
+        fork.locked = True
+        fork.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        fork.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        fork.setAccessibleName(self.description)
+        fork.setAccessibleDescription("")
+        return fork
 
 
 CHORD_MOUSE = (
@@ -190,6 +283,63 @@ CHORD_KEYS = (
 )
 
 
+FORK_MOUSE = (
+    ForkStep(
+        value=0,
+        hover=3,
+        text=(
+            "<b>Click</b> a number to move the circle there. The top row "
+            "counts sharps and the bottom row flats. The natural sign at "
+            "the left is none, as in C major."
+        ),
+        mouse=(MOUSE_CLICK,),
+        description=(
+            "The key fork with its circle on the natural sign and the "
+            "pointer over 3 on the sharp row."
+        ),
+    ),
+    ForkStep(
+        value=-2,
+        text=(
+            "Or <b>drag</b> the circle along the fork. It settles on the "
+            "nearest number when you let go."
+        ),
+        mouse=(MOUSE_CLICK,),
+        description="The key fork with its circle on 2 flats.",
+    ),
+    ForkStep(
+        value=1,
+        text=(
+            "Or <b>turn the wheel</b> over the fork or the staff: up for "
+            "one more sharp, down for one more flat. The staff shows the "
+            "signature you have picked. Press <b>Answer</b> when it is "
+            "right."
+        ),
+        mouse=(MOUSE_WHEEL,),
+        description="The key fork with its circle on 1 sharp.",
+    ),
+)
+
+FORK_KEYS = (
+    (
+        ("↑", "→"),
+        "One sharp more, or one flat fewer.",
+    ),
+    (
+        ("↓", "←"),
+        "One flat more, or one sharp fewer.",
+    ),
+    (
+        ("Home",),
+        "Back to none, the natural sign.",
+    ),
+    (
+        ("Return",),
+        "Answer.",
+    ),
+)
+
+
 def chord_picture(step: MouseStep) -> ScaleInput:
     """
     Draw a step on a small chord staff that only shows, and does not
@@ -272,8 +422,8 @@ class ControlsPanel(QWidget):
 
     Attributes
     ----------
-    pictures : list of ScaleInput
-        The staff pictures of the mouse steps, in order.
+    pictures : list of ScaleInput or KeyFork
+        The pictures of the mouse steps, in order.
     keycaps : list of QLabel
         The key caps of the keyboard list, in order.
 
@@ -292,7 +442,7 @@ class ControlsPanel(QWidget):
         self,
         intro: str,
         *,
-        mouse: tuple[MouseStep, ...],
+        mouse: tuple[MouseStep, ...] | tuple[ForkStep, ...],
         keys: tuple[tuple[tuple[str, ...], str], ...],
     ) -> None:
         """
@@ -303,9 +453,9 @@ class ControlsPanel(QWidget):
         ----------
         intro : str
             A sentence or two above the lists.
-        mouse : tuple of MouseStep
-            The mouse steps, each with a picture of the staff.
-            Keyword-only.
+        mouse : tuple of MouseStep or tuple of ForkStep
+            The mouse steps, each with a picture of the staff or of the
+            key fork. Keyword-only.
         keys : tuple of (tuple of str, str)
             The keys and what they do. Keyword-only.
 
@@ -314,7 +464,7 @@ class ControlsPanel(QWidget):
         The lists scroll under the introduction when the pane is short.
         """
         super().__init__()
-        self.pictures: list[ScaleInput] = []
+        self.pictures: list[ScaleInput | KeyFork] = []
         self.keycaps: list[QLabel] = []
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -334,13 +484,14 @@ class ControlsPanel(QWidget):
         contents.addStretch()
         layout.addWidget(vertical_scroll_area(body), 1)
 
-    def _mouse_row(self, step: MouseStep) -> QWidget:
+    def _mouse_row(self, step: MouseStep | ForkStep) -> QWidget:
         """
-        Put a step's staff picture beside its mouse pictures and text.
+        Put a step's picture beside its mouse pictures and text, or
+        above them if the picture is wide.
 
         Parameters
         ----------
-        step : MouseStep
+        step : MouseStep or ForkStep
             The step to show.
 
         Returns
@@ -350,15 +501,20 @@ class ControlsPanel(QWidget):
 
         Examples
         --------
-        The picture is on the left and the words wrap beside it.
+        A staff is on the left and the words wrap beside it; a fork is
+        on top, with the words under it.
         """
         row = QWidget()
-        lay = QHBoxLayout(row)
+        lay = QVBoxLayout(row) if step.stacked else QHBoxLayout(row)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(px(10))
-        picture = chord_picture(step)
+        picture = step.picture()
         self.pictures.append(picture)
-        lay.addWidget(picture, 0, Qt.AlignmentFlag.AlignTop)
+        lay.addWidget(
+            picture,
+            0,
+            Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft,
+        )
         words = QVBoxLayout()
         words.setSpacing(px(4))
         icons = QHBoxLayout()
@@ -424,6 +580,31 @@ class ControlsPanel(QWidget):
         return grid_box
 
 
+# each exercise with a guide: its introduction, mouse steps and keys
+_GUIDES: dict[
+    type[Exercise],
+    tuple[
+        str,
+        tuple[MouseStep, ...] | tuple[ForkStep, ...],
+        tuple[tuple[tuple[str, ...], str], ...],
+    ],
+] = {
+    ChordConstruction: (
+        "Build the chord with the mouse, the keyboard, or both.",
+        CHORD_MOUSE,
+        CHORD_KEYS,
+    ),
+    KeySignatureConstruction: (
+        (
+            "Pick the number of sharps or flats on the fork under the "
+            "staff, with the mouse or the keyboard."
+        ),
+        FORK_MOUSE,
+        FORK_KEYS,
+    ),
+}
+
+
 def controls_panel_for(exercise: Exercise) -> ControlsPanel | None:
     """
     Return the controls guide for an exercise's help pane.
@@ -444,12 +625,7 @@ def controls_panel_for(exercise: Exercise) -> ControlsPanel | None:
     >>> controls_panel_for(NoteNames()) is None
     True
     """
-    return (
-        ControlsPanel(
-            "Build the chord with the mouse, the keyboard, or both.",
-            mouse=CHORD_MOUSE,
-            keys=CHORD_KEYS,
-        )
-        if isinstance(exercise, ChordConstruction)
-        else None
-    )
+    for kind, (intro, mouse, keys) in _GUIDES.items():
+        if isinstance(exercise, kind):
+            return ControlsPanel(intro, mouse=mouse, keys=keys)
+    return None
