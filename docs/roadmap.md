@@ -250,10 +250,13 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │     ├─` [`note_construction.py`]({{ source }}/alto/ui/practice/settings/note_construction.py) | Builds Note Construction’s settings panel: clefs, staff key, question type, and octave. | Planned |
 | `   │     └─` [`note_names.py`]({{ source }}/alto/ui/practice/settings/note_names.py) | Builds Note Identification’s settings panel and the note naming page it shares with Keyboard Notes. | Planned |
 | `   ├─` [`practice_limits.py`]({{ source }}/alto/ui/practice_limits.py) | Provides controls for daily card allowances by profile and exercise. | Planned |
-| `   ├─` **`preferences/`** | The application Settings dialog and the session that opens it and applies its choices. | Planned |
+| `   ├─` **`preferences/`** | The application Settings dialog, its theme and transition controls, and the session that opens it and applies its choices. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/preferences/__init__.py) | Describes the preference modules. | Planned |
 | `   │  ├─` [`app_settings.py`]({{ source }}/alto/ui/preferences/app_settings.py) | Presents application-wide options for appearance, instruments, metronome sounds, and updates. | Planned |
-| `   │  └─` [`settings_flow.py`]({{ source }}/alto/ui/preferences/settings_flow.py) | Opens one Settings dialog per window, loads saved preferences at startup, and applies changes and defaults. | Planned |
+| `   │  ├─` [`settings_flow.py`]({{ source }}/alto/ui/preferences/settings_flow.py) | Opens one Settings dialog per window, loads saved preferences at startup, and applies changes and defaults. | Planned |
+| `   │  ├─` [`theme_cards.py`]({{ source }}/alto/ui/preferences/theme_cards.py) | Displays selectable theme cards with previews and color swatches. | Planned |
+| `   │  ├─` [`theme_editor.py`]({{ source }}/alto/ui/preferences/theme_editor.py) | Lets users edit the light and dark palettes of a custom theme. | Planned |
+| `   │  └─` [`transition_preview.py`]({{ source }}/alto/ui/preferences/transition_preview.py) | Demonstrates a home-screen transition in the settings dialog. | Planned |
 | `   ├─` [`profile_dialog.py`]({{ source }}/alto/ui/profile_dialog.py) | Lets learners choose the profile that holds their practice history. | Planned |
 | `   ├─` [`question_preview.py`]({{ source }}/alto/ui/question_preview.py) | Recreates a stored question and its answer in a preview window. | Planned |
 | `   ├─` [`question_view.py`]({{ source }}/alto/ui/question_view.py) | Displays the prompt and music and accepts input on the question’s editor. | Planned |
@@ -271,9 +274,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`store.py`]({{ source }}/alto/ui/store.py) | Reads and writes application preferences through Qt’s settings store. | Planned |
 | `   ├─` [`style.py`]({{ source }}/alto/ui/style.py) | Defines the shared stylesheet for application controls using the current palette. | Planned |
 | `   ├─` [`theme.py`]({{ source }}/alto/ui/theme.py) | Defines and applies system, light, dark, and custom color palettes. | Planned |
-| `   ├─` [`theme_cards.py`]({{ source }}/alto/ui/theme_cards.py) | Displays selectable theme cards with previews and color swatches. | Planned |
-| `   ├─` [`theme_editor.py`]({{ source }}/alto/ui/theme_editor.py) | Lets users edit the light and dark palettes of a custom theme. | Planned |
-| `   ├─` [`transition_preview.py`]({{ source }}/alto/ui/transition_preview.py) | Demonstrates a home-screen transition in the settings dialog. | Planned |
 | `   ├─` [`transitions.py`]({{ source }}/alto/ui/transitions.py) | Animates the switch between exercise tiles and lesson tiles. | Planned |
 | `   ├─` [`update_flow.py`]({{ source }}/alto/ui/update_flow.py) | Coordinates update checks, installation prompts, and application restarts. | Planned |
 | `   ├─` [`warmup.py`]({{ source }}/alto/ui/warmup.py) | Preloads fonts and rendering resources during idle time after startup. | Planned |

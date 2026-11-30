@@ -43,13 +43,15 @@ from alto.ui import (
     metronome_spectrum,
     notation,
     theme,
+)
+from alto.ui.preferences import (
+    app_settings,
     theme_editor,
 )
-from alto.ui.preferences import app_settings
 from alto.ui.preferences.app_settings import AppSettingsDialog
+from alto.ui.preferences.theme_cards import ThemeCard
+from alto.ui.preferences.theme_editor import ThemeEditor
 from alto.ui.store import store
-from alto.ui.theme_cards import ThemeCard
-from alto.ui.theme_editor import ThemeEditor
 from alto.ui.update_flow import (
     save_channel,
     saved_channel,

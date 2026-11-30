@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
 )
 
 from alto.ui.dropdown import FieldComboBox
+from alto.ui.preferences.theme_cards import ThemeThumb
 from alto.ui.theme import (
     PART_NAMES,
     PARTS,
@@ -41,7 +42,6 @@ from alto.ui.theme import (
     preview_colors,
     theme_of,
 )
-from alto.ui.theme_cards import ThemeThumb
 from alto.ui.widgets import vertical_scroll_area
 from alto.ui.zoom import css, px
 
