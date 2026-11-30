@@ -44,7 +44,10 @@ from alto.exercises.base import (
     Exercise,
     Question,
 )
-from alto.exercises.library import KeyboardIntervals
+from alto.exercises.library import (
+    KeyboardIntervals,
+    KeySignatureConstruction,
+)
 from alto.learning import (
     Database,
     Learner,
@@ -1831,3 +1834,39 @@ def test_theme_changes_preserve_the_exercise_settings_pane(
     finally:
         window.close()
         apply_theme("system")
+
+
+def test_the_tiles_keep_their_scroll_position_after_an_exercise(
+    window: MainWindow,
+) -> None:
+    """
+    Check that going back to the tiles from an exercise taller than the
+    window leaves them where they were scrolled, with one scrollbar:
+    the kept exercise page must not stretch the tiles' page.
+
+    Parameters
+    ----------
+    window : MainWindow
+        The shown main window.
+    """
+    window.resize(1200, 520)
+    window.show_home()
+    window.home.set_mode("exercises", animate=False)
+    settle()
+    home = window.home
+    bar = home.scroll_area.verticalScrollBar()
+    assert bar.maximum() > 40
+    height = home.height()
+    bar.setValue(bar.maximum() // 2)
+    where = bar.value()
+    window.open_exercise(KeySignatureConstruction)
+    settle()
+    page = window.stack.currentWidget()
+    assert isinstance(page, ExercisePage)
+    assert page.minimumSizeHint().height() > height  # taller than the tiles
+    window.show_home()
+    settle()
+    assert home.height() == height
+    assert bar.value() == where
+    bar.triggerAction(bar.SliderAction.SliderSingleStepAdd)
+    assert home._resume_scroll is None  # the learner's scroll wins

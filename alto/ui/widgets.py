@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QStackedWidget,
     QToolButton,
     QVBoxLayout,
@@ -295,6 +296,116 @@ class SidebarToggle(QToolButton):
 HELP_WIDTH = 380  # width of the open help pane at 100% zoom
 # the help pane's tab chosen last: 0 for About, 1 for Controls
 HELP_TAB_SETTING = "ui/helpTab"
+
+
+class CurrentPageStack(QStackedWidget):
+    """
+    A stack of pages that takes the size of the page showing, not of
+    its largest page.
+
+    A plain `QStackedWidget` is at least as large as every page it
+    holds, shown or not. Inside a scroll area, a tall page kept for
+    later would then stretch a short one and give it a second
+    scrollbar. Here a hidden page's size policy is set to ignored, which
+    leaves its layout's minimum out of the stack's, and given back when
+    the page shows. A minimum size set on the page itself still counts.
+
+    Examples
+    --------
+    >>> stack = CurrentPageStack()
+    >>> short = QLabel("Short")
+    >>> tall = QWidget()  # tall because of what is in it
+    >>> inside = QLabel("Tall")
+    >>> inside.setMinimumHeight(900)
+    >>> QVBoxLayout(tall).addWidget(inside)
+    >>> stack.addWidget(short)
+    0
+    >>> stack.addWidget(tall)
+    1
+    >>> stack.minimumSizeHint().height() < 900
+    True
+    >>> stack.setCurrentWidget(tall)
+    >>> stack.minimumSizeHint().height() >= 900
+    True
+    """
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        """
+        Build an empty stack.
+
+        Parameters
+        ----------
+        parent : QWidget or None, default None
+            The widget that owns it.
+
+        Examples
+        --------
+        >>> CurrentPageStack().count()
+        0
+        """
+        super().__init__(parent)
+        # each hidden page's own size policy, given back when it shows
+        self._policies: dict[QWidget, QSizePolicy] = {}
+        self.currentChanged.connect(self._fit_current)
+        self.widgetRemoved.connect(self._fit_current)
+
+    def addWidget(self, w: QWidget) -> int:
+        """
+        Add a page, which counts toward the size only while it shows.
+
+        Parameters
+        ----------
+        w : QWidget
+            The page.
+
+        Returns
+        -------
+        int
+            Its place in the stack.
+
+        Examples
+        --------
+        >>> stack = CurrentPageStack()
+        >>> stack.addWidget(QLabel("First"))
+        0
+        """
+        index = super().addWidget(w)
+        self._fit_current()
+        return index
+
+    def _fit_current(self) -> None:
+        """
+        Let only the page showing count toward the stack's size.
+
+        Examples
+        --------
+        >>> stack = CurrentPageStack()
+        >>> first, second = QLabel("1"), QLabel("2")
+        >>> _ = stack.addWidget(first), stack.addWidget(second)
+        >>> second.sizePolicy().verticalPolicy().name
+        'Ignored'
+        >>> first.sizePolicy().verticalPolicy().name
+        'Preferred'
+        """
+        current = self.currentWidget()
+        pages = [
+            page
+            for page in (self.widget(i) for i in range(self.count()))
+            if page is not None
+        ]
+        for page in pages:
+            if page is current:
+                own = self._policies.pop(page, None)
+                if own is not None:
+                    page.setSizePolicy(own)
+            elif page not in self._policies:
+                self._policies[page] = page.sizePolicy()
+                page.setSizePolicy(
+                    QSizePolicy.Policy.Ignored,
+                    QSizePolicy.Policy.Ignored,
+                )
+        for gone in [page for page in self._policies if page not in pages]:
+            del self._policies[gone]
 
 
 class HelpButton(QToolButton):
