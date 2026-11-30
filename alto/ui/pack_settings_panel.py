@@ -638,7 +638,7 @@ class PackKeyboardSettingsPanel(KeyboardRangePanel):
             full=self.exercise.key_span,
             default=self.exercise.key_default,
         )
-        return subpage("Range", body=body, back=lambda: self._go(0))
+        return self._menu_page("Range", body=body)
 
     def _intervals_page(self) -> QWidget:
         """
@@ -669,10 +669,9 @@ class PackKeyboardSettingsPanel(KeyboardRangePanel):
         checklist.changed.connect(self._intervals_edited)
         layout.addWidget(checklist)
         self.interval_page = checklist
-        return subpage(
+        return self._menu_page(
             "Intervals",
             body=scrolling(body),
-            back=lambda: self._go(0),
             fill=True,
         )
 
@@ -711,10 +710,9 @@ class PackKeyboardSettingsPanel(KeyboardRangePanel):
         layout.addWidget(checklist)
         layout.addStretch()
         self.manual_page = checklist
-        return subpage(
+        return self._menu_page(
             "Manuals",
             body=scrolling(body),
-            back=lambda: self._go(0),
             fill=True,
         )
 

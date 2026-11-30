@@ -1804,6 +1804,78 @@ class ExerciseSettingsPanel(QWidget):
         self._prepare(index)
         self.stack.slide_to(index)
 
+    def _menu_page(
+        self,
+        title: str,
+        *,
+        body: QWidget,
+        fill: bool = False,
+    ) -> QWidget:
+        """
+        Build a second-layer page whose Back button returns to the menu.
+
+        Parameters
+        ----------
+        title : str
+            The page's title.
+        body : QWidget
+            What the page holds.
+        fill : bool, optional
+            Let the body take the page's spare height, as `subpage`
+            does.
+
+        Returns
+        -------
+        QWidget
+            The page, not yet added to the stack.
+
+        Examples
+        --------
+        >>> from alto.ui.settings_panel import (
+        ...     ClefBasicsSettingsPanel,
+        ... )
+        >>> panel = ClefBasicsSettingsPanel(
+        ...     settings.ClefBasicsSettings()
+        ... )
+        >>> body = QLabel("Body")
+        >>> page = panel._menu_page("Extra", body=body)
+        >>> page.isAncestorOf(body)
+        True
+        """
+        return subpage(
+            title,
+            body=body,
+            back=lambda: self._go(0),
+            fill=fill,
+        )
+
+    def _add_pages(self, *pages: QWidget) -> None:
+        """
+        Add pages to the sliding stack, in order, after those already
+        there.
+
+        Parameters
+        ----------
+        *pages : QWidget
+            The pages; the first one added to an empty stack is the
+            menu.
+
+        Examples
+        --------
+        >>> from alto.ui.settings_panel import (
+        ...     ClefBasicsSettingsPanel,
+        ... )
+        >>> panel = ClefBasicsSettingsPanel(
+        ...     settings.ClefBasicsSettings()
+        ... )
+        >>> before = panel.stack.count()
+        >>> panel._add_pages(QWidget(), QWidget())
+        >>> panel.stack.count() - before
+        2
+        """
+        for page in pages:
+            self.stack.addWidget(page)
+
     def _prepare(self, index: int) -> None:
         """
         Get a page ready to be shown: going back to the menu brings its
@@ -2015,7 +2087,87 @@ class ClefsPanel(ExerciseSettingsPanel):
 
     cfg: settings.ClefChoice
     boxes: dict[str, QCheckBox]
+    clefs_row: MenuRow
     clef_pictures: ClefPictures
+
+    def _add_clefs_row(self, *, page: int | None = None) -> MenuRow:
+        """
+        Make the menu's Clefs row, which shows the chosen clefs.
+
+        Parameters
+        ----------
+        page : int or None, optional
+            The page the row opens when clicked, or None to connect it
+            elsewhere.
+
+        Returns
+        -------
+        MenuRow
+            The row, also kept as `clefs_row`, with its pictures kept
+            as `clef_pictures`. It is not yet in the menu.
+
+        Examples
+        --------
+        >>> from alto.ui.settings_panel import (
+        ...     ClefBasicsSettingsPanel,
+        ... )
+        >>> panel = ClefBasicsSettingsPanel(
+        ...     settings.ClefBasicsSettings()
+        ... )
+        >>> row = panel._add_clefs_row(page=1)
+        >>> row is panel.clefs_row, row.title.text()
+        (True, '<b>Clefs</b>')
+        """
+        self.clefs_row = MenuRow("Clefs")
+        self.clef_pictures = ClefPictures()
+        self.clefs_row.attach(self.clef_pictures)
+        if page is not None:
+            target = page
+            self.clefs_row.clicked.connect(lambda: self._go(target))
+        return self.clefs_row
+
+    def _clefs_page(
+        self,
+        choices: Iterable[str],
+        *,
+        edited: Callable[[], object] | None = None,
+    ) -> QWidget:
+        """
+        Build the Clefs page for the clefs in the settings, keeping its
+        checkboxes as `boxes`.
+
+        Parameters
+        ----------
+        choices : iterable of str
+            The clefs offered, in order.
+        edited : callable or None, optional
+            What to do when a box changes; None takes the checked clefs
+            into the settings (`_clefs_edited`).
+
+        Returns
+        -------
+        QWidget
+            The page, whose Back button returns to the menu.
+
+        Examples
+        --------
+        >>> from alto.ui.settings_panel import (
+        ...     ClefBasicsSettingsPanel,
+        ... )
+        >>> panel = ClefBasicsSettingsPanel(
+        ...     settings.ClefBasicsSettings()
+        ... )
+        >>> _ = panel._clefs_page(("treble", "bass"))
+        >>> sorted(panel.boxes)
+        ['bass', 'treble']
+        """
+        self.boxes, page = clef_choice_page(
+            choices,
+            selected=self.cfg.clefs,
+            edited=edited or self._clefs_edited,
+            back=lambda: self._go(0),
+        )
+        return page
 
     def _clefs_edited(self) -> None:
         """
@@ -3025,6 +3177,51 @@ class ChoiceChecklist(QWidget):
         self.changed.emit()
 
 
+def chord_type_checklist(
+    selected: set[str],
+    *,
+    label: Callable[[str], str],
+) -> ChoiceChecklist:
+    """
+    Build the checklist of triads and seventh chords that the chord and
+    arpeggio exercises ask about.
+
+    Parameters
+    ----------
+    selected : set of str
+        The chord types checked at the start.
+    label : callable
+        The text shown for a chord type, such as "Major".
+
+    Returns
+    -------
+    ChoiceChecklist
+        The checklist, with a Triads and a Seventh chords section.
+
+    Examples
+    --------
+    >>> checklist = chord_type_checklist(
+    ...     {"major"},
+    ...     label=str.capitalize,
+    ... )
+    >>> sorted(checklist.selected())
+    ['major']
+    """
+    return ChoiceChecklist(
+        [
+            (
+                "Triads",
+                [(t, label(t)) for t in settings.ARPEGGIO_TRIADS],
+            ),
+            (
+                "Seventh chords",
+                [(t, label(t)) for t in settings.ARPEGGIO_SEVENTHS],
+            ),
+        ],
+        selected=selected,
+    )
+
+
 def buttons_page(
     cfg: ButtonSettings
     | settings.IntervalSettings
@@ -3197,3 +3394,96 @@ def scrolling(body: QWidget) -> QScrollArea:
     scroll = vertical_scroll_area(body)
     scroll.setMinimumHeight(0)
     return scroll
+
+
+def add_radio_option(
+    panel: ExerciseSettingsPanel,
+    *,
+    layout: QVBoxLayout,
+    title: str,
+    choices: tuple[str, ...],
+    selected: str,
+    changed: Callable[[str], None],
+) -> tuple[MenuRow, QWidget]:
+    """
+    Add a settings row and a submenu of mutually exclusive choices.
+
+    Parameters
+    ----------
+    panel : ExerciseSettingsPanel
+        Panel that owns the submenu.
+    layout : QVBoxLayout
+        Main settings menu.
+    title : str
+        Label for the row and submenu.
+    choices : tuple of str
+        Radio button labels in display order.
+    selected : str
+        Current choice shown on the row.
+    changed : callable
+        Apply the newly selected choice.
+
+    Returns
+    -------
+    tuple of MenuRow and QWidget
+        The menu row and the group of radio buttons.
+
+    Examples
+    --------
+    Next Question uses this submenu to choose the pace of practice.
+
+    >>> panel = ExerciseSettingsPanel()
+    >>> panel.stack = SlideStack()
+    >>> menu = QWidget()
+    >>> layout = QVBoxLayout(menu)
+    >>> layout.addStretch()
+    >>> _ = panel.stack.addWidget(menu)
+    >>> picked = []
+    >>> row, body = add_radio_option(
+    ...     panel,
+    ...     layout=layout,
+    ...     title="Pace",
+    ...     choices=("Fast", "Slow"),
+    ...     selected="Fast",
+    ...     changed=picked.append,
+    ... )
+    >>> body.findChildren(QRadioButton)[1].setChecked(True)
+    >>> row.value.text(), picked
+    ('Slow', ['Slow'])
+    """
+    stack = panel.stack
+    row = MenuRow(title)
+    row.value.setText(selected)
+    layout.insertWidget(layout.count() - 1, row)
+    body = QWidget()
+    options = QVBoxLayout(body)
+    options.setContentsMargins(0, 0, 0, 0)
+
+    def select(value: str) -> None:
+        """
+        Update the summary and apply the selected option.
+
+        Parameters
+        ----------
+        value : str
+            Selected radio button label.
+
+        Examples
+        --------
+        Choosing Wait also displays Wait on the Next Question row.
+        """
+        row.value.setText(value)
+        changed(value)
+
+    for choice in choices:
+        radio = QRadioButton(choice)
+        options.addWidget(radio)
+        radio.setChecked(choice == selected)
+        radio.toggled.connect(
+            lambda on, value=choice: on and select(value),
+        )
+    page = stack.addWidget(
+        subpage(title, body=body, back=lambda: stack.slide_to(0)),
+    )
+    row.clicked.connect(lambda: stack.slide_to(page))
+    return row, body
