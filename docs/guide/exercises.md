@@ -85,7 +85,7 @@ and to see it in a window:
 
 ```python
 from PySide6.QtWidgets import QApplication
-from alto.ui.exercise_page import ExercisePage
+from alto.ui.practice.exercise_page import ExercisePage
 
 app = QApplication([])
 view = ExercisePage(SharpsAndFlats(), rng=random.Random(1))

@@ -149,7 +149,7 @@ def test_launch_screens_link_visible_regions_to_their_code() -> None:
                 )
                 assert name == f"ExerciseView.{selections[section][0]}()"
                 assert section in excerpts(
-                    (ROOT / "alto/ui/exercise_view.py").read_text(),
+                    (ROOT / "alto/ui/practice/exercise_view.py").read_text(),
                     selections=selections,
                 )
                 continue

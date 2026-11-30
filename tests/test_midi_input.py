@@ -23,12 +23,12 @@ from alto.exercises.library import (
     ScaleConstruction,
 )
 from alto.theory.pitch import Note
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.main_window import MainWindow
 from alto.ui.midi_input import (
     MidiInput,
     MidiSourcePicker,
 )
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.store import store
 
 

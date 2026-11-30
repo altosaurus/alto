@@ -52,7 +52,7 @@ from PySide6.QtWidgets import (
     QScrollArea,
 )
 
-import alto.ui.exercise_page as ev
+import alto.ui.practice.exercise_page as ev
 from alto import settings
 from alto.audio import sounds
 from alto.exercises import REGISTRY

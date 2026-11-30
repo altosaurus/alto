@@ -4,7 +4,7 @@
 import ast
 from textwrap import dedent
 
-SOURCE = "alto/ui/exercise_view.py"
+SOURCE = "alto/ui/practice/exercise_view.py"
 
 
 def excerpts(

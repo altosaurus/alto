@@ -45,7 +45,6 @@ from alto.terms import PLUGIN_TERMS
 from alto.theory.pitch import Note
 from alto.ui import database_page, instrument_picker, main_window, plugin_flow
 from alto.ui.anki_exporter import card_fields
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.exercise_settings import (
     load_pack_options,
     save_pack_options,
@@ -58,6 +57,7 @@ from alto.ui.fingerboard import (
 )
 from alto.ui.pack_settings_panel import PackSettingsPanel
 from alto.ui.plugins_dialog import PluginsDialog
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.settings_panel import settings_panel_for
 from viola_pack import (

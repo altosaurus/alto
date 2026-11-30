@@ -42,7 +42,6 @@ from alto.ui import exercise_settings as es
 from alto.ui import motion
 from alto.ui import settings_panel as sp
 from alto.ui.colors import CORRECT_ANSWER_COLOR
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.home import (
     EXERCISE_ICONS,
     ExerciseCard,
@@ -60,6 +59,7 @@ from alto.ui.key_fork import (
     path_between,
     route,
 )
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.store import store
 
@@ -803,12 +803,12 @@ def test_a_right_signature_is_scored_and_moves_on_with_no_sound(
     played = []
     # noinspection PyUnresolvedReferences
     monkeypatch.setattr(
-        "alto.ui.exercise_feedback.sounds.play_notes",
+        "alto.ui.practice.exercise_feedback.sounds.play_notes",
         lambda notes: played.append(notes),
     )
     # noinspection PyUnresolvedReferences
     monkeypatch.setattr(
-        "alto.ui.exercise_feedback.sounds.play_correct",
+        "alto.ui.practice.exercise_feedback.sounds.play_correct",
         lambda streak: played.append(streak),
     )
     view = ExercisePage(KeySignatureConstruction(), rng=random.Random(4))

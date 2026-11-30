@@ -33,12 +33,12 @@ from alto.ui.answer_controls import (
     second_row_keys,
 )
 from alto.ui.degree_text import DegreeCheckBox
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.exercise_settings import (
     load_keyboard,
     load_note_names,
     save_note_names,
 )
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.settings_panel import KeyboardSettingsPanel, NoteNameSettingsPanel
 from alto.ui.store import store

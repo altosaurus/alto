@@ -14,7 +14,7 @@ from alto.ui.zoom import px
 
 if TYPE_CHECKING:
     from alto.exercises.base import Exercise, Question
-    from alto.ui.exercise_controller import AnswerResult
+    from alto.ui.practice.exercise_controller import AnswerResult
 
 
 class ControlArea(QWidget):

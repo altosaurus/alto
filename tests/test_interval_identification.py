@@ -27,8 +27,8 @@ from alto.ui import (
     music_size,
 )
 from alto.ui.dropdown import FieldComboBox
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.exercise_settings import load_intervals
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.settings_panel import IntervalSettingsPanel
 from alto.ui.staff import StaffWidget

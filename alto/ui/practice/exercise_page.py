@@ -21,10 +21,13 @@ from alto.exercises.library import (
 )
 from alto.learning import Learner
 from alto.report import QuestionDetails
-from alto.ui.exercise_controller import AnswerResult, ExerciseController
-from alto.ui.exercise_feedback import ExerciseFeedback
-from alto.ui.exercise_view import ExerciseView
 from alto.ui.midi_input import MidiInput
+from alto.ui.practice.exercise_controller import (
+    AnswerResult,
+    ExerciseController,
+)
+from alto.ui.practice.exercise_feedback import ExerciseFeedback
+from alto.ui.practice.exercise_view import ExerciseView
 from alto.ui.settings_panel import settings_panel_for
 
 

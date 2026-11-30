@@ -202,12 +202,8 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`degree_text.py`]({{ source }}/alto/ui/degree_text.py) | Draws the scale-degree hat directly above its number. | Planned |
 | `   ├─` [`dropdown.py`]({{ source }}/alto/ui/dropdown.py) | Provides dropdown fields with rounded selection menus. | Planned |
 | `   ├─` [`engraving.py`]({{ source }}/alto/ui/engraving.py) | Uses music-font glyphs and their measurements to draw notation. | Planned |
-| `   ├─` [`exercise_controller.py`]({{ source }}/alto/ui/exercise_controller.py) | Selects questions, grades answers, and schedules feedback, retries, and advancement. | Planned |
-| `   ├─` [`exercise_feedback.py`]({{ source }}/alto/ui/exercise_feedback.py) | Plays graded answers and signals when the display should highlight each onset. | Planned |
-| `   ├─` [`exercise_page.py`]({{ source }}/alto/ui/exercise_page.py) | Connects the exercise view, practice controller, and audio playback. | Planned |
 | `   ├─` [`exercise_settings.py`]({{ source }}/alto/ui/exercise_settings.py) | Loads and saves exercise preferences and converts older saved values. | Planned |
 | `   ├─` [`exercise_toolbar.py`]({{ source }}/alto/ui/exercise_toolbar.py) | Displays practice progress and provides access to exercise tools and settings. | Planned |
-| `   ├─` [`exercise_view.py`]({{ source }}/alto/ui/exercise_view.py) | Arranges the exercise widgets, displays practice updates, and forwards learner input. | Planned |
 | `   ├─` [`fingerboard.py`]({{ source }}/alto/ui/fingerboard.py) | Draws an instrument pack’s fingerboard using its image and calibrated string positions. | Planned |
 | `   ├─` [`glossary.py`]({{ source }}/alto/ui/glossary.py) | Displays searchable musical terms with definitions and examples. | Planned |
 | `   ├─` [`home.py`]({{ source }}/alto/ui/home.py) | Displays the exercise and lesson tiles on the start screen. | Planned |
@@ -231,6 +227,12 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`pictures.py`]({{ source }}/alto/ui/pictures.py) | Draws musical illustrations for settings rows and choices. | Planned |
 | `   ├─` [`placement_controls.py`]({{ source }}/alto/ui/placement_controls.py) | Provides buttons for placing, undoing, and submitting construction answers. | Planned |
 | `   ├─` [`plugins_dialog.py`]({{ source }}/alto/ui/plugins_dialog.py) | Lists installed plugins and provides controls to add or remove them. | Planned |
+| `   ├─` **`practice/`** | The exercise screen: its page, view, controller, and feedback playback. | Planned |
+| `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/practice/__init__.py) | Describes the modules that make up the exercise screen. | Planned |
+| `   │  ├─` [`exercise_controller.py`]({{ source }}/alto/ui/practice/exercise_controller.py) | Selects questions, grades answers, and schedules feedback, retries, and advancement. | Planned |
+| `   │  ├─` [`exercise_feedback.py`]({{ source }}/alto/ui/practice/exercise_feedback.py) | Plays graded answers and signals when the display should highlight each onset. | Planned |
+| `   │  ├─` [`exercise_page.py`]({{ source }}/alto/ui/practice/exercise_page.py) | Connects the exercise view, practice controller, and audio playback. | Planned |
+| `   │  └─` [`exercise_view.py`]({{ source }}/alto/ui/practice/exercise_view.py) | Arranges the exercise widgets, displays practice updates, and forwards learner input. | Planned |
 | `   ├─` [`practice_limits.py`]({{ source }}/alto/ui/practice_limits.py) | Provides controls for daily card allowances by profile and exercise. | Planned |
 | `   ├─` [`profile_dialog.py`]({{ source }}/alto/ui/profile_dialog.py) | Lets learners choose the profile that holds their practice history. | Planned |
 | `   ├─` [`question_preview.py`]({{ source }}/alto/ui/question_preview.py) | Recreates a stored question and its answer in a preview window. | Planned |

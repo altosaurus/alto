@@ -51,12 +51,12 @@ from alto.theory.pitch import (
 from alto.ui import exercise_settings as es
 from alto.ui import motion
 from alto.ui import settings_panel as sp
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.home import (
     EXERCISE_ICONS,
     ExerciseCard,
 )
 from alto.ui.key_fork import KeyFork
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.staff import (
     BOTTOM_LINE,
@@ -214,7 +214,10 @@ def ready_scale(
     tuple of ExercisePage and Question
         The screen, and its question.
     """
-    monkeypatch.setattr("alto.ui.exercise_feedback.SCALE_GAP_MS", gap_ms)
+    monkeypatch.setattr(
+        "alto.ui.practice.exercise_feedback.SCALE_GAP_MS",
+        gap_ms,
+    )
     view = ExercisePage(ScaleConstruction(), rng=random.Random(4))
     view.resize(1000, 700)
     q = view.question
@@ -720,7 +723,7 @@ def test_a_right_scale_is_scored_plays_the_scale_and_moves_on(
     played = []
     # noinspection PyUnresolvedReferences
     monkeypatch.setattr(
-        "alto.ui.exercise_feedback.sounds.play_notes",
+        "alto.ui.practice.exercise_feedback.sounds.play_notes",
         lambda notes, **_: played.append(notes),
     )
     view = ExercisePage(ScaleConstruction(), rng=random.Random(4))
@@ -869,7 +872,7 @@ def test_a_right_scale_on_another_octave_is_marked_right_and_plays_as_placed(
     heard: list[list[list[Note]]] = []
     # noinspection PyUnresolvedReferences
     monkeypatch.setattr(
-        "alto.ui.exercise_feedback.sounds.play_notes",
+        "alto.ui.practice.exercise_feedback.sounds.play_notes",
         lambda notes, **_: heard.append(list(notes)),
     )
     view = ExercisePage(ScaleConstruction(), rng=random.Random(4))
@@ -1977,7 +1980,7 @@ def test_the_wedges_turn_green_with_the_notes_as_the_scale_plays(
         Replaces settings, functions or attributes for the length of the
         test.
     """
-    monkeypatch.setattr("alto.ui.exercise_feedback.SCALE_GAP_MS", 40)
+    monkeypatch.setattr("alto.ui.practice.exercise_feedback.SCALE_GAP_MS", 40)
     view, q = view_with_steps()
     assert q.construct_steps is not None
     mark(view.question_view.scale_input, q.construct_steps)

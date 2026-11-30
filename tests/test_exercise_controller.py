@@ -11,9 +11,12 @@ from alto.exercises.library import BeatIdentification, NoteNames
 from alto.theory.pitch import Note
 from alto.ui import motion
 from alto.ui.colors import CORRECT_ANSWER_COLOR
-from alto.ui.exercise_controller import AnswerResult, ExerciseController
-from alto.ui.exercise_feedback import ExerciseFeedback
-from alto.ui.exercise_view import ExerciseView
+from alto.ui.practice.exercise_controller import (
+    AnswerResult,
+    ExerciseController,
+)
+from alto.ui.practice.exercise_feedback import ExerciseFeedback
+from alto.ui.practice.exercise_view import ExerciseView
 
 
 def test_grade_pair_once_without_a_view() -> None:

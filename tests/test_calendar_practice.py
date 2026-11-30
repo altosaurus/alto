@@ -51,8 +51,8 @@ from alto.learning.grading import (
 from alto.learning.learner import PracticeComplete
 from alto.theory.pitch import Note
 from alto.ui import motion
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.main_window import MainWindow
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.settings_panel import (
     NotationSettingsPanel,
     NoteConstructionSettingsPanel,
