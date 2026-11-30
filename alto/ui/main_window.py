@@ -20,13 +20,11 @@ from functools import partial
 from PySide6.QtCore import (
     QByteArray,
     QEvent,
-    QObject,
     QProcess,
 )
 from PySide6.QtGui import (
     QCloseEvent,
     QGuiApplication,
-    QPalette,
 )
 from PySide6.QtWidgets import (
     QApplication,
@@ -44,17 +42,13 @@ from alto.exercises.packs import (
 from alto.learning import Learner
 from alto.ui import (
     backup_flow,
-    icons,
     plugin_flow,
     update_flow,
     zoom,
 )
 from alto.ui.anki_exporter import ExporterSession
 from alto.ui.database_page import DatabasePage
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.exercise_shuffle import ExerciseShuffle
-from alto.ui.glossary import GlossaryPage
-from alto.ui.icons import set_svg_icon
 from alto.ui.midi_input import MidiInput
 from alto.ui.profile_dialog import (
     choose_new_profile,
@@ -69,16 +63,12 @@ from alto.ui.shell.window_zoom import WindowZoom
 from alto.ui.shell.workspace_browser import WorkspaceBrowser
 from alto.ui.shell.workspace_navigation import WorkspaceNavigation
 from alto.ui.shell.workspace_snapshot import WorkspaceSnapshot
-from alto.ui.stats_dialog import StatsPage
 from alto.ui.store import (
     store,
 )
 from alto.ui.theme import (
     apply_theme,
     saved_theme,
-)
-from alto.ui.widgets import (
-    SidebarToggle,
 )
 
 DEFAULT_WIDTH, DEFAULT_HEIGHT = (
@@ -299,7 +289,7 @@ class MainWindow(QMainWindow):
 
         root = QWidget()
         lay = QVBoxLayout(root)
-        bar = TopBar(
+        self.top_bar = bar = TopBar(
             title=self.APP_TITLE,
             menu_button=self.menu_button,
             mode_control=self.home.mode_control,
@@ -330,7 +320,6 @@ class MainWindow(QMainWindow):
         )
         self.navigation.changed.connect(self._show_mode_control)
         self.navigation.changed.connect(self._update_sidebar_button)
-        self.search_field.installEventFilter(self)
         self.search_field.textChanged.connect(self.home.set_search)
         self.splitter.layout_changed.connect(self._update_sidebar_button)
         self.home.filters_changed.connect(self.browser.filter_navigation)
@@ -346,52 +335,6 @@ class MainWindow(QMainWindow):
         if self.isVisible():
             root.show()
         self._update_sidebar_button()
-
-    def eventFilter(  # noqa: PLR0917 (Qt calls this override with both positional arguments)
-        self,
-        watched: QObject,
-        event: QEvent,
-    ) -> bool:
-        """
-        Highlight the search field's outline while it has keyboard
-        focus.
-
-        Parameters
-        ----------
-        watched : QObject
-            The search field.
-        event : QEvent
-            The event being delivered.
-
-        Returns
-        -------
-        bool
-            Whether the base window consumes the event; focus changes
-            are allowed through.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window.eventFilter(
-        ...     window.search_field,
-        ...     QEvent(QEvent.Type.FocusIn),
-        ... )
-        False
-        >>> window.search_row.property("focusWithin")
-        True
-        """
-        if watched is self.search_field and event.type() in (
-            QEvent.Type.FocusIn,
-            QEvent.Type.FocusOut,
-        ):
-            self.search_row.setProperty(
-                "focusWithin",
-                event.type() == QEvent.Type.FocusIn,
-            )
-            self.search_row.style().unpolish(self.search_row)
-            self.search_row.style().polish(self.search_row)
-            self.search_row.update()
-        return super().eventFilter(watched, event)
 
     # exercise list: collapse / resize
     def sidebar_width(self) -> int:
@@ -419,33 +362,7 @@ class MainWindow(QMainWindow):
         --------
         >>> MainWindow()._update_sidebar_button()
         """
-        is_open = self.sidebar_width() > 0
-        if hasattr(self, "pane_button"):
-            self.pane_button.setChecked(is_open)
-            self.pane_button.set_open(is_open)
-            icon_color = (
-                QPalette.ColorRole.Highlight
-                if is_open
-                else QPalette.ColorRole.WindowText
-            )
-            set_svg_icon(
-                self.pane_button,
-                icons.NAVIGATION_CLOSE if is_open else icons.NAVIGATION_OPEN,
-                role=icon_color,
-            )
-        if hasattr(self, "search_row"):
-            self.search_row.setFixedWidth(
-                self.splitter.remembered_width,
-            )
-        for i in range(self.stack.count()):
-            button = getattr(self.stack.widget(i), "sidebar_button", None)
-            if isinstance(button, SidebarToggle):
-                button.noun = (
-                    "lesson list"
-                    if self.home.mode == "lessons"
-                    else "exercise list"
-                )
-                button.set_open(is_open)
+        self.top_bar.update_sidebar(self.browser)
 
     def toggle_sidebar(self) -> None:
         """
@@ -548,10 +465,7 @@ class MainWindow(QMainWindow):
         if self.navigation.exercise_page is not None:
             self.navigation.exercise_page.controller.scheduling_changed()
         if isinstance(self.navigation.overlay, DatabasePage):
-            for tab in ("answers", "questions"):
-                if self.navigation.overlay.tabs[tab].isChecked():
-                    self.navigation.overlay.show_table(tab, keep_sort=True)
-                    break
+            self.navigation.overlay.refresh_schedule()
 
     def _reset_layout(self) -> None:
         """
@@ -640,88 +554,8 @@ class MainWindow(QMainWindow):
         >>> window.view_button.accessibleName()
         'Tiles'
         """
-        self.home.mode_control.set_compact(True)
-        self.home.mode_control.set_current(
-            1 if self.home.mode == "lessons" else 0,
-        )
-        for index, (button, icon) in enumerate(
-            zip(
-                self.home.mode_control.buttons,
-                (icons.EXERCISES, icons.LESSONS),
-                strict=True,
-            ),
-        ):
-            color = (
-                QPalette.ColorRole.Highlight
-                if index == self.home.mode_control.current()
-                else QPalette.ColorRole.WindowText
-            )
-            set_svg_icon(button, icon, role=color, size=18)
-        section = "lessons" if self.home.mode == "lessons" else "exercises"
-        self.search_field.setPlaceholderText(f"Search {section}…")
-        self.search_field.setAccessibleName(f"Search {section}")
-        self.view_button.setText("")
-        self.view_button.setAccessibleName("Tiles")
-        self.view_button.setToolTip("Return to tiles")
-        set_svg_icon(
-            self.view_button,
-            icons.TILES,
-            role=QPalette.ColorRole.Highlight
-            if not self.navigation.pane_view
-            else QPalette.ColorRole.WindowText,
-        )
-        stats_active = isinstance(self.navigation.overlay, StatsPage)
-        glossary_active = isinstance(self.navigation.overlay, GlossaryPage)
-        self.glossary_button.setChecked(glossary_active)
-        set_svg_icon(
-            self.glossary_button,
-            icons.GLOSSARY,
-            role=QPalette.ColorRole.Highlight
-            if glossary_active
-            else QPalette.ColorRole.WindowText,
-        )
-        database_active = isinstance(self.navigation.overlay, DatabasePage)
-        self.stats_button.setChecked(stats_active)
-        self.database_button.setChecked(database_active)
-        set_svg_icon(
-            self.stats_button,
-            icons.CHART,
-            role=QPalette.ColorRole.Highlight
-            if stats_active
-            else QPalette.ColorRole.WindowText,
-        )
-        set_svg_icon(
-            self.database_button,
-            icons.DATABASE,
-            role=QPalette.ColorRole.Highlight
-            if database_active
-            else QPalette.ColorRole.WindowText,
-        )
-        activity = self.navigation.active_page
-        activity_section = (
-            "exercises"
-            if isinstance(activity, ExercisePage)
-            else "lessons"
-            if activity
-            else None
-        )
-        current = self.stack.currentWidget()
-        self.home.set_filter_available(
-            current in (self.home, self.empty_page)
-            or isinstance(current, ExercisePage),
-        )
+        self.top_bar.update_navigation(self.navigation)
         self.shuffle.refresh()
-        show_back = (
-            current is self.home and activity_section is not None
-        ) or isinstance(
-            self.navigation.overlay,
-            (StatsPage, DatabasePage, GlossaryPage),
-        )
-        self.home.resume_button.setVisible(show_back)
-        if show_back:
-            self.home.resume_button.setText("←  Back")
-            self.home.resume_button.setAccessibleName("Back")
-            self.home.resume_button.setToolTip("Back to the previous page")
 
     def toggle_navigation(self) -> None:
         """

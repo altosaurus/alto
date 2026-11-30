@@ -1,6 +1,10 @@
 """Navigation, search, and tool controls above the workspace."""
 
-from PySide6.QtCore import QSize, Qt
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from PySide6.QtCore import QEvent, QObject, QSize, Qt
 from PySide6.QtGui import QIcon, QPalette
 from PySide6.QtWidgets import (
     QFrame,
@@ -13,9 +17,17 @@ from PySide6.QtWidgets import (
 )
 
 from alto.ui import icons, zoom
+from alto.ui.database_page import DatabasePage
+from alto.ui.exercise_page import ExercisePage
+from alto.ui.glossary import GlossaryPage
 from alto.ui.icons import set_svg_icon
+from alto.ui.stats_dialog import StatsPage
 from alto.ui.widgets import SegmentedControl, SidebarToggle
 from alto.ui.zoom import px
+
+if TYPE_CHECKING:
+    from alto.ui.shell.workspace_browser import WorkspaceBrowser
+    from alto.ui.shell.workspace_navigation import WorkspaceNavigation
 
 
 class TopBar(QGridLayout):
@@ -231,3 +243,121 @@ class TopBar(QGridLayout):
         )
         self.setColumnStretch(0, 1)
         self.setColumnStretch(2, 1)
+        self.search_field.installEventFilter(self)
+
+    def eventFilter(  # noqa: PLR0917 (Qt supplies both positional arguments)
+        self,
+        watched: QObject,
+        event: QEvent,
+    ) -> bool:
+        """
+        Update the search outline when keyboard focus changes.
+
+        Returns
+        -------
+        bool
+            Whether the base layout consumes the event.
+        """
+        if watched is self.search_field and event.type() in (
+            QEvent.Type.FocusIn,
+            QEvent.Type.FocusOut,
+        ):
+            self.search_row.setProperty(
+                "focusWithin",
+                event.type() == QEvent.Type.FocusIn,
+            )
+            self.search_row.style().unpolish(self.search_row)
+            self.search_row.style().polish(self.search_row)
+            self.search_row.update()
+        return super().eventFilter(watched, event)
+
+    def update_sidebar(self, browser: WorkspaceBrowser) -> None:
+        """Match the navigation controls to the visible list."""
+        is_open = browser.splitter.sizes()[0] > 0
+        self.pane_button.setChecked(is_open)
+        self.pane_button.set_open(is_open)
+        set_svg_icon(
+            self.pane_button,
+            icons.NAVIGATION_CLOSE if is_open else icons.NAVIGATION_OPEN,
+            role=QPalette.ColorRole.Highlight
+            if is_open
+            else QPalette.ColorRole.WindowText,
+        )
+        self.search_row.setFixedWidth(browser.splitter.remembered_width)
+        for index in range(browser.stack.count()):
+            button = getattr(
+                browser.stack.widget(index),
+                "sidebar_button",
+                None,
+            )
+            if isinstance(button, SidebarToggle):
+                button.noun = (
+                    "lesson list"
+                    if browser.home.mode == "lessons"
+                    else "exercise list"
+                )
+                button.set_open(is_open)
+
+    def update_navigation(self, navigation: WorkspaceNavigation) -> None:
+        """Show the current browser section, page, and return path."""
+        home = navigation.home
+        home.mode_control.set_compact(True)
+        home.mode_control.set_current(
+            1 if home.mode == "lessons" else 0,
+        )
+        for index, (button, icon) in enumerate(
+            zip(
+                home.mode_control.buttons,
+                (icons.EXERCISES, icons.LESSONS),
+                strict=True,
+            ),
+        ):
+            color = (
+                QPalette.ColorRole.Highlight
+                if index == home.mode_control.current()
+                else QPalette.ColorRole.WindowText
+            )
+            set_svg_icon(button, icon, role=color, size=18)
+        section = "lessons" if home.mode == "lessons" else "exercises"
+        self.search_field.setPlaceholderText(f"Search {section}…")
+        self.search_field.setAccessibleName(f"Search {section}")
+        self.view_button.setText("")
+        self.view_button.setAccessibleName("Tiles")
+        self.view_button.setToolTip("Return to tiles")
+        set_svg_icon(
+            self.view_button,
+            icons.TILES,
+            role=QPalette.ColorRole.Highlight
+            if not navigation.pane_view
+            else QPalette.ColorRole.WindowText,
+        )
+        for button, icon, page_type in (
+            (self.stats_button, icons.CHART, StatsPage),
+            (self.glossary_button, icons.GLOSSARY, GlossaryPage),
+            (self.database_button, icons.DATABASE, DatabasePage),
+        ):
+            active = isinstance(navigation.overlay, page_type)
+            button.setChecked(active)
+            set_svg_icon(
+                button,
+                icon,
+                role=QPalette.ColorRole.Highlight
+                if active
+                else QPalette.ColorRole.WindowText,
+            )
+        current = navigation.stack.currentWidget()
+        home.set_filter_available(
+            current in (home, navigation.browser.empty_page)
+            or isinstance(current, ExercisePage),
+        )
+        show_back = (
+            current is home and navigation.active_page is not None
+        ) or isinstance(
+            navigation.overlay,
+            (StatsPage, DatabasePage, GlossaryPage),
+        )
+        home.resume_button.setVisible(show_back)
+        if show_back:
+            home.resume_button.setText("←  Back")
+            home.resume_button.setAccessibleName("Back")
+            home.resume_button.setToolTip("Back to the previous page")

@@ -1290,6 +1290,19 @@ class DatabasePage(QWidget):
             f"{len(rows)} profile{'s' if len(rows) != 1 else ''}.",
         )
 
+    def refresh_schedule(self) -> None:
+        """
+        Refresh due dates on the visible question or answer table.
+
+        Examples
+        --------
+        Switching schedulers updates the due column in its sort order.
+        """
+        for tab in ("answers", "questions"):
+            if self.tabs[tab].isChecked():
+                self.show_table(tab, keep_sort=True)
+                break
+
     def show_table(self, key: str, *, keep_sort: bool = False) -> None:
         """
         Show one of the tables.
