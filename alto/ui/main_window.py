@@ -475,6 +475,7 @@ class MainWindow(QMainWindow):
         --------
         >>> MainWindow()._reset_layout()
         """
+        self._replace_layout(None)
 
     def rebuild(self) -> None:
         """
@@ -493,11 +494,28 @@ class MainWindow(QMainWindow):
         >>> window.centralWidget() is old_root
         False
         """
-        state = WorkspaceSnapshot.capture(self.navigation)
+        self._replace_layout(WorkspaceSnapshot.capture(self.navigation))
+
+    def _replace_layout(self, state: WorkspaceSnapshot | None) -> None:
+        """
+        Replace the central widget and bind the new window controls.
+
+        Parameters
+        ----------
+        state : WorkspaceSnapshot or None
+            Layout to restore. A reset starts on the catalog.
+
+        Examples
+        --------
+        Restoring defaults also restores the initial window size.
+        """
         self.splitter.stop_slide()
         for action in self.actions():
             self.removeAction(action)
-        if self.window_zoom.layout_percent != zoom.percent():
+        if (
+            state is not None
+            and self.window_zoom.layout_percent != zoom.percent()
+        ):
             old = self.centralWidget()
             if old is not None:
                 old.deleteLater()
@@ -507,8 +525,11 @@ class MainWindow(QMainWindow):
         else:
             old = self.takeCentralWidget()
         self._build()
-        state.restore(self.navigation)
-        self.splitter.finish_slide()
+        if state is None:
+            self.resize(*default_size())
+        else:
+            state.restore(self.navigation)
+            self.splitter.finish_slide()
         if old is not None:
             old.deleteLater()
 

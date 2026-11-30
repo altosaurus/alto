@@ -1154,6 +1154,43 @@ def test_changing_the_theme_in_settings_opens_a_fresh_window(
     )
 
 
+def test_restoring_defaults_replaces_the_workspace_with_the_catalog(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Apply the confirmed settings reset to the visible window.
+
+    Parameters
+    ----------
+    window : MainWindow
+        The window under test.
+    monkeypatch : pytest.MonkeyPatch
+        Confirm the reset prompt.
+    """
+    monkeypatch.setattr(
+        mw.QMessageBox,
+        "question",
+        lambda *args: mw.QMessageBox.StandardButton.RestoreDefaults,
+    )
+    window.open_exercise(REGISTRY[0])
+    old = window.centralWidget()
+    window.open_settings()
+    dialog = window.preferences.dialog
+    assert dialog is not None
+    next(
+        button
+        for button in dialog.findChildren(QPushButton)
+        if button.text() == "Restore defaults…"
+    ).click()
+    assert window.preferences.dialog is None
+    assert window.centralWidget() is not old
+    assert window.stack.currentWidget() is window.home
+    assert window.navigation.exercise_page is None
+    assert window.sidebar_width() == 0
+    assert window.size() == QSize(*mw.default_size())
+
+
 def test_open_settings_updates_the_rebuilt_catalog(window: MainWindow) -> None:
     """
     Apply a scheduler change to the catalog created during a rebuild.
