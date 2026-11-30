@@ -16,7 +16,9 @@ import re
 import runpy
 import shutil
 import subprocess
+import tarfile
 from pathlib import Path
+from typing import Never
 
 import pytest
 
@@ -336,6 +338,126 @@ def test_linux_download_leaves_out_gtk_and_readline_and_covers() -> None:
     assert not {"gtk+3.0", "readline"} & (
         copyleft | permissive
     )  # left out of the download, so never expected
+
+
+def test_library_sources_fall_back_to_the_archive_and_are_kept(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Check that the library sources come from Ubuntu's archive when
+    Launchpad fails, that a later build reuses the kept copy without
+    downloading, and that sources no longer needed are removed.
+
+    The build workflow keeps the folder between builds with the cache.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        The kept sources and the archives written.
+    monkeypatch : pytest.MonkeyPatch
+        Stands in for Launchpad and the archive.
+    """
+    helper = runpy.run_path(str(ROOT / "packaging" / "linux_libraries.py"))
+    collect_sources = helper["collect_sources"]
+    library = helper["Library"]
+    orig = b"upstream source"
+    dsc = (
+        "Checksums-Sha256:\n"
+        f" {hashlib.sha256(orig).hexdigest()} 15 dbus_1.12.orig.tar.gz\n"
+    )
+    # Only the universe component has it, so the main one is tried
+    # first and misses.
+    pool = f"{helper['ARCHIVE']}/universe/d/dbus"
+    served = {
+        f"{pool}/dbus_1.12-1ubuntu1.dsc": dsc.encode(),
+        f"{pool}/dbus_1.12.orig.tar.gz": orig,
+    }
+    downloads = []
+
+    def launchpad_down(url: str) -> Never:
+        """
+        Fail as Launchpad does in an outage.
+
+        Parameters
+        ----------
+        url : str
+            The resource asked for.
+
+        Raises
+        ------
+        subprocess.CalledProcessError
+            Always.
+        """
+        raise subprocess.CalledProcessError(22, ["curl", url])
+
+    def download(url: str, *, to: Path) -> bool:
+        """
+        Serve the archive's files.
+
+        Parameters
+        ----------
+        url : str
+            The file asked for.
+        to : Path
+            Where to write it.
+
+        Returns
+        -------
+        bool
+            Whether the archive has it.
+        """
+        downloads.append(url)
+        if url not in served:
+            return False
+        to.write_bytes(served[url])
+        return True
+
+    globals_ = collect_sources.__globals__
+    monkeypatch.setitem(globals_, "launchpad", launchpad_down)
+    monkeypatch.setitem(globals_, "download", download)
+    cache = tmp_path / "cache"
+    (cache / "glib2.0_2.72-1").mkdir(parents=True)
+    dbus = library(
+        "libdbus-1.so.3",
+        package="libdbus-1-3",
+        version="1.12-1ubuntu1",
+        source="dbus",
+        source_version="1.12-1ubuntu1",
+        sha256="",
+    )
+    for build in ("first", "second"):
+        collect_sources(
+            [dbus],
+            archive=tmp_path / f"{build}.tar",
+            cache=cache,
+        )
+        with tarfile.open(tmp_path / f"{build}.tar") as tar:
+            assert sorted(tar.getnames()) == [
+                "SHA256SUMS",
+                "dbus_1.12-1ubuntu1",
+                "dbus_1.12-1ubuntu1/dbus_1.12-1ubuntu1.dsc",
+                "dbus_1.12-1ubuntu1/dbus_1.12.orig.tar.gz",
+            ]
+    assert [path.name for path in cache.iterdir()] == ["dbus_1.12-1ubuntu1"]
+    assert len(downloads) == 3  # the first build only: main, then universe
+    (cache / "dbus_1.12-1ubuntu1" / "dbus_1.12.orig.tar.gz").write_bytes(
+        b"changed",
+    )
+    served.clear()
+    with pytest.raises(SystemExit, match="Neither Launchpad nor"):
+        collect_sources(
+            [dbus],
+            archive=tmp_path / "third.tar",
+            cache=cache,
+        )
+    assert "--retry-all-errors" in helper["CURL"]
+    cache_setting = (
+        "ALTO_LIBRARY_SOURCES_CACHE: ${{ runner.temp }}/library-sources"
+    )
+    assert cache_setting in BUILD
+    assert "actions/cache/restore@v4" in BUILD
+    assert "actions/cache/save@v4" in BUILD
 
 
 def test_packages_carry_notices_of_python_packages_and_native() -> None:
