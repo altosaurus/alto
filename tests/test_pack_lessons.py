@@ -657,7 +657,7 @@ def test_tiles_and_navigation_use_the_plugin_icon(
         leaf = window.home._filter_leaves[cls.name]
         assert not leaf.icon(0).isNull()
         assert (
-            window._items[cls].icon().pixmap(size).toImage()
+            window.browser.exercise_rows[cls].icon().pixmap(size).toImage()
             == leaf.icon(0).pixmap(size).toImage()
         )
     window.close()

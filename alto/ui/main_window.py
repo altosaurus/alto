@@ -33,7 +33,6 @@ from PySide6.QtCore import (
     QPoint,
     QProcess,
     QPropertyAnimation,
-    QSize,
     QStandardPaths,
     Qt,
     QTimer,
@@ -49,15 +48,9 @@ from PySide6.QtWidgets import (
     QApplication,
     QDialog,
     QFileDialog,
-    QFrame,
-    QHBoxLayout,
     QLabel,
-    QListWidget,
-    QListWidgetItem,
     QMainWindow,
     QMessageBox,
-    QScrollArea,
-    QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
@@ -86,16 +79,10 @@ from alto.ui.database_page import DatabasePage
 from alto.ui.exercise_page import ExercisePage
 from alto.ui.exercise_settings import load_exercise_settings
 from alto.ui.glossary import GlossaryPage
-from alto.ui.home import HomePage
 from alto.ui.icons import set_svg_icon, svg_icon
 from alto.ui.instrument_picker import load_instrument
 from alto.ui.keyboard_styles import load_style as load_keyboard_style
 from alto.ui.lesson import LessonsPage
-from alto.ui.lesson_nav import (
-    STEP_ROLE,
-    LessonNav,
-    section_item,
-)
 from alto.ui.midi_input import MidiInput
 from alto.ui.notation import load_style as load_notation_style
 from alto.ui.plugins_dialog import PluginsDialog
@@ -107,6 +94,7 @@ from alto.ui.shell.app_menu import AppMenuButton
 from alto.ui.shell.sidebar import SidebarSplitter
 from alto.ui.shell.top_bar import TopBar
 from alto.ui.shell.window_zoom import WindowZoom
+from alto.ui.shell.workspace_browser import WorkspaceBrowser
 from alto.ui.stats_dialog import StatsPage
 from alto.ui.store import (
     import_settings,
@@ -120,10 +108,8 @@ from alto.ui.theme import (
 )
 from alto.ui.transitions import saved_transition
 from alto.ui.widgets import (
-    CurrentPageStack,
     SidebarToggle,
 )
-from alto.ui.zoom import px
 
 DEFAULT_WIDTH, DEFAULT_HEIGHT = (
     1100,
@@ -373,80 +359,20 @@ class MainWindow(QMainWindow):
         self._lesson_page = None
         self._workspace_page = None
         self._lesson_return = None
-        self.nav = (
-            QListWidget()
-        )  # the exercise list: section labels and exercises, as a flat sidebar
-        self.nav.setObjectName("nav")  # styled in style.py
-        self.nav.setIconSize(
-            QSize(px(icons.ACTIVITY_ICON_SIZE), px(icons.ACTIVITY_ICON_SIZE)),
-        )
-        self.nav.setVerticalScrollMode(QListWidget.ScrollMode.ScrollPerPixel)
-        # the lesson list, which takes the exercise list's place in
-        # lesson mode
-        self.lesson_nav = LessonNav()
-        self.nav_stack = (
-            QStackedWidget()
-        )  # holds the two lists; the page decides which shows
-        self.nav_stack.addWidget(self.nav)
-        self.nav_stack.addWidget(self.lesson_nav)
+        self.browser = WorkspaceBrowser(self.learner, palette=self.palette())
+        self.nav = self.browser.nav
+        self.lesson_nav = self.browser.lesson_nav
+        self.nav_stack = self.browser.nav_stack
+        self.home = self.browser.home
+        self.stack = self.browser.stack
+        self.empty_page = self.browser.empty_page
+        self.splitter = self.browser.splitter
+        self.SIDEBAR_DEFAULT = self.browser.default_width
         self.lesson_nav.lesson_chosen.connect(self._lesson_picked)
         self.lesson_nav.step_chosen.connect(self._step_picked)
-        # sized by the page showing, so a tall exercise kept for later
-        # does not stretch the tiles
-        self.stack = CurrentPageStack()
-        workspace = QWidget()
-        workspace_layout = QHBoxLayout(workspace)
-        workspace_layout.setContentsMargins(0, 0, 0, 0)
-        workspace_layout.setSpacing(0)
-        activity_scroll = QScrollArea()
-        activity_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        activity_scroll.setWidgetResizable(True)
-        activity_scroll.setWidget(self.stack)
-        self.stack.setAutoFillBackground(False)
-        activity_scroll.viewport().setAutoFillBackground(False)
-        workspace_layout.addWidget(activity_scroll, 1)
-        self.home = HomePage(
-            REGISTRY,
-            learner=self.learner,
-            filter_layout=workspace_layout,
-        )
         self.home.exercise_chosen.connect(self.open_exercise)
         self.home.lesson_chosen.connect(self.open_lessons)
         self.home.resume_button.clicked.connect(self._back_from_topbar)
-        self.stack.addWidget(self.home)
-        self.empty_page = QLabel()
-        self.empty_page.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.empty_page.setWordWrap(True)
-        self.empty_page.setAccessibleName("Select an activity")
-        self.stack.addWidget(self.empty_page)
-        self._update_empty_page()
-
-        self._items: dict[type[Exercise], QListWidgetItem] = {}
-        seen: set[str] = set()
-        drawings = []
-        for card in self.home.cards:
-            cls = card.exercise_class
-            if cls.category not in seen:
-                seen.add(cls.category)
-                self.nav.addItem(
-                    section_item(cls.category, palette=self.palette()),
-                )
-            item = QListWidgetItem(cls.name)
-            item.setData(Qt.ItemDataRole.UserRole, cls)
-            item.setToolTip(cls.description)
-            item.setSizeHint(QSize(0, px(38)))
-            self.nav.addItem(item)
-            self._items[cls] = item
-            drawings.append((card.icon_svg, item.setIcon))
-        icons.set_item_icons(self.nav, drawings)
-        widest_navigation = max(
-            self.nav.sizeHintForColumn(0),
-            self.lesson_nav.sizeHintForColumn(0),
-        )
-        self.SIDEBAR_DEFAULT = max(
-            px(self.SIDEBAR_MIN),
-            widest_navigation + 28,
-        )
         # noinspection PyShadowingNames
         self.nav.itemClicked.connect(
             lambda item: self.open_exercise(
@@ -488,12 +414,6 @@ class MainWindow(QMainWindow):
         load_notation_style()
         load_keyboard_style()
 
-        self.splitter = SidebarSplitter(
-            self.nav_stack,
-            workspace=workspace,
-            default_width=self.SIDEBAR_DEFAULT,
-        )
-
         root = QWidget()
         lay = QVBoxLayout(root)
         bar = TopBar(
@@ -534,10 +454,10 @@ class MainWindow(QMainWindow):
                 else None
             ),
         )
-        self.home.filters_changed.connect(self._filter_navigation)
+        self.home.filters_changed.connect(self.browser.filter_navigation)
         self.home.filters_changed.connect(self._update_shuffle_button)
         self.stack.currentChanged.connect(self._show_mode_control)
-        self.stack.currentChanged.connect(self._show_nav)
+        self.stack.currentChanged.connect(self.browser.show_nav)
         self.stack.currentChanged.connect(self.home.page_changed)
         self.home.mode_control.chosen.connect(self._mode_chosen)
         lay.addLayout(bar)
@@ -678,7 +598,9 @@ class MainWindow(QMainWindow):
         True
         """
         return [
-            cls for cls, item in self._items.items() if not item.isHidden()
+            cls
+            for cls, item in self.browser.exercise_rows.items()
+            if not item.isHidden()
         ]
 
     def _update_shuffle_button(self) -> None:
@@ -841,7 +763,7 @@ class MainWindow(QMainWindow):
         self._exercise_page = view
         self._workspace_page = view
         self.home.set_mode("exercises", animate=False)
-        self.nav.setCurrentItem(self._items[cls])
+        self.nav.setCurrentItem(self.browser.exercise_rows[cls])
         self._show_workspace()
         self._drop(old)
         view.setFocus()
@@ -1300,24 +1222,6 @@ class MainWindow(QMainWindow):
                 return
             self._open_overlay(StatsPage(self.learner), title="Statistics")
 
-    def _update_empty_page(self) -> None:
-        """
-        Match the empty workspace prompt to the selected exercise or
-        lesson list.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window.home.set_mode(
-        ...     "exercises", animate=False
-        ... )
-        >>> window._update_empty_page()
-        >>> window.empty_page.text()
-        'Select an exercise to begin.'
-        """
-        noun = "a lesson" if self.home.mode == "lessons" else "an exercise"
-        self.empty_page.setText(f"Select {noun} to begin.")
-
     def _show_mode_control(self) -> None:
         """
         Keep navigation icon-only in both views and name the view button
@@ -1446,9 +1350,9 @@ class MainWindow(QMainWindow):
         if isinstance(self._overlay, (StatsPage, DatabasePage, GlossaryPage)):
             self.show_home()
             return
-        self._show_nav()
+        self.browser.show_nav()
         self._show_mode_control()
-        self._update_empty_page()
+        self.browser.update_empty_page()
         self._update_sidebar_button()
         if self._pane_view:
             self.splitter.set_open(True, user=True)
@@ -1495,7 +1399,7 @@ class MainWindow(QMainWindow):
         self._overlay_return = (
             self._lesson_return if self._overlay is not None else None
         )
-        self._update_empty_page()
+        self.browser.update_empty_page()
         self.title_label.setText(
             page.controller.exercise.name
             if isinstance(page, ExercisePage)
@@ -1507,7 +1411,7 @@ class MainWindow(QMainWindow):
             page if page is not None else self.empty_page,
         )
         self.splitter.show_workspace()
-        self._show_nav()
+        self.browser.show_nav()
         self._show_mode_control()
         self._update_sidebar_button()
 
@@ -1677,60 +1581,6 @@ class MainWindow(QMainWindow):
             self._workspace_page = page
             self._show_workspace()
             page.view.go(to=number)
-
-    def _show_nav(self) -> None:
-        """
-        Show the selected browser section independently of the active
-        activity.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window._show_nav()
-        >>> window.nav_stack.currentWidget() is window.nav
-        True
-        """
-        lesson = self.home.mode == "lessons"
-        nav = self.lesson_nav if lesson else self.nav
-        self.nav_stack.setCurrentWidget(nav)
-        self._filter_navigation()
-
-    def _filter_navigation(self) -> None:
-        """
-        Hide unmatched rows and empty category headings, retaining
-        matching lessons' steps.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window.search_field.setText(
-        ...     "nothing matches this"
-        ... )
-        >>> all(
-        ...     window.nav.item(i).isHidden()
-        ...     for i in range(window.nav.count())
-        ... )
-        True
-        """
-        for nav, cards, section in (
-            (self.nav, self.home.cards, "exercises"),
-            (self.lesson_nav, self.home.lesson_cards, "lessons"),
-        ):
-            matching = [
-                card
-                for card in cards
-                if self.home.matches_filter(card, section=section)
-            ]
-            titles = {card.title for card in matching}
-            headings = {card.category.upper() for card in matching}
-            visible = False
-            for index in range(nav.count()):
-                item = nav.item(index)
-                if not item.flags() & Qt.ItemFlag.ItemIsSelectable:
-                    visible = item.text() in headings
-                elif item.data(STEP_ROLE) is None:
-                    visible = item.text() in titles
-                item.setHidden(not visible)
 
     def _practice(self, name: str) -> None:
         """

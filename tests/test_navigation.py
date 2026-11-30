@@ -814,7 +814,9 @@ def test_search_filters_tiles_and_navigation_and_clear_restores_them(
         "Keyboard Interval Identification",
     ]
     assert [
-        name for name, item in window._items.items() if not item.isHidden()
+        name
+        for name, item in window.browser.exercise_rows.items()
+        if not item.isHidden()
     ] == [KeyboardNotes, KeyboardIntervals]
     headings = [
         window.nav.item(i)
@@ -826,7 +828,9 @@ def test_search_filters_tiles_and_navigation_and_clear_restores_them(
     ] == ["NOTATION", "INTERVALS"]
     window.search_field.clear()
     assert all(not card.isHidden() for card in window.home.cards)
-    assert all(not item.isHidden() for item in window._items.values())
+    assert all(
+        not item.isHidden() for item in window.browser.exercise_rows.values()
+    )
     assert all(not heading.isHidden() for heading in headings)
 
 
@@ -857,7 +861,9 @@ def test_shuffle_uses_matching_exercises_from_another_category(
     )
     shuffle.click()
     assert window.stack.currentWidget() is window._exercise_page
-    assert window.nav.currentItem() is window._items[KeyboardNotes]
+    assert (
+        window.nav.currentItem() is window.browser.exercise_rows[KeyboardNotes]
+    )
     assert shuffle.isVisible() and shuffle.isChecked()
     first = window._exercise_page
     assert first is not None and not first.controller.shuffle_answers
@@ -871,7 +877,9 @@ def test_shuffle_uses_matching_exercises_from_another_category(
         Qt.CheckState.Checked,
     )
     assert {
-        cls for cls, row in window._items.items() if not row.isHidden()
+        cls
+        for cls, row in window.browser.exercise_rows.items()
+        if not row.isHidden()
     } == {KeyboardNotes, KeyboardIntervals}
     assert first.controller.shuffle_answers and first.question is not None
     first.settings_panel.next_question_mode = "Wait"
@@ -887,14 +895,19 @@ def test_shuffle_uses_matching_exercises_from_another_category(
         and second.question is not None
         and second.controller.shuffle_answers
     )
-    assert window.nav.currentItem() is window._items[KeyboardIntervals]
+    assert (
+        window.nav.currentItem()
+        is window.browser.exercise_rows[KeyboardIntervals]
+    )
     second.settings_panel.next_question_mode = "Immediately"
     second.submit("wrong", button=None)
     assert second.session.answered and second.controller._advance.isActive()
     shuffled = QSignalSpy(second.controller.shuffle_requested)
     motion.settle()  # the next question comes, from the other exercise
     assert shuffled.count() == 1
-    assert window.nav.currentItem() is window._items[KeyboardNotes]
+    assert (
+        window.nav.currentItem() is window.browser.exercise_rows[KeyboardNotes]
+    )
     assert shuffle.isChecked()
     shuffle.click()
     current = window._exercise_page
@@ -915,7 +928,8 @@ def test_shuffle_uses_matching_exercises_from_another_category(
     shuffle = window.shuffle_button
     assert (
         shuffle.isChecked()
-        and window.nav.currentItem() is window._items[KeyboardNotes]
+        and window.nav.currentItem()
+        is window.browser.exercise_rows[KeyboardNotes]
     )
     window.search_field.setText("no matching exercise")
     assert shuffle.isEnabled()
@@ -955,7 +969,9 @@ def test_shuffle_between_two_notation_exercises(window: MainWindow) -> None:
         view.settings_panel.next_question_mode = "Wait"
         view.submit(view.question.answer, button=None)
         view.control_area.next_button.click()
-        assert window.nav.currentItem() is window._items[expected]
+        assert (
+            window.nav.currentItem() is window.browser.exercise_rows[expected]
+        )
         shuffle.click()
         assert not shuffle.isChecked() and shuffle.isEnabled()
         shuffle.click()
@@ -971,7 +987,7 @@ def test_shuffle_between_two_notation_exercises(window: MainWindow) -> None:
         shuffle.isChecked()
         and window.stack.currentWidget() is window._exercise_page
     )
-    assert window.nav.currentItem() is window._items[NoteNames]
+    assert window.nav.currentItem() is window.browser.exercise_rows[NoteNames]
 
 
 @pytest.mark.parametrize("pace", ["After Animation", "Immediately"])
@@ -1002,7 +1018,10 @@ def test_shuffle_after_correct_audio_answer(
     view.submit(view.question.answer, button=None)
     assert window.stack.currentWidget() is view
     assert changes.wait(3000)
-    assert window.nav.currentItem() is window._items[KeyboardIntervals]
+    assert (
+        window.nav.currentItem()
+        is window.browser.exercise_rows[KeyboardIntervals]
+    )
     assert window.shuffle_button.isChecked()
 
 
@@ -1078,13 +1097,18 @@ def test_shuffle_prefers_another_category_with_cards_ready(
     window.open_exercise(NoteNames)
     window.shuffle_button.click()
     window._shuffle_exercise()
-    assert window.nav.currentItem() is window._items[KeyboardIntervals]
+    assert (
+        window.nav.currentItem()
+        is window.browser.exercise_rows[KeyboardIntervals]
+    )
     view = window._exercise_page
     assert view is not None and view.question is not None
     view.submit(view.question.answer, button=None)
     window.open_exercise(NoteNames)
     window._shuffle_exercise()
-    assert window.nav.currentItem() is window._items[KeyboardNotes]
+    assert (
+        window.nav.currentItem() is window.browser.exercise_rows[KeyboardNotes]
+    )
 
 
 def test_category_filter_on_the_search_row(window: MainWindow) -> None:
@@ -1174,7 +1198,9 @@ def test_category_filter_on_the_search_row(window: MainWindow) -> None:
     next(card for card in home.cards if card.isVisible()).click()
     assert picker.isVisible() and home.filter_sidebar.isVisible()
     assert {
-        cls.name for cls, row in window._items.items() if not row.isHidden()
+        cls.name
+        for cls, row in window.browser.exercise_rows.items()
+        if not row.isHidden()
     } == visible
     window.open_stats()
     assert picker.isHidden() and not home.filter_sidebar.isVisible()
@@ -1218,7 +1244,11 @@ def test_shuffle_after_filtering_out_the_current_exercise(
     )
     assert question is not None and view.question is question
     assert (
-        [cls for cls, row in window._items.items() if not row.isHidden()]
+        [
+            cls
+            for cls, row in window.browser.exercise_rows.items()
+            if not row.isHidden()
+        ]
         == window._shuffle_choices()
         == [KeyboardNotes]
     )
