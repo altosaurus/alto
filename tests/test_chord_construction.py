@@ -49,12 +49,14 @@ from alto.theory.scales import (
 )
 from alto.ui import exercise_settings as es
 from alto.ui import motion
-from alto.ui import settings_panel as sp
 from alto.ui.home import (
     EXERCISE_ICONS,
     ExerciseCard,
 )
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.chord_construction import (
+    ChordConstructionSettingsPanel,
+)
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.staff_input import (
     BOTTOM_LINE,
@@ -482,7 +484,7 @@ def test_the_settings_pane_saves_under_its_own_name(
     del app
     view, _ = chord_page()
     pane = view.settings_panel
-    assert isinstance(pane, sp.ChordConstructionSettingsPanel)
+    assert isinstance(pane, ChordConstructionSettingsPanel)
     assert pane.cfg is settings.chord_construction
     pane.types.boxes["half-diminished 7th"].setChecked(True)
     pane.boxes["tenor"].setChecked(True)
@@ -512,7 +514,7 @@ def test_choosing_symbols_in_the_pane_redraws_the_chord(
     settings.chord_construction.types = {"major 7th"}
     view, _ = chord_page()
     pane = view.settings_panel
-    assert isinstance(pane, sp.ChordConstructionSettingsPanel)
+    assert isinstance(pane, ChordConstructionSettingsPanel)
     assert pane.symbols_row.value.text() == "Letters"
     symbols = next(
         radio
@@ -1127,7 +1129,7 @@ def test_the_starting_notes_page_saves_its_choices(
     del app
     view, _ = chord_page()
     pane = view.settings_panel
-    assert isinstance(pane, sp.ChordConstructionSettingsPanel)
+    assert isinstance(pane, ChordConstructionSettingsPanel)
     assert [box.text() for box in pane.starts.boxes.values()] == [
         "None",
         "Root",
