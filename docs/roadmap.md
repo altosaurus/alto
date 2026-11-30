@@ -232,7 +232,10 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` [`exercise_controller.py`]({{ source }}/alto/ui/practice/exercise_controller.py) | Selects questions, grades answers, and schedules feedback, retries, and advancement. | Planned |
 | `   │  ├─` [`exercise_feedback.py`]({{ source }}/alto/ui/practice/exercise_feedback.py) | Plays graded answers and signals when the display should highlight each onset. | Planned |
 | `   │  ├─` [`exercise_page.py`]({{ source }}/alto/ui/practice/exercise_page.py) | Connects the exercise view, practice controller, and audio playback. | Planned |
-| `   │  └─` [`exercise_view.py`]({{ source }}/alto/ui/practice/exercise_view.py) | Arranges the exercise widgets, displays practice updates, and forwards learner input. | Planned |
+| `   │  ├─` [`exercise_view.py`]({{ source }}/alto/ui/practice/exercise_view.py) | Arranges the exercise widgets, displays practice updates, and forwards learner input. | Planned |
+| `   │  └─` **`settings/`** | Settings panels of the built-in exercises, one module per family. | Planned |
+| `   │     ├─` [`__init__.py`]({{ source }}/alto/ui/practice/settings/__init__.py) | Describes the per-family settings panel modules. | Planned |
+| `   │     └─` [`chord_construction.py`]({{ source }}/alto/ui/practice/settings/chord_construction.py) | Builds Chord Construction’s settings panel: clefs, chord qualities, inversions, symbols, and starting notes. | Planned |
 | `   ├─` [`practice_limits.py`]({{ source }}/alto/ui/practice_limits.py) | Provides controls for daily card allowances by profile and exercise. | Planned |
 | `   ├─` [`profile_dialog.py`]({{ source }}/alto/ui/profile_dialog.py) | Lets learners choose the profile that holds their practice history. | Planned |
 | `   ├─` [`question_preview.py`]({{ source }}/alto/ui/question_preview.py) | Recreates a stored question and its answer in a preview window. | Planned |
