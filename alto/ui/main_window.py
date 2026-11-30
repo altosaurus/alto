@@ -23,7 +23,6 @@ from PySide6.QtCore import (
     QEvent,
     QObject,
     QProcess,
-    Qt,
 )
 from PySide6.QtGui import (
     QCloseEvent,
@@ -39,14 +38,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from alto import settings, updates
-from alto.audio import sounds
+from alto import updates
 from alto.exercises.base import Exercise
 from alto.exercises.packs import (
     InstalledPlugin,
 )
 from alto.learning import Learner
-from alto.learning.calendar import DEFAULT_SCHEDULER
 from alto.ui import (
     backup_flow,
     icons,
@@ -55,21 +52,17 @@ from alto.ui import (
     zoom,
 )
 from alto.ui.anki_exporter import ExporterSession
-from alto.ui.app_settings import AppSettingsDialog, load_metronome_click
 from alto.ui.database_page import DatabasePage
 from alto.ui.exercise_page import ExercisePage
-from alto.ui.exercise_settings import load_exercise_settings
 from alto.ui.exercise_shuffle import ExerciseShuffle
 from alto.ui.glossary import GlossaryPage
 from alto.ui.icons import set_svg_icon
-from alto.ui.instrument_picker import load_instrument
-from alto.ui.keyboard_styles import load_style as load_keyboard_style
 from alto.ui.midi_input import MidiInput
-from alto.ui.notation import load_style as load_notation_style
 from alto.ui.profile_dialog import (
     ProfileDialog,
     remember_profile,
 )
+from alto.ui.settings_flow import SettingsSession, load_preferences
 from alto.ui.shell.app_menu import AppMenuButton
 from alto.ui.shell.sidebar import SidebarSplitter
 from alto.ui.shell.top_bar import TopBar
@@ -79,7 +72,6 @@ from alto.ui.shell.workspace_navigation import WorkspaceNavigation
 from alto.ui.shell.workspace_snapshot import WorkspaceSnapshot
 from alto.ui.stats_dialog import StatsPage
 from alto.ui.store import (
-    import_settings,
     int_value,
     store,
 )
@@ -209,9 +201,6 @@ class MainWindow(QMainWindow):
         False
         """
         super().__init__()
-        self._settings: AppSettingsDialog | None = (
-            None  # the settings, while they are open
-        )
         self._midi_input = (
             MidiInput(self) if sys.platform.startswith("linux") else None
         )
@@ -219,6 +208,15 @@ class MainWindow(QMainWindow):
         # who is practicing, and their history; None practices without
         # recording
         self.learner = learner
+        self.preferences = SettingsSession(
+            self,
+            learner=learner,
+            midi_input=self._midi_input,
+        )
+        self.preferences.theme_selected.connect(self._exporter.sync_theme)
+        self.preferences.scheduler_changed.connect(self._scheduler_changed)
+        self.preferences.defaults_restored.connect(self._reset_layout)
+        self.preferences.rebuild_requested.connect(self.rebuild)
         zoom.load()
         self.window_zoom = WindowZoom(self)
         self.window_zoom.rebuild_requested.connect(self.rebuild)
@@ -297,11 +295,7 @@ class MainWindow(QMainWindow):
         )
         self.addActions(self.window_zoom.shortcuts)
 
-        load_exercise_settings()
-        load_instrument()
-        load_metronome_click()
-        load_notation_style()
-        load_keyboard_style()
+        load_preferences()
 
         root = QWidget()
         lay = QVBoxLayout(root)
@@ -557,31 +551,15 @@ class MainWindow(QMainWindow):
         >>> window.open_settings()
         >>> # noinspection PyUnresolvedReferences
         >>> (
-        ...     window._settings is not None
-        ...     and not window._settings.isModal()
+        ...     window.preferences.dialog is not None
+        ...     and not window.preferences.dialog.isModal()
         ... )
         True
         >>> # noinspection PyUnresolvedReferences
-        >>> window._settings.close()
+        >>> window.preferences.dialog.close()
         True
         """
-        if self._settings is not None:
-            self._settings.raise_()
-            self._settings.activateWindow()
-            return
-        dialog = AppSettingsDialog(
-            self,
-            learner=self.learner,
-            midi_input=self._midi_input,
-        )
-        dialog.theme_selected.connect(self._exporter.sync_theme)
-        dialog.scheduler_changed.connect(self.home.refresh_counts)
-        dialog.scheduler_changed.connect(self._scheduler_changed)
-        dialog.defaults_requested.connect(self._restore_defaults)
-        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        dialog.finished.connect(self._settings_closed)
-        self._settings = dialog
-        dialog.show()
+        self.preferences.open()
 
     def _scheduler_changed(self) -> None:
         """
@@ -592,6 +570,7 @@ class MainWindow(QMainWindow):
         --------
         >>> MainWindow()._scheduler_changed()
         """
+        self.home.refresh_counts()
         if self.navigation.exercise_page is not None:
             self.navigation.exercise_page.controller.scheduling_changed()
         if isinstance(self.navigation.overlay, DatabasePage):
@@ -600,76 +579,14 @@ class MainWindow(QMainWindow):
                     self.navigation.overlay.show_table(tab, keep_sort=True)
                     break
 
-    def _restore_defaults(self) -> None:
+    def _reset_layout(self) -> None:
         """
-        Restore all preferences while retaining profiles and recorded
-        practice.
+        Rebuild the initial workspace at the default window size.
 
         Examples
         --------
-        >>> _restore_defaults()  # doctest: +SKIP
+        >>> MainWindow()._reset_layout()
         """
-        if self.learner:
-            self.learner.set_mode(DEFAULT_SCHEDULER)
-            self.learner.set_self_grading(False)
-            self.learner.set_speed_thresholds(easy=15, hard=15)
-            self.learner.calendar.reset_limits(self.learner.profile.id)
-        saved = store()
-        retained = {
-            key: saved.value(key)
-            for key in saved.allKeys()
-            if key.startswith(("profile/", "lessons/"))
-        }
-        import_settings(retained)
-        if self._midi_input is not None:
-            self._midi_input.restore()
-        for name in (
-            "note_names",
-            "intervals",
-            "interval_construction",
-            "keyboard",
-            "keyboard_intervals",
-            "construction",
-            "arpeggio",
-            "chord_construction",
-            "key_signatures",
-            "key_construction",
-            "order_of_keys",
-            "scale_identification",
-            "scale_construction",
-            "clef_basics",
-            "notation",
-            "circle",
-        ):
-            cfg = getattr(settings, name)
-            cfg.__dict__.clear()
-            cfg.__dict__.update(type(cfg)().__dict__)
-        sounds.stop_all()
-        sounds.enabled = True
-        apply_theme("system")
-        self._exporter.sync_theme("system")
-        self.splitter.stop_slide()
-        for action in self.actions():
-            self.removeAction(action)
-        old = self.takeCentralWidget()
-        self._build()
-        self.resize(*default_size())
-        if old is not None:
-            old.deleteLater()
-
-    def _settings_closed(self) -> None:
-        """
-        Pick up what the settings changed once they are closed: a new
-        theme needs the window to be rebuilt.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window._settings_closed()  # nothing was open
-        """
-        dialog, self._settings = self._settings, None
-        if dialog is not None and dialog.theme_changed:
-            self.rebuild()
 
     def rebuild(self) -> None:
         """
@@ -986,8 +903,8 @@ class MainWindow(QMainWindow):
         accepted = dialog.exec() == QDialog.DialogCode.Accepted
         chosen = dialog.chosen
         if accepted and chosen is not None and chosen != self.learner.profile:
-            if self._settings is not None:
-                self._settings.close()
+            if self.preferences.dialog is not None:
+                self.preferences.dialog.close()
             self._exporter.close()
             self.learner.set_profile(chosen)
             self.home.refresh_counts()

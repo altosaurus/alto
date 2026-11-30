@@ -69,7 +69,7 @@ def test_play_interval(
     view = window.navigation.exercise_page
     assert view is not None
     window.open_settings()
-    dialog = window._settings
+    dialog = window.preferences.dialog
     assert dialog is not None
     (item,) = dialog.categories.findItems(
         "MIDI input",
@@ -133,7 +133,7 @@ def test_play_interval(
     assert process.waitForReadyRead(2000)
     assert "disconnected" in midi.message
     window.open_settings()
-    dialog = window._settings
+    dialog = window.preferences.dialog
     assert dialog is not None
     (item,) = dialog.categories.findItems(
         "MIDI input",

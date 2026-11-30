@@ -1077,11 +1077,11 @@ def test_modeless_session_reuses_the_window_and_recovers_a_closed_pipe(
         action.trigger()
         writer.send.assert_called_once_with("raise")
         window.open_settings()
-        assert window._settings is not None
-        window._settings.choose_theme("studio_dark")
+        assert window.preferences.dialog is not None
+        window.preferences.dialog.choose_theme("studio_dark")
         writer.send.assert_called_with(("theme", "studio_dark", "[]"))
-        window._settings.choose_theme("system")
-        window._settings.close()
+        window.preferences.dialog.choose_theme("system")
+        window.preferences.dialog.close()
         assert ctx.Process.call_count == 1
         writer.send.side_effect = BrokenPipeError
         action.trigger()

@@ -1045,7 +1045,7 @@ def test_switching_profile_changes_who_is_practicing_and_goes_home(
     window.open_exercise(REGISTRY[0])
     window.open_settings()
     window.switch_profile()
-    assert window._settings is None
+    assert window.preferences.dialog is None
     # noinspection PyUnresolvedReferences
     assert (
         window.learner.profile == ben
@@ -1122,7 +1122,6 @@ def test_switching_profile_changes_who_is_practicing_and_goes_home(
 
 def test_changing_the_theme_in_settings_opens_a_fresh_window(
     window: MainWindow,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
     Check that changing the theme in settings rebuilds the window, once
@@ -1132,26 +1131,51 @@ def test_changing_the_theme_in_settings_opens_a_fresh_window(
     ----------
     window : MainWindow
         The main window under test.
-    monkeypatch : pytest.MonkeyPatch
-        Replaces settings, functions or attributes for the length of the
-        test.
     """
-    rebuilt = []
-    monkeypatch.setattr(window, "rebuild", lambda: rebuilt.append(1))
+    original = window.centralWidget()
     window.open_settings()
-    first = window._settings
+    first = window.preferences.dialog
     assert first is not None
     first.close()
-    assert rebuilt == [] and not settings_are_open(window)  # nothing changed
+    assert window.centralWidget() is original and not settings_are_open(
+        window,
+    )  # nothing changed
     window.open_settings()
-    second = window._settings
+    second = window.preferences.dialog
     assert second is not None
     second.theme_changed = True
     assert (
-        rebuilt == []
+        window.centralWidget() is original
     )  # the window is not rebuilt while the settings are still open
     second.close()
-    assert rebuilt == [1] and not settings_are_open(window)
+    assert window.centralWidget() is not original and not settings_are_open(
+        window,
+    )
+
+
+def test_open_settings_updates_the_rebuilt_catalog(window: MainWindow) -> None:
+    """
+    Apply a scheduler change to the catalog created during a rebuild.
+
+    Parameters
+    ----------
+    window : MainWindow
+        The visible window with a learner.
+    """
+    window.open_settings()
+    dialog = window.preferences.dialog
+    assert dialog is not None
+    window.rebuild()
+    assert window.preferences.dialog is dialog
+    assert window.home.queue_totals.isHidden()
+    dialog.categories.setCurrentRow(10)
+    scheduler = dialog.scheduler_list.findItems(
+        "FSRS",
+        Qt.MatchFlag.MatchExactly,
+    )[0]
+    dialog.scheduler_list.setCurrentItem(scheduler)
+    assert window.home.queue_totals.isVisible()
+    dialog.close()
 
 
 def settings_are_open(window: MainWindow) -> bool:
@@ -1169,7 +1193,7 @@ def settings_are_open(window: MainWindow) -> bool:
         True if they are.
     """
     # noinspection PyProtectedMember
-    return window._settings is not None
+    return window.preferences.dialog is not None
 
 
 def test_the_settings_do_not_block_the_window(
@@ -1189,10 +1213,10 @@ def test_the_settings_do_not_block_the_window(
     """
     window.show()
     window.open_settings()
-    dialog = window._settings
+    dialog = window.preferences.dialog
     assert dialog is not None and not dialog.isModal() and dialog.isVisible()
     window.open_settings()
-    assert window._settings is dialog  # the same one, not a second
+    assert window.preferences.dialog is dialog  # the same one, not a second
     window.open_exercise(
         REGISTRY[0],
     )  # the window can be used while the settings are open
@@ -1893,7 +1917,7 @@ def test_theme_changes_preserve_the_exercise_settings_pane(
     try:
         for theme in ("dark", "light"):
             window.open_settings()
-            dialog = window._settings
+            dialog = window.preferences.dialog
             assert dialog is not None
             dialog.choose_theme(theme)
             dialog.close()
