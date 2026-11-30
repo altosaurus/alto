@@ -23,7 +23,7 @@
     <link rel="icon" href="../../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../../about/" />
     <link rel="search" title="Search" href="../../../search/" />
-    <link rel="next" title="ChordConstructionSettingsPanel" href="../class-chordconstructionsettingspanel/" />
+    <link rel="next" title="KeySignatureSettingsPanel" href="../class-keysignaturesettingspanel/" />
     <link rel="prev" title="KeyboardIntervalSettingsPanel" href="../class-keyboardintervalsettingspanel/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
@@ -328,6 +328,16 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.practice"><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.practice.settings/">settings</a>
+      <button type="button" class="nav-toggle" data-category="settings" aria-controls="nav-api/alto.ui.practice.settings" aria-expanded="true" aria-label="Collapse settings" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.practice.settings"><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.practice.settings.chord_construction/">chord_construction</a>
+      <button type="button" class="nav-toggle" data-category="chord_construction" aria-controls="nav-api/alto.ui.practice.settings.chord_construction" aria-expanded="true" aria-label="Collapse chord_construction" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.practice.settings.chord_construction"><li><a class="row" href="../../alto.ui.practice.settings.chord_construction/class-chordconstructionsettingspanel/">ChordConstructionSettingsPanel</a></li></ul></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.practice.exercise_controller/">exercise_controller</a>
       <button type="button" class="nav-toggle" data-category="exercise_controller" aria-controls="nav-api/alto.ui.practice.exercise_controller" aria-expanded="true" aria-label="Collapse exercise_controller" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -672,7 +682,7 @@
       <button type="button" class="nav-toggle" data-category="settings_panel" aria-controls="nav-api/alto.ui.settings_panel" aria-expanded="true" aria-label="Collapse settings_panel" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.settings_panel"><li><a class="row" href="../class-notenamesettingspanel/">NoteNameSettingsPanel</a></li><li><a class="row" href="../class-keyboardsettingspanel/">KeyboardSettingsPanel</a></li><li><a class="row" href="../class-noteconstructionsettingspanel/">NoteConstructionSettingsPanel</a></li><li><a class="row" href="../class-intervalsettingspanel/">IntervalSettingsPanel</a></li><li><a class="row" href="../class-keyboardintervalsettingspanel/">KeyboardIntervalSettingsPanel</a></li><li><a class="row" href="#" aria-current="page">ArpeggioSettingsPanel</a></li><li><a class="row" href="../class-chordconstructionsettingspanel/">ChordConstructionSettingsPanel</a></li><li><a class="row" href="../class-keysignaturesettingspanel/">KeySignatureSettingsPanel</a></li><li><a class="row" href="../class-notationsettingspanel/">NotationSettingsPanel</a></li><li><a class="row" href="../class-clefbasicssettingspanel/">ClefBasicsSettingsPanel</a></li><li><a class="row" href="../function-settings_inversion_names/">settings_inversion_names</a></li><li><a class="row" href="../class-circlesettingspanel/">CircleSettingsPanel</a></li><li><a class="row" href="../function-settings_panel_for/">settings_panel_for</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.settings_panel"><li><a class="row" href="../class-notenamesettingspanel/">NoteNameSettingsPanel</a></li><li><a class="row" href="../class-keyboardsettingspanel/">KeyboardSettingsPanel</a></li><li><a class="row" href="../class-noteconstructionsettingspanel/">NoteConstructionSettingsPanel</a></li><li><a class="row" href="../class-intervalsettingspanel/">IntervalSettingsPanel</a></li><li><a class="row" href="../class-keyboardintervalsettingspanel/">KeyboardIntervalSettingsPanel</a></li><li><a class="row" href="#" aria-current="page">ArpeggioSettingsPanel</a></li><li><a class="row" href="../class-keysignaturesettingspanel/">KeySignatureSettingsPanel</a></li><li><a class="row" href="../class-notationsettingspanel/">NotationSettingsPanel</a></li><li><a class="row" href="../class-clefbasicssettingspanel/">ClefBasicsSettingsPanel</a></li><li><a class="row" href="../function-settings_inversion_names/">settings_inversion_names</a></li><li><a class="row" href="../class-circlesettingspanel/">CircleSettingsPanel</a></li><li><a class="row" href="../function-settings_panel_for/">settings_panel_for</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.side_pane/">side_pane</a>
       <button type="button" class="nav-toggle" data-category="side_pane" aria-controls="nav-api/alto.ui.side_pane" aria-expanded="true" aria-label="Collapse side_pane" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -853,7 +863,7 @@
 <h1>ArpeggioSettingsPanel</h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="alto.ui.settings_panel.ArpeggioSettingsPanel">
-<span id="arpeggiosettingspanel"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.settings_panel.</span></span><span class="sig-name descname"><span class="pre">ArpeggioSettingsPanel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../alto.settings/class-arpeggiosettings/#alto.settings.ArpeggioSettings" title="alto.settings.ArpeggioSettings"><span class="pre">alto.settings.ArpeggioSettings</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/193fc5172a6f5d577f52a07df9451bb989d29bae/alto/ui/settings_panel.py#L2310"><span class="pre">Source</span></a></dt>
+<span id="arpeggiosettingspanel"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.settings_panel.</span></span><span class="sig-name descname"><span class="pre">ArpeggioSettingsPanel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../alto.settings/class-arpeggiosettings/#alto.settings.ArpeggioSettings" title="alto.settings.ArpeggioSettings"><span class="pre">alto.settings.ArpeggioSettings</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/46d41886ab527d0080aa9c530a8c01b362e6621f/alto/ui/settings_panel.py#L2311"><span class="pre">Source</span></a></dt>
 <dd><p>Bases: <a class="reference internal" href="../../alto.ui.settings_menu/class-clefspanel/#alto.ui.settings_menu.ClefsPanel" title="alto.ui.settings_menu.ClefsPanel"><code class="xref py py-class docutils literal notranslate"><span class="pre">alto.ui.settings_menu.ClefsPanel</span></code></a></p>
 <p>The settings of the arpeggio exercise: a menu with a page for each
 group of settings.</p>
@@ -948,11 +958,11 @@ and emits <code class="docutils literal notranslate"><span class="pre">changed</
               </span>
             </a>
             
-            <a class="next" rel="next" href="../class-chordconstructionsettingspanel/">
+            <a class="next" rel="next" href="../class-keysignaturesettingspanel/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                ChordConstructionSettingsPanel
+                KeySignatureSettingsPanel
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>
