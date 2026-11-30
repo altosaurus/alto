@@ -38,7 +38,6 @@ from PySide6.QtCore import (
     QStandardPaths,
     Qt,
     QTimer,
-    QUrl,
     QVariantAnimation,
     Signal,
 )
@@ -46,15 +45,12 @@ from PySide6.QtGui import (
     QAction,
     QCloseEvent,
     QColor,
-    QDesktopServices,
     QGuiApplication,
     QIcon,
     QKeySequence,
-    QMoveEvent,
     QPainter,
     QPalette,
     QPixmap,
-    QShowEvent,
 )
 from PySide6.QtWidgets import (
     QApplication,
@@ -69,7 +65,6 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMainWindow,
-    QMenu,
     QMessageBox,
     QScrollArea,
     QSplitter,
@@ -90,10 +85,6 @@ from alto.exercises.packs import (
 from alto.learning import Learner
 from alto.learning.calendar import CALENDAR_SCHEDULERS, DEFAULT_SCHEDULER
 from alto.location import database_path
-from alto.report import (
-    bug_report_url,
-    feature_request_url,
-)
 from alto.ui import (
     backup_flow,
     icons,
@@ -124,6 +115,7 @@ from alto.ui.profile_dialog import (
     ProfileDialog,
     remember_profile,
 )
+from alto.ui.shell.app_menu import AppMenuButton
 from alto.ui.stats_dialog import StatsPage
 from alto.ui.store import (
     import_settings,
@@ -141,7 +133,7 @@ from alto.ui.widgets import (
     CurrentPageStack,
     SidebarToggle,
 )
-from alto.ui.zoom import css, px
+from alto.ui.zoom import px
 
 DEFAULT_WIDTH, DEFAULT_HEIGHT = (
     1100,
@@ -238,84 +230,6 @@ class _PageState:
     tile_filters: dict[str, frozenset[str]] = field(default_factory=dict)
     filters_open: bool = False
     shuffle: bool = False
-
-
-class _AdjacentSubmenu(QMenu):
-    """
-    Place the popup flush with the parent menu's outer edge.
-
-    Examples
-    --------
-    >>> parent = QMenu()
-    >>> submenu = _AdjacentSubmenu("Help", parent)
-    >>> submenu.title()
-    'Help'
-    """
-
-    def showEvent(self, event: QShowEvent) -> None:
-        """
-        Align the popup after it opens and after deferred platform
-        placement.
-
-        Parameters
-        ----------
-        event : QShowEvent
-            The popup's show event.
-
-        Examples
-        --------
-        >>> submenu = _AdjacentSubmenu("Help")
-        >>> submenu.showEvent(QShowEvent())
-        """
-        super().showEvent(event)
-        self._align_edge()
-        # Qt/platform popup placement can run after showEvent returns.
-        QTimer.singleShot(0, self, self._align_edge)
-
-    def moveEvent(self, event: QMoveEvent) -> None:
-        """
-        Restore edge alignment if Qt moves an open submenu.
-
-        Parameters
-        ----------
-        event : QMoveEvent
-            The popup's move event.
-
-        Examples
-        --------
-        >>> from PySide6.QtCore import QPoint
-        >>> submenu = _AdjacentSubmenu("Help")
-        >>> submenu.moveEvent(
-        ...     QMoveEvent(QPoint(1, 1), QPoint())
-        ... )
-        """
-        super().moveEvent(event)
-        if self.isVisible():
-            self._align_edge()
-
-    def _align_edge(self) -> None:
-        """
-        Place a visible submenu beside its parent within the screen
-        bounds.
-
-        Examples
-        --------
-        >>> submenu = _AdjacentSubmenu("Help")
-        >>> submenu._align_edge()  # hidden menus keep their position
-        """
-        if not self.isVisible():
-            return
-        parent = self.parentWidget()
-        if not isinstance(parent, QMenu):
-            return
-        edge = parent.frameGeometry()
-        x = edge.x() + edge.width()
-        screen = parent.screen().availableGeometry()
-        if x + self.width() > screen.x() + screen.width():
-            x = edge.x() - self.width()
-        offset = x - self.frameGeometry().x()
-        if offset:
-            self.move(self.x() + offset, self.y())
 
 
 ZOOM_SETTLE_MS = 120
@@ -672,140 +586,32 @@ class MainWindow(QMainWindow):
             ),
         )
 
-        # Hamburger menu above the exercise list (replaces the menu
-        # bar).
-        self.menu_button = QToolButton()
-        self.menu_button.setText("☰")
-        self.menu_button.setToolTip("Menu")
-        self.menu_button.setAccessibleName("Menu")
-        self.menu_button.setPopupMode(
-            QToolButton.ToolButtonPopupMode.InstantPopup,
+        self.menu_button = AppMenuButton()
+        self.profile_action = self.menu_button.profile_action
+        self.import_action = self.menu_button.import_action
+        self.export_action = self.menu_button.export_action
+        self.update_action = self.menu_button.update_action
+        self.menu_button.profile_action.triggered.connect(self.switch_profile)
+        self.menu_button.settings_action.triggered.connect(self.open_settings)
+        self.menu_button.import_action.triggered.connect(self.import_backup)
+        self.menu_button.export_action.triggered.connect(self.export_backup)
+        self.menu_button.plugins_action.triggered.connect(self.open_plugins)
+        self.menu_button.exporter_action.triggered.connect(
+            self.open_anki_exporter,
         )
-        self.menu_button.setStyleSheet(
-            css(
-                (
-                    "QToolButton { font-size: 16pt; } "
-                    "QToolButton::menu-indicator { image: none; }"
-                ),
-            ),
-        )
-        menu = QMenu(self.menu_button)
-        tools_menu = _AdjacentSubmenu("Tools", menu)
-        help_menu = _AdjacentSubmenu("Help", menu)
-        # Transparent, frameless popups let the stylesheet's rounded
-        # corners show.
-        for popup in (menu, tools_menu, help_menu):
-            popup.setObjectName("appMenu")
-            popup.setWindowFlags(
-                popup.windowFlags()
-                | Qt.WindowType.FramelessWindowHint
-                | Qt.WindowType.NoDropShadowWindowHint,
-            )
-            popup.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.profile_action = menu.addAction("")
-        set_svg_icon(self.profile_action, icons.PROFILE, size=18)
-        self.profile_action.triggered.connect(self.switch_profile)
-        settings_action = menu.addAction("Settings…")
-        set_svg_icon(settings_action, icons.GEAR, size=18)
-        settings_action.setShortcut(QKeySequence("Ctrl+Alt+S"))
-        settings_action.triggered.connect(self.open_settings)
-        menu.addSeparator()
-        set_svg_icon(tools_menu, icons.TOOLS, size=18)
-        menu.addMenu(tools_menu)
-        self.import_action = tools_menu.addAction("Import backup…")
-        set_svg_icon(self.import_action, icons.IMPORT, size=18)
-        self.import_action.setToolTip(
-            "Replace everything with a backup made earlier",
-        )
-        self.import_action.triggered.connect(self.import_backup)
-        self.export_action = tools_menu.addAction("Export backup…")
-        set_svg_icon(self.export_action, icons.EXPORT, size=18)
-        self.export_action.setToolTip(
-            (
-                "Save everything Alto keeps (profiles, history and "
-                "settings) to one file"
-            ),
-        )
-        self.export_action.triggered.connect(self.export_backup)
-        plugins_action = tools_menu.addAction("Plugins…")
-        set_svg_icon(plugins_action, icons.PLUGIN, size=18)
-        plugins_action.setToolTip(
-            "Install, update, or uninstall instrument plugins",
-        )
-        plugins_action.triggered.connect(self.open_plugins)
-        exporter_action = tools_menu.addAction("Anki Exporter")
-
-        icons.set_palette_icon(
-            exporter_action,
-            lambda palette: svg_icon(
-                icons.FLASHCARDS,
-                color=QColor(
-                    "white"
-                    if palette.window().color().lightness() < 128
-                    else "black",
-                ),
-                size=18,
-            ),
-        )
-        exporter_action.triggered.connect(self.open_anki_exporter)
-        # shows or hides the three actions that need a profile
-        self._show_profile()
-        self.update_action = tools_menu.addAction("Check for updates…")
-        set_svg_icon(self.update_action, icons.UPDATE, size=18)
-        self.update_action.setToolTip(
-            "See whether a newer Alto is available, and install it",
-        )
-        self.update_action.triggered.connect(
+        self.menu_button.update_action.triggered.connect(
             self.check_for_updates,
-        )  # needs no profile, so it is always there
-        set_svg_icon(help_menu, icons.HELP, size=18)
-        menu.addMenu(help_menu)
-        documentation = help_menu.addAction("Documentation")
-        set_svg_icon(documentation, icons.BOOK, size=18)
-        documentation.triggered.connect(
-            lambda: QDesktopServices.openUrl(
-                QUrl("https://altosaurus.github.io/alto/getting-started/"),
-            ),
         )
-        report_issue = help_menu.addAction("Report an issue")
-        set_svg_icon(report_issue, icons.ISSUE, size=18)
-        report_issue.triggered.connect(
-            lambda: QDesktopServices.openUrl(
-                QUrl(bug_report_url()),
-            ),
+        self.menu_button.about.triggered.connect(self.show_about)
+        self.menu_button.restart.triggered.connect(self.restart_app)
+        self._show_profile()
+        self.addActions(
+            [
+                self.menu_button.settings_action,
+                self.menu_button.restart,
+                self.menu_button.quit_action,
+            ],
         )
-        request_feature = help_menu.addAction("Request a feature")
-        set_svg_icon(request_feature, icons.IDEA, size=18)
-        request_feature.triggered.connect(
-            lambda: QDesktopServices.openUrl(
-                QUrl(feature_request_url()),
-            ),
-        )
-        github = help_menu.addAction("GitHub")
-        set_svg_icon(github, icons.GITHUB, size=18)
-        github.triggered.connect(
-            lambda: QDesktopServices.openUrl(
-                QUrl("https://github.com/altosaurus/alto"),
-            ),
-        )
-        about = help_menu.addAction("About")
-        set_svg_icon(about, icons.INFO, size=18)
-        about.triggered.connect(self.show_about)
-        menu.addSeparator()
-        restart = menu.addAction("Restart")
-        set_svg_icon(restart, icons.RESTART, size=18)
-        restart.setShortcut(QKeySequence("Ctrl+R"))
-        restart.triggered.connect(self.restart_app)
-        quit_action = menu.addAction("Quit")
-        set_svg_icon(quit_action, icons.QUIT, size=18)
-        quit_action.setShortcut(QKeySequence.StandardKey.Quit)
-        quit_action.triggered.connect(QApplication.quit)
-        self.menu_button.setMenu(menu)
-        self.addAction(settings_action)
-        self.addAction(
-            restart,
-        )  # keep the shortcuts working while the menu is closed
-        self.addAction(quit_action)
         self._add_zoom_actions()
 
         load_exercise_settings()

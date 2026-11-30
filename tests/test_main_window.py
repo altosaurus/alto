@@ -20,7 +20,13 @@ from PySide6.QtCore import (
     Qt,
     QUrl,
 )
-from PySide6.QtGui import QColor, QHelpEvent, QKeySequence, QPalette
+from PySide6.QtGui import (
+    QColor,
+    QDesktopServices,
+    QHelpEvent,
+    QKeySequence,
+    QPalette,
+)
 from PySide6.QtTest import (
     QSignalSpy,
     QTest,
@@ -1397,7 +1403,7 @@ def test_help_menu_opens_the_issue_forms(
     """
     opened: list[str] = []
     monkeypatch.setattr(
-        mw.QDesktopServices,
+        QDesktopServices,
         "openUrl",
         lambda url: opened.append(url.toString()) or True,
     )
