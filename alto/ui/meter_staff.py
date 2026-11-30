@@ -35,9 +35,11 @@ from alto.settings import (
     beat_note,
 )
 from alto.theory.beat_placement import number_beats, toggle_beat
-from alto.ui import engraving
 from alto.ui.colors import CORRECT_ANSWER_COLOR
-from alto.ui.notation import current
+from alto.ui.notation import (
+    current,
+    engraving,
+)
 from alto.ui.pictures import REST_GLYPHS, RHYTHM_SYMBOL_NAMES
 from alto.ui.zoom import px
 

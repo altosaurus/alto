@@ -38,7 +38,7 @@ from PySide6.QtGui import (
     QTransform,
 )
 
-_DIR = Path(__file__).resolve().parent.parent / "assets" / "fonts"
+_DIR = Path(__file__).resolve().parents[2] / "assets" / "fonts"
 _FILES = {
     "bravura": "Bravura.otf",
     "leland": "Leland.otf",

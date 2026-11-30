@@ -105,7 +105,7 @@ font's metadata: line, stem and ledger thickness and the stem anchors.
 
 ### From glyph to pixels
 
-`alto/ui/engraving.py` draws SMuFL fonts, and its method is worth understanding, because it is not "draw text".
+`alto/ui/notation/engraving.py` draws SMuFL fonts, and its method is worth understanding, because it is not "draw text".
 
 1. A glyph's **outline** is read out of the font as a `QPainterPath`: `path.addText(0, 0, font, chr(codepoint))`. The outline is
    taken once at 100 pixels to the em (so one staff space is 25 units) and cached with `@cache`.
@@ -120,7 +120,7 @@ fractions of a pixel, and the same code scales to any size.
 A note is built from parts, the way an engraver would:
 
 ```python
-# alto/ui/engraving.py: draw_note, simplified
+# alto/ui/notation/engraving.py: draw_note, simplified
 left, _, right, _ = _ink(
     font, name="noteheadBlack"
 )  # the head's ink box, in staff spaces
@@ -151,7 +151,7 @@ work on this code. Keep both in your head: up in the font is minus in `y`.
 
 ### The built-in drawing
 
-One style, "Noto Music", is not SMuFL. `alto/ui/notes.py` builds notes from Google's Noto Music font, which is read from the
+One style, "Noto Music", is not SMuFL. `alto/ui/notation/notes.py` builds notes from Google's Noto Music font, which is read from the
 system and not bundled. Because that font has only stem-up notes, a stem-down note is made by **rotating the glyph half a turn**
 (which puts the stem on the left and keeps the head's tilt) and mirroring the flags. It exists for users who like that look; the SMuFL path in
 `engraving.py` is the main one.
@@ -181,7 +181,7 @@ import os
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtWidgets import QApplication
-from alto.ui import engraving
+from alto.ui.notation import engraving
 
 app = QApplication([])
 gap, bottom = 20, 150
