@@ -20,5 +20,8 @@
     "BeatIdentification",
     "NotationIdentification",
     "RythmicEquations"
+  ],
+  "lessons": [
+    "time-signatures"
   ]
 }

@@ -9,7 +9,10 @@ from PySide6.QtCore import QEvent, QObject, Signal
 from PySide6.QtWidgets import QWidget
 
 from alto.audio import DEFAULT_NOTE_GAP_MS, sounds
-from alto.settings import beat_note
+from alto.settings import (
+    beat_note,
+    metric_levels,
+)
 from alto.theory.pitch import Note
 
 
@@ -88,6 +91,7 @@ class StaffPlayback(QObject):
         values: Sequence[str],
         *,
         quarter_ms: int = 600,
+        meter: tuple[int, int] | None = None,
     ) -> None:
         """
         Click at each note onset and leave rests silent.
@@ -98,6 +102,10 @@ class StaffPlayback(QObject):
             Written note and rest values.
         quarter_ms : int
             The length of a quarter note in milliseconds.
+        meter : tuple of int or None
+            A time signature to accent: the downbeat clicks loudest and
+            the notes between beats softest. None clicks every note
+            alike.
         """
         quarter = beat_note("quarter")[2]
         elapsed = Fraction(0)
@@ -107,7 +115,11 @@ class StaffPlayback(QObject):
             ends.append(round(elapsed))
         sounds.play_rhythm(
             tuple(end - start for start, end in zip(ends, ends[1:])),
-            levels=tuple(0.0 if v.endswith("-rest") else 1.0 for v in values),
+            levels=(
+                metric_levels(tuple(values), meter=meter)
+                if meter is not None
+                else tuple(0.0 if v.endswith("-rest") else 1.0 for v in values)
+            ),
             on_step=self._notify,
         )
 

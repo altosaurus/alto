@@ -9,6 +9,7 @@ Lessons are step-by-step walks through a topic for someone meeting it for the fi
 Start with **Pitches and Notes** to connect a sound to a piano key and a written note. Its last step opens
 **Keyboard Note Identification**, **Note Identification**, **Note Construction**, or **Notation Identification**. Each exercise’s book button
 opens hints for that exercise and a link back to the lesson. **Clef Basics** then explains how to read different clefs.
+**Duration** counts note lengths, and **Time Signatures** reads the numbers that group them into measures.
 **Intervals** builds on staff reading to name the distance between two pitches.
 **Scale Identification** uses that notation to explore patterns of notes. **Key Signatures** teaches how to read and write their sharps and flats. **The Circle of Fifths** shows how keys and
 their signatures relate.
@@ -62,6 +63,22 @@ A step has some reading, and may have:
 Open **Lessons → Rhythm → Duration** for a five-step introduction to counting sounds and silences.
 Read each rhythm on one line of noteheads, with a time signature at the left and a bar line at the end of each measure. Choose **Show counts** to see where each symbol falls. Each click marks the start of a written note. Keep tapping through a half note, a whole note, or a silent quarter rest
 and try a four-beat rhythm on your own. The final step opens **Rythmic Equations** to practice matching durations.
+
+## Time Signatures
+
+Allow about 10 minutes. Seven steps follow Duration:
+
+1. **Beats come in groups.** The downbeat, the measure, and what a time signature is for.
+2. **The top number.** How many beats fill a measure, heard in 3/4.
+3. **The bottom number.** Which note gets one beat, heard in 2/2.
+4. **Duple, triple, and quadruple.** Meters named for their beats per measure.
+5. **Filling a measure.** Choose the one note that completes a measure.
+6. **Compound meter: 6/8.** Six eighth notes in two beats of three.
+7. **Simple and compound.** Name any common signature, as in Beat Identification.
+
+Each example clicks loudest on the downbeat, softer on the other beats, and softest between beats, so you can hear the
+meter as well as read it. The last step links to **Beat Identification** and **Beat Construction**, and each of their
+book buttons links back to this lesson.
 
 ## Intervals
 

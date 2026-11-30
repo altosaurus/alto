@@ -9,8 +9,9 @@ without any window. The pages that show one are in
 Examples
 --------
 >>> [lesson.key for lesson in LESSONS]
-['pitches-and-notes', 'clef-basics', 'duration', 'intervals',
-'scale-identification', 'key-signatures', 'circle-of-fifths']
+['pitches-and-notes', 'clef-basics', 'duration', 'time-signatures',
+'intervals', 'scale-identification', 'key-signatures',
+'circle-of-fifths']
 """
 
 from alto.lessons.base import (
@@ -26,11 +27,13 @@ from alto.lessons.intervals import INTERVALS
 from alto.lessons.key_signatures import KEY_SIGNATURES
 from alto.lessons.pitches_and_notes import PITCHES_AND_NOTES
 from alto.lessons.scale_identification import SCALE_IDENTIFICATION
+from alto.lessons.time_signatures import TIME_SIGNATURES
 
 LESSONS: list[Lesson] = [
     PITCHES_AND_NOTES,
     CLEF_BASICS,
     DURATION,
+    TIME_SIGNATURES,
     INTERVALS,
     SCALE_IDENTIFICATION,
     KEY_SIGNATURES,

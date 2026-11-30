@@ -31,6 +31,7 @@ from alto.settings import (
     BEAT_TUPLET_NAMES,
     RHYTHM_BEAM_COUNTS,
     RHYTHM_DURATIONS,
+    beat_length,
     beat_note,
 )
 from alto.theory.beat_placement import number_beats, toggle_beat
@@ -269,11 +270,8 @@ class MeterStaff(QWidget):
         self._signature_visible = show_signature
         self.playback_column = None
         numerator, denominator = meter
-        unit = RHYTHM_DURATIONS["whole"] / denominator
-        self._bar_length = numerator * unit
-        self._beat_length = (
-            3 * unit if meter in ((6, 8), (9, 8), (12, 8)) else unit
-        )
+        self._bar_length = numerator * RHYTHM_DURATIONS["whole"] / denominator
+        self._beat_length = float(beat_length(meter))
         self._measures.clear()
         bar_length = Fraction(self._bar_length)
         offset = Fraction(0)

@@ -51,6 +51,7 @@ from alto.lessons import (
     Task,
 )
 from alto.lessons.circle_of_fifths import summary
+from alto.settings import COMPOUND_METERS
 from alto.theory.pitch import Note
 from alto.ui.colors import blend
 from alto.ui.fingerboard import FingerboardWidget
@@ -732,7 +733,16 @@ class StepView(QWidget):
         ...     ).hear()
         """
         if self.step.rhythm:
-            self.playback.play_rhythm(self.step.rhythm)
+            meter = self.step.rhythm_meter
+            if self.step.accent_beats:
+                self.playback.play_rhythm(
+                    self.step.rhythm,
+                    # a dotted-quarter beat lasts as long as a quarter
+                    quarter_ms=400 if meter in COMPOUND_METERS else 600,
+                    meter=meter,
+                )
+            else:
+                self.playback.play_rhythm(self.step.rhythm)
             return
         if self.scale_explorer is not None:
             self.scale_explorer.hear(force=False)

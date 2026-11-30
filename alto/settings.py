@@ -765,6 +765,87 @@ def beat_note(value: str) -> tuple[str, int, Fraction]:
     return value, 0, Fraction(RHYTHM_DURATIONS[value.removesuffix("-rest")])
 
 
+# Time signatures whose beat is a dotted quarter note, divided into
+# three eighth notes.
+COMPOUND_METERS = frozenset({(6, 8), (9, 8), (12, 8)})
+
+
+def beat_length(meter: tuple[int, int]) -> Fraction:
+    """
+    Find how long one beat of a time signature lasts.
+
+    Parameters
+    ----------
+    meter : tuple of int
+        Numerator and denominator of the time signature.
+
+    Returns
+    -------
+    Fraction
+        The beat's length in sixteenth notes: the bottom number's note
+        value, or three of them in a compound meter.
+
+    Examples
+    --------
+    >>> beat_length((3, 4)), beat_length((6, 8)), beat_length((2, 2))
+    (Fraction(4, 1), Fraction(6, 1), Fraction(8, 1))
+    """
+    unit = Fraction(RHYTHM_DURATIONS["whole"]) / meter[1]
+    return 3 * unit if meter in COMPOUND_METERS else unit
+
+
+def metric_levels(
+    values: tuple[str, ...],
+    *,
+    meter: tuple[int, int],
+) -> tuple[float, ...]:
+    """
+    Choose a click volume for each note so the meter can be heard: the
+    downbeat loudest, the other beats softer, and the notes between
+    beats softest. Rests are silent.
+
+    Parameters
+    ----------
+    values : tuple of str
+        Note values and rests in playback order.
+    meter : tuple of int
+        Numerator and denominator of the time signature. Keyword-only.
+
+    Returns
+    -------
+    tuple of float
+        One level from zero to one for each value.
+
+    Examples
+    --------
+    >>> metric_levels(
+    ...     ("quarter", "quarter", "quarter-rest", "quarter"),
+    ...     meter=(4, 4),
+    ... )
+    (1.0, 0.6, 0.0, 0.6)
+    >>> metric_levels(("eighth",) * 6, meter=(6, 8))
+    (1.0, 0.35, 0.35, 0.6, 0.35, 0.35)
+    """
+    beat = beat_length(meter)
+    bar = Fraction(meter[0] * RHYTHM_DURATIONS["whole"]) / meter[1]
+    beats = round(bar / beat)
+    offset = Fraction(0)
+    levels = []
+    # the downbeat, then a lighter third beat in a four-beat measure
+    accents = {0: 1.0, 2: 0.8} if beats == 4 else {0: 1.0}
+    for value in values:
+        index, within = divmod(offset % bar, beat)
+        if value.endswith("-rest"):
+            level = 0.0
+        elif within:
+            level = 0.35
+        else:
+            level = accents.get(int(index), 0.6)
+        levels.append(level)
+        offset += beat_note(value)[2]
+    return tuple(levels)
+
+
 # Keyboard exercise: the whole piano is A0..C8 (MIDI 21..108); by
 # default it asks C3..C5.
 KEYBOARD_FULL = (21, 108)

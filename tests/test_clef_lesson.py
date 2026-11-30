@@ -83,6 +83,7 @@ def test_the_lesson_is_listed_with_the_exercise_that_practices_it(
         "pitches-and-notes",
         "clef-basics",
         "duration",
+        "time-signatures",
         "intervals",
         "scale-identification",
         "key-signatures",

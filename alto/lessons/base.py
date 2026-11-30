@@ -279,6 +279,11 @@ class Step:
         Written note and rest values to count with a metronome.
     rhythm_meter : tuple of int
         Numerator and denominator for the rhythm example.
+    accent_beats : bool
+        Play the rhythm with the meter's accents: the downbeat loudest,
+        the other beats softer, the notes between beats softest. A
+        compound meter's dotted-quarter beat lasts as long as a
+        quarter note does in a simple meter.
     label_middle_c : bool
         Label middle C and bracket the pair of black keys beside it.
     playable_keyboard : bool
@@ -319,6 +324,7 @@ class Step:
     playable_keyboard: bool = False
     rhythm: tuple[str, ...] = ()
     rhythm_meter: tuple[int, int] = (4, 4)
+    accent_beats: bool = False
 
 
 @dataclass(frozen=True)
