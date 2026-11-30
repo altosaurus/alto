@@ -29,10 +29,8 @@ from alto.ui.exercise_settings import load_scale_identification
 from alto.ui.home import EXERCISE_ICONS
 from alto.ui.main_window import MainWindow
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.settings_panel import (
-    KeySignatureSettingsPanel,
-    settings_panel_for,
-)
+from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
+from alto.ui.settings_panel import settings_panel_for
 from alto.ui.store import store
 
 if TYPE_CHECKING:

@@ -20,20 +20,17 @@ from alto.ui import motion
 from alto.ui import settings_menu as sm
 from alto.ui import settings_panel as sp
 from alto.ui.practice.settings.arpeggio import ArpeggioSettingsPanel
+from alto.ui.practice.settings.keyboard_notes import KeyboardSettingsPanel
 from alto.ui.practice.settings.note_construction import (
     NoteConstructionSettingsPanel,
 )
+from alto.ui.practice.settings.note_names import NoteNameSettingsPanel
 from alto.ui.store import store
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import (
         QApplication,
         QWidget,
-    )
-
-    from alto.ui.settings_panel import (
-        KeyboardSettingsPanel,
-        NoteNameSettingsPanel,
     )
 
 
@@ -422,7 +419,7 @@ def watch(panel: sm.ExerciseSettingsPanel) -> list[int]:
 
 
 @pytest.fixture
-def names(app: QApplication) -> sp.NoteNameSettingsPanel:
+def names(app: QApplication) -> NoteNameSettingsPanel:
     """
     Build the note names panel, sized and shown.
 
@@ -436,7 +433,7 @@ def names(app: QApplication) -> sp.NoteNameSettingsPanel:
     NoteNameSettingsPanel
         The panel.
     """
-    panel = sp.NoteNameSettingsPanel(settings.note_names)
+    panel = NoteNameSettingsPanel(settings.note_names)
     panel.resize(290, 600)
     panel.show()
     return panel
@@ -561,7 +558,7 @@ def test_the_summaries_follow_the_grand_staff(
 
 
 @pytest.fixture
-def keyboard(app: QApplication) -> sp.KeyboardSettingsPanel:
+def keyboard(app: QApplication) -> KeyboardSettingsPanel:
     """
     Build the keyboard panel, sized and shown.
 
@@ -575,7 +572,7 @@ def keyboard(app: QApplication) -> sp.KeyboardSettingsPanel:
     KeyboardSettingsPanel
         The panel.
     """
-    panel = sp.KeyboardSettingsPanel(settings.keyboard)
+    panel = KeyboardSettingsPanel(settings.keyboard)
     panel.resize(290, 600)
     panel.show()
     return panel
@@ -798,7 +795,7 @@ def test_dragging_the_keyboard_sets_the_range(app: QApplication) -> None:
     app : QApplication
         The shared Qt application.
     """
-    panel = sp.KeyboardSettingsPanel(settings.keyboard)
+    panel = KeyboardSettingsPanel(settings.keyboard)
     panel.span.dragged.emit(48, 60)
     assert (settings.keyboard.low, settings.keyboard.high) == (48, 60)
     assert panel.low_label.text() == sp.key_name(48)

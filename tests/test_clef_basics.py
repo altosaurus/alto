@@ -29,6 +29,7 @@ from alto.ui import settings_panel as sp
 from alto.ui.key_fork import KeyFork
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.practice.settings.clef_basics import ClefBasicsSettingsPanel
+from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.staff import (
     StaffWidget,
     clef_targets,
@@ -1060,7 +1061,7 @@ def test_the_other_exercises_do_not_offer_the_extra_clefs(
             if cls.__name__ == "KeySignatureConstruction"
         ),
     )
-    assert isinstance(panel, sp.KeySignatureSettingsPanel)
+    assert isinstance(panel, KeySignatureSettingsPanel)
     assert list(panel.boxes) == list(settings.CLEFS)
 
 

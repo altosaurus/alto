@@ -17,7 +17,7 @@ from alto.ui.exercise_settings import load_order_of_keys
 from alto.ui.main_window import MainWindow
 from alto.ui.notation import STYLES
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.settings_panel import KeySignatureSettingsPanel
+from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.staff import BOTTOM_LINE, KEY_OFFSET, KEY_STEP, StaffWidget
 from alto.ui.staff_input import SignatureInput
 

@@ -902,7 +902,9 @@ class KeyPagePanel(Protocol):
 
     Examples
     --------
-    >>> from alto.ui.settings_panel import KeyboardSettingsPanel
+    >>> from alto.ui.practice.settings.keyboard_notes import (
+    ...     KeyboardSettingsPanel,
+    ... )
     >>> panel: KeyPagePanel = KeyboardSettingsPanel(
     ...     settings.KeyboardSettings()
     ... )
@@ -986,7 +988,9 @@ def show_key_choice(panel: KeyPagePanel) -> None:
 
     Examples
     --------
-    >>> from alto.ui.settings_panel import KeyboardSettingsPanel
+    >>> from alto.ui.practice.settings.keyboard_notes import (
+    ...     KeyboardSettingsPanel,
+    ... )
     >>> keyboard_panel = KeyboardSettingsPanel(
     ...     settings.KeyboardSettings()
     ... )
@@ -1014,7 +1018,9 @@ def take_key_page(panel: KeyPagePanel) -> None:
 
     Examples
     --------
-    >>> from alto.ui.settings_panel import KeyboardSettingsPanel
+    >>> from alto.ui.practice.settings.keyboard_notes import (
+    ...     KeyboardSettingsPanel,
+    ... )
     >>> cfg = settings.KeyboardSettings()
     >>> keyboard_panel = KeyboardSettingsPanel(cfg)
     >>> keyboard_panel.key_page.switch_row.setOn(True)
@@ -2168,7 +2174,9 @@ class KeyboardRangePanel(ExerciseSettingsPanel):
 
         Examples
         --------
-        >>> from alto.ui.settings_panel import KeyboardSettingsPanel
+        >>> from alto.ui.practice.settings.keyboard_notes import (
+        ...     KeyboardSettingsPanel,
+        ... )
         >>> panel = KeyboardSettingsPanel(settings.KeyboardSettings())
         >>> row = panel._add_range_row()
         >>> row is panel.range_row, panel.range_keyboard.parent() is row
@@ -2466,7 +2474,7 @@ class StaffRangePanel(ClefsPanel):
         Examples
         --------
         >>> from alto.settings import NoteNameSettings
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.note_names import (
         ...     NoteNameSettingsPanel,
         ... )
         >>> NoteNameSettingsPanel(
@@ -2511,7 +2519,7 @@ class StaffRangePanel(ClefsPanel):
         Examples
         --------
         >>> from alto.settings import NoteNameSettings
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.note_names import (
         ...     NoteNameSettingsPanel,
         ... )
         >>> NoteNameSettingsPanel(
@@ -2551,7 +2559,7 @@ class StaffRangePanel(ClefsPanel):
         Examples
         --------
         >>> from alto.settings import NoteNameSettings
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.note_names import (
         ...     NoteNameSettingsPanel,
         ... )
         >>> panel = NoteNameSettingsPanel(
@@ -2625,7 +2633,7 @@ class StaffRangePanel(ClefsPanel):
         Examples
         --------
         >>> from alto.settings import NoteNameSettings
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.note_names import (
         ...     NoteNameSettingsPanel,
         ... )
         >>> panel = NoteNameSettingsPanel(
@@ -2655,7 +2663,7 @@ class StaffRangePanel(ClefsPanel):
         Examples
         --------
         >>> from alto.settings import NoteNameSettings
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.note_names import (
         ...     NoteNameSettingsPanel,
         ... )
         >>> NoteNameSettingsPanel(
@@ -2674,7 +2682,7 @@ class StaffRangePanel(ClefsPanel):
         Examples
         --------
         >>> from alto.settings import NoteNameSettings
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.note_names import (
         ...     NoteNameSettingsPanel,
         ... )
         >>> panel = NoteNameSettingsPanel(
@@ -2727,7 +2735,7 @@ class StaffRangePanel(ClefsPanel):
         Examples
         --------
         >>> from alto.settings import NoteNameSettings
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.note_names import (
         ...     NoteNameSettingsPanel,
         ... )
         >>> panel = NoteNameSettingsPanel(
@@ -2747,7 +2755,7 @@ class StaffRangePanel(ClefsPanel):
         Examples
         --------
         >>> from alto.settings import NoteNameSettings
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.note_names import (
         ...     NoteNameSettingsPanel,
         ... )
         >>> panel = NoteNameSettingsPanel(
@@ -2787,7 +2795,7 @@ class NoteAnswerSettingsPanel(StaffRangePanel):
 
         Examples
         --------
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.note_names import (
         ...     NoteNameSettingsPanel,
         ... )
         >>> panel = NoteNameSettingsPanel(
@@ -2811,7 +2819,7 @@ class NoteAnswerSettingsPanel(StaffRangePanel):
 
         Examples
         --------
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.note_names import (
         ...     NoteNameSettingsPanel,
         ... )
         >>> panel = NoteNameSettingsPanel(

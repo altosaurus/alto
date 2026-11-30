@@ -39,8 +39,8 @@ from alto.theory.scales import (
 )
 from alto.ui import exercise_settings as es
 from alto.ui import motion
-from alto.ui import settings_panel as sp
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.store import store
 
@@ -50,7 +50,6 @@ if TYPE_CHECKING:
         QWidget,
     )
 
-    from alto.ui.settings_panel import KeySignatureSettingsPanel
 
 MAJOR, MINOR = "Major (Ionian)", "Natural minor (Aeolian)"
 
@@ -385,7 +384,7 @@ def test_a_question_stored_with_a_scale_to_play_still_loads() -> None:
 
 
 @pytest.fixture
-def pane(app: QApplication) -> sp.KeySignatureSettingsPanel:
+def pane(app: QApplication) -> KeySignatureSettingsPanel:
     """
     Build the key signature settings panel, sized and shown.
 
@@ -399,7 +398,7 @@ def pane(app: QApplication) -> sp.KeySignatureSettingsPanel:
     KeySignatureSettingsPanel
         The panel.
     """
-    panel = sp.KeySignatureSettingsPanel(settings.key_signatures)
+    panel = KeySignatureSettingsPanel(settings.key_signatures)
     panel.resize(290, 600)
     panel.show()
     return panel
