@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import sys
 from functools import partial
-from importlib import metadata
 
 from PySide6.QtCore import (
     QByteArray,
@@ -31,7 +30,6 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QApplication,
-    QDialog,
     QMainWindow,
     QMessageBox,
     QVBoxLayout,
@@ -59,11 +57,12 @@ from alto.ui.glossary import GlossaryPage
 from alto.ui.icons import set_svg_icon
 from alto.ui.midi_input import MidiInput
 from alto.ui.profile_dialog import (
-    ProfileDialog,
+    choose_new_profile,
     remember_profile,
+    remembered_profile,
 )
 from alto.ui.settings_flow import SettingsSession, load_preferences
-from alto.ui.shell.app_menu import AppMenuButton
+from alto.ui.shell.app_menu import AppMenuButton, show_about
 from alto.ui.shell.sidebar import SidebarSplitter
 from alto.ui.shell.top_bar import TopBar
 from alto.ui.shell.window_zoom import WindowZoom
@@ -72,7 +71,6 @@ from alto.ui.shell.workspace_navigation import WorkspaceNavigation
 from alto.ui.shell.workspace_snapshot import WorkspaceSnapshot
 from alto.ui.stats_dialog import StatsPage
 from alto.ui.store import (
-    int_value,
     store,
 )
 from alto.ui.theme import (
@@ -285,7 +283,9 @@ class MainWindow(QMainWindow):
         )
         self.menu_button.about.triggered.connect(self.show_about)
         self.menu_button.restart.triggered.connect(self.restart_app)
-        self._show_profile()
+        self.menu_button.set_profile(
+            self.learner.profile.name if self.learner else None,
+        )
         self.addActions(
             [
                 self.menu_button.settings_action,
@@ -492,26 +492,7 @@ class MainWindow(QMainWindow):
         --------
         >>> window.show_about()  # doctest: +SKIP
         """
-        try:
-            classifiers = metadata.metadata("alto").get_all("Classifier") or []
-        except metadata.PackageNotFoundError:
-            classifiers = []
-        status = next(
-            (
-                item.rsplit(" - ", 1)[-1]
-                for item in classifiers
-                if item.startswith("Development Status :: ")
-            ),
-            "Unknown",
-        )
-        QMessageBox.about(
-            self,
-            "About Alto",
-            f"<h3>Alto {updates.installed_version()}</h3>"
-            f"<p>Development status: {status}</p>"
-            "<p>Learn and practice music theory with interactive exercises "
-            "and lessons.</p>",
-        )
+        show_about(self)
 
     def open_anki_exporter(self) -> None:
         """
@@ -523,19 +504,12 @@ class MainWindow(QMainWindow):
         Choose Anki Exporter from Tools to prepare a deck while keeping
         the exercise open.
         """
-        selected = (
-            type(self.navigation.exercise_page.controller.exercise).__name__
-            if self.navigation.exercise_page is not None
-            else ""
+        page = self.navigation.exercise_page
+        self._exporter.show(
+            self,
+            learner=self.learner,
+            exercise=page.controller.exercise if page is not None else None,
         )
-        try:
-            self._exporter.open(self.learner, selected=selected)
-        except OSError as error:
-            QMessageBox.warning(
-                self,
-                "Anki Exporter",
-                f"Could not open the exporter. {error}",
-            )
 
     def open_settings(self) -> None:
         """
@@ -623,39 +597,6 @@ class MainWindow(QMainWindow):
         self.splitter.finish_slide()
         if old is not None:
             old.deleteLater()
-
-    def _show_profile(self) -> None:
-        """
-        Show the profile's name in the menu, or hide that entry when
-        there is no profile.
-
-        Examples
-        --------
-        >>> from alto.learning import Database
-        >>> db = Database()
-        >>> window = MainWindow(
-        ...     Learner(
-        ...         db, profile=db.add_profile("Ada")
-        ...     )
-        ... )
-        >>> window.profile_action.text()
-        'Profile: Ada…'
-        """
-        for action in (
-            self.profile_action,
-            self.export_action,
-            self.import_action,
-        ):
-            action.setVisible(
-                self.learner is not None,
-                # there is nothing to back up or to restore into without
-                # a
-                # profile
-            )
-        if self.learner:
-            self.profile_action.setText(
-                f"Profile: {self.learner.profile.name}…",
-            )
 
     def open_glossary(self) -> None:
         """
@@ -895,23 +836,17 @@ class MainWindow(QMainWindow):
         """
         if not self.learner:
             return
-        dialog = ProfileDialog(
-            self.learner.db,
-            current=self.learner.profile,
-            parent=self,
-        )
-        accepted = dialog.exec() == QDialog.DialogCode.Accepted
-        chosen = dialog.chosen
-        if accepted and chosen is not None and chosen != self.learner.profile:
-            if self.preferences.dialog is not None:
-                self.preferences.dialog.close()
-            self._exporter.close()
-            self.learner.set_profile(chosen)
-            self.home.refresh_counts()
-            # noinspection PyTypeChecker
-            remember_profile(chosen)
-            self._show_profile()
-            self.navigation.clear_activities()
+        chosen = choose_new_profile(self, learner=self.learner)
+        if chosen is None:
+            return
+        if self.preferences.dialog is not None:
+            self.preferences.dialog.close()
+        self._exporter.close()
+        self.learner.set_profile(chosen)
+        self.home.refresh_counts()
+        remember_profile(chosen)
+        self.menu_button.set_profile(chosen.name)
+        self.navigation.clear_activities()
 
     def export_backup(self) -> None:
         """
@@ -947,35 +882,19 @@ class MainWindow(QMainWindow):
         >>> # does nothing without a profile
         >>> MainWindow().import_backup()
         """
-        if self.learner and backup_flow.import_backup(
+        if not self.learner or not backup_flow.import_backup(
             self,
             db=self.learner.db,
         ):
-            self._restored()
-
-    def _restored(self) -> None:
-        """
-        Pick up an imported backup: the profile that was in use, the
-        theme and every setting, then open a fresh window.
-
-        Examples
-        --------
-        >>> MainWindow()._restored()  # doctest: +SKIP
-        """
-        if not self.learner:
             return
         self._exporter.close()
         db = self.learner.db
-        profiles = db.profiles()
         self.learner.set_profile(
-            db.profile(int_value(store(), key="profile/last", default=-1))
-            or profiles[0],
+            remembered_profile(db) or db.profiles()[0],
         )
         if self._midi_input is not None:
             self._midi_input.restore()
         apply_theme(saved_theme())
-        # a new window loads every setting, and draws every icon and
-        # color in the theme again
         self.rebuild()
 
     def show_home(self) -> None:

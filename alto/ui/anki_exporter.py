@@ -1180,6 +1180,24 @@ class ExporterSession:
         self.process: BaseProcess | None = None
         self.commands: Connection | None = None
 
+    def show(
+        self,
+        parent: QWidget,
+        *,
+        learner: Learner | None,
+        exercise: Exercise | None,
+    ) -> None:
+        """Present the exporter or its launch error to the user."""
+        selected = type(exercise).__name__ if exercise is not None else ""
+        try:
+            self.open(learner, selected=selected)
+        except OSError as error:
+            QMessageBox.warning(
+                parent,
+                "Anki Exporter",
+                f"Could not open the exporter. {error}",
+            )
+
     def open(self, learner: Learner | None, *, selected: str) -> None:
         """
         Raise the existing exporter or spawn a window for the active

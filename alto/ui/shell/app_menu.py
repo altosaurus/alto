@@ -1,5 +1,7 @@
 """Application menu actions and popup placement."""
 
+from importlib import metadata
+
 from PySide6.QtCore import Qt, QTimer, QUrl
 from PySide6.QtGui import (
     QColor,
@@ -8,8 +10,15 @@ from PySide6.QtGui import (
     QMoveEvent,
     QShowEvent,
 )
-from PySide6.QtWidgets import QApplication, QMenu, QToolButton
+from PySide6.QtWidgets import (
+    QApplication,
+    QMenu,
+    QMessageBox,
+    QToolButton,
+    QWidget,
+)
 
+from alto import updates
 from alto.report import bug_report_url, feature_request_url
 from alto.ui import icons
 from alto.ui.icons import set_svg_icon, svg_icon
@@ -213,3 +222,38 @@ class AppMenuButton(QToolButton):
         self.quit_action.setShortcut(QKeySequence.StandardKey.Quit)
         self.quit_action.triggered.connect(QApplication.quit)
         self.setMenu(menu)
+
+    def set_profile(self, name: str | None) -> None:
+        """Update the profile label and backup commands."""
+        for action in (
+            self.profile_action,
+            self.export_action,
+            self.import_action,
+        ):
+            action.setVisible(name is not None)
+        if name is not None:
+            self.profile_action.setText(f"Profile: {name}…")
+
+
+def show_about(parent: QWidget) -> None:
+    """Show the installed version and development status."""
+    try:
+        classifiers = metadata.metadata("alto").get_all("Classifier") or []
+    except metadata.PackageNotFoundError:
+        classifiers = []
+    status = next(
+        (
+            item.rsplit(" - ", 1)[-1]
+            for item in classifiers
+            if item.startswith("Development Status :: ")
+        ),
+        "Unknown",
+    )
+    QMessageBox.about(
+        parent,
+        "About Alto",
+        f"<h3>Alto {updates.installed_version()}</h3>"
+        f"<p>Development status: {status}</p>"
+        "<p>Learn and practice music theory with interactive exercises "
+        "and lessons.</p>",
+    )

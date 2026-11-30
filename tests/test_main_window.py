@@ -64,7 +64,7 @@ from alto.report import (
     bug_report_url,
     feature_request_url,
 )
-from alto.ui import icons, motion
+from alto.ui import icons, motion, profile_dialog
 from alto.ui import main_window as mw
 from alto.ui.colors import blend_name
 from alto.ui.exercise_page import ExercisePage
@@ -79,6 +79,7 @@ from alto.ui.lesson import LessonsPage
 from alto.ui.main_window import MainWindow
 from alto.ui.pictures import ClefPictures
 from alto.ui.settings_panel import KeyboardIntervalSettingsPanel
+from alto.ui.shell import app_menu
 from alto.ui.store import store
 from alto.ui.theme import apply_theme, custom_theme, theme_palette
 
@@ -1041,7 +1042,7 @@ def test_switching_profile_changes_who_is_practicing_and_goes_home(
             return QDialog.DialogCode.Accepted
 
     # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(mw, "ProfileDialog", Chooses)
+    monkeypatch.setattr(profile_dialog, "ProfileDialog", Chooses)
     window.open_exercise(REGISTRY[0])
     window.open_settings()
     window.switch_profile()
@@ -1072,7 +1073,7 @@ def test_switching_profile_changes_who_is_practicing_and_goes_home(
             return QDialog.DialogCode.Rejected
 
     # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(mw, "ProfileDialog", Cancels)
+    monkeypatch.setattr(profile_dialog, "ProfileDialog", Cancels)
     window.switch_profile()
     # noinspection PyUnresolvedReferences
     assert window.learner.profile == ben  # nothing changed
@@ -1111,7 +1112,7 @@ def test_switching_profile_changes_who_is_practicing_and_goes_home(
             self.chosen = ben
 
     # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(mw, "ProfileDialog", SameAgain)
+    monkeypatch.setattr(profile_dialog, "ProfileDialog", SameAgain)
     window.open_exercise(REGISTRY[1])
     window.switch_profile()
     assert isinstance(
@@ -1522,9 +1523,9 @@ def test_help_about_shows_the_development_status(
             PackageNotFoundError
                 The distribution has no installed metadata.
             """
-            raise mw.metadata.PackageNotFoundError(name)
+            raise app_menu.metadata.PackageNotFoundError(name)
 
-        monkeypatch.setattr(mw.metadata, "metadata", missing_metadata)
+        monkeypatch.setattr(app_menu.metadata, "metadata", missing_metadata)
     messages: list[str] = []
     monkeypatch.setattr(
         mw.QMessageBox,
