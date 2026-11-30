@@ -888,6 +888,29 @@ def test_the_exercise_list_can_be_collapsed_and_the_choice_is_remembered(
     assert window.title_label.text() == REGISTRY[1].name
 
 
+def test_reversing_a_pending_collapse_keeps_the_workspace_width(
+    window: MainWindow,
+) -> None:
+    """
+    Restore the dragged width when a second click cancels a collapse.
+
+    Parameters
+    ----------
+    window : MainWindow
+        The window under test.
+    """
+    window.open_exercise(REGISTRY[0])
+    settle()
+    window.splitter.moveSplitter(270, 1)
+    width = window.sidebar_width()
+    window.pane_button.click()
+    window.pane_button.click()
+    settle()
+    assert window.sidebar_width() == width
+    assert window.pane_button.isChecked()
+    assert str(store().value("ui/sidebarCollapsed")) == "false"
+
+
 def test_going_home_closes_the_list(window: MainWindow) -> None:
     """
     Check that going home closes the list.

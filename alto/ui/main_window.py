@@ -661,7 +661,7 @@ class MainWindow(QMainWindow):
         >>> window.splitter.preferred_open
         True
         """
-        self.splitter.set_open(self.sidebar_width() == 0, user=True)
+        self.splitter.toggle()
 
     def _shuffle_choices(self) -> list[type[Exercise]]:
         """
