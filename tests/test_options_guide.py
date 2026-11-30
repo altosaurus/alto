@@ -9,11 +9,11 @@ from alto.exercises.library import (
     ChordConstruction,
     KeySignatureConstruction,
 )
-from alto.ui.options_guide import (
+from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.options_guide import (
     KEY_CONSTRUCTION_OPTIONS,
     OptionsGuide,
 )
-from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.settings_menu import MenuRow
 from alto.ui.store import store
 from alto.ui.widgets import HELP_TAB_SETTING

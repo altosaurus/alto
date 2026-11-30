@@ -67,9 +67,6 @@ from alto.theory.scales import mode_tonic
 from alto.ui import circle as circle_module
 from alto.ui import exercise_settings as es
 from alto.ui import motion
-from alto.ui.answer_controls import (
-    choice_keys,
-)
 from alto.ui.circle import (
     WRONG_COLOR,
     WRONG_MS,
@@ -83,8 +80,11 @@ from alto.ui.home import (
     EXERCISE_ICONS,
     ExerciseCard,
 )
-from alto.ui.key_fork import KeyFork
+from alto.ui.practice.answer_controls import (
+    choice_keys,
+)
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.key_fork import KeyFork
 from alto.ui.practice.settings.circle_of_fifths import CircleSettingsPanel
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.store import store

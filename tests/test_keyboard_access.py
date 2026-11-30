@@ -49,18 +49,18 @@ from alto.theory.pitch import (
     key_accidental,
 )
 from alto.ui import motion
-from alto.ui.answer_controls import (
-    choice_keys,
-    second_row_keys,
-)
 from alto.ui.home import ExerciseCard
-from alto.ui.key_fork import KeyFork
 from alto.ui.main_window import MainWindow
 from alto.ui.notation.staff_input import (
     ScaleInput,
     StaffInput,
 )
+from alto.ui.practice.answer_controls import (
+    choice_keys,
+    second_row_keys,
+)
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.key_fork import KeyFork
 from keys import (
     opened,
     press,

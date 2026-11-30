@@ -1066,7 +1066,7 @@ def test_a_sign_change_flashes_and_is_heard(
     played: list[object] = []
     # noinspection PyUnresolvedReferences
     monkeypatch.setattr(
-        "alto.ui.question_view.sounds.play_notes",
+        "alto.ui.practice.question_view.sounds.play_notes",
         lambda notes, **_: played.append(notes),
     )
     settings.chord_construction.starts = {"root"}

@@ -48,8 +48,8 @@ from alto.ui.icons import (
     MOUSE_WHEEL,
     svg_icon,
 )
-from alto.ui.key_fork import KeyFork
 from alto.ui.notation.staff_input import ScaleInput
+from alto.ui.practice.key_fork import KeyFork
 from alto.ui.widgets import vertical_scroll_area
 from alto.ui.zoom import px
 

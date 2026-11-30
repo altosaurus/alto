@@ -18,8 +18,8 @@ from alto.exercises.library import (
     NotationIdentification,
 )
 from alto.ui import motion
-from alto.ui.answer_controls import AnswerControls
 from alto.ui.exercise_settings import load_choice_buttons
+from alto.ui.practice.answer_controls import AnswerControls
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.store import store
 from alto.ui.widgets.dropdown import FieldComboBox
