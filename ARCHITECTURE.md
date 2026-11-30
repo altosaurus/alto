@@ -57,7 +57,7 @@ each clef allows.
 
 Nothing in this module saves anything. Persistence lives in `alto/ui/exercise_settings.py`, which has a `load_*` and `save_*`
 pair for each object, built on the readers in `alto/ui/store.py` (`bool_value`, `choices_value`, `keys_value` and so on). The
-window loads them all at start-up with `load_exercise_settings()` and each panel saves after every edit.
+window calls `settings_flow.load_preferences()` to load these settings with the playback and notation preferences. Each panel saves after every edit.
 
 ## Exercises (`alto/exercises/`)
 
@@ -132,7 +132,8 @@ flowchart TD
     nav --> lesson["LessonsPage"]
     nav --> stats["StatsPage"]
     nav --> dbpage["DatabasePage"]
-    win --> appset["AppSettingsDialog"]
+    win --> prefs["SettingsSession"]
+    prefs --> appset["AppSettingsDialog"]
     view --> staff["StaffWidget / StaffInput"]
     view --> kb["KeyboardWidget"]
     view --> panel["settings panel<br>(slides in from the right)"]
@@ -145,7 +146,20 @@ a utility page. `WorkspaceSnapshot` records the return destinations and selectio
 `QApplication`, applies the saved theme, opens the database in the user's data folder, asks for a profile name the first time,
 and runs the event loop.
 
-The menu's **Check for updates…** (`alto/ui/update_flow.py`) is the one place Alto starts other programs and goes online.
+### Window commands
+
+Start in [MainWindow._build](alto/ui/main_window.py) to find which command a menu action or toolbar control invokes.
+
+| Interaction | Where to follow it |
+| --- | --- |
+| Open Settings or restore defaults | [SettingsSession](alto/ui/settings_flow.py) owns the modeless dialog and applies preferences. The window replaces its workspace when a theme change or reset requires it. |
+| Shuffle exercises | [ExerciseShuffle](alto/ui/exercise_shuffle.py) reads the visible exercise rows, checks the learner's schedule, and asks workspace navigation to open the next exercise. |
+| Switch profiles | [The profile picker](alto/ui/profile_dialog.py) returns the selection. The window closes profile-specific tools and clears the previous learner's activities. |
+| Install or remove a plugin | [The plugin workflow](alto/ui/plugin_flow.py) handles the file picker, confirmation, and restart request. |
+| Open Anki Exporter | [ExporterSession](alto/ui/anki_exporter.py) opens or raises the exporter and forwards theme changes. |
+| Import or export a backup | [The backup workflow](alto/ui/backup_flow.py) confirms the operation and reads or writes the file. |
+
+The menu’s **Check for updates…** runs the [update workflow](alto/ui/update_flow.py).
 `alto/updates.py`, which has no Qt, decides what kind of copy is running (installed with the script, a packaged build, or run
 from a source folder) from the git address and commit the installer recorded for the package and from `sys.frozen`, and builds
 the commands and reads the answers. What the check follows is a setting (`updates/channel`, in Settings → Updates). On the
