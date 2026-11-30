@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>alto.ui.app_settings · Alto</title>
+<title>alto.ui.preferences.app_settings · Alto</title>
   <script>
   // Apply a remembered choice before the page paints, so there is no flash of the other theme.
   try { var saved = localStorage.getItem("alto-docs-theme"); if (saved === "light" || saved === "dark") { document.documentElement.setAttribute("data-theme", saved); } } catch (e) {}
@@ -19,20 +19,20 @@
     <script src="../../_static/documentation_options.js?v=a5603611"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.app_settings/" />
+    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.preferences.app_settings/" />
     <link rel="icon" href="../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../about/" />
     <link rel="search" title="Search" href="../../search/" />
     <link rel="next" title="load_metronome_click" href="function-load_metronome_click/" />
-    <link rel="prev" title="AnswerControls" href="../alto.ui.answer_controls/class-answercontrols/" />
+    <link rel="prev" title="alto.ui.preferences" href="../alto.ui.preferences/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Alto">
-  <meta property="og:title" content="alto.ui.app_settings · Alto">
+  <meta property="og:title" content="alto.ui.preferences.app_settings · Alto">
   <meta property="og:description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
-  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.app_settings/">
+  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.preferences.app_settings/">
   <meta property="og:image" content="https://altosaurus.github.io/alto/assets/img/note-identification.png">
   <meta name="twitter:card" content="summary_large_image">
   
@@ -433,6 +433,21 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.practice.exercise_view"><li><a class="row" href="../alto.ui.practice.exercise_view/class-exerciseview/">ExerciseView</a></li></ul></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../alto.ui.preferences/">preferences</a>
+      <button type="button" class="nav-toggle" data-category="preferences" aria-controls="nav-api/alto.ui.preferences" aria-expanded="true" aria-label="Collapse preferences" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.preferences"><li><div class="nav-row">
+      <a class="row" href="#" aria-current="page">app_settings</a>
+      <button type="button" class="nav-toggle" data-category="app_settings" aria-controls="nav-api/alto.ui.preferences.app_settings" aria-expanded="true" aria-label="Collapse app_settings" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.preferences.app_settings"><li><a class="row" href="function-load_metronome_click/">load_metronome_click</a></li><li><a class="row" href="class-previewcard/">PreviewCard</a></li><li><a class="row" href="class-stylecard/">StyleCard</a></li><li><a class="row" href="class-keyboardcard/">KeyboardCard</a></li><li><a class="row" href="class-keyboardbuilder/">KeyboardBuilder</a></li><li><a class="row" href="class-appsettingsdialog/">AppSettingsDialog</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../alto.ui.preferences.settings_flow/">settings_flow</a>
+      <button type="button" class="nav-toggle" data-category="settings_flow" aria-controls="nav-api/alto.ui.preferences.settings_flow" aria-expanded="true" aria-label="Collapse settings_flow" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.preferences.settings_flow"><li><a class="row" href="../alto.ui.preferences.settings_flow/function-load_preferences/">load_preferences</a></li><li><a class="row" href="../alto.ui.preferences.settings_flow/class-settingssession/">SettingsSession</a></li></ul></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.shell/">shell</a>
       <button type="button" class="nav-toggle" data-category="shell" aria-controls="nav-api/alto.ui.shell" aria-expanded="true" aria-label="Collapse shell" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -488,11 +503,6 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.answer_controls"><li><a class="row" href="../alto.ui.answer_controls/function-choice_keys/">choice_keys</a></li><li><a class="row" href="../alto.ui.answer_controls/function-second_row_keys/">second_row_keys</a></li><li><a class="row" href="../alto.ui.answer_controls/function-feedback_style/">feedback_style</a></li><li><a class="row" href="../alto.ui.answer_controls/class-answercontrols/">AnswerControls</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="#" aria-current="page">app_settings</a>
-      <button type="button" class="nav-toggle" data-category="app_settings" aria-controls="nav-api/alto.ui.app_settings" aria-expanded="true" aria-label="Collapse app_settings" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.app_settings"><li><a class="row" href="function-load_metronome_click/">load_metronome_click</a></li><li><a class="row" href="class-previewcard/">PreviewCard</a></li><li><a class="row" href="class-stylecard/">StyleCard</a></li><li><a class="row" href="class-keyboardcard/">KeyboardCard</a></li><li><a class="row" href="class-keyboardbuilder/">KeyboardBuilder</a></li><li><a class="row" href="class-appsettingsdialog/">AppSettingsDialog</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.background/">background</a>
       <button type="button" class="nav-toggle" data-category="background" aria-controls="nav-api/alto.ui.background" aria-expanded="true" aria-label="Collapse background" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -728,11 +738,6 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.score_excerpt"><li><a class="row" href="../alto.ui.score_excerpt/class-scoreexcerpt/">ScoreExcerpt</a></li><li><a class="row" href="../alto.ui.score_excerpt/function-score_artwork/">score_artwork</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../alto.ui.settings_flow/">settings_flow</a>
-      <button type="button" class="nav-toggle" data-category="settings_flow" aria-controls="nav-api/alto.ui.settings_flow" aria-expanded="true" aria-label="Collapse settings_flow" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.settings_flow"><li><a class="row" href="../alto.ui.settings_flow/function-load_preferences/">load_preferences</a></li><li><a class="row" href="../alto.ui.settings_flow/class-settingssession/">SettingsSession</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.settings_menu/">settings_menu</a>
       <button type="button" class="nav-toggle" data-category="settings_menu" aria-controls="nav-api/alto.ui.settings_menu" aria-expanded="true" aria-label="Collapse settings_menu" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -913,14 +918,14 @@
           <nav class="breadcrumbs" aria-label="Breadcrumb">
             <ol>
               <li><a href="../../">Home</a></li>
-              <li><a href="../../development/">For developers</a></li><li><a href="../">API reference</a></li><li><a href="../alto/">alto</a></li><li><a href="../alto.ui/">alto.ui</a></li>
-              <li aria-current="page">alto.ui.app_settings</li>
+              <li><a href="../../development/">For developers</a></li><li><a href="../">API reference</a></li><li><a href="../alto/">alto</a></li><li><a href="../alto.ui/">alto.ui</a></li><li><a href="../alto.ui.preferences/">alto.ui.preferences</a></li>
+              <li aria-current="page">alto.ui.preferences.app_settings</li>
             </ol>
           </nav>
           
           
-  <section id="module-alto.ui.app_settings">
-<span id="alto-ui-app-settings"></span><h1>alto.ui.app_settings</h1>
+  <section id="module-alto.ui.preferences.app_settings">
+<span id="alto-ui-preferences-app-settings"></span><h1>alto.ui.preferences.app_settings</h1>
 <p>The application-wide settings dialog.</p>
 <section id="classes">
 <h2>Classes</h2>
@@ -969,11 +974,11 @@ previews it.</p>
           
           <nav class="page-nav" aria-label="Previous and next pages">
             
-            <a class="prev" rel="prev" href="../alto.ui.answer_controls/class-answercontrols/">
+            <a class="prev" rel="prev" href="../alto.ui.preferences/">
               <span class="np-label">Previous</span>
               <span class="np-title">
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg>
-                AnswerControls
+                alto.ui.preferences
                 
               </span>
             </a>

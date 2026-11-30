@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>PreviewCard · Alto</title>
+<title>AppSettingsDialog · Alto</title>
   <script>
   // Apply a remembered choice before the page paints, so there is no flash of the other theme.
   try { var saved = localStorage.getItem("alto-docs-theme"); if (saved === "light" || saved === "dark") { document.documentElement.setAttribute("data-theme", saved); } } catch (e) {}
@@ -19,20 +19,20 @@
     <script src="../../../_static/documentation_options.js?v=a5603611"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.app_settings/class-previewcard/" />
+    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.preferences.app_settings/class-appsettingsdialog/" />
     <link rel="icon" href="../../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../../about/" />
     <link rel="search" title="Search" href="../../../search/" />
-    <link rel="next" title="StyleCard" href="../class-stylecard/" />
-    <link rel="prev" title="load_metronome_click" href="../function-load_metronome_click/" />
+    <link rel="next" title="alto.ui.preferences.settings_flow" href="../../alto.ui.preferences.settings_flow/" />
+    <link rel="prev" title="KeyboardBuilder" href="../class-keyboardbuilder/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Alto">
-  <meta property="og:title" content="PreviewCard · Alto">
+  <meta property="og:title" content="AppSettingsDialog · Alto">
   <meta property="og:description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
-  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.app_settings/class-previewcard/">
+  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.preferences.app_settings/class-appsettingsdialog/">
   <meta property="og:image" content="https://altosaurus.github.io/alto/assets/img/note-identification.png">
   <meta name="twitter:card" content="summary_large_image">
   
@@ -433,6 +433,21 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.practice.exercise_view"><li><a class="row" href="../../alto.ui.practice.exercise_view/class-exerciseview/">ExerciseView</a></li></ul></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.preferences/">preferences</a>
+      <button type="button" class="nav-toggle" data-category="preferences" aria-controls="nav-api/alto.ui.preferences" aria-expanded="true" aria-label="Collapse preferences" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.preferences"><li><div class="nav-row">
+      <a class="row" href="../">app_settings</a>
+      <button type="button" class="nav-toggle" data-category="app_settings" aria-controls="nav-api/alto.ui.preferences.app_settings" aria-expanded="true" aria-label="Collapse app_settings" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.preferences.app_settings"><li><a class="row" href="../function-load_metronome_click/">load_metronome_click</a></li><li><a class="row" href="../class-previewcard/">PreviewCard</a></li><li><a class="row" href="../class-stylecard/">StyleCard</a></li><li><a class="row" href="../class-keyboardcard/">KeyboardCard</a></li><li><a class="row" href="../class-keyboardbuilder/">KeyboardBuilder</a></li><li><a class="row" href="#" aria-current="page">AppSettingsDialog</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.preferences.settings_flow/">settings_flow</a>
+      <button type="button" class="nav-toggle" data-category="settings_flow" aria-controls="nav-api/alto.ui.preferences.settings_flow" aria-expanded="true" aria-label="Collapse settings_flow" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.preferences.settings_flow"><li><a class="row" href="../../alto.ui.preferences.settings_flow/function-load_preferences/">load_preferences</a></li><li><a class="row" href="../../alto.ui.preferences.settings_flow/class-settingssession/">SettingsSession</a></li></ul></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.shell/">shell</a>
       <button type="button" class="nav-toggle" data-category="shell" aria-controls="nav-api/alto.ui.shell" aria-expanded="true" aria-label="Collapse shell" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -488,11 +503,6 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.answer_controls"><li><a class="row" href="../../alto.ui.answer_controls/function-choice_keys/">choice_keys</a></li><li><a class="row" href="../../alto.ui.answer_controls/function-second_row_keys/">second_row_keys</a></li><li><a class="row" href="../../alto.ui.answer_controls/function-feedback_style/">feedback_style</a></li><li><a class="row" href="../../alto.ui.answer_controls/class-answercontrols/">AnswerControls</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../">app_settings</a>
-      <button type="button" class="nav-toggle" data-category="app_settings" aria-controls="nav-api/alto.ui.app_settings" aria-expanded="true" aria-label="Collapse app_settings" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.app_settings"><li><a class="row" href="../function-load_metronome_click/">load_metronome_click</a></li><li><a class="row" href="#" aria-current="page">PreviewCard</a></li><li><a class="row" href="../class-stylecard/">StyleCard</a></li><li><a class="row" href="../class-keyboardcard/">KeyboardCard</a></li><li><a class="row" href="../class-keyboardbuilder/">KeyboardBuilder</a></li><li><a class="row" href="../class-appsettingsdialog/">AppSettingsDialog</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.background/">background</a>
       <button type="button" class="nav-toggle" data-category="background" aria-controls="nav-api/alto.ui.background" aria-expanded="true" aria-label="Collapse background" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -728,11 +738,6 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.score_excerpt"><li><a class="row" href="../../alto.ui.score_excerpt/class-scoreexcerpt/">ScoreExcerpt</a></li><li><a class="row" href="../../alto.ui.score_excerpt/function-score_artwork/">score_artwork</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../../alto.ui.settings_flow/">settings_flow</a>
-      <button type="button" class="nav-toggle" data-category="settings_flow" aria-controls="nav-api/alto.ui.settings_flow" aria-expanded="true" aria-label="Collapse settings_flow" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.settings_flow"><li><a class="row" href="../../alto.ui.settings_flow/function-load_preferences/">load_preferences</a></li><li><a class="row" href="../../alto.ui.settings_flow/class-settingssession/">SettingsSession</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.settings_menu/">settings_menu</a>
       <button type="button" class="nav-toggle" data-category="settings_menu" aria-controls="nav-api/alto.ui.settings_menu" aria-expanded="true" aria-label="Collapse settings_menu" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -913,20 +918,22 @@
           <nav class="breadcrumbs" aria-label="Breadcrumb">
             <ol>
               <li><a href="../../../">Home</a></li>
-              <li><a href="../../../development/">For developers</a></li><li><a href="../../">API reference</a></li><li><a href="../../alto/">alto</a></li><li><a href="../../alto.ui/">alto.ui</a></li><li><a href="../">alto.ui.app_settings</a></li>
-              <li aria-current="page">PreviewCard</li>
+              <li><a href="../../../development/">For developers</a></li><li><a href="../../">API reference</a></li><li><a href="../../alto/">alto</a></li><li><a href="../../alto.ui/">alto.ui</a></li><li><a href="../../alto.ui.preferences/">alto.ui.preferences</a></li><li><a href="../">alto.ui.preferences.app_settings</a></li>
+              <li aria-current="page">AppSettingsDialog</li>
             </ol>
           </nav>
           
           
-  <section id="previewcard">
-<h1>PreviewCard</h1>
+  <section id="appsettingsdialog">
+<h1>AppSettingsDialog</h1>
 <dl class="py class">
-<dt class="sig sig-object py" id="alto.ui.app_settings.PreviewCard">
-<span id="previewcard"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.app_settings.</span></span><span class="sig-name descname"><span class="pre">PreviewCard</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">preview</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">blurb</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/b739c644e825ccfa4c30b709e850109c980c2dbc/alto/ui/app_settings.py#L378"><span class="pre">Source</span></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">PySide6.QtWidgets.QPushButton</span></code></p>
-<p>A selectable tile that previews a style: a picture drawn in it, with
-its name and a few words about it underneath.</p>
+<dt class="sig sig-object py" id="alto.ui.preferences.app_settings.AppSettingsDialog">
+<span id="appsettingsdialog"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.preferences.app_settings.</span></span><span class="sig-name descname"><span class="pre">AppSettingsDialog</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">learner</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">alto.learning.Learner</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">midi_input</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../alto.ui.midi_input/class-midiinput/#alto.ui.midi_input.MidiInput" title="alto.ui.midi_input.MidiInput"><span class="pre">alto.ui.midi_input.MidiInput</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/a54c8aff2c04aa01615b7f9b8ad3f9332849846b/alto/ui/preferences/app_settings.py#L916"><span class="pre">Source</span></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">PySide6.QtWidgets.QDialog</span></code></p>
+<p>Application-wide settings. Changes apply immediately, and the main
+window can be used while the dialog is open.</p>
+<p>Pages are built when first selected, so hidden previews do not slow
+down opening Settings or changing themes.</p>
 <table class="docutils align-default" id="id1">
 <caption><span class="caption-text">Attributes</span></caption>
 <thead>
@@ -936,30 +943,92 @@ its name and a few words about it underneath.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">style_key</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
-<td><p>The key of the style the card stands for.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">theme_changed</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
+<td><p>True once the theme has been changed, so the window can be rebuilt in it.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">categories</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QListWidget</span></code></p></td>
+<td><p>The list of pages on the left: Appearance sections, Sound and Updates.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pages</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QStackedWidget</span></code></p></td>
+<td><p>The page for the chosen category.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">instruments</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">InstrumentPicker</span></code></p></td>
+<td><p>The chooser, available after the Instruments page is selected.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">theme_list</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QListWidget</span></code></p></td>
+<td><p>The themes, on the Theme section, with the one in use in bold.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">theme_items</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dict</span> <span class="pre">of</span> <span class="pre">str</span> <span class="pre">to</span> <span class="pre">QListWidgetItem</span></code></p></td>
+<td><p>The rows of that list, by the key of the theme’s family.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">theme_pages</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QStackedWidget</span></code></p></td>
+<td><p>The card of the theme chosen in the list, or the editor.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">theme_editor</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ThemeEditor</span></code></p></td>
+<td><p>The form that makes a theme of the user’s own, or changes one.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">new_theme_item</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QListWidgetItem</span></code></p></td>
+<td><p>The row of the list that makes a new theme.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">theme_cards</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dict</span> <span class="pre">of</span> <span class="pre">str</span> <span class="pre">to</span> <span class="pre">ThemeCard</span></code></p></td>
+<td><p>The cards built so far, by the key of the theme’s family. A card is built when its row is first chosen, because every widget makes a change of theme slower; use <code class="docutils literal notranslate"><span class="pre">card</span></code> to get one.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">theme_scrolls</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dict</span> <span class="pre">of</span> <span class="pre">str</span> <span class="pre">to</span> <span class="pre">QScrollArea</span></code></p></td>
+<td><p>The scroll area each built card is in, which is what the stack shows; use <code class="docutils literal notranslate"><span class="pre">scroll</span></code> to get one.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">theme_thumbs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dict</span> <span class="pre">of</span> <span class="pre">str</span> <span class="pre">to</span> <span class="pre">ThemeThumb</span></code></p></td>
+<td><p>The clickable pictures of every built card, by the key of the theme each chooses; use <code class="docutils literal notranslate"><span class="pre">thumb</span></code> to get one.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">transition_list</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QListWidget</span></code></p></td>
+<td><p>The choice of transition, available after the Transitions section is first selected.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">transition_items</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dict</span> <span class="pre">of</span> <span class="pre">str</span> <span class="pre">to</span> <span class="pre">QListWidgetItem</span></code></p></td>
+<td><p>The rows of that list, by the transition’s key.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">transition_preview</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TransitionPreview</span></code></p></td>
+<td><p>Plays the transition that is chosen, beside the choices.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">scheduler_list</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QListWidget</span></code></p></td>
+<td><p>The algorithms on the Practice page, with the current profile’s choice selected.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">scheduler_description</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QLabel</span></code></p></td>
+<td><p>Explanation of the selected algorithm beside the list.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">music_size</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QSpinBox</span></code></p></td>
+<td><p>The size of a question’s music, as a percentage, available after the Music size section is first selected.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">music_sample</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">StaffWidget</span></code></p></td>
+<td><p>A staff drawn at that size, under the field.</p></td>
 </tr>
 </tbody>
 </table>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">card</span> <span class="o">=</span> <span class="n">PreviewCard</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">QLabel</span><span class="p">(</span><span class="s2">"♪"</span><span class="p">),</span>
-<span class="gp">... </span>    <span class="n">key</span><span class="o">=</span><span class="s2">"demo"</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">title</span><span class="o">=</span><span class="s2">"Demo"</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">blurb</span><span class="o">=</span><span class="s2">"A short note."</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">height</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span>
-<span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">card</span><span class="o">.</span><span class="n">style_key</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">card</span><span class="o">.</span><span class="n">isCheckable</span><span class="p">(),</span>
-<span class="gp">... </span>    <span class="n">card</span><span class="o">.</span><span class="n">height</span><span class="p">(),</span>
-<span class="gp">... </span><span class="p">)</span>
-<span class="go">('demo', True, 120)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">dialog</span> <span class="o">=</span> <span class="n">AppSettingsDialog</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dialog</span><span class="o">.</span><span class="n">theme_changed</span>
+<span class="go">False</span>
 </pre></div>
 </div>
 <p><strong>Constructor</strong></p>
-<p>Build the card around its preview.</p>
+<p>Build the dialog with the Appearance page showing.</p>
 <table class="docutils align-default" id="id2">
 <caption><span class="caption-text">Parameters</span></caption>
 <thead>
@@ -969,47 +1038,190 @@ its name and a few words about it underneath.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">preview</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">QWidget</span></code></p></td>
-<td><p>The picture of the style. Clicks pass through it to the card.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">key</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
-<td><p>The key of the style. Keyword-only.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">title</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
-<td><p>The style’s name, shown in bold. Keyword-only.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">blurb</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
-<td><p>A few words about the style, shown in small gray type. Keyword-only.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">height</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
-<td><p>The card’s height before zooming; every card is 232 wide. Keyword-only.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">parent</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">parent</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">QWidget</span> <span class="pre">or</span> <span class="pre">None,</span> <span class="pre">default</span> <span class="pre">None</span></code></p></td>
-<td><p>The widget that owns the card. Keyword-only.</p></td>
+<td><p>The widget that owns the dialog.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">learner</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Learner</span> <span class="pre">or</span> <span class="pre">None</span></code></p></td>
+<td><p>Profile whose practice preferences can be edited.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">midi_input</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MidiInput</span> <span class="pre">or</span> <span class="pre">None</span></code></p></td>
+<td><p>The application window’s MIDI connection.</p></td>
 </tr>
 </tbody>
 </table>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">label</span> <span class="o">=</span> <span class="n">QLabel</span><span class="p">(</span><span class="s2">"♪"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">card</span> <span class="o">=</span> <span class="n">PreviewCard</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">label</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">key</span><span class="o">=</span><span class="s2">"demo"</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">title</span><span class="o">=</span><span class="s2">"Demo"</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">blurb</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">height</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">dialog</span> <span class="o">=</span> <span class="n">AppSettingsDialog</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dialog</span><span class="o">.</span><span class="n">categories</span><span class="o">.</span><span class="n">currentRow</span><span class="p">()</span>
+<span class="go">0</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.preferences.app_settings.AppSettingsDialog.card">
+<span id="appsettingsdialogcard"></span><span class="sig-name descname"><span class="pre">card</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">family</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../../alto.ui.theme_cards/class-themecard/#alto.ui.theme_cards.ThemeCard" title="alto.ui.theme_cards.ThemeCard"><span class="pre">alto.ui.theme_cards.ThemeCard</span></a></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/a54c8aff2c04aa01615b7f9b8ad3f9332849846b/alto/ui/preferences/app_settings.py#L1646"><span class="pre">Source</span></a></dt>
+<dd><p>Give the card of a theme, building it the first time it is asked
+for.</p>
+<p>Every card is a few dozen widgets, and Qt styles every widget
+again when the theme changes, so only the cards that have
+been looked at exist.</p>
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">Parameters</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">family</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p>The key of the theme’s family.</p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">Returns</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ThemeCard</span></code></p></td>
+<td><p>Its card.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">dialog</span> <span class="o">=</span> <span class="n">AppSettingsDialog</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="s2">"sage"</span> <span class="ow">in</span> <span class="n">dialog</span><span class="o">.</span><span class="n">theme_cards</span>
+<span class="go">False</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">dialog</span><span class="o">.</span><span class="n">card</span><span class="p">(</span><span class="s2">"sage"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="ow">is</span> <span class="n">dialog</span><span class="o">.</span><span class="n">card</span><span class="p">(</span><span class="s2">"sage"</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="s2">"sage"</span> <span class="ow">in</span> <span class="n">dialog</span><span class="o">.</span><span class="n">theme_cards</span><span class="p">,</span>
 <span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">label</span><span class="o">.</span><span class="n">testAttribute</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">Qt</span><span class="o">.</span><span class="n">WidgetAttribute</span><span class="o">.</span><span class="n">WA_TransparentForMouseEvents</span>
-<span class="gp">... </span><span class="p">)</span>
+<span class="go">(True, True)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.preferences.app_settings.AppSettingsDialog.card_page">
+<span id="appsettingsdialogcard_page"></span><span class="sig-name descname"><span class="pre">card_page</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">family</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">PySide6.QtWidgets.QScrollArea</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/a54c8aff2c04aa01615b7f9b8ad3f9332849846b/alto/ui/preferences/app_settings.py#L1695"><span class="pre">Source</span></a></dt>
+<dd><p>Give the scroll area that holds a theme’s card, which is the
+page the stack shows for it.</p>
+<table class="docutils align-default" id="id5">
+<caption><span class="caption-text">Parameters</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">family</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p>The key of the theme’s family.</p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default" id="id6">
+<caption><span class="caption-text">Returns</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">QScrollArea</span></code></p></td>
+<td><p>The area, with the card built if it was not yet.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">dialog</span> <span class="o">=</span> <span class="n">AppSettingsDialog</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dialog</span><span class="o">.</span><span class="n">card_page</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="s2">"sage"</span>
+<span class="gp">... </span><span class="p">)</span><span class="o">.</span><span class="n">widget</span><span class="p">()</span> <span class="ow">is</span> <span class="n">dialog</span><span class="o">.</span><span class="n">card</span><span class="p">(</span><span class="s2">"sage"</span><span class="p">)</span>
 <span class="go">True</span>
 </pre></div>
 </div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.preferences.app_settings.AppSettingsDialog.thumb">
+<span id="appsettingsdialogthumb"></span><span class="sig-name descname"><span class="pre">thumb</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../../alto.ui.theme_cards/class-themethumb/#alto.ui.theme_cards.ThemeThumb" title="alto.ui.theme_cards.ThemeThumb"><span class="pre">alto.ui.theme_cards.ThemeThumb</span></a></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/a54c8aff2c04aa01615b7f9b8ad3f9332849846b/alto/ui/preferences/app_settings.py#L1721"><span class="pre">Source</span></a></dt>
+<dd><p>Give the clickable picture that chooses a theme, with the card
+it is on built if it was not yet.</p>
+<table class="docutils align-default" id="id7">
+<caption><span class="caption-text">Parameters</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">key</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p>The key of the theme, such as “light” or “sage_dark”.</p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default" id="id8">
+<caption><span class="caption-text">Returns</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ThemeThumb</span></code></p></td>
+<td><p>Its picture.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">dialog</span> <span class="o">=</span> <span class="n">AppSettingsDialog</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dialog</span><span class="o">.</span><span class="n">thumb</span><span class="p">(</span><span class="s2">"sage_dark"</span><span class="p">)</span><span class="o">.</span><span class="n">isChecked</span><span class="p">()</span>
+<span class="go">False</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.preferences.app_settings.AppSettingsDialog.choose_theme">
+<span id="appsettingsdialogchoose_theme"></span><span class="sig-name descname"><span class="pre">choose_theme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/a54c8aff2c04aa01615b7f9b8ad3f9332849846b/alto/ui/preferences/app_settings.py#L2669"><span class="pre">Source</span></a></dt>
+<dd><p>Switch the color theme, remember it, and note that the window
+should be rebuilt in it.</p>
+<table class="docutils align-default" id="id9">
+<caption><span class="caption-text">Parameters</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">key</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p>“system”, “light” or “dark”, or the key of a theme with colors of its own.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">dialog</span> <span class="o">=</span> <span class="n">AppSettingsDialog</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dialog</span><span class="o">.</span><span class="n">choose_theme</span><span class="p">(</span><span class="s2">"light"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dialog</span><span class="o">.</span><span class="n">theme_changed</span><span class="p">,</span> <span class="n">saved_theme</span><span class="p">()</span>
+<span class="go">(True, 'light')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dialog</span><span class="o">.</span><span class="n">choose_theme</span><span class="p">(</span><span class="s2">"system"</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
 </dd></dl>
 
 </section>
@@ -1018,20 +1230,20 @@ its name and a few words about it underneath.</p>
           
           <nav class="page-nav" aria-label="Previous and next pages">
             
-            <a class="prev" rel="prev" href="../function-load_metronome_click/">
+            <a class="prev" rel="prev" href="../class-keyboardbuilder/">
               <span class="np-label">Previous</span>
               <span class="np-title">
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg>
-                load_metronome_click
+                KeyboardBuilder
                 
               </span>
             </a>
             
-            <a class="next" rel="next" href="../class-stylecard/">
+            <a class="next" rel="next" href="../../alto.ui.preferences.settings_flow/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                StyleCard
+                alto.ui.preferences.settings_flow
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>
