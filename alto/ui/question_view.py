@@ -54,19 +54,25 @@ from alto.ui.fingerboard import FingerboardWidget
 from alto.ui.icons import set_palette_icon
 from alto.ui.key_fork import MAX_ACCIDENTALS, KeyFork
 from alto.ui.keyboard import KeyboardWidget
-from alto.ui.meter_staff import BeatPlacementStaff, MeterStaff
-from alto.ui.pictures import rhythm_picture, symbol_icon
-from alto.ui.staff import (
+from alto.ui.notation.meter_staff import (
+    BeatPlacementStaff,
+    MeterStaff,
+)
+from alto.ui.notation.staff import (
     CORNER_RADIUS,
     MAX_STEP,
     StaffWidget,
     keyboard_key_staff,
 )
-from alto.ui.staff_input import (
+from alto.ui.notation.staff_input import (
     ClefInput,
     ScaleInput,
     SignatureInput,
     StaffInput,
+)
+from alto.ui.pictures import (
+    rhythm_picture,
+    symbol_icon,
 )
 from alto.ui.zoom import css, px
 

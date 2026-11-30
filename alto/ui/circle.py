@@ -67,7 +67,7 @@ from alto.ui.notation.engraving import (
     accidental_width,
     draw_accidental,
 )
-from alto.ui.staff import (
+from alto.ui.notation.staff import (
     StaffWidget,
     draw_key_signature,
 )

@@ -11,8 +11,8 @@ from alto.ui.zoom import px
 
 if TYPE_CHECKING:
     from alto.exercises.base import Question
-    from alto.ui.meter_staff import BeatPlacementStaff
-    from alto.ui.staff_input import ScaleInput
+    from alto.ui.notation.meter_staff import BeatPlacementStaff
+    from alto.ui.notation.staff_input import ScaleInput
 
 
 class PlacementControls(QWidget):

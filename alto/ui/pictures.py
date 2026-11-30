@@ -55,7 +55,7 @@ from alto.ui.degree_text import (
 from alto.ui.icons import set_palette_icon
 from alto.ui.notation import current as current_style
 from alto.ui.notation import engraving
-from alto.ui.staff import (
+from alto.ui.notation.staff import (
     BOTTOM_LINE,
     CLEF_EXTENT,
     MIDDLE_C,

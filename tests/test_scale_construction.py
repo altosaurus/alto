@@ -55,14 +55,14 @@ from alto.ui.home import (
     ExerciseCard,
 )
 from alto.ui.key_fork import KeyFork
-from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
-from alto.ui.question_preview import QuestionPreview
-from alto.ui.staff import (
+from alto.ui.notation.staff import (
     BOTTOM_LINE,
     StaffWidget,
 )
-from alto.ui.staff_input import ScaleInput
+from alto.ui.notation.staff_input import ScaleInput
+from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
+from alto.ui.question_preview import QuestionPreview
 from alto.ui.store import store
 
 if TYPE_CHECKING:

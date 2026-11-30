@@ -43,7 +43,7 @@ above it. Alto numbers every note with a **diatonic index**, `octave * 7 + lette
 middle C (C4) is 28. `Note.diatonic` gives it, and it ignores sharps and flats, because an accidental changes the sound but not
 the position on the staff. (C♯ and C are on the same line.) Interval size in steps is just a subtraction.
 
-A clef fixes which index sits on the bottom line, `BOTTOM_LINE` in `alto/ui/staff.py`:
+A clef fixes which index sits on the bottom line, `BOTTOM_LINE` in `alto/ui/notation/staff.py`:
 
 | Clef | Bottom line | Index |
 |---|---|---|
@@ -158,7 +158,7 @@ system and not bundled. Because that font has only stem-up notes, a stem-down no
 
 ## Putting it together: `StaffWidget.paintEvent`
 
-`alto/ui/staff.py` is the widget. Its `paintEvent` does these steps, in order, and each is a few lines you can find:
+`alto/ui/notation/staff.py` is the widget. Its `paintEvent` does these steps, in order, and each is a few lines you can find:
 
 1. Choose the font from the current notation style (`current_style`, from `notation.py`). Compute the staff lines' bottoms with
    `staff_bottoms()` (one staff, or two for the grand staff with `GRAND_BETWEEN` spaces between).
@@ -228,7 +228,7 @@ slightly off.
 
 ## Where else notation appears
 
-- **`StaffInput`** (`alto/ui/staff_input.py`) is a staff you click to place a note; `note_at` converts a mouse position to a note.
+- **`StaffInput`** (`alto/ui/notation/staff_input.py`) is a staff you click to place a note; `note_at` converts a mouse position to a note.
 - **`KeyboardWidget`** (`alto/ui/keyboard.py`) draws a piano keyboard to real proportions and can highlight a key. Its geometry
   has the same flavour: white keys have equal width, and black keys are narrower and shorter and sit between them.
 - **`QuestionPreview`**, which the database browser opens, redraws a stored question in the same widgets.

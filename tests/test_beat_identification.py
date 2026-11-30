@@ -26,8 +26,11 @@ from alto.settings import RHYTHM_DURATIONS
 from alto.ui import motion
 from alto.ui.anki_exporter import card_fields
 from alto.ui.exercise_settings import load_exercise_settings
-from alto.ui.meter_staff import MeterButton, MeterStaff
 from alto.ui.notation import engraving
+from alto.ui.notation.meter_staff import (
+    MeterButton,
+    MeterStaff,
+)
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.settings_menu import MenuRow, ToggleRow
 from alto.ui.settings_panel import settings_panel_for

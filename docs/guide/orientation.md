@@ -101,7 +101,7 @@ import os
 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 from PySide6.QtWidgets import QApplication
-from alto.ui.staff import StaffWidget
+from alto.ui.notation.staff import StaffWidget
 
 app = QApplication([])
 staff = StaffWidget()
@@ -139,7 +139,7 @@ These are enforced by tools wherever a tool can do it. Where none can, they are 
 - **Absolute only.** `from alto.ui.store import store`, never `from .store import store` (`TID252`).
 - **All at the top of the file.** None inside a function (`PLC0415`). The `>>>` lines of a docstring example are the one
   exception, because an example has to import what it uses. When two modules need each other, do not import one lazily: move
-  the shared thing, or have one register a callback with the other. `alto/ui/notation/style.py` and `alto/ui/staff.py` do this with
+  the shared thing, or have one register a callback with the other. `alto/ui/notation/style.py` and `alto/ui/notation/staff.py` do this with
   `on_redraw`.
 - **Sorted like isort**, with `alto` as its own section after the third-party packages (`I`).
 - **Two or more names from one module: one per line, in parentheses, with a trailing comma.** Ruff cannot enforce this; it only

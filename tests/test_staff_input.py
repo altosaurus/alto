@@ -17,8 +17,8 @@ from PySide6.QtGui import QPixmap
 
 from alto.settings import NOTE_VALUES
 from alto.theory.pitch import Note
-from alto.ui.staff import BOTTOM_LINE
-from alto.ui.staff_input import StaffInput
+from alto.ui.notation.staff import BOTTOM_LINE
+from alto.ui.notation.staff_input import StaffInput
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QApplication

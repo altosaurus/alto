@@ -25,12 +25,12 @@ from alto.ui.key_fork import (
     FORK_W,
     KeyFork,
 )
-from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.staff_input import (
+from alto.ui.notation.staff_input import (
     PREVIEW,
     SELECTED,
     ScaleInput,
 )
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.store import store
 from alto.ui.widgets import HELP_TAB_SETTING
 

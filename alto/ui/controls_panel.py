@@ -49,7 +49,7 @@ from alto.ui.icons import (
     svg_icon,
 )
 from alto.ui.key_fork import KeyFork
-from alto.ui.staff_input import ScaleInput
+from alto.ui.notation.staff_input import ScaleInput
 from alto.ui.widgets import vertical_scroll_area
 from alto.ui.zoom import px
 

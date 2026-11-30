@@ -75,6 +75,10 @@ from alto.ui.midi_input import (
     MidiInput,
     MidiSourcePicker,
 )
+from alto.ui.notation.staff import (
+    MAX_STEP,
+    StaffWidget,
+)
 from alto.ui.pictures import ClefPictures
 from alto.ui.practice_limits import DailyLimitsEditor
 from alto.ui.preferences.theme_cards import (
@@ -84,10 +88,6 @@ from alto.ui.preferences.theme_cards import (
 from alto.ui.preferences.theme_editor import ThemeEditor
 from alto.ui.preferences.transition_preview import TransitionPreview
 from alto.ui.response_times import ResponseTimeDialog
-from alto.ui.staff import (
-    MAX_STEP,
-    StaffWidget,
-)
 from alto.ui.store import store, text_value
 from alto.ui.theme import (
     FAMILIES,

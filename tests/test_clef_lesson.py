@@ -35,12 +35,12 @@ from alto.ui.lessons.lesson import (
     StepView,
 )
 from alto.ui.main_window import MainWindow
+from alto.ui.notation.staff import clef_targets
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.reference import (
     ClefReferencePanel,
     reference_panel_for,
 )
-from alto.ui.staff import clef_targets
 from alto.ui.store import store
 
 if TYPE_CHECKING:

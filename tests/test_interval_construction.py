@@ -22,10 +22,10 @@ from alto.ui import motion
 from alto.ui.anki_exporter import card_fields
 from alto.ui.colors import CORRECT_ANSWER_COLOR
 from alto.ui.exercise_settings import load_exercise_settings
+from alto.ui.notation.staff import BOTTOM_LINE
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.practice.settings.intervals import IntervalSettingsPanel
 from alto.ui.question_preview import QuestionPreview
-from alto.ui.staff import BOTTOM_LINE
 
 
 @pytest.mark.parametrize(

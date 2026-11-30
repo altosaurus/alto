@@ -16,10 +16,15 @@ from alto.ui import motion
 from alto.ui.exercise_settings import load_order_of_keys
 from alto.ui.main_window import MainWindow
 from alto.ui.notation import STYLES
+from alto.ui.notation.staff import (
+    BOTTOM_LINE,
+    KEY_OFFSET,
+    KEY_STEP,
+    StaffWidget,
+)
+from alto.ui.notation.staff_input import SignatureInput
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
-from alto.ui.staff import BOTTOM_LINE, KEY_OFFSET, KEY_STEP, StaffWidget
-from alto.ui.staff_input import SignatureInput
 
 
 def test_generated_signatures() -> None:

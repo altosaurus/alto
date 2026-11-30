@@ -56,11 +56,11 @@ from alto.ui.answer_controls import (
 from alto.ui.home import ExerciseCard
 from alto.ui.key_fork import KeyFork
 from alto.ui.main_window import MainWindow
-from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.staff_input import (
+from alto.ui.notation.staff_input import (
     ScaleInput,
     StaffInput,
 )
+from alto.ui.practice.exercise_page import ExercisePage
 from keys import (
     opened,
     press,

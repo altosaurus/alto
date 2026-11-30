@@ -28,7 +28,7 @@ Open **Exercise settings** with the sliders button. In the constructor, each ass
 
 {% include exercise-view-source.html name="staff" %}
 
-The staff stores the pitches in columns, sizes itself to fit the music, and requests a repaint. On the next paint event, Qt gives the staff a chance to draw the paper, staff lines, clef, and note. [Staff update]({{ '/api/alto.ui.staff/class-staffwidget/#staffwidgetshow_notes' | relative_url }}) · [Paint event]({{ '/api/alto.ui.staff/class-staffwidget/#staffwidgetpaintevent' | relative_url }})
+The staff stores the pitches in columns, sizes itself to fit the music, and requests a repaint. On the next paint event, Qt gives the staff a chance to draw the paper, staff lines, clef, and note. [Staff update]({{ '/api/alto.ui.notation.staff/class-staffwidget/#staffwidgetshow_notes' | relative_url }}) · [Paint event]({{ '/api/alto.ui.notation.staff/class-staffwidget/#staffwidgetpaintevent' | relative_url }})
 
 #### 2. Toolbar
 

@@ -24,9 +24,9 @@ from alto.ui import charts, main_window, zoom
 from alto.ui.icons import PLAY, svg_icon
 from alto.ui.instrument_picker import InstrumentPicker
 from alto.ui.keyboard import KeyboardWidget
+from alto.ui.notation.staff import StaffWidget
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.shell.window_zoom import ZOOM_SETTLE_MS
-from alto.ui.staff import StaffWidget
 from alto.ui.store import store
 from alto.ui.theme import apply_theme
 
