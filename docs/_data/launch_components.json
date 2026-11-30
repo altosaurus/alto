@@ -6,7 +6,7 @@
     {"label": "Saved profile list", "type": "ProfileDialog", "href": "/api/alto.ui.profile_dialog/class-profiledialog/", "rect": [3,17,94,47]}
   ],
   "home": [
-    {"label": "Exercise and lesson switch", "type": "SegmentedControl", "href": "/api/alto.ui.widgets/class-segmentedcontrol/", "rect": [5.5,1,9,5]},
+    {"label": "Exercise and lesson switch", "type": "SegmentedControl", "href": "/api/alto.ui.widgets.controls/class-segmentedcontrol/", "rect": [5.5,1,9,5]},
     {"label": "Search field", "type": "MainWindow", "href": "/api/alto.ui.main_window/class-mainwindow/", "rect": [1,7.5,30,5]},
     {"label": "Note Identification tile", "type": "ExerciseCard", "href": "/api/alto.ui.home/class-exercisecard/", "rect": [13.5,15,17.3,26]},
     {"label": "Exercise catalog", "type": "HomePage", "href": "/api/alto.ui.home/class-homepage/", "rect": [13,14.5,74,84.5], "group": true}

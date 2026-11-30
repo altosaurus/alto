@@ -25,12 +25,12 @@ from alto.learning import (
     stats,
 )
 from alto.ui import stats_dialog
-from alto.ui.dropdown import FieldComboBox
 from alto.ui.stats_dialog import (
     StatsPage,
     format_duration,
     since_for,
 )
+from alto.ui.widgets.dropdown import FieldComboBox
 
 if TYPE_CHECKING:
     from collections.abc import Callable

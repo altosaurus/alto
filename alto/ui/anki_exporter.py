@@ -87,7 +87,6 @@ from alto.notation_excerpts import excerpts
 from alto.ui import icons
 from alto.ui.circle import question_circle
 from alto.ui.colors import CORRECT_ANSWER_COLOR
-from alto.ui.dropdown import style_combo_popup
 from alto.ui.exercise_settings import load_exercise_settings
 from alto.ui.fingerboard import FingerboardWidget
 from alto.ui.home import category_tree, exercise_icon
@@ -110,6 +109,7 @@ from alto.ui.store import export_settings, import_settings, store, text_value
 from alto.ui.style import navigation_heading_style
 from alto.ui.theme import apply_theme, saved_theme
 from alto.ui.widgets import SegmentedControl
+from alto.ui.widgets.dropdown import style_combo_popup
 from alto.ui.zoom import px
 
 

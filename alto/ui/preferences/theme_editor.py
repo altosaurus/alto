@@ -30,7 +30,6 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from alto.ui.dropdown import FieldComboBox
 from alto.ui.preferences.theme_cards import ThemeThumb
 from alto.ui.theme import (
     PART_NAMES,
@@ -43,6 +42,7 @@ from alto.ui.theme import (
     theme_of,
 )
 from alto.ui.widgets import vertical_scroll_area
+from alto.ui.widgets.dropdown import FieldComboBox
 from alto.ui.zoom import css, px
 
 # how the code beside a color looks

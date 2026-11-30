@@ -199,7 +199,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`control_area.py`]({{ source }}/alto/ui/control_area.py) | Groups answer choices, rating controls, and the Next button beneath the question. | Planned |
 | `   ├─` [`database_page.py`]({{ source }}/alto/ui/database_page.py) | Displays stored profiles, answers, and question records for inspection. | Planned |
 | `   ├─` [`degree_text.py`]({{ source }}/alto/ui/degree_text.py) | Draws the scale-degree hat directly above its number. | Planned |
-| `   ├─` [`dropdown.py`]({{ source }}/alto/ui/dropdown.py) | Provides dropdown fields with rounded selection menus. | Planned |
 | `   ├─` [`exercise_settings.py`]({{ source }}/alto/ui/exercise_settings.py) | Loads and saves exercise preferences and converts older saved values. | Planned |
 | `   ├─` [`exercise_toolbar.py`]({{ source }}/alto/ui/exercise_toolbar.py) | Displays practice progress and provides access to exercise tools and settings. | Planned |
 | `   ├─` [`fingerboard.py`]({{ source }}/alto/ui/fingerboard.py) | Draws an instrument pack’s fingerboard using its image and calibrated string positions. | Planned |
@@ -279,5 +278,8 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`transitions.py`]({{ source }}/alto/ui/transitions.py) | Animates the switch between exercise tiles and lesson tiles. | Planned |
 | `   ├─` [`update_flow.py`]({{ source }}/alto/ui/update_flow.py) | Coordinates update checks, installation prompts, and application restarts. | Planned |
 | `   ├─` [`warmup.py`]({{ source }}/alto/ui/warmup.py) | Preloads fonts and rendering resources during idle time after startup. | Planned |
-| `   ├─` [`widgets.py`]({{ source }}/alto/ui/widgets.py) | Provides shared controls such as help buttons, sidebar toggles, and segmented selectors. | Planned |
+| `   ├─` **`widgets/`** | Reusable controls shared across screens, including dropdowns, segmented switches, and help panes. | Planned |
+| `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/widgets/__init__.py) | Re-exports the shared controls for the screens that use them. | Planned |
+| `   │  ├─` [`controls.py`]({{ source }}/alto/ui/widgets/controls.py) | Provides shared controls such as help buttons, sidebar toggles, and segmented selectors. | Planned |
+| `   │  └─` [`dropdown.py`]({{ source }}/alto/ui/widgets/dropdown.py) | Provides dropdown fields with rounded selection menus. | Planned |
 | `   └─` [`zoom.py`]({{ source }}/alto/ui/zoom.py) | Scales fonts, widget dimensions, and notation to the chosen zoom level. | Planned |

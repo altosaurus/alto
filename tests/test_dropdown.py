@@ -16,8 +16,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from alto.ui.dropdown import FieldComboBox
 from alto.ui.style import app_style
+from alto.ui.widgets.dropdown import FieldComboBox
 
 
 @pytest.mark.parametrize("dark", [False, True])

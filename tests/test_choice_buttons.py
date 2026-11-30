@@ -19,10 +19,10 @@ from alto.exercises.library import (
 )
 from alto.ui import motion
 from alto.ui.answer_controls import AnswerControls
-from alto.ui.dropdown import FieldComboBox
 from alto.ui.exercise_settings import load_choice_buttons
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.store import store
+from alto.ui.widgets.dropdown import FieldComboBox
 
 
 @pytest.mark.parametrize("cls", REGISTRY, ids=lambda cls: cls.__name__)

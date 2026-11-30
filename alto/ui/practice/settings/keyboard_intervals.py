@@ -30,7 +30,6 @@ from PySide6.QtWidgets import (
 
 from alto import settings
 from alto.settings import key_name
-from alto.ui.dropdown import FieldComboBox
 from alto.ui.exercise_settings import save_keyboard_intervals
 from alto.ui.interval_range import IntervalRangeSlider
 from alto.ui.keyboard import KeyboardSpan
@@ -41,6 +40,7 @@ from alto.ui.settings_menu import (
     ToggleRow,
     arrow_button,
 )
+from alto.ui.widgets.dropdown import FieldComboBox
 from alto.ui.zoom import px
 
 
