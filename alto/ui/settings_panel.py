@@ -112,7 +112,6 @@ from alto.ui.pack_settings_panel import (
 )
 from alto.ui.pictures import (
     RHYTHM_SYMBOL_NAMES,
-    ClefPictures,
     KeySignaturePicture,
     NamePicture,
     RangePictures,
@@ -134,9 +133,10 @@ from alto.ui.settings_menu import (
     SlideStack,
     StaffRangePanel,
     ToggleRow,
+    add_radio_option,
     arrow_button,
     buttons_page,
-    clef_choice_page,
+    chord_type_checklist,
     direction_choices,
     guard_last,
     label_with_picture,
@@ -325,10 +325,8 @@ class NoteNameSettingsPanel(NoteAnswerSettingsPanel):
         super().__init__(parent)
         self.cfg: NoteNameSettings = cfg
         menu, mlay = self._build_menu()
-        self.clefs_row, self.range_row = (
-            MenuRow("Clefs"),
-            MenuRow("Range", tall=True),
-        )
+        self._add_clefs_row()
+        self.range_row = MenuRow("Range", tall=True)
         self.keys_row, self.values_row, self.names_row = (
             MenuRow("Scale Key"),
             MenuRow("Note values"),
@@ -343,8 +341,6 @@ class NoteNameSettingsPanel(NoteAnswerSettingsPanel):
         )
         self.staff_keys_diagram = KeyDiagram()
         self.staff_key_row.attach(self.staff_keys_diagram)
-        self.clef_pictures = ClefPictures()
-        self.clefs_row.attach(self.clef_pictures)
         self.range_pictures = RangePictures(max_width=px(ROW_PICTURE_WIDTH))
         self.range_row.attach(self.range_pictures)
         self.value_pictures = ValuePictures()
@@ -379,12 +375,7 @@ class NoteNameSettingsPanel(NoteAnswerSettingsPanel):
         mlay.addStretch()
 
         # layer 2: clefs
-        self.boxes, clefs_page = clef_choice_page(
-            settings.RANGE_KEYS,
-            selected=cfg.clefs,
-            edited=self._clefs_edited,
-            back=lambda: self._go(0),
-        )
+        clefs_page = self._clefs_page(settings.RANGE_KEYS)
 
         # layer 2: range
         range_page = self._range_page()
@@ -393,10 +384,9 @@ class NoteNameSettingsPanel(NoteAnswerSettingsPanel):
         # (flats on the left, sharps on the right)
         self.staff_keys = KeyChecklist(cfg.staff_keys or {0})
         self.staff_keys.changed.connect(self._staff_keys_edited)
-        staff_page = subpage(
+        staff_page = self._menu_page(
             "Staff Key",
             body=scrolling(self.staff_keys),
-            back=lambda: self._go(0),
             fill=True,
         )
         major, minor = cfg.key_selections()
@@ -404,10 +394,9 @@ class NoteNameSettingsPanel(NoteAnswerSettingsPanel):
         self.scale_keys.major_keys.changed.connect(self._keys_edited)
         self.scale_keys.minor_keys.changed.connect(self._keys_edited)
         self.key_boxes = self.scale_keys.major_keys.boxes
-        keys_page = subpage(
+        keys_page = self._menu_page(
             "Scale Key",
             body=scrolling(self.scale_keys),
-            back=lambda: self._go(0),
             fill=True,
         )
 
@@ -420,7 +409,7 @@ class NoteNameSettingsPanel(NoteAnswerSettingsPanel):
             back=lambda: self._go(0),
         )
 
-        for page in (
+        self._add_pages(
             menu,
             clefs_page,
             range_page,
@@ -428,8 +417,7 @@ class NoteNameSettingsPanel(NoteAnswerSettingsPanel):
             keys_page,
             values_page,
             names_page,
-        ):
-            self.stack.addWidget(page)
+        )
         self._refresh_summaries()
 
     def _answer_type_changed(self) -> None:
@@ -648,16 +636,12 @@ class KeyboardSettingsPanel(KeyboardRangePanel):
             changed=self._set_range,
             single_note=True,
         )
-        range_page = subpage("Range", body=body, back=lambda: self._go(0))
+        range_page = self._menu_page("Range", body=body)
 
         # layer 2: key signatures
         self.key_page = KeySignaturePage(cfg.key_signature, selected=cfg.keys)
         self.key_page.changed.connect(self._keys_edited)
-        keys_page = subpage(
-            "Key signatures",
-            body=self.key_page,
-            back=lambda: self._go(0),
-        )
+        keys_page = self._menu_page("Key signatures", body=self.key_page)
 
         self.naming_radios, names_page = _note_naming_page(
             cfg,
@@ -929,10 +913,7 @@ class NoteConstructionSettingsPanel(ClefsPanel):
         super().__init__(parent)
         self.cfg = cfg
         menu, mlay = self._build_menu()
-        self.clefs_row = MenuRow("Clefs")
-        self.clefs_row.clicked.connect(lambda: self._go(1))
-        self.clef_pictures = ClefPictures()
-        self.clefs_row.attach(self.clef_pictures)
+        self._add_clefs_row(page=1)
         self.staff_key_row = MenuRow("Staff Key")
         self.staff_key_row.clicked.connect(lambda: self._go(3))
         self.staff_keys_diagram = KeyDiagram()
@@ -954,12 +935,7 @@ class NoteConstructionSettingsPanel(ClefsPanel):
         mlay.addStretch()
 
         # layer 2: clefs
-        self.boxes, clefs_page = clef_choice_page(
-            settings.RANGE_KEYS,
-            selected=cfg.clefs,
-            edited=self._clefs_edited,
-            back=lambda: self._go(0),
-        )
+        clefs_page = self._clefs_page(settings.RANGE_KEYS)
 
         # layer 2: key signatures
         if not cfg.key_signature:
@@ -1002,24 +978,21 @@ class NoteConstructionSettingsPanel(ClefsPanel):
         self.scale_key_scroll.setVisible(self.scale_key_choice.isChecked())
         question_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
         self.scale_key_choice.toggled.connect(self._question_type_changed)
-        keys_page = subpage(
+        keys_page = self._menu_page(
             "Question Type",
             body=question_body,
-            back=lambda: self._go(0),
             fill=True,
         )
 
         self.staff_keys = KeyChecklist(cfg.staff_keys or {0})
         self.staff_keys.changed.connect(self._staff_keys_edited)
-        staff_page = subpage(
+        staff_page = self._menu_page(
             "Staff Key",
             body=scrolling(self.staff_keys),
-            back=lambda: self._go(0),
             fill=True,
         )
 
-        for page in (menu, clefs_page, keys_page, staff_page):
-            self.stack.addWidget(page)
+        self._add_pages(menu, clefs_page, keys_page, staff_page)
         self._refresh_summaries()
 
     def _refresh_summaries(self) -> None:
@@ -1222,9 +1195,7 @@ class IntervalSettingsPanel(StaffRangePanel):
         self.cfg: settings.IntervalSettings = cfg
         menu, layout = self._build_menu()
         self.stack.addWidget(menu)
-        self.clefs_row = MenuRow("Clefs")
-        self.clef_pictures = ClefPictures()
-        self.clefs_row.attach(self.clef_pictures)
+        self._add_clefs_row()
         self.range_row = MenuRow("Range", tall=True)
         self.range_pictures = RangePictures(max_width=px(ROW_PICTURE_WIDTH))
         self.range_row.attach(self.range_pictures)
@@ -1281,11 +1252,9 @@ class IntervalSettingsPanel(StaffRangePanel):
             )
         layout.addStretch()
 
-        self.boxes, clefs = clef_choice_page(
+        clefs = self._clefs_page(
             settings.RANGE_KEYS,
-            selected=cfg.clefs,
             edited=self._save_and_emit,
-            back=lambda: self._go(0),
         )
         self.stack.addWidget(clefs)
         self.stack.addWidget(self._range_page())
@@ -1341,18 +1310,16 @@ class IntervalSettingsPanel(StaffRangePanel):
             },
         )
         self.stack.addWidget(
-            subpage(
+            self._menu_page(
                 "Staff Key",
                 body=scrolling(self.staff_keys),
-                back=lambda: self._go(0),
                 fill=True,
             ),
         )
         self.stack.addWidget(
-            subpage(
+            self._menu_page(
                 "Display Mode",
                 body=scrolling(self.display),
-                back=lambda: self._go(0),
                 fill=True,
             ),
         )
@@ -1372,7 +1339,7 @@ class IntervalSettingsPanel(StaffRangePanel):
             )
             self.quality_modes[mode] = radio
         self.stack.addWidget(
-            subpage("Quality", body=quality_page, back=lambda: self._go(0)),
+            self._menu_page("Quality", body=quality_page),
         )
 
         intervals = QWidget()
@@ -1390,10 +1357,9 @@ class IntervalSettingsPanel(StaffRangePanel):
         interval_layout.addWidget(self.interval_list)
         self.interval_list.changed.connect(self._save_and_emit)
         self.stack.addWidget(
-            subpage(
+            self._menu_page(
                 "Intervals",
                 body=scrolling(intervals),
-                back=lambda: self._go(0),
                 fill=True,
             ),
         )
@@ -1425,11 +1391,7 @@ class IntervalSettingsPanel(StaffRangePanel):
             box.setToolTip(name)
         self.accidental_list.changed.connect(self._save_and_emit)
         self.stack.addWidget(
-            subpage(
-                "Accidentals",
-                body=self.accidental_list,
-                back=lambda: self._go(0),
-            ),
+            self._menu_page("Accidentals", body=self.accidental_list),
         )
         self.stack.addWidget(self._values_page("Note Value"))
         if prefix == "intervals":
@@ -1918,18 +1880,17 @@ class KeyboardIntervalSettingsPanel(KeyboardRangePanel):
         intervals_layout.addWidget(self.interval_page)
         self.stack.addWidget(menu)
         self.stack.addWidget(
-            subpage("Range", body=body, back=lambda: self._go(0)),
+            self._menu_page("Range", body=body),
         )
         self.stack.addWidget(
-            subpage(
+            self._menu_page(
                 "Intervals",
                 body=scrolling(intervals),
-                back=lambda: self._go(0),
                 fill=True,
             ),
         )
         self.stack.addWidget(
-            subpage("Buttons", body=buttons_body, back=lambda: self._go(0)),
+            self._menu_page("Buttons", body=buttons_body),
         )
         self._refresh()
 
@@ -2407,10 +2368,7 @@ class ArpeggioSettingsPanel(ClefsPanel):
         super().__init__(parent)
         self.cfg = cfg
         menu, mlay = self._build_menu()
-        self.clefs_row = MenuRow("Clefs")
-        self.clefs_row.clicked.connect(lambda: self._go(1))
-        self.clef_pictures = ClefPictures()
-        self.clefs_row.attach(self.clef_pictures)
+        self._add_clefs_row(page=1)
         self.types_row = MenuRow("Arpeggio types")
         self.types_row.clicked.connect(lambda: self._go(2))
         self.inversions_row = MenuRow("Inversions")
@@ -2435,33 +2393,12 @@ class ArpeggioSettingsPanel(ClefsPanel):
         mlay.addStretch()
 
         # layer 2: clefs (the ones with a single staff)
-        self.boxes, clefs_page = clef_choice_page(
-            CLEFS,
-            selected=cfg.clefs,
-            edited=self._clefs_edited,
-            back=lambda: self._go(0),
-        )
+        clefs_page = self._clefs_page(CLEFS)
 
         # layer 2: arpeggio types, and inversions
-        self.types = ChoiceChecklist(
-            [
-                (
-                    "Triads",
-                    [(t, t.capitalize()) for t in settings.ARPEGGIO_TRIADS],
-                ),
-                (
-                    "Seventh chords",
-                    [(t, t.capitalize()) for t in settings.ARPEGGIO_SEVENTHS],
-                ),
-            ],
-            selected=cfg.types,
-        )
+        self.types = chord_type_checklist(cfg.types, label=str.capitalize)
         self.types.changed.connect(self._types_edited)
-        types_page = subpage(
-            "Arpeggio types",
-            body=self.types,
-            back=lambda: self._go(0),
-        )
+        types_page = self._menu_page("Arpeggio types", body=self.types)
         names = settings_inversion_names()
         self.inversions = ChoiceChecklist(
             [("", [(i, names[i]) for i in settings.INVERSIONS])],
@@ -2481,29 +2418,20 @@ class ArpeggioSettingsPanel(ClefsPanel):
         inv_lay.setContentsMargins(0, 0, 0, 0)
         inv_lay.addWidget(self.inversions)
         inv_lay.addWidget(note)
-        inversions_page = subpage(
-            "Inversions",
-            body=inv_body,
-            back=lambda: self._go(0),
-        )
+        inversions_page = self._menu_page("Inversions", body=inv_body)
 
         # layer 2: key signatures
         self.key_page = KeySignaturePage(cfg.key_signature, selected=cfg.keys)
         self.key_page.changed.connect(self._keys_edited)
-        keys_page = subpage(
-            "Key signatures",
-            body=self.key_page,
-            back=lambda: self._go(0),
-        )
+        keys_page = self._menu_page("Key signatures", body=self.key_page)
 
-        for page in (
+        self._add_pages(
             menu,
             clefs_page,
             types_page,
             inversions_page,
             keys_page,
-        ):
-            self.stack.addWidget(page)
+        )
         self._refresh_summaries()
 
     def _refresh_summaries(self) -> None:
@@ -2721,10 +2649,7 @@ class ChordConstructionSettingsPanel(ClefsPanel):
         super().__init__(parent)
         self.cfg = cfg
         menu, mlay = self._build_menu()
-        self.clefs_row = MenuRow("Clefs")
-        self.clefs_row.clicked.connect(lambda: self._go(1))
-        self.clef_pictures = ClefPictures()
-        self.clefs_row.attach(self.clef_pictures)
+        self._add_clefs_row(page=1)
 
         def example(kind: str) -> str:
             """
@@ -2762,37 +2687,13 @@ class ChordConstructionSettingsPanel(ClefsPanel):
         mlay.addWidget(self.starts_row)
         mlay.addStretch()
 
-        self.boxes, clefs_page = clef_choice_page(
-            CLEFS,
-            selected=cfg.clefs,
-            edited=self._clefs_edited,
-            back=lambda: self._go(0),
-        )
-        self.types = ChoiceChecklist(
-            [
-                (
-                    "Triads",
-                    [
-                        (t, f"{t.capitalize()} ({example(t)})")
-                        for t in settings.ARPEGGIO_TRIADS
-                    ],
-                ),
-                (
-                    "Seventh chords",
-                    [
-                        (t, f"{t.capitalize()} ({example(t)})")
-                        for t in settings.ARPEGGIO_SEVENTHS
-                    ],
-                ),
-            ],
-            selected=cfg.types,
+        clefs_page = self._clefs_page(CLEFS)
+        self.types = chord_type_checklist(
+            cfg.types,
+            label=lambda kind: f"{kind.capitalize()} ({example(kind)})",
         )
         self.types.changed.connect(self._types_edited)
-        types_page = subpage(
-            "Chord types",
-            body=self.types,
-            back=lambda: self._go(0),
-        )
+        types_page = self._menu_page("Chord types", body=self.types)
         self.starts = ChoiceChecklist(
             [
                 (
@@ -2844,19 +2745,9 @@ class ChordConstructionSettingsPanel(ClefsPanel):
         starts_layout.addWidget(modes)
         starts_layout.addSpacing(8)
         starts_layout.addWidget(starts_note)
-        starts_page = subpage(
-            "Starting notes",
-            body=starts_body,
-            back=lambda: self._go(0),
-        )
-        for page in (
-            menu,
-            clefs_page,
-            types_page,
-            starts_page,
-        ):
-            self.stack.addWidget(page)
-        self.symbols_row, self.symbols = _add_radio_option(
+        starts_page = self._menu_page("Starting notes", body=starts_body)
+        self._add_pages(menu, clefs_page, types_page, starts_page)
+        self.symbols_row, self.symbols = add_radio_option(
             self,
             layout=mlay,
             title="Chord symbols",
@@ -3086,14 +2977,12 @@ class KeySignatureSettingsPanel(ClefsPanel):
                 settings.ScaleIdentificationSettings,
             ),
         )  # these have a signature for the staff and one for the scale
-        self.clefs_row = MenuRow("Clefs")
+        self._add_clefs_row()
         self.modes_row = MenuRow("Scales")
         self.keys_row = MenuRow("Scale Key" if scales else keys_title)
         self.staff_keys_row: MenuRow | None = (
             MenuRow("Staff Key") if scales else None
         )
-        self.clef_pictures = ClefPictures()
-        self.clefs_row.attach(self.clef_pictures)
         self.keys_diagram = KeyDiagram()
         if not scales:
             self.keys_row.attach(self.keys_diagram)
@@ -3152,12 +3041,7 @@ class KeySignatureSettingsPanel(ClefsPanel):
         mlay.addStretch()
 
         # layer 2: the clefs the signature is drawn on
-        self.boxes, clefs_page = clef_choice_page(
-            CLEFS,
-            selected=cfg.clefs,
-            edited=self._clefs_edited,
-            back=lambda: self._go(0),
-        )
+        clefs_page = self._clefs_page(CLEFS)
 
         # layer 2: the scales, so the key can be a major or minor key or
         # a mode
@@ -3178,11 +3062,7 @@ class KeySignatureSettingsPanel(ClefsPanel):
         mlay2.setContentsMargins(0, 0, 0, 0)
         mlay2.addWidget(self.modes)
         mlay2.addWidget(modes_note)
-        modes_page = subpage(
-            "Scales",
-            body=modes_body,
-            back=lambda: self._go(0),
-        )
+        modes_page = self._menu_page("Scales", body=modes_body)
 
         # layer 2: the key signatures asked
         if isinstance(
@@ -3232,34 +3112,24 @@ class KeySignatureSettingsPanel(ClefsPanel):
             staff_lay.addWidget(staff_key_list)
             staff_lay.addWidget(staff_note)
             pages.append(
-                subpage(
-                    "Staff Key",
-                    body=staff_body,
-                    back=lambda: self._go(0),
-                ),
+                self._menu_page("Staff Key", body=staff_body),
             )
             pages.append(
-                subpage(
+                self._menu_page(
                     "Scale Key",
                     body=scrolling(self.scale_keys),
-                    back=lambda: self._go(0),
                     fill=True,
                 ),
             )
             pages.append(
-                subpage(
+                self._menu_page(
                     "Motion",
                     body=direction_choices(cfg, edited=self._save_and_emit),
-                    back=lambda: self._go(0),
                 ),
             )
         else:
             pages.append(
-                subpage(
-                    keys_title,
-                    body=self.key_list,
-                    back=lambda: self._go(0),
-                ),
+                self._menu_page(keys_title, body=self.key_list),
             )
 
         if isinstance(cfg, settings.OrderOfKeysSettings):
@@ -3283,10 +3153,9 @@ class KeySignatureSettingsPanel(ClefsPanel):
 
             self.starts_list.changed.connect(save_starts)
             pages.append(
-                subpage(
+                self._menu_page(
                     "Starting Accidentals",
                     body=scrolling(self.starts_list),
-                    back=lambda: self._go(0),
                     fill=True,
                 ),
             )
@@ -3325,11 +3194,7 @@ class KeySignatureSettingsPanel(ClefsPanel):
 
             question_types.changed.connect(save_question_type)
             pages.append(
-                subpage(
-                    "Question Type",
-                    body=question_types,
-                    back=lambda: self._go(0),
-                ),
+                self._menu_page("Question Type", body=question_types),
             )
 
         for page in pages:
@@ -3799,10 +3664,7 @@ class ClefBasicsSettingsPanel(ClefsPanel):
         self.type_row = MenuRow("Question Type")
         self.type_row.clicked.connect(lambda _=False: self._go(1))
         mlay.addWidget(self.type_row)
-        self.clefs_row = MenuRow("Clefs")
-        self.clef_pictures = ClefPictures()
-        self.clefs_row.attach(self.clef_pictures)
-        self.clefs_row.clicked.connect(lambda _=False: self._go(2))
+        self._add_clefs_row(page=2)
         mlay.addWidget(self.clefs_row)
         mlay.addStretch()
         self.types: dict[str, QRadioButton] = {}
@@ -3819,19 +3681,9 @@ class ClefBasicsSettingsPanel(ClefsPanel):
             type_group.addButton(radio)
             type_lay.addWidget(radio)
             self.types[key] = radio
-        type_page = subpage(
-            "Question Type",
-            body=type_body,
-            back=lambda: self._go(0),
-        )
-        self.boxes, clefs_page = clef_choice_page(
-            settings.CLEF_BASICS_CLEFS,
-            selected=cfg.clefs,
-            edited=self._clefs_edited,
-            back=lambda: self._go(0),
-        )
-        for page in (menu, type_page, clefs_page):
-            self.stack.addWidget(page)
+        type_page = self._menu_page("Question Type", body=type_body)
+        clefs_page = self._clefs_page(settings.CLEF_BASICS_CLEFS)
+        self._add_pages(menu, type_page, clefs_page)
         self._refresh_summaries()
 
     def _refresh_summaries(self) -> None:
@@ -4035,11 +3887,10 @@ class CircleSettingsPanel(ExerciseSettingsPanel):
         self.editor.canceled.connect(lambda: self._go(2))
         pages = (
             menu,
-            subpage("Questions", body=body, back=lambda: self._go(0)),
-            subpage(
+            self._menu_page("Questions", body=body),
+            self._menu_page(
                 "Colors",
                 body=scrolling(self.schemes),
-                back=lambda: self._go(0),
                 fill=True,
             ),
             subpage(
@@ -4342,7 +4193,7 @@ def settings_panel_for(
             store().setValue("beatIdentification/rhythmComponent", value)
             panel.changed.emit()
 
-        _add_radio_option(
+        add_radio_option(
             panel,
             layout=layout,
             title="Rhythm Component",
@@ -4412,7 +4263,7 @@ def settings_panel_for(
         panel.next_question_mode = mode
         store().setValue(key, mode)
 
-    panel.next_question_row, panel.next_question_choices = _add_radio_option(
+    panel.next_question_row, panel.next_question_choices = add_radio_option(
         panel,
         layout=layout,
         title="Next Question",
@@ -4512,80 +4363,6 @@ def _add_beat_note_types(
         panel.changed.emit()
 
     choices.changed.connect(save)
-
-
-def _add_radio_option(
-    panel: ExerciseSettingsPanel,
-    *,
-    layout: QVBoxLayout,
-    title: str,
-    choices: tuple[str, ...],
-    selected: str,
-    changed: Callable[[str], None],
-) -> tuple[MenuRow, QWidget]:
-    """
-    Add a settings row and a submenu of mutually exclusive choices.
-
-    Parameters
-    ----------
-    panel : ExerciseSettingsPanel
-        Panel that owns the submenu.
-    layout : QVBoxLayout
-        Main settings menu.
-    title : str
-        Label for the row and submenu.
-    choices : tuple of str
-        Radio button labels in display order.
-    selected : str
-        Current choice shown on the row.
-    changed : callable
-        Apply the newly selected choice.
-
-    Returns
-    -------
-    tuple of MenuRow and QWidget
-        The menu row and the group of radio buttons.
-
-    Examples
-    --------
-    Next Question uses this submenu to choose the pace of practice.
-    """
-    stack = panel.stack
-    row = MenuRow(title)
-    row.value.setText(selected)
-    layout.insertWidget(layout.count() - 1, row)
-    body = QWidget()
-    options = QVBoxLayout(body)
-    options.setContentsMargins(0, 0, 0, 0)
-
-    def select(value: str) -> None:
-        """
-        Update the summary and apply the selected option.
-
-        Parameters
-        ----------
-        value : str
-            Selected radio button label.
-
-        Examples
-        --------
-        Choosing Wait also displays Wait on the Next Question row.
-        """
-        row.value.setText(value)
-        changed(value)
-
-    for choice in choices:
-        radio = QRadioButton(choice)
-        options.addWidget(radio)
-        radio.setChecked(choice == selected)
-        radio.toggled.connect(
-            lambda on, value=choice: on and select(value),
-        )
-    page = stack.addWidget(
-        subpage(title, body=body, back=lambda: stack.slide_to(0)),
-    )
-    row.clicked.connect(lambda: stack.slide_to(page))
-    return row, body
 
 
 def _rhythm_operator_summary() -> str:
