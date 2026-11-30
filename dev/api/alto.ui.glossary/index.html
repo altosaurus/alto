@@ -23,8 +23,8 @@
     <link rel="icon" href="../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../about/" />
     <link rel="search" title="Search" href="../../search/" />
-    <link rel="next" title="GlossaryPage" href="class-glossarypage/" />
-    <link rel="prev" title="FingerboardWidget" href="../alto.ui.fingerboard/class-fingerboardwidget/" />
+    <link rel="next" title="alto.ui.glossary.page" href="../alto.ui.glossary.page/" />
+    <link rel="prev" title="alto.ui" href="../alto.ui/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
@@ -323,6 +323,16 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui"><li><div class="nav-row">
+      <a class="row" href="#" aria-current="page">glossary</a>
+      <button type="button" class="nav-toggle" data-category="glossary" aria-controls="nav-api/alto.ui.glossary" aria-expanded="true" aria-label="Collapse glossary" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.glossary"><li><div class="nav-row">
+      <a class="row" href="../alto.ui.glossary.page/">page</a>
+      <button type="button" class="nav-toggle" data-category="page" aria-controls="nav-api/alto.ui.glossary.page" aria-expanded="true" aria-label="Collapse page" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.glossary.page"><li><a class="row" href="../alto.ui.glossary.page/class-glossarypage/">GlossaryPage</a></li></ul></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.lessons/">lessons</a>
       <button type="button" class="nav-toggle" data-category="lessons" aria-controls="nav-api/alto.ui.lessons" aria-expanded="true" aria-label="Collapse lessons" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -563,11 +573,6 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.fingerboard"><li><a class="row" href="../alto.ui.fingerboard/function-ruler_reach/">ruler_reach</a></li><li><a class="row" href="../alto.ui.fingerboard/function-ruler_base/">ruler_base</a></li><li><a class="row" href="../alto.ui.fingerboard/function-neck_view/">neck_view</a></li><li><a class="row" href="../alto.ui.fingerboard/function-manual_style/">manual_style</a></li><li><a class="row" href="../alto.ui.fingerboard/class-fingerboardwidget/">FingerboardWidget</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="#" aria-current="page">glossary</a>
-      <button type="button" class="nav-toggle" data-category="glossary" aria-controls="nav-api/alto.ui.glossary" aria-expanded="true" aria-label="Collapse glossary" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.glossary"><li><a class="row" href="class-glossarypage/">GlossaryPage</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.home/">home</a>
       <button type="button" class="nav-toggle" data-category="home" aria-controls="nav-api/alto.ui.home" aria-expanded="true" aria-label="Collapse home" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -916,23 +921,12 @@
           
   <section id="module-alto.ui.glossary">
 <span id="alto-ui-glossary"></span><h1>alto.ui.glossary</h1>
-<p>A searchable glossary of the notation terms used in Alto.</p>
-<section id="classes">
-<h2>Classes</h2>
+<p>The glossary screen: a searchable list of terms beside each entry’s definition, playable example, and related activities. The entries themselves are in <code class="docutils literal notranslate"><span class="pre">alto.glossary</span></code> and <code class="docutils literal notranslate"><span class="pre">alto.terms</span></code>.</p>
+<section id="modules">
+<h2>Modules</h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="class-glossarypage/"><span class="doc">GlossaryPage</span></a> — Display definitions and links beside a searchable term list.</p></li>
+<li><p><a class="reference internal" href="../alto.ui.glossary.page/"><span class="doc">alto.ui.glossary.page</span></a> — The glossary page: terms, definitions, examples and activities.</p></li>
 </ul>
-<script type="application/json" id="api-fragments">{"glossarypage": "class-glossarypage/", "glossarypageexample_index": "class-glossarypage/#glossarypageexample_index", "glossarypagerestore_view": "class-glossarypage/#glossarypagerestore_view", "glossarypagehideevent": "class-glossarypage/#glossarypagehideevent"}</script><script>
-  // Follow bookmarks to the class, function or method on its component page.
-  function followApiFragment() {
-    const key = location.hash.slice(1);
-    if (!key) return;
-    const targets = JSON.parse(document.getElementById("api-fragments").textContent);
-    if (Object.hasOwn(targets, key)) location.replace(targets[key]);
-  }
-  followApiFragment();
-  window.addEventListener("hashchange", followApiFragment);
-</script>
 <div class="toctree-wrapper compound">
 </div>
 </section>
@@ -942,20 +936,20 @@
           
           <nav class="page-nav" aria-label="Previous and next pages">
             
-            <a class="prev" rel="prev" href="../alto.ui.fingerboard/class-fingerboardwidget/">
+            <a class="prev" rel="prev" href="../alto.ui/">
               <span class="np-label">Previous</span>
               <span class="np-title">
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg>
-                FingerboardWidget
+                alto.ui
                 
               </span>
             </a>
             
-            <a class="next" rel="next" href="class-glossarypage/">
+            <a class="next" rel="next" href="../alto.ui.glossary.page/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                GlossaryPage
+                alto.ui.glossary.page
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>

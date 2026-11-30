@@ -323,6 +323,16 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui"><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.glossary/">glossary</a>
+      <button type="button" class="nav-toggle" data-category="glossary" aria-controls="nav-api/alto.ui.glossary" aria-expanded="true" aria-label="Collapse glossary" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.glossary"><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.glossary.page/">page</a>
+      <button type="button" class="nav-toggle" data-category="page" aria-controls="nav-api/alto.ui.glossary.page" aria-expanded="true" aria-label="Collapse page" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.glossary.page"><li><a class="row" href="../../alto.ui.glossary.page/class-glossarypage/">GlossaryPage</a></li></ul></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.lessons/">lessons</a>
       <button type="button" class="nav-toggle" data-category="lessons" aria-controls="nav-api/alto.ui.lessons" aria-expanded="true" aria-label="Collapse lessons" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -563,11 +573,6 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.fingerboard"><li><a class="row" href="../../alto.ui.fingerboard/function-ruler_reach/">ruler_reach</a></li><li><a class="row" href="../../alto.ui.fingerboard/function-ruler_base/">ruler_base</a></li><li><a class="row" href="../../alto.ui.fingerboard/function-neck_view/">neck_view</a></li><li><a class="row" href="../../alto.ui.fingerboard/function-manual_style/">manual_style</a></li><li><a class="row" href="../../alto.ui.fingerboard/class-fingerboardwidget/">FingerboardWidget</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../../alto.ui.glossary/">glossary</a>
-      <button type="button" class="nav-toggle" data-category="glossary" aria-controls="nav-api/alto.ui.glossary" aria-expanded="true" aria-label="Collapse glossary" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.glossary"><li><a class="row" href="../../alto.ui.glossary/class-glossarypage/">GlossaryPage</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.home/">home</a>
       <button type="button" class="nav-toggle" data-category="home" aria-controls="nav-api/alto.ui.home" aria-expanded="true" aria-label="Collapse home" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -918,14 +923,14 @@
 <h1>ExerciseShuffle</h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="alto.ui.exercise_shuffle.ExerciseShuffle">
-<span id="exerciseshuffle"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.exercise_shuffle.</span></span><span class="sig-name descname"><span class="pre">ExerciseShuffle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">navigation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../alto.ui.shell.workspace_navigation/class-workspacenavigation/#alto.ui.shell.workspace_navigation.WorkspaceNavigation" title="alto.ui.shell.workspace_navigation.WorkspaceNavigation"><span class="pre">alto.ui.shell.workspace_navigation.WorkspaceNavigation</span></a></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/552bab357d86a481d034756fce57b14a59b67abb/alto/ui/exercise_shuffle.py#L73"><span class="pre">Source</span></a></dt>
+<span id="exerciseshuffle"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.exercise_shuffle.</span></span><span class="sig-name descname"><span class="pre">ExerciseShuffle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">navigation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../alto.ui.shell.workspace_navigation/class-workspacenavigation/#alto.ui.shell.workspace_navigation.WorkspaceNavigation" title="alto.ui.shell.workspace_navigation.WorkspaceNavigation"><span class="pre">alto.ui.shell.workspace_navigation.WorkspaceNavigation</span></a></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/b739c644e825ccfa4c30b709e850109c980c2dbc/alto/ui/exercise_shuffle.py#L73"><span class="pre">Source</span></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">PySide6.QtCore.QObject</span></code></p>
 <p>Keep shuffle in sync with the workspace and filters.</p>
 <p><strong>Constructor</strong></p>
 <p>Listen for shuffle clicks and requests from practice.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.ui.exercise_shuffle.ExerciseShuffle.choices">
-<span id="exerciseshufflechoices"></span><span class="sig-name descname"><span class="pre">choices</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">type</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../../alto.exercises.base/class-exercise/#alto.exercises.base.Exercise" title="alto.exercises.base.Exercise"><span class="pre">alto.exercises.base.Exercise</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/552bab357d86a481d034756fce57b14a59b67abb/alto/ui/exercise_shuffle.py#L94"><span class="pre">Source</span></a></dt>
+<span id="exerciseshufflechoices"></span><span class="sig-name descname"><span class="pre">choices</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">type</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../../alto.exercises.base/class-exercise/#alto.exercises.base.Exercise" title="alto.exercises.base.Exercise"><span class="pre">alto.exercises.base.Exercise</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/b739c644e825ccfa4c30b709e850109c980c2dbc/alto/ui/exercise_shuffle.py#L94"><span class="pre">Source</span></a></dt>
 <dd><p>Collect the exercises included by the current filters.</p>
 <table class="docutils align-default" id="id1">
 <caption><span class="caption-text">Returns</span></caption>
@@ -944,13 +949,13 @@
 
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.ui.exercise_shuffle.ExerciseShuffle.refresh">
-<span id="exerciseshufflerefresh"></span><span class="sig-name descname"><span class="pre">refresh</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/552bab357d86a481d034756fce57b14a59b67abb/alto/ui/exercise_shuffle.py#L109"><span class="pre">Source</span></a></dt>
+<span id="exerciseshufflerefresh"></span><span class="sig-name descname"><span class="pre">refresh</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/b739c644e825ccfa4c30b709e850109c980c2dbc/alto/ui/exercise_shuffle.py#L109"><span class="pre">Source</span></a></dt>
 <dd><p>Update button state, help text, and answer progression.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.ui.exercise_shuffle.ExerciseShuffle.advance">
-<span id="exerciseshuffleadvance"></span><span class="sig-name descname"><span class="pre">advance</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/552bab357d86a481d034756fce57b14a59b67abb/alto/ui/exercise_shuffle.py#L149"><span class="pre">Source</span></a></dt>
+<span id="exerciseshuffleadvance"></span><span class="sig-name descname"><span class="pre">advance</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/b739c644e825ccfa4c30b709e850109c980c2dbc/alto/ui/exercise_shuffle.py#L149"><span class="pre">Source</span></a></dt>
 <dd><p>Open the chosen exercise or advance the active one.</p>
 </dd></dl>
 

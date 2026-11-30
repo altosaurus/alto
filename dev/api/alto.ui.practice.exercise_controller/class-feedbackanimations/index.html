@@ -323,6 +323,16 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui"><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.glossary/">glossary</a>
+      <button type="button" class="nav-toggle" data-category="glossary" aria-controls="nav-api/alto.ui.glossary" aria-expanded="true" aria-label="Collapse glossary" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.glossary"><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.glossary.page/">page</a>
+      <button type="button" class="nav-toggle" data-category="page" aria-controls="nav-api/alto.ui.glossary.page" aria-expanded="true" aria-label="Collapse page" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.glossary.page"><li><a class="row" href="../../alto.ui.glossary.page/class-glossarypage/">GlossaryPage</a></li></ul></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.lessons/">lessons</a>
       <button type="button" class="nav-toggle" data-category="lessons" aria-controls="nav-api/alto.ui.lessons" aria-expanded="true" aria-label="Collapse lessons" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -563,11 +573,6 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.fingerboard"><li><a class="row" href="../../alto.ui.fingerboard/function-ruler_reach/">ruler_reach</a></li><li><a class="row" href="../../alto.ui.fingerboard/function-ruler_base/">ruler_base</a></li><li><a class="row" href="../../alto.ui.fingerboard/function-neck_view/">neck_view</a></li><li><a class="row" href="../../alto.ui.fingerboard/function-manual_style/">manual_style</a></li><li><a class="row" href="../../alto.ui.fingerboard/class-fingerboardwidget/">FingerboardWidget</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../../alto.ui.glossary/">glossary</a>
-      <button type="button" class="nav-toggle" data-category="glossary" aria-controls="nav-api/alto.ui.glossary" aria-expanded="true" aria-label="Collapse glossary" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.glossary"><li><a class="row" href="../../alto.ui.glossary/class-glossarypage/">GlossaryPage</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.home/">home</a>
       <button type="button" class="nav-toggle" data-category="home" aria-controls="nav-api/alto.ui.home" aria-expanded="true" aria-label="Collapse home" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -918,7 +923,7 @@
 <h1>FeedbackAnimations</h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="alto.ui.practice.exercise_controller.FeedbackAnimations">
-<span id="feedbackanimations"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.practice.exercise_controller.</span></span><span class="sig-name descname"><span class="pre">FeedbackAnimations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtCore.QObject</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/552bab357d86a481d034756fce57b14a59b67abb/alto/ui/practice/exercise_controller.py#L66"><span class="pre">Source</span></a></dt>
+<span id="feedbackanimations"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.practice.exercise_controller.</span></span><span class="sig-name descname"><span class="pre">FeedbackAnimations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtCore.QObject</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/b739c644e825ccfa4c30b709e850109c980c2dbc/alto/ui/practice/exercise_controller.py#L66"><span class="pre">Source</span></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">PySide6.QtCore.QObject</span></code></p>
 <p>Manage the feedback fades for one question.</p>
 <p class="rubric">Examples</p>
@@ -944,7 +949,7 @@
 <p>Closing the page releases its feedback animations.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.ui.practice.exercise_controller.FeedbackAnimations.fade">
-<span id="feedbackanimationsfade"></span><span class="sig-name descname"><span class="pre">fade</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/552bab357d86a481d034756fce57b14a59b67abb/alto/ui/practice/exercise_controller.py#L91"><span class="pre">Source</span></a></dt>
+<span id="feedbackanimationsfade"></span><span class="sig-name descname"><span class="pre">fade</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/b739c644e825ccfa4c30b709e850109c980c2dbc/alto/ui/practice/exercise_controller.py#L91"><span class="pre">Source</span></a></dt>
 <dd><p>Run a feedback fade from zero to one over 180 milliseconds.</p>
 <table class="docutils align-default" id="id2">
 <caption><span class="caption-text">Parameters</span></caption>
@@ -967,7 +972,7 @@
 
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.ui.practice.exercise_controller.FeedbackAnimations.cancel">
-<span id="feedbackanimationscancel"></span><span class="sig-name descname"><span class="pre">cancel</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/552bab357d86a481d034756fce57b14a59b67abb/alto/ui/practice/exercise_controller.py#L112"><span class="pre">Source</span></a></dt>
+<span id="feedbackanimationscancel"></span><span class="sig-name descname"><span class="pre">cancel</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/b739c644e825ccfa4c30b709e850109c980c2dbc/alto/ui/practice/exercise_controller.py#L112"><span class="pre">Source</span></a></dt>
 <dd><p>Stop and dispose of all fades for the previous question.</p>
 <p class="rubric">Examples</p>
 <p>The next question starts with its normal button colors.</p>
