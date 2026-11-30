@@ -27,6 +27,7 @@ from collections.abc import (
     Iterable,
     Mapping,
 )
+from typing import Protocol
 
 from PySide6.QtCore import (
     QEasingCurve,
@@ -854,6 +855,176 @@ def clef_choice_page(
     for box in boxes.values():
         box.toggled.connect(edited)
     return boxes, subpage(title, body=body, back=back)
+
+
+class SwitchedKeys(Protocol):
+    """
+    Settings whose key signatures can be switched off, such as
+    `KeyboardSettings`.
+
+    Attributes
+    ----------
+    key_signature : bool
+        Whether key signatures are drawn.
+    keys : set of int
+        The chosen key signatures.
+
+    Examples
+    --------
+    >>> isinstance(settings.KeyboardSettings().key_signature, bool)
+    True
+    """
+
+    key_signature: bool
+    keys: set[int]
+
+    def active_keys(self) -> list[int]:
+        """
+        Return the key signatures in use.
+
+        Returns
+        -------
+        list of int
+            The keys, at least one.
+
+        Examples
+        --------
+        >>> settings.KeyboardSettings(keys=set()).active_keys()
+        [0]
+        """
+        ...
+
+
+class KeyPagePanel(Protocol):
+    """
+    A settings panel with a Key signatures row and page, such as
+    `KeyboardSettingsPanel`.
+
+    Examples
+    --------
+    >>> from alto.ui.settings_panel import KeyboardSettingsPanel
+    >>> panel: KeyPagePanel = KeyboardSettingsPanel(
+    ...     settings.KeyboardSettings()
+    ... )
+    >>> panel.keys_row.title.text()
+    '<b>Key signatures</b>'
+    """
+
+    @property
+    def cfg(self) -> SwitchedKeys:
+        """
+        Return the settings being edited.
+
+        Returns
+        -------
+        SwitchedKeys
+            The settings.
+
+        Examples
+        --------
+        A keyboard panel edits `KeyboardSettings`.
+        """
+        ...
+
+    @property
+    def key_page(self) -> KeySignaturePage:
+        """
+        Return the page with the switch and the chosen keys.
+
+        Returns
+        -------
+        KeySignaturePage
+            The page.
+
+        Examples
+        --------
+        The Key signatures row opens this page.
+        """
+        ...
+
+    @property
+    def keys_row(self) -> MenuRow:
+        """
+        Return the menu's Key signatures row.
+
+        Returns
+        -------
+        MenuRow
+            The row.
+
+        Examples
+        --------
+        The row shows "Off" while key signatures are off.
+        """
+        ...
+
+    @property
+    def keys_diagram(self) -> KeyDiagram:
+        """
+        Return the key diagram in the Key signatures row.
+
+        Returns
+        -------
+        KeyDiagram
+            The diagram.
+
+        Examples
+        --------
+        The diagram shows the chosen signatures when they are on.
+        """
+        ...
+
+
+def show_key_choice(panel: KeyPagePanel) -> None:
+    """
+    Show a panel's key signature choice in its Key signatures row.
+
+    Parameters
+    ----------
+    panel : KeyPagePanel
+        The panel.
+
+    Examples
+    --------
+    >>> from alto.ui.settings_panel import KeyboardSettingsPanel
+    >>> keyboard_panel = KeyboardSettingsPanel(
+    ...     settings.KeyboardSettings()
+    ... )
+    >>> show_key_choice(keyboard_panel)
+    >>> keyboard_panel.keys_row.value.text()
+    'Off'
+    """
+    show_keys(
+        panel.keys_row,
+        diagram=panel.keys_diagram,
+        enabled=panel.cfg.key_signature,
+        keys=set(panel.cfg.active_keys()),
+    )
+
+
+def take_key_page(panel: KeyPagePanel) -> None:
+    """
+    Take a panel's key signature page into its settings and show the
+    result in the menu. The panel then saves the settings.
+
+    Parameters
+    ----------
+    panel : KeyPagePanel
+        The panel.
+
+    Examples
+    --------
+    >>> from alto.ui.settings_panel import KeyboardSettingsPanel
+    >>> cfg = settings.KeyboardSettings()
+    >>> keyboard_panel = KeyboardSettingsPanel(cfg)
+    >>> keyboard_panel.key_page.switch_row.setOn(True)
+    >>> take_key_page(keyboard_panel)
+    >>> cfg.key_signature, keyboard_panel.keys_row.value.text()
+    (True, '')
+    """
+    panel.cfg.key_signature = panel.key_page.enabled()
+    panel.cfg.keys = panel.key_page.selected()
+    show_key_choice(panel)
 
 
 def show_keys(
@@ -1837,9 +2008,9 @@ class ExerciseSettingsPanel(QWidget):
         >>> panel = ClefBasicsSettingsPanel(
         ...     settings.ClefBasicsSettings()
         ... )
-        >>> body = QLabel("Body")
-        >>> page = panel._menu_page("Extra", body=body)
-        >>> page.isAncestorOf(body)
+        >>> label = QLabel("Body")
+        >>> page = panel._menu_page("Extra", body=label)
+        >>> page.isAncestorOf(label)
         True
         """
         return subpage(
@@ -1848,6 +2019,34 @@ class ExerciseSettingsPanel(QWidget):
             back=lambda: self._go(0),
             fill=fill,
         )
+
+    def _scrolling_page(self, title: str, *, body: QWidget) -> QWidget:
+        """
+        Build a second-layer page whose body scrolls and takes the
+        page's spare height, with a Back button to the menu.
+
+        Parameters
+        ----------
+        title : str
+            The page's title.
+        body : QWidget
+            What the page holds, such as a long checklist.
+
+        Returns
+        -------
+        QWidget
+            The page, not yet added to the stack.
+
+        Examples
+        --------
+        >>> from alto.ui.settings_panel import NotationSettingsPanel
+        >>> panel = NotationSettingsPanel()
+        >>> label = QLabel("Body")
+        >>> page = panel._scrolling_page("Extra", body=label)
+        >>> page.isAncestorOf(label)
+        True
+        """
+        return self._menu_page(title, body=scrolling(body), fill=True)
 
     def _add_pages(self, *pages: QWidget) -> None:
         """
@@ -1953,6 +2152,34 @@ class KeyboardRangePanel(ExerciseSettingsPanel):
     Keyboard note identification allows the lowest and highest keys to
     coincide.
     """
+
+    def _add_range_row(self) -> MenuRow:
+        """
+        Make the menu's Range row, which lights the asked span on a
+        miniature piano and opens the range page.
+
+        Returns
+        -------
+        MenuRow
+            The row, also kept as `range_row`, with its piano kept as
+            `range_keyboard`. It is not yet in the menu.
+
+        Examples
+        --------
+        >>> from alto.ui.settings_panel import KeyboardSettingsPanel
+        >>> panel = KeyboardSettingsPanel(settings.KeyboardSettings())
+        >>> row = panel._add_range_row()
+        >>> row is panel.range_row, panel.range_keyboard.parent() is row
+        (True, True)
+        """
+        self.range_row = MenuRow("Range", tall=True)
+        self.range_row.clicked.connect(lambda: self._go(1))
+        self.range_keyboard = KeyboardSpan(
+            compact=True,
+            size=(px(ROW_PICTURE_WIDTH), px(36)),
+        )  # the asked span, lit on a miniature piano
+        self.range_row.attach(self.range_keyboard)
+        return self.range_row
 
     @abstractmethod
     def _step(self, which: str, *, delta: int) -> None:
@@ -3432,23 +3659,23 @@ def add_radio_option(
     --------
     Next Question uses this submenu to choose the pace of practice.
 
-    >>> panel = ExerciseSettingsPanel()
-    >>> panel.stack = SlideStack()
+    >>> radio_panel = ExerciseSettingsPanel()
+    >>> radio_panel.stack = SlideStack()
     >>> menu = QWidget()
-    >>> layout = QVBoxLayout(menu)
-    >>> layout.addStretch()
-    >>> _ = panel.stack.addWidget(menu)
+    >>> menu_layout = QVBoxLayout(menu)
+    >>> menu_layout.addStretch()
+    >>> _ = radio_panel.stack.addWidget(menu)
     >>> picked = []
-    >>> row, body = add_radio_option(
-    ...     panel,
-    ...     layout=layout,
+    >>> pace_row, pace_choices = add_radio_option(
+    ...     radio_panel,
+    ...     layout=menu_layout,
     ...     title="Pace",
     ...     choices=("Fast", "Slow"),
     ...     selected="Fast",
     ...     changed=picked.append,
     ... )
-    >>> body.findChildren(QRadioButton)[1].setChecked(True)
-    >>> row.value.text(), picked
+    >>> pace_choices.findChildren(QRadioButton)[1].setChecked(True)
+    >>> pace_row.value.text(), picked
     ('Slow', ['Slow'])
     """
     stack = panel.stack

@@ -669,11 +669,7 @@ class PackKeyboardSettingsPanel(KeyboardRangePanel):
         checklist.changed.connect(self._intervals_edited)
         layout.addWidget(checklist)
         self.interval_page = checklist
-        return self._menu_page(
-            "Intervals",
-            body=scrolling(body),
-            fill=True,
-        )
+        return self._scrolling_page("Intervals", body=body)
 
     def _manuals_page(self) -> QWidget:
         """
@@ -710,11 +706,7 @@ class PackKeyboardSettingsPanel(KeyboardRangePanel):
         layout.addWidget(checklist)
         layout.addStretch()
         self.manual_page = checklist
-        return self._menu_page(
-            "Manuals",
-            body=scrolling(body),
-            fill=True,
-        )
+        return self._scrolling_page("Manuals", body=body)
 
     def _manuals_edited(self) -> None:
         """

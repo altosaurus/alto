@@ -142,8 +142,10 @@ from alto.ui.settings_menu import (
     guard_last,
     label_with_picture,
     scrolling,
+    show_key_choice,
     show_keys,
     subpage,
+    take_key_page,
 )
 from alto.ui.store import (
     save_bool,
@@ -385,21 +387,13 @@ class NoteNameSettingsPanel(NoteAnswerSettingsPanel):
         # (flats on the left, sharps on the right)
         self.staff_keys = KeyChecklist(cfg.staff_keys or {0})
         self.staff_keys.changed.connect(self._staff_keys_edited)
-        staff_page = self._menu_page(
-            "Staff Key",
-            body=scrolling(self.staff_keys),
-            fill=True,
-        )
+        staff_page = self._scrolling_page("Staff Key", body=self.staff_keys)
         major, minor = cfg.key_selections()
         self.scale_keys = ScaleKeyPicker(major_keys=major, minor_keys=minor)
         self.scale_keys.major_keys.changed.connect(self._keys_edited)
         self.scale_keys.minor_keys.changed.connect(self._keys_edited)
         self.key_boxes = self.scale_keys.major_keys.boxes
-        keys_page = self._menu_page(
-            "Scale Key",
-            body=scrolling(self.scale_keys),
-            fill=True,
-        )
+        keys_page = self._scrolling_page("Scale Key", body=self.scale_keys)
 
         values_page = self._values_page("Note values")
 
@@ -585,13 +579,7 @@ class KeyboardSettingsPanel(KeyboardRangePanel):
         super().__init__(parent)
         self.cfg = cfg
         menu, mlay = self._build_menu()
-        self.range_row = MenuRow("Range", tall=True)
-        self.range_row.clicked.connect(lambda: self._go(1))
-        self.range_keyboard = KeyboardSpan(
-            compact=True,
-            size=(px(ROW_PICTURE_WIDTH), px(36)),
-        )  # the asked span, lit on a miniature piano
-        self.range_row.attach(self.range_keyboard)
+        self._add_range_row()
         self.black_keys_row = ToggleRow("Black keys")
         self.black_keys_row.setToolTip(
             "Also ask the black keys, answered by either of their names",
@@ -814,12 +802,7 @@ class KeyboardSettingsPanel(KeyboardRangePanel):
         >>> panel.keys_row.value.text()  # key signatures are off
         'Off'
         """
-        show_keys(
-            self.keys_row,
-            diagram=self.keys_diagram,
-            enabled=self.cfg.key_signature,
-            keys=set(self.cfg.active_keys()),
-        )
+        show_key_choice(self)
 
     def _keys_edited(self) -> None:
         """
@@ -835,9 +818,7 @@ class KeyboardSettingsPanel(KeyboardRangePanel):
         >>> cfg.key_signature
         True
         """
-        self.cfg.key_signature = self.key_page.enabled()
-        self.cfg.keys = self.key_page.selected()
-        self._show_keys()
+        take_key_page(self)
         self._save_and_emit()
 
     def _persist(self) -> None:
@@ -987,11 +968,7 @@ class NoteConstructionSettingsPanel(ClefsPanel):
 
         self.staff_keys = KeyChecklist(cfg.staff_keys or {0})
         self.staff_keys.changed.connect(self._staff_keys_edited)
-        staff_page = self._menu_page(
-            "Staff Key",
-            body=scrolling(self.staff_keys),
-            fill=True,
-        )
+        staff_page = self._scrolling_page("Staff Key", body=self.staff_keys)
 
         self._add_pages(menu, clefs_page, keys_page, staff_page)
         self._refresh_summaries()
@@ -1311,18 +1288,10 @@ class IntervalSettingsPanel(StaffRangePanel):
             },
         )
         self.stack.addWidget(
-            self._menu_page(
-                "Staff Key",
-                body=scrolling(self.staff_keys),
-                fill=True,
-            ),
+            self._scrolling_page("Staff Key", body=self.staff_keys),
         )
         self.stack.addWidget(
-            self._menu_page(
-                "Display Mode",
-                body=scrolling(self.display),
-                fill=True,
-            ),
+            self._scrolling_page("Display Mode", body=self.display),
         )
         self.staff_keys.changed.connect(self._save_and_emit)
         self.display.changed.connect(self._save_and_emit)
@@ -1358,11 +1327,7 @@ class IntervalSettingsPanel(StaffRangePanel):
         interval_layout.addWidget(self.interval_list)
         self.interval_list.changed.connect(self._save_and_emit)
         self.stack.addWidget(
-            self._menu_page(
-                "Intervals",
-                body=scrolling(intervals),
-                fill=True,
-            ),
+            self._scrolling_page("Intervals", body=intervals),
         )
         self.accidental_list = ChoiceChecklist(
             [
@@ -1692,13 +1657,7 @@ class KeyboardIntervalSettingsPanel(KeyboardRangePanel):
         self._selection_before_all = set(cfg.intervals)
         self._select_all_active = False
         menu, menu_layout = self._build_menu()
-        self.range_row = MenuRow("Range", tall=True)
-        self.range_row.clicked.connect(lambda: self._go(1))
-        self.range_keyboard = KeyboardSpan(
-            compact=True,
-            size=(px(ROW_PICTURE_WIDTH), px(36)),
-        )
-        self.range_row.attach(self.range_keyboard)
+        self._add_range_row()
         self.intervals_row = MenuRow("Intervals")
         self.intervals_row.clicked.connect(lambda: self._go(2))
         menu_layout.addWidget(self.range_row)
@@ -1884,11 +1843,7 @@ class KeyboardIntervalSettingsPanel(KeyboardRangePanel):
             self._menu_page("Range", body=body),
         )
         self.stack.addWidget(
-            self._menu_page(
-                "Intervals",
-                body=scrolling(intervals),
-                fill=True,
-            ),
+            self._scrolling_page("Intervals", body=intervals),
         )
         self.stack.addWidget(
             self._menu_page("Buttons", body=buttons_body),
@@ -2537,14 +2492,7 @@ class ArpeggioSettingsPanel(ClefsPanel):
         >>> cfg.key_signature
         True
         """
-        self.cfg.key_signature = self.key_page.enabled()
-        self.cfg.keys = self.key_page.selected()
-        show_keys(
-            self.keys_row,
-            diagram=self.keys_diagram,
-            enabled=self.cfg.key_signature,
-            keys=set(self.cfg.active_keys()),
-        )
+        take_key_page(self)
         self._save_and_emit()
 
 
@@ -2772,11 +2720,7 @@ class KeySignatureSettingsPanel(ClefsPanel):
                 self._menu_page("Staff Key", body=staff_body),
             )
             pages.append(
-                self._menu_page(
-                    "Scale Key",
-                    body=scrolling(self.scale_keys),
-                    fill=True,
-                ),
+                self._scrolling_page("Scale Key", body=self.scale_keys),
             )
             pages.append(
                 self._menu_page(
@@ -2810,10 +2754,9 @@ class KeySignatureSettingsPanel(ClefsPanel):
 
             self.starts_list.changed.connect(save_starts)
             pages.append(
-                self._menu_page(
+                self._scrolling_page(
                     "Starting Accidentals",
-                    body=scrolling(self.starts_list),
-                    fill=True,
+                    body=self.starts_list,
                 ),
             )
 
@@ -3545,11 +3488,7 @@ class CircleSettingsPanel(ExerciseSettingsPanel):
         pages = (
             menu,
             self._menu_page("Questions", body=body),
-            self._menu_page(
-                "Colors",
-                body=scrolling(self.schemes),
-                fill=True,
-            ),
+            self._scrolling_page("Colors", body=self.schemes),
             subpage(
                 "Your colors",
                 body=scrolling(self.editor),
