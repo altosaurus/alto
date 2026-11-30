@@ -191,19 +191,24 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`background.py`]({{ source }}/alto/ui/background.py) | Runs slow tasks on a worker thread and reports results to the interface. | Planned |
 | `   ├─` [`backup_flow.py`]({{ source }}/alto/ui/backup_flow.py) | Guides backup export and restore, including saving a safety copy before replacement. | Planned |
 | `   ├─` [`charts.py`]({{ source }}/alto/ui/charts.py) | Draws practice charts and calendar heatmaps with tooltips. | Planned |
-| `   ├─` [`circle.py`]({{ source }}/alto/ui/circle.py) | Draws an interactive circle of fifths with major keys, relative minors, and key signatures. | Planned |
 | `   ├─` [`colors.py`]({{ source }}/alto/ui/colors.py) | Defines shared feedback colors and blends palette colors for highlights. | Planned |
 | `   ├─` [`database_page.py`]({{ source }}/alto/ui/database_page.py) | Displays stored profiles, answers, and question records for inspection. | Planned |
+| `   ├─` **`diagrams/`** | Interactive diagrams other than notation: the piano, fingerboard, circle of fifths, scale explorer, and settings pictures. | Planned |
+| `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/diagrams/__init__.py) | Describes the diagram modules. | Planned |
+| `   │  ├─` [`circle.py`]({{ source }}/alto/ui/diagrams/circle.py) | Draws an interactive circle of fifths with major keys, relative minors, and key signatures. | Planned |
+| `   │  ├─` [`fingerboard.py`]({{ source }}/alto/ui/diagrams/fingerboard.py) | Draws an instrument pack’s fingerboard using its image and calibrated string positions. | Planned |
+| `   │  ├─` [`keyboard.py`]({{ source }}/alto/ui/diagrams/keyboard.py) | Draws the on-screen piano and its miniature key-range selector. | Planned |
+| `   │  ├─` [`keyboard_styles.py`]({{ source }}/alto/ui/diagrams/keyboard_styles.py) | Defines the colors and materials used to draw piano keys. | Planned |
+| `   │  ├─` [`pictures.py`]({{ source }}/alto/ui/diagrams/pictures.py) | Draws musical illustrations for settings rows and choices. | Planned |
+| `   │  ├─` [`reference.py`]({{ source }}/alto/ui/diagrams/reference.py) | Selects and displays the appropriate reference material alongside an exercise. | Planned |
+| `   │  └─` [`scale_explorer.py`]({{ source }}/alto/ui/diagrams/scale_explorer.py) | Shows how the notes of a scale correspond to its step pattern. | Planned |
 | `   ├─` [`exercise_shuffle.py`]({{ source }}/alto/ui/exercise_shuffle.py) | Chooses the next exercise to shuffle to and provides its workspace controls. | Planned |
-| `   ├─` [`fingerboard.py`]({{ source }}/alto/ui/fingerboard.py) | Draws an instrument pack’s fingerboard using its image and calibrated string positions. | Planned |
 | `   ├─` **`glossary/`** | The glossary page, with searchable terms, playable examples, and related activities. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/glossary/__init__.py) | Re-exports the glossary page for the window and tests. | Planned |
 | `   │  └─` [`page.py`]({{ source }}/alto/ui/glossary/page.py) | Displays searchable musical terms with definitions and examples. | Planned |
 | `   ├─` [`home.py`]({{ source }}/alto/ui/home.py) | Displays the exercise and lesson tiles on the start screen. | Planned |
 | `   ├─` [`icons.py`]({{ source }}/alto/ui/icons.py) | Converts SVG artwork into icons tinted for the current theme. | Planned |
 | `   ├─` [`instrument_picker.py`]({{ source }}/alto/ui/instrument_picker.py) | Presents playback instruments and describes the recordings behind each choice. | Planned |
-| `   ├─` [`keyboard.py`]({{ source }}/alto/ui/keyboard.py) | Draws the on-screen piano and its miniature key-range selector. | Planned |
-| `   ├─` [`keyboard_styles.py`]({{ source }}/alto/ui/keyboard_styles.py) | Defines the colors and materials used to draw piano keys. | Planned |
 | `   ├─` **`lessons/`** | Lesson pages, step presentation, and lesson navigation. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/lessons/__init__.py) | Describes the lesson screen modules. | Planned |
 | `   │  ├─` [`lesson.py`]({{ source }}/alto/ui/lessons/lesson.py) | Presents a guided lesson one step at a time, with examples and practice tasks. | Planned |
@@ -225,7 +230,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` [`staff_playback.py`]({{ source }}/alto/ui/notation/staff_playback.py) | Synchronizes playback with highlights on the displayed music. | Planned |
 | `   │  └─` [`style.py`]({{ source }}/alto/ui/notation/style.py) | Manages notation font choices and how Alto writes the baritone clef. | Planned |
 | `   ├─` [`package_update.py`]({{ source }}/alto/ui/package_update.py) | Shows download and verification progress when updating a packaged installation. | Planned |
-| `   ├─` [`pictures.py`]({{ source }}/alto/ui/pictures.py) | Draws musical illustrations for settings rows and choices. | Planned |
 | `   ├─` [`plugin_flow.py`]({{ source }}/alto/ui/plugin_flow.py) | Installs and removes local plugins and asks to restart afterward. | Planned |
 | `   ├─` [`plugins_dialog.py`]({{ source }}/alto/ui/plugins_dialog.py) | Lists installed plugins and provides controls to add or remove them. | Planned |
 | `   ├─` **`practice/`** | The exercise screen: its page, view, controller, and feedback playback. | Planned |
@@ -274,9 +278,7 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  └─` [`transition_preview.py`]({{ source }}/alto/ui/preferences/transition_preview.py) | Demonstrates a home-screen transition in the settings dialog. | Planned |
 | `   ├─` [`profile_dialog.py`]({{ source }}/alto/ui/profile_dialog.py) | Lets learners choose the profile that holds their practice history. | Planned |
 | `   ├─` [`question_preview.py`]({{ source }}/alto/ui/question_preview.py) | Recreates a stored question and its answer in a preview window. | Planned |
-| `   ├─` [`reference.py`]({{ source }}/alto/ui/reference.py) | Selects and displays the appropriate reference material alongside an exercise. | Planned |
 | `   ├─` [`response_times.py`]({{ source }}/alto/ui/response_times.py) | Displays response-time distributions and settings for grading answers by speed. | Planned |
-| `   ├─` [`scale_explorer.py`]({{ source }}/alto/ui/scale_explorer.py) | Shows how the notes of a scale correspond to its step pattern. | Planned |
 | `   ├─` **`shell/`** | The main window's parts: the toolbar, sidebar, zoom, navigation, and rebuild snapshots. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/shell/__init__.py) | Describes the components of the main window. | Planned |
 | `   │  ├─` [`app_menu.py`]({{ source }}/alto/ui/shell/app_menu.py) | Builds the application menu and places its popup. | Planned |

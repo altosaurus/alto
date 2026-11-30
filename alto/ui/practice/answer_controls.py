@@ -36,9 +36,12 @@ from alto.ui.colors import (
     CORRECT_ANSWER_COLOR,
     blend,
 )
+from alto.ui.diagrams.pictures import (
+    RHYTHM_SYMBOL_NAMES,
+    ValuePictures,
+)
 from alto.ui.notation.degree_text import DegreeButton
 from alto.ui.notation.meter_staff import MeterButton
-from alto.ui.pictures import RHYTHM_SYMBOL_NAMES, ValuePictures
 from alto.ui.practice.answer_bank import AnswerBank
 from alto.ui.practice.placement_controls import PlacementControls
 from alto.ui.zoom import px

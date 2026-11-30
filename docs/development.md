@@ -530,7 +530,7 @@ Only add fonts whose license allows redistribution, such as the SIL Open Font Li
 
 ## Adding a keyboard style
 
-Add a `KeyboardStyle` to `STYLES` in `alto/ui/keyboard_styles.py`: the colors of the naturals and sharps, and any extras such as
+Add a `KeyboardStyle` to `STYLES` in `alto/ui/diagrams/keyboard_styles.py`: the colors of the naturals and sharps, and any extras such as
 a case, felt, bone caps or stop knobs. The settings page, the keyboard and the range picker all read from that list, so nothing
 else needs to be changed. Add a row to the table in `docs/settings.md`. The colors named after materials in the builder are `MATERIALS` in the same file.
 

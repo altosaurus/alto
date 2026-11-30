@@ -34,7 +34,7 @@ from alto.circle_schemes import (
     resolve,
 )
 from alto.exercises.library import CircleOfFifths
-from alto.ui.circle import (
+from alto.ui.diagrams.circle import (
     FifthsCircle,
     wedge_color,
     wedge_middle,

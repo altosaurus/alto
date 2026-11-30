@@ -30,8 +30,8 @@ from alto import settings
 from alto.audio import INSTRUMENT_BY_KEY
 from alto.exercises.packs import PackExercise
 from alto.settings import key_name
-from alto.ui.keyboard import KeyboardSpan
-from alto.ui.pictures import RangePictures
+from alto.ui.diagrams.keyboard import KeyboardSpan
+from alto.ui.diagrams.pictures import RangePictures
 from alto.ui.practice.settings.exercise_settings import save_pack_options
 from alto.ui.practice.settings.settings_menu import (
     ROW_PICTURE_WIDTH,

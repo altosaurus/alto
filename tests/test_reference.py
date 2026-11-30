@@ -20,7 +20,7 @@ from alto.theory.fifths import (
     accidentals_of,
     explain,
 )
-from alto.ui.reference import (
+from alto.ui.diagrams.reference import (
     ExplorableCircle,
     ReferencePanel,
 )

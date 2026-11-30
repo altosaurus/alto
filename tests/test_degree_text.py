@@ -17,11 +17,11 @@ from PySide6.QtGui import (
 )
 
 from alto import settings
+from alto.ui.diagrams.pictures import NamePicture
 from alto.ui.notation.degree_text import (
     degree_tooltip,
     draw_degree_text,
 )
-from alto.ui.pictures import NamePicture
 from alto.ui.practice.settings.note_names import NoteNameSettingsPanel
 
 if TYPE_CHECKING:

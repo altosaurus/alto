@@ -31,12 +31,14 @@ from PySide6.QtWidgets import (
 
 from alto.theory.pitch import Note
 from alto.ui import (
-    keyboard_styles,
     notation,
-    pictures,
     theme,
 )
-from alto.ui.keyboard import (
+from alto.ui.diagrams import (
+    keyboard_styles,
+    pictures,
+)
+from alto.ui.diagrams.keyboard import (
     KeyboardSpan,
     KeyboardWidget,
 )

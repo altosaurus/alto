@@ -7,8 +7,8 @@ from alto import settings
 from alto.audio import sounds
 from alto.learning import Learner
 from alto.learning.calendar import DEFAULT_SCHEDULER
+from alto.ui.diagrams.keyboard_styles import load_style as load_keyboard_style
 from alto.ui.instrument_picker import load_instrument
-from alto.ui.keyboard_styles import load_style as load_keyboard_style
 from alto.ui.midi_input import MidiInput
 from alto.ui.notation import load_style as load_notation_style
 from alto.ui.practice.settings.exercise_settings import load_exercise_settings

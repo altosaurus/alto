@@ -30,8 +30,8 @@ from alto.theory.pitch import (
     Interval,
     Note,
 )
+from alto.ui.diagrams.keyboard import KeyboardWidget
 from alto.ui.home import EXERCISE_ICONS
-from alto.ui.keyboard import KeyboardWidget
 from alto.ui.practice import exercise_feedback as exercise_view
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.practice.settings.exercise_settings import (

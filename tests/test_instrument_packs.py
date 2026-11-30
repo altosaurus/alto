@@ -45,7 +45,7 @@ from alto.terms import PLUGIN_TERMS
 from alto.theory.pitch import Note
 from alto.ui import database_page, instrument_picker, main_window, plugin_flow
 from alto.ui.anki_exporter import card_fields
-from alto.ui.fingerboard import (
+from alto.ui.diagrams.fingerboard import (
     FingerboardWidget,
     neck_view,
     ruler_base,

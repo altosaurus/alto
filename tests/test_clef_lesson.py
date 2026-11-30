@@ -25,6 +25,10 @@ from alto.lessons.clef_basics import (
     line_task,
     symbol_task,
 )
+from alto.ui.diagrams.reference import (
+    ClefReferencePanel,
+    reference_panel_for,
+)
 from alto.ui.home import (
     HomePage,
     lesson_card,
@@ -37,10 +41,6 @@ from alto.ui.lessons.lesson import (
 from alto.ui.main_window import MainWindow
 from alto.ui.notation.staff import clef_targets
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.reference import (
-    ClefReferencePanel,
-    reference_panel_for,
-)
 from alto.ui.store import store
 
 if TYPE_CHECKING:

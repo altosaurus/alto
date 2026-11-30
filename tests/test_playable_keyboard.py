@@ -16,7 +16,10 @@ from alto.lessons.pitches_and_notes import (
     PITCHES_AND_NOTES,
     find_white_key,
 )
-from alto.ui.keyboard import KeyboardWidget, key_name
+from alto.ui.diagrams.keyboard import (
+    KeyboardWidget,
+    key_name,
+)
 from alto.ui.lessons.lesson import StepView
 
 

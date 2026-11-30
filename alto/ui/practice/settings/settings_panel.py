@@ -66,7 +66,7 @@ from alto.exercises.library import (
 from alto.exercises.packs import PackExercise
 from alto.learning import Learner
 from alto.learning.calendar import CALENDAR_SCHEDULERS
-from alto.ui.pictures import (
+from alto.ui.diagrams.pictures import (
     RHYTHM_SYMBOL_NAMES,
     ValuePictures,
 )

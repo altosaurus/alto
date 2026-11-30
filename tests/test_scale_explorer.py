@@ -11,9 +11,9 @@ from alto.lessons.scale_identification import (
     SCALE_IDENTIFICATION,
     SCALE_PATTERNS,
 )
+from alto.ui.diagrams.reference import ScaleReferencePanel
+from alto.ui.diagrams.scale_explorer import ScaleExplorer
 from alto.ui.lessons.lesson import StepView
-from alto.ui.reference import ScaleReferencePanel
-from alto.ui.scale_explorer import ScaleExplorer
 
 
 def test_transposition_preserves_patterns(app: QApplication) -> None:

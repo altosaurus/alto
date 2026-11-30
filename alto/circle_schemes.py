@@ -8,7 +8,7 @@ are light, with dark names. The circle blends between the two as a cell
 brightens. The disc in the middle is not part of a
 scheme: it takes the colors of the app's theme. Nothing here needs Qt,
 so the schemes can be tested, saved and shown anywhere;
-`alto.ui.circle` turns them into pictures.
+`alto.ui.diagrams.circle` turns them into pictures.
 
 A color is a hue (0 to 360), a saturation and a lightness (both 0 to 1).
 
