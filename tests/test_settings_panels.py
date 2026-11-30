@@ -18,7 +18,6 @@ from alto import settings
 from alto.ui import exercise_settings as es
 from alto.ui import motion
 from alto.ui import settings_menu as sm
-from alto.ui import settings_panel as sp
 from alto.ui.practice.settings.arpeggio import ArpeggioSettingsPanel
 from alto.ui.practice.settings.keyboard_notes import KeyboardSettingsPanel
 from alto.ui.practice.settings.note_construction import (
@@ -623,7 +622,7 @@ def test_the_keyboard_range_moves_one_key_at_a_time_within_the_whole_piano(
     keyboard.arrows["high"][0].click()
     assert (cfg.low, cfg.high) == (low + 1, high - 1)
     assert (
-        keyboard.low_label.text() == sp.key_name(low + 1)
+        keyboard.low_label.text() == settings.key_name(low + 1)
         and store().value("keyboard/low") == low + 1
     )
     keyboard.entire.click()
@@ -798,4 +797,4 @@ def test_dragging_the_keyboard_sets_the_range(app: QApplication) -> None:
     panel = KeyboardSettingsPanel(settings.keyboard)
     panel.span.dragged.emit(48, 60)
     assert (settings.keyboard.low, settings.keyboard.high) == (48, 60)
-    assert panel.low_label.text() == sp.key_name(48)
+    assert panel.low_label.text() == settings.key_name(48)

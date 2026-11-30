@@ -451,8 +451,8 @@ request calls for a shared preference or the exercises already share it.
 
 #### Exercise option vocabulary
 
-The template exercise gives you a place to try the option in Alto. Its panel is in
-`alto/ui/settings_panel.py`, and the named helpers are in `alto/ui/settings_menu.py`. Start with the option’s effect on the question or answer to choose among variants.
+The template exercise gives you a place to try the option in Alto. Its panel is in its own module under
+`alto/ui/practice/settings/`, and the named helpers are in `alto/ui/settings_menu.py`. Start with the option’s effect on the question or answer to choose among variants.
 
 | Option to request | What the learner gets | Template to reuse |
 | --- | --- | --- |

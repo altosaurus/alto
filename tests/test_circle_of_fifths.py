@@ -67,7 +67,6 @@ from alto.theory.scales import mode_tonic
 from alto.ui import circle as circle_module
 from alto.ui import exercise_settings as es
 from alto.ui import motion
-from alto.ui import settings_panel as sp
 from alto.ui.answer_controls import (
     choice_keys,
 )
@@ -86,6 +85,7 @@ from alto.ui.home import (
 )
 from alto.ui.key_fork import KeyFork
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.circle_of_fifths import CircleSettingsPanel
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.store import store
 from keys import (
@@ -1542,7 +1542,7 @@ def test_the_circle_has_a_settings_panel_with_the_three_kinds(
     """
     view = ExercisePage(CircleOfFifths(), rng=random.Random(4))
     pane = view.settings_panel
-    assert isinstance(pane, sp.CircleSettingsPanel) and pane.stack.count() == 6
+    assert isinstance(pane, CircleSettingsPanel) and pane.stack.count() == 6
     assert pane.questions_row.value.text() == "3 of 3"
     assert list(pane.questions.boxes) == list(settings.CIRCLE_QUESTIONS)
     pane.questions.boxes["major"].setChecked(False)

@@ -35,7 +35,6 @@ from alto.circle_schemes import (
 )
 from alto.exercises.library import CircleOfFifths
 from alto.ui import exercise_settings as es
-from alto.ui import settings_panel as sp
 from alto.ui.circle import (
     FifthsCircle,
     wedge_color,
@@ -43,6 +42,7 @@ from alto.ui.circle import (
 )
 from alto.ui.circle_colors import SchemeEditor
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.circle_of_fifths import CircleSettingsPanel
 from alto.ui.store import store
 
 MINE = record_of(
@@ -374,7 +374,7 @@ def test_colors_page_chooses_creates_edits_and_deletes_and_all(
     view = ExercisePage(CircleOfFifths(), rng=random.Random(4))
     pane = view.settings_panel
     assert (
-        isinstance(pane, sp.CircleSettingsPanel)
+        isinstance(pane, CircleSettingsPanel)
         and pane.colors_row.value.text() == "Cyan to indigo"
     )
     assert (
@@ -473,8 +473,7 @@ def test_opening_colors_pages_never_makes_exercise_or_window(
     view = ExercisePage(CircleOfFifths(), rng=random.Random(4))
     pane = view.settings_panel
     assert (
-        isinstance(pane, sp.CircleSettingsPanel)
-        and view.toolbar.gear is not None
+        isinstance(pane, CircleSettingsPanel) and view.toolbar.gear is not None
     )
     view.resize(900, 600)
     view.show()
