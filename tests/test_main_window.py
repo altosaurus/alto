@@ -78,7 +78,9 @@ from alto.ui.lesson import LessonsPage
 from alto.ui.main_window import MainWindow
 from alto.ui.pictures import ClefPictures
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.settings_panel import KeyboardIntervalSettingsPanel
+from alto.ui.practice.settings.keyboard_intervals import (
+    KeyboardIntervalSettingsPanel,
+)
 from alto.ui.shell import app_menu
 from alto.ui.store import store
 from alto.ui.theme import apply_theme, custom_theme, theme_palette

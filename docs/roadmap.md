@@ -237,8 +237,11 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │     ├─` [`__init__.py`]({{ source }}/alto/ui/practice/settings/__init__.py) | Describes the per-family settings panel modules. | Planned |
 | `   │     ├─` [`arpeggio.py`]({{ source }}/alto/ui/practice/settings/arpeggio.py) | Builds Arpeggio Names’ settings panel: clefs, arpeggio types, inversions, and key signatures. | Planned |
 | `   │     ├─` [`chord_construction.py`]({{ source }}/alto/ui/practice/settings/chord_construction.py) | Builds Chord Construction’s settings panel: clefs, chord qualities, inversions, symbols, and starting notes. | Planned |
+| `   │     ├─` [`circle_of_fifths.py`]({{ source }}/alto/ui/practice/settings/circle_of_fifths.py) | Builds the Circle of Fifths’ settings panel: the questions asked and the color scheme. | Planned |
 | `   │     ├─` [`clef_basics.py`]({{ source }}/alto/ui/practice/settings/clef_basics.py) | Builds Clef Basics’ settings panel: the kind of question and the clefs asked about. | Planned |
+| `   │     ├─` [`intervals.py`]({{ source }}/alto/ui/practice/settings/intervals.py) | Builds the settings panel shared by Interval Identification and Interval Construction. | Planned |
 | `   │     ├─` [`key_signatures.py`]({{ source }}/alto/ui/practice/settings/key_signatures.py) | Builds the settings panel shared by the key signature and scale exercises: clefs, scales, and key signatures. | Planned |
+| `   │     ├─` [`keyboard_intervals.py`]({{ source }}/alto/ui/practice/settings/keyboard_intervals.py) | Builds Keyboard Intervals’ settings panel: range, intervals, and buttons. | Planned |
 | `   │     ├─` [`keyboard_notes.py`]({{ source }}/alto/ui/practice/settings/keyboard_notes.py) | Builds Keyboard Notes’ settings panel: range, black keys, octave numbers, key signatures, and note names. | Planned |
 | `   │     ├─` [`notation.py`]({{ source }}/alto/ui/practice/settings/notation.py) | Builds Notation Identification’s settings panel: the kind of question and the terms asked about. | Planned |
 | `   │     ├─` [`note_construction.py`]({{ source }}/alto/ui/practice/settings/note_construction.py) | Builds Note Construction’s settings panel: clefs, staff key, question type, and octave. | Planned |
@@ -253,7 +256,7 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`scale_explorer.py`]({{ source }}/alto/ui/scale_explorer.py) | Shows how the notes of a scale correspond to its step pattern. | Planned |
 | `   ├─` [`score_excerpt.py`]({{ source }}/alto/ui/score_excerpt.py) | Draws an engraved score excerpt and locates individual symbols for interaction. | Planned |
 | `   ├─` [`settings_menu.py`]({{ source }}/alto/ui/settings_menu.py) | Provides the rows, switches, and submenu navigation shared by exercise settings panels. | Planned |
-| `   ├─` [`settings_panel.py`]({{ source }}/alto/ui/settings_panel.py) | Builds each built-in exercise’s settings panel and applies changes to its options. | Planned |
+| `   ├─` [`settings_panel.py`]({{ source }}/alto/ui/settings_panel.py) | Picks each exercise’s settings panel and adds the rows every exercise shares, such as Next Question and Daily Limits. | Planned |
 | `   ├─` [`staff.py`]({{ source }}/alto/ui/staff.py) | Draws notes, clefs, and key signatures on single and grand staves. | Planned |
 | `   ├─` [`staff_input.py`]({{ source }}/alto/ui/staff_input.py) | Provides interactive staves for placing notes, scales, and clefs. | Planned |
 | `   ├─` [`staff_playback.py`]({{ source }}/alto/ui/staff_playback.py) | Synchronizes playback with highlights on the displayed music. | Planned |

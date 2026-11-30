@@ -38,8 +38,10 @@ from alto.ui.home import EXERCISE_ICONS
 from alto.ui.keyboard import KeyboardWidget
 from alto.ui.practice import exercise_feedback as exercise_view
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.keyboard_intervals import (
+    KeyboardIntervalSettingsPanel,
+)
 from alto.ui.question_preview import QuestionPreview
-from alto.ui.settings_panel import KeyboardIntervalSettingsPanel
 from alto.ui.store import store
 from alto.ui.style import app_style
 
