@@ -24,7 +24,6 @@ from os.path import samestat
 from pathlib import Path
 
 from PySide6.QtCore import (
-    QAbstractAnimation,
     QByteArray,
     QEasingCurve,
     QEvent,
@@ -38,7 +37,6 @@ from PySide6.QtCore import (
     QStandardPaths,
     Qt,
     QTimer,
-    QVariantAnimation,
 )
 from PySide6.QtGui import (
     QCloseEvent,
@@ -59,7 +57,6 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QScrollArea,
-    QSplitter,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -107,6 +104,7 @@ from alto.ui.profile_dialog import (
     remember_profile,
 )
 from alto.ui.shell.app_menu import AppMenuButton
+from alto.ui.shell.sidebar import SidebarSplitter
 from alto.ui.shell.top_bar import TopBar
 from alto.ui.shell.window_zoom import WindowZoom
 from alto.ui.stats_dialog import StatsPage
@@ -114,14 +112,13 @@ from alto.ui.store import (
     import_settings,
     int_value,
     store,
-    text_value,
 )
 from alto.ui.theme import (
     STUDIO,
     apply_theme,
     saved_theme,
 )
-from alto.ui.transitions import SIDEBAR_SLIDE_MS, saved_transition
+from alto.ui.transitions import saved_transition
 from alto.ui.widgets import (
     CurrentPageStack,
     SidebarToggle,
@@ -273,7 +270,7 @@ class MainWindow(QMainWindow):
     >>> window.show_home()
     """
 
-    SIDEBAR_MIN, SIDEBAR_DEFAULT = 170, 240
+    SIDEBAR_MIN, SIDEBAR_DEFAULT = SidebarSplitter.MIN_WIDTH, 240
     APP_TITLE = "Alto - Music Theory"
 
     def __init__(
@@ -392,7 +389,6 @@ class MainWindow(QMainWindow):
         )  # holds the two lists; the page decides which shows
         self.nav_stack.addWidget(self.nav)
         self.nav_stack.addWidget(self.lesson_nav)
-        self.nav_stack.setMinimumWidth(px(self.SIDEBAR_MIN))
         self.lesson_nav.lesson_chosen.connect(self._lesson_picked)
         self.lesson_nav.step_chosen.connect(self._step_picked)
         # sized by the page showing, so a tall exercise kept for later
@@ -492,38 +488,11 @@ class MainWindow(QMainWindow):
         load_notation_style()
         load_keyboard_style()
 
-        # The list and the exercise sit in a splitter: drag the handle
-        # to resize, or drag the list
-        # narrower than its minimum to collapse it.
-        self.splitter = QSplitter(Qt.Orientation.Horizontal)
-        self.splitter.setHandleWidth(10)
-        self.splitter.addWidget(self.nav_stack)
-        self.splitter.addWidget(workspace)
-        self.splitter.setStretchFactor(0, 0)
-        self.splitter.setStretchFactor(1, 1)
-        self.splitter.setCollapsible(0, True)
-        self.splitter.setCollapsible(1, False)
-        self._sidebar_width = int_value(
-            store(),
-            key="ui/sidebarWidth",
-            default=self.SIDEBAR_DEFAULT,
+        self.splitter = SidebarSplitter(
+            self.nav_stack,
+            workspace=workspace,
+            default_width=self.SIDEBAR_DEFAULT,
         )
-        # Whether the user wants the list shown on exercise pages. The
-        # start screen never shows it.
-        self._sidebar_pref = (
-            text_value(
-                store(),
-                key="ui/sidebarCollapsed",
-                default="false",
-            ).lower()
-            != "true"
-        )
-        self._sidebar_anim: QVariantAnimation | None = None
-        self.splitter.splitterMoved.connect(self._sidebar_dragged)
-        self.splitter.setSizes(
-            [0, 10_000],
-        )  # start on the home screen, with no list
-        self.splitter.handle(1).setEnabled(False)
 
         root = QWidget()
         lay = QVBoxLayout(root)
@@ -533,7 +502,7 @@ class MainWindow(QMainWindow):
             mode_control=self.home.mode_control,
             resume_button=self.home.resume_button,
             category_filter=self.home.category_filter,
-            search_width=max(px(self.SIDEBAR_MIN), self._sidebar_width),
+            search_width=self.splitter.remembered_width,
             has_profile=self.learner is not None,
         )
         self.title_label = bar.title_label
@@ -554,6 +523,7 @@ class MainWindow(QMainWindow):
         self.glossary_button.clicked.connect(self.open_glossary)
         self.search_field.installEventFilter(self)
         self.search_field.textChanged.connect(self.home.set_search)
+        self.splitter.layout_changed.connect(self._update_sidebar_button)
         self.pane_button.clicked.connect(self.toggle_navigation)
         self.view_button.clicked.connect(self._toggle_tiles_workspace)
         self.shuffle_button.toggled.connect(self._update_shuffle_button)
@@ -643,33 +613,6 @@ class MainWindow(QMainWindow):
         """
         return self.splitter.sizes()[0]
 
-    def _sidebar_dragged(self, *_: object) -> None:
-        """
-        Remember the list's new width after the splitter handle is
-        dragged.
-
-        Parameters
-        ----------
-        *_ : object
-            What the splitter's signal passes (the handle's position and
-            index); not used.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window._sidebar_dragged(
-        ...     0, 1
-        ... )  # the list is collapsed, so it is remembered as hidden
-        >>> window._sidebar_pref
-        False
-        """
-        width = self.sidebar_width()
-        if width > 0:
-            self._sidebar_width = width
-        self._sidebar_pref = width > 0
-        self._save_sidebar()
-        self._update_sidebar_button()
-
     def _update_sidebar_button(self) -> None:
         """
         Keep the header and lesson toggle buttons in step with the list.
@@ -694,7 +637,7 @@ class MainWindow(QMainWindow):
             )
         if hasattr(self, "search_row"):
             self.search_row.setFixedWidth(
-                max(px(self.SIDEBAR_MIN), self._sidebar_width),
+                self.splitter.remembered_width,
             )
         for i in range(self.stack.count()):
             button = getattr(self.stack.widget(i), "sidebar_button", None)
@@ -706,25 +649,6 @@ class MainWindow(QMainWindow):
                 )
                 button.set_open(is_open)
 
-    def _save_sidebar(self) -> None:
-        """
-        Save the list's width and whether the user wants it shown.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window._sidebar_pref = False
-        >>> window._save_sidebar()
-        >>> str(store().value("ui/sidebarCollapsed"))
-        'true'
-        """
-        s = store()
-        s.setValue("ui/sidebarWidth", self._sidebar_width)
-        s.setValue(
-            "ui/sidebarCollapsed",
-            "false" if self._sidebar_pref else "true",
-        )
-
     def toggle_sidebar(self) -> None:
         """
         Slide the list closed, or back open, for the user's button. The
@@ -734,87 +658,10 @@ class MainWindow(QMainWindow):
         --------
         >>> window = MainWindow()
         >>> window.toggle_sidebar()
-        >>> window._sidebar_pref
+        >>> window.splitter.preferred_open
         True
         """
-        self._set_sidebar(self.sidebar_width() == 0, user=True)
-
-    def _set_sidebar(
-        self,
-        show: bool,
-        *,
-        user: bool = False,
-        animate: bool = True,
-    ) -> None:
-        """
-        Slide the exercise list open or closed.
-
-        Only a user's choice changes the saved preference.
-
-        Parameters
-        ----------
-        show : bool
-            True to open the list, False to close it.
-        user : bool, default False
-            True if the user asked for this (with the button), so it is
-            remembered. Keyword-only.
-        animate : bool, default True
-            Slide to the new width. Disable this to lay out the tile
-            grid at its final width immediately.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window._set_sidebar(True, user=True)
-        >>> window._sidebar_pref
-        True
-        >>> window._set_sidebar(
-        ...     False
-        ... # the start screen hides it without changing the preference
-        ... )
-        >>> window._sidebar_pref
-        True
-        """
-        if self._sidebar_anim:
-            self._sidebar_anim.stop()
-        start = self.sidebar_width()
-        if start > 0:
-            self._sidebar_width = start
-        end = self._sidebar_width if show else 0
-        if user:
-            self._sidebar_pref = show
-        if start == end:
-            return
-        total = sum(self.splitter.sizes())
-        self.nav_stack.setMinimumWidth(
-            0,
-            # let the width pass through values below the minimum while
-            # animating
-        )
-        anim = self._sidebar_anim = QVariantAnimation(self)
-        anim.setDuration(SIDEBAR_SLIDE_MS if animate else 0)
-        anim.setStartValue(start)
-        anim.setEndValue(end)
-        anim.valueChanged.connect(
-            lambda w: self.splitter.setSizes([int(w), total - int(w)]),
-        )
-
-        def done() -> None:
-            """
-            Finish the slide: restore the list's minimum width, set its
-            final size and save it.
-
-            Examples
-            --------
-            >>> done()  # doctest: +SKIP
-            """
-            self.nav_stack.setMinimumWidth(px(self.SIDEBAR_MIN))
-            self.splitter.setSizes([end, total - end])
-            self._save_sidebar()
-            self._update_sidebar_button()
-
-        anim.finished.connect(done)
-        motion.play(anim)
+        self.splitter.set_open(self.sidebar_width() == 0, user=True)
 
     def _shuffle_choices(self) -> list[type[Exercise]]:
         """
@@ -1158,8 +1005,7 @@ class MainWindow(QMainWindow):
         sounds.enabled = True
         apply_theme("system")
         self._exporter.sync_theme("system")
-        if self._sidebar_anim is not None:
-            self._sidebar_anim.stop()
+        self.splitter.stop_slide()
         self._overlay = None
         self._overlay_return = None
         for action in self.actions():
@@ -1202,8 +1048,7 @@ class MainWindow(QMainWindow):
         False
         """
         state = self._page_state()
-        if self._sidebar_anim is not None:
-            self._sidebar_anim.stop()
+        self.splitter.stop_slide()
         self._overlay = None
         self._overlay_return = None
         for action in self.actions():
@@ -1219,14 +1064,7 @@ class MainWindow(QMainWindow):
             old = self.takeCentralWidget()
         self._build()
         self._restore_page(state)
-        animation = self._sidebar_anim
-        if (
-            animation is not None
-            and animation.state() != QAbstractAnimation.State.Stopped
-        ):
-            animation.setCurrentTime(
-                animation.duration(),
-            )  # the list is already open, not sliding open again
+        self.splitter.finish_slide()
         if old is not None:
             old.deleteLater()
 
@@ -1291,7 +1129,7 @@ class MainWindow(QMainWindow):
             else None,
             mode=self.home.mode,
             pane=self._pane_view,
-            sidebar=self._sidebar_pref,
+            sidebar=self.splitter.preferred_open,
             search=self.search_field.text(),
             tile_filters=self.home.tile_filters.copy(),
             filters_open=self.home.category_filter.isChecked(),
@@ -1357,7 +1195,7 @@ class MainWindow(QMainWindow):
             expanded=state.filters_open,
         )
         self.shuffle_button.setChecked(state.shuffle)
-        self._sidebar_pref = state.sidebar
+        self.splitter.preferred_open = state.sidebar
         if state.pane:
             self._show_workspace()
         else:
@@ -1613,7 +1451,7 @@ class MainWindow(QMainWindow):
         self._update_empty_page()
         self._update_sidebar_button()
         if self._pane_view:
-            self._set_sidebar(True, user=True)
+            self.splitter.set_open(True, user=True)
 
     def toggle_navigation(self) -> None:
         """
@@ -1635,7 +1473,7 @@ class MainWindow(QMainWindow):
             self.toggle_sidebar()
         else:
             self._show_workspace()
-            self._set_sidebar(True, user=True)
+            self.splitter.set_open(True, user=True)
 
     def _show_workspace(self) -> None:
         """
@@ -1668,8 +1506,7 @@ class MainWindow(QMainWindow):
         self.stack.setCurrentWidget(
             page if page is not None else self.empty_page,
         )
-        self.splitter.handle(1).setEnabled(True)
-        self._set_sidebar(self._sidebar_pref)
+        self.splitter.show_workspace()
         self._show_nav()
         self._show_mode_control()
         self._update_sidebar_button()
@@ -1693,12 +1530,12 @@ class MainWindow(QMainWindow):
             if self._pane_view:
                 self._grid_return_available = True
                 self._grid_return_sidebar = (
-                    self.sidebar_width() > 0 or self._sidebar_pref
+                    self.sidebar_width() > 0 or self.splitter.preferred_open
                 )
             self.show_home()
         elif self._grid_return_available:
             self._grid_return_available = False
-            self._sidebar_pref = self._grid_return_sidebar
+            self.splitter.preferred_open = self._grid_return_sidebar
             self._show_workspace()
         else:
             self._show_workspace()
@@ -2235,10 +2072,9 @@ class MainWindow(QMainWindow):
         self._overlay_return = None
         self._pane_view = False
         self.title_label.setText(self.APP_TITLE)
-        self._set_sidebar(False, animate=False)
+        self.splitter.show_tiles()
         self.stack.setCurrentWidget(self.home)
         self._show_mode_control()
-        self.splitter.handle(1).setEnabled(False)
         self._update_sidebar_button()
 
     def _drop(self, old: QWidget | None) -> None:

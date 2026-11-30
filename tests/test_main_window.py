@@ -858,7 +858,7 @@ def test_the_exercise_list_can_be_collapsed_and_the_choice_is_remembered(
     open_width = window.sidebar_width()
     window.toggle_sidebar()
     settle()
-    assert window.sidebar_width() == 0 and not window._sidebar_pref
+    assert window.sidebar_width() == 0 and not window.splitter.preferred_open
     window.open_exercise(
         REGISTRY[1],
     )  # the choice sticks while moving between exercises
@@ -866,21 +866,26 @@ def test_the_exercise_list_can_be_collapsed_and_the_choice_is_remembered(
     assert window.sidebar_width() == 0
     window.toggle_sidebar()
     settle()
-    assert window.sidebar_width() > 0 and window._sidebar_pref
+    assert window.sidebar_width() > 0 and window.splitter.preferred_open
     assert abs(window.sidebar_width() - open_width) < 60
 
     assert str(store().value("ui/sidebarCollapsed")) == "false"
-    window.splitter.setSizes(
-        [0, 800],
-    )  # dragging the handle shut counts as the user's choice too
-    window._sidebar_dragged()
-    assert not window._sidebar_pref
-    window.splitter.setSizes([250, 550])
-    window._sidebar_dragged()
-    assert (
-        window._sidebar_pref
-        and window._sidebar_width == window.sidebar_width()
-    )
+    window.splitter.moveSplitter(0, 1)
+    assert not window.splitter.preferred_open
+    window.splitter.moveSplitter(250, 1)
+    width = window.sidebar_width()
+    assert width > 0 and window.splitter.remembered_width == width
+    assert int(str(store().value("ui/sidebarWidth"))) == width
+
+    window.show_home()
+    assert window.sidebar_width() == 0
+    assert not window.splitter.handle(1).isEnabled()
+    window.rebuild()
+    window.home.resume_button.click()
+    settle()
+    assert window.sidebar_width() == width
+    assert window.splitter.handle(1).isEnabled()
+    assert window.title_label.text() == REGISTRY[1].name
 
 
 def test_going_home_closes_the_list(window: MainWindow) -> None:

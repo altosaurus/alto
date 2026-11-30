@@ -164,7 +164,7 @@ def test_return_to_tiles_animates_from_a_blank_grid(
         window.view_button.click()
     else:
         window.open_exercise(NoteNames)
-        window._set_sidebar(True, animate=False)
+        window.splitter.set_open(True, animate=False)
         if source == "lessons shortcut":
             window.show_lessons()
         else:
@@ -1492,9 +1492,7 @@ def test_search_row_is_no_wider_than_the_remembered_sidebar(
     assert window.search_row.width() == window.SIDEBAR_DEFAULT
     window.pane_button.click()
     QTest.qWait(220)
-    window.splitter.setSizes([300, 800])
-    # noinspection PyProtectedMember
-    window._sidebar_dragged()
+    window.splitter.moveSplitter(300, 1)
     assert window.search_row.width() == window.sidebar_width()
     assert window.search_field.width() < window.search_row.width()
     assert window.search_field.geometry().right() < window.search_row.width()
