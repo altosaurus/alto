@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>LessonNav · Alto</title>
+<title>LessonsPage · Alto</title>
   <script>
   // Apply a remembered choice before the page paints, so there is no flash of the other theme.
   try { var saved = localStorage.getItem("alto-docs-theme"); if (saved === "light" || saved === "dark") { document.documentElement.setAttribute("data-theme", saved); } } catch (e) {}
@@ -19,20 +19,20 @@
     <script src="../../../_static/documentation_options.js?v=a5603611"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.lesson_nav/class-lessonnav/" />
+    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.lessons.lesson/class-lessonspage/" />
     <link rel="icon" href="../../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../../about/" />
     <link rel="search" title="Search" href="../../../search/" />
-    <link rel="next" title="alto.ui.main_window" href="../../alto.ui.main_window/" />
-    <link rel="prev" title="section_item" href="../function-section_item/" />
+    <link rel="next" title="alto.ui.lessons.lesson_nav" href="../../alto.ui.lessons.lesson_nav/" />
+    <link rel="prev" title="LessonView" href="../class-lessonview/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Alto">
-  <meta property="og:title" content="LessonNav · Alto">
+  <meta property="og:title" content="LessonsPage · Alto">
   <meta property="og:description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
-  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.lesson_nav/class-lessonnav/">
+  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.lessons.lesson/class-lessonspage/">
   <meta property="og:image" content="https://altosaurus.github.io/alto/assets/img/note-identification.png">
   <meta name="twitter:card" content="summary_large_image">
   
@@ -323,6 +323,21 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui"><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.lessons/">lessons</a>
+      <button type="button" class="nav-toggle" data-category="lessons" aria-controls="nav-api/alto.ui.lessons" aria-expanded="true" aria-label="Collapse lessons" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.lessons"><li><div class="nav-row">
+      <a class="row" href="../">lesson</a>
+      <button type="button" class="nav-toggle" data-category="lesson" aria-controls="nav-api/alto.ui.lessons.lesson" aria-expanded="true" aria-label="Collapse lesson" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.lessons.lesson"><li><a class="row" href="../function-saved_step/">saved_step</a></li><li><a class="row" href="../function-save_step/">save_step</a></li><li><a class="row" href="../class-stepview/">StepView</a></li><li><a class="row" href="../class-lessonview/">LessonView</a></li><li><a class="row" href="#" aria-current="page">LessonsPage</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.lessons.lesson_nav/">lesson_nav</a>
+      <button type="button" class="nav-toggle" data-category="lesson_nav" aria-controls="nav-api/alto.ui.lessons.lesson_nav" aria-expanded="true" aria-label="Collapse lesson_nav" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.lessons.lesson_nav"><li><a class="row" href="../../alto.ui.lessons.lesson_nav/function-section_item/">section_item</a></li><li><a class="row" href="../../alto.ui.lessons.lesson_nav/class-lessonnav/">LessonNav</a></li></ul></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.practice/">practice</a>
       <button type="button" class="nav-toggle" data-category="practice" aria-controls="nav-api/alto.ui.practice" aria-expanded="true" aria-label="Collapse practice" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -588,16 +603,6 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.keyboard_styles"><li><a class="row" href="../../alto.ui.keyboard_styles/class-keyboardstyle/">KeyboardStyle</a></li><li><a class="row" href="../../alto.ui.keyboard_styles/function-custom_colors/">custom_colors</a></li><li><a class="row" href="../../alto.ui.keyboard_styles/function-custom_style/">custom_style</a></li><li><a class="row" href="../../alto.ui.keyboard_styles/function-style_for/">style_for</a></li><li><a class="row" href="../../alto.ui.keyboard_styles/function-current/">current</a></li><li><a class="row" href="../../alto.ui.keyboard_styles/function-load_style/">load_style</a></li><li><a class="row" href="../../alto.ui.keyboard_styles/function-set_style/">set_style</a></li><li><a class="row" href="../../alto.ui.keyboard_styles/function-set_custom_color/">set_custom_color</a></li><li><a class="row" href="../../alto.ui.keyboard_styles/function-on_redraw/">on_redraw</a></li><li><a class="row" href="../../alto.ui.keyboard_styles/function-reversed_key/">reversed_key</a></li><li><a class="row" href="../../alto.ui.keyboard_styles/function-key_brush/">key_brush</a></li><li><a class="row" href="../../alto.ui.keyboard_styles/function-edge_color/">edge_color</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../../alto.ui.lesson/">lesson</a>
-      <button type="button" class="nav-toggle" data-category="lesson" aria-controls="nav-api/alto.ui.lesson" aria-expanded="true" aria-label="Collapse lesson" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.lesson"><li><a class="row" href="../../alto.ui.lesson/function-saved_step/">saved_step</a></li><li><a class="row" href="../../alto.ui.lesson/function-save_step/">save_step</a></li><li><a class="row" href="../../alto.ui.lesson/class-stepview/">StepView</a></li><li><a class="row" href="../../alto.ui.lesson/class-lessonview/">LessonView</a></li><li><a class="row" href="../../alto.ui.lesson/class-lessonspage/">LessonsPage</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../">lesson_nav</a>
-      <button type="button" class="nav-toggle" data-category="lesson_nav" aria-controls="nav-api/alto.ui.lesson_nav" aria-expanded="true" aria-label="Collapse lesson_nav" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.lesson_nav"><li><a class="row" href="../function-section_item/">section_item</a></li><li><a class="row" href="#" aria-current="page">LessonNav</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.main_window/">main_window</a>
       <button type="button" class="nav-toggle" data-category="main_window" aria-controls="nav-api/alto.ui.main_window" aria-expanded="true" aria-label="Collapse main_window" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -903,20 +908,19 @@
           <nav class="breadcrumbs" aria-label="Breadcrumb">
             <ol>
               <li><a href="../../../">Home</a></li>
-              <li><a href="../../../development/">For developers</a></li><li><a href="../../">API reference</a></li><li><a href="../../alto/">alto</a></li><li><a href="../../alto.ui/">alto.ui</a></li><li><a href="../">alto.ui.lesson_nav</a></li>
-              <li aria-current="page">LessonNav</li>
+              <li><a href="../../../development/">For developers</a></li><li><a href="../../">API reference</a></li><li><a href="../../alto/">alto</a></li><li><a href="../../alto.ui/">alto.ui</a></li><li><a href="../../alto.ui.lessons/">alto.ui.lessons</a></li><li><a href="../">alto.ui.lessons.lesson</a></li>
+              <li aria-current="page">LessonsPage</li>
             </ol>
           </nav>
           
           
-  <section id="lessonnav">
-<h1>LessonNav</h1>
+  <section id="lessonspage">
+<h1>LessonsPage</h1>
 <dl class="py class">
-<dt class="sig sig-object py" id="alto.ui.lesson_nav.LessonNav">
-<span id="lessonnav"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.lesson_nav.</span></span><span class="sig-name descname"><span class="pre">LessonNav</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/fb02c75416940d9d7795ec647ef45db88972a4db/alto/ui/lesson_nav.py#L85"><span class="pre">Source</span></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">PySide6.QtWidgets.QListWidget</span></code></p>
-<p>A flat list of the lessons by category, with the steps of the open
-lesson listed under it.</p>
+<dt class="sig sig-object py" id="alto.ui.lessons.lesson.LessonsPage">
+<span id="lessonspage"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.lessons.lesson.</span></span><span class="sig-name descname"><span class="pre">LessonsPage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/552bab357d86a481d034756fce57b14a59b67abb/alto/ui/lessons/lesson.py#L1385"><span class="pre">Source</span></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">PySide6.QtWidgets.QWidget</span></code></p>
+<p>The page of an open lesson, with a button to leave it.</p>
 <table class="docutils align-default" id="id1">
 <caption><span class="caption-text">Attributes</span></caption>
 <thead>
@@ -926,29 +930,29 @@ lesson listed under it.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lesson_chosen</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Signal</span></code></p></td>
-<td><p>Emitted with a lesson’s key when its row is clicked.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">view</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">LessonView</span></code></p></td>
+<td><p>The lesson being taken.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">step_chosen</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">back</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Signal</span></code></p></td>
-<td><p>Emitted with a step’s number, from 0, when its row is clicked.</p></td>
+<td><p>Emitted to leave the lesson, to wherever it was opened from.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">practice_requested</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Signal</span></code></p></td>
+<td><p>Emitted with the class name of an exercise to practice.</p></td>
 </tr>
 </tbody>
 </table>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">nav</span> <span class="o">=</span> <span class="n">LessonNav</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">chosen</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">_</span> <span class="o">=</span> <span class="n">nav</span><span class="o">.</span><span class="n">step_chosen</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">nav</span><span class="o">.</span><span class="n">show_lesson</span><span class="p">(</span><span class="s2">"circle-of-fifths"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">nav</span><span class="o">.</span><span class="n">itemClicked</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="n">nav</span><span class="o">.</span><span class="n">step_items</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
-<span class="go">True</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">chosen</span>
-<span class="go">[2]</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">page</span> <span class="o">=</span> <span class="n">LessonsPage</span><span class="p">(</span><span class="s2">"circle-of-fifths"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">page</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">lesson</span><span class="o">.</span><span class="n">key</span>
+<span class="go">'circle-of-fifths'</span>
 </pre></div>
 </div>
 <p><strong>Constructor</strong></p>
-<p>Build the list with no lesson open.</p>
+<p>Build the page for a lesson, at the step it was left at unless
+another is asked for.</p>
 <table class="docutils align-default" id="id2">
 <caption><span class="caption-text">Parameters</span></caption>
 <thead>
@@ -958,77 +962,32 @@ lesson listed under it.</p>
 </tr>
 </thead>
 <tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">key</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p>The lesson’s key.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">step</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">or</span> <span class="pre">None,</span> <span class="pre">default</span> <span class="pre">None</span></code></p></td>
+<td><p>The step to start at; None for where it was left. Keyword-only.</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">parent</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">QWidget</span> <span class="pre">or</span> <span class="pre">None,</span> <span class="pre">default</span> <span class="pre">None</span></code></p></td>
-<td><p>The widget that owns it.</p></td>
+<td><p>The widget that owns it. Keyword-only.</p></td>
 </tr>
 </tbody>
 </table>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>KeyError</strong> – If there is no lesson with that key.</p>
+</dd>
+</dl>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">LessonNav</span><span class="p">()</span><span class="o">.</span><span class="n">objectName</span><span class="p">()</span>
-<span class="go">'nav'</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">LessonsPage</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="s2">"circle-of-fifths"</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">2</span>
+<span class="gp">... </span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">current</span>
+<span class="go">2</span>
 </pre></div>
 </div>
-<dl class="py method">
-<dt class="sig sig-object py" id="alto.ui.lesson_nav.LessonNav.show_lesson">
-<span id="lessonnavshow_lesson"></span><span class="sig-name descname"><span class="pre">show_lesson</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/fb02c75416940d9d7795ec647ef45db88972a4db/alto/ui/lesson_nav.py#L139"><span class="pre">Source</span></a></dt>
-<dd><p>Fill the list, with the steps of one lesson under it.</p>
-<table class="docutils align-default" id="id3">
-<caption><span class="caption-text">Parameters</span></caption>
-<thead>
-<tr class="row-odd"><th class="head"><p>Parameter</p></th>
-<th class="head"><p>Type</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">key</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">str</span> <span class="pre">or</span> <span class="pre">None</span></code></p></td>
-<td><p>The key of the lesson that is open; None for none.</p></td>
-</tr>
-</tbody>
-</table>
-<p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">nav</span> <span class="o">=</span> <span class="n">LessonNav</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">nav</span><span class="o">.</span><span class="n">show_lesson</span><span class="p">(</span><span class="s2">"circle-of-fifths"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">nav</span><span class="o">.</span><span class="n">step_items</span><span class="p">)</span>
-<span class="go">8</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">nav</span><span class="o">.</span><span class="n">show_lesson</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">nav</span><span class="o">.</span><span class="n">step_items</span>
-<span class="go">[]</span>
-</pre></div>
-</div>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="alto.ui.lesson_nav.LessonNav.select_step">
-<span id="lessonnavselect_step"></span><span class="sig-name descname"><span class="pre">select_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">number</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/fb02c75416940d9d7795ec647ef45db88972a4db/alto/ui/lesson_nav.py#L190"><span class="pre">Source</span></a></dt>
-<dd><p>Highlight the step that is showing.</p>
-<table class="docutils align-default" id="id4">
-<caption><span class="caption-text">Parameters</span></caption>
-<thead>
-<tr class="row-odd"><th class="head"><p>Parameter</p></th>
-<th class="head"><p>Type</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">number</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
-<td><p>The step, from 0.</p></td>
-</tr>
-</tbody>
-</table>
-<p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">nav</span> <span class="o">=</span> <span class="n">LessonNav</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">nav</span><span class="o">.</span><span class="n">show_lesson</span><span class="p">(</span><span class="s2">"circle-of-fifths"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">nav</span><span class="o">.</span><span class="n">select_step</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">nav</span><span class="o">.</span><span class="n">currentItem</span><span class="p">()</span> <span class="ow">is</span> <span class="n">nav</span><span class="o">.</span><span class="n">step_items</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
-<span class="go">True</span>
-</pre></div>
-</div>
-</dd></dl>
-
 </dd></dl>
 
 </section>
@@ -1037,20 +996,20 @@ lesson listed under it.</p>
           
           <nav class="page-nav" aria-label="Previous and next pages">
             
-            <a class="prev" rel="prev" href="../function-section_item/">
+            <a class="prev" rel="prev" href="../class-lessonview/">
               <span class="np-label">Previous</span>
               <span class="np-title">
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg>
-                section_item
+                LessonView
                 
               </span>
             </a>
             
-            <a class="next" rel="next" href="../../alto.ui.main_window/">
+            <a class="next" rel="next" href="../../alto.ui.lessons.lesson_nav/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                alto.ui.main_window
+                alto.ui.lessons.lesson_nav
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>

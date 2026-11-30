@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>alto.ui.lesson · Alto</title>
+<title>alto.ui.lessons.lesson_nav · Alto</title>
   <script>
   // Apply a remembered choice before the page paints, so there is no flash of the other theme.
   try { var saved = localStorage.getItem("alto-docs-theme"); if (saved === "light" || saved === "dark") { document.documentElement.setAttribute("data-theme", saved); } } catch (e) {}
@@ -19,20 +19,20 @@
     <script src="../../_static/documentation_options.js?v=a5603611"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.lesson/" />
+    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.lessons.lesson_nav/" />
     <link rel="icon" href="../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../about/" />
     <link rel="search" title="Search" href="../../search/" />
-    <link rel="next" title="saved_step" href="function-saved_step/" />
-    <link rel="prev" title="edge_color" href="../alto.ui.keyboard_styles/function-edge_color/" />
+    <link rel="next" title="section_item" href="function-section_item/" />
+    <link rel="prev" title="LessonsPage" href="../alto.ui.lessons.lesson/class-lessonspage/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Alto">
-  <meta property="og:title" content="alto.ui.lesson · Alto">
+  <meta property="og:title" content="alto.ui.lessons.lesson_nav · Alto">
   <meta property="og:description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
-  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.lesson/">
+  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.lessons.lesson_nav/">
   <meta property="og:image" content="https://altosaurus.github.io/alto/assets/img/note-identification.png">
   <meta name="twitter:card" content="summary_large_image">
   
@@ -323,6 +323,21 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui"><li><div class="nav-row">
+      <a class="row" href="../alto.ui.lessons/">lessons</a>
+      <button type="button" class="nav-toggle" data-category="lessons" aria-controls="nav-api/alto.ui.lessons" aria-expanded="true" aria-label="Collapse lessons" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.lessons"><li><div class="nav-row">
+      <a class="row" href="../alto.ui.lessons.lesson/">lesson</a>
+      <button type="button" class="nav-toggle" data-category="lesson" aria-controls="nav-api/alto.ui.lessons.lesson" aria-expanded="true" aria-label="Collapse lesson" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.lessons.lesson"><li><a class="row" href="../alto.ui.lessons.lesson/function-saved_step/">saved_step</a></li><li><a class="row" href="../alto.ui.lessons.lesson/function-save_step/">save_step</a></li><li><a class="row" href="../alto.ui.lessons.lesson/class-stepview/">StepView</a></li><li><a class="row" href="../alto.ui.lessons.lesson/class-lessonview/">LessonView</a></li><li><a class="row" href="../alto.ui.lessons.lesson/class-lessonspage/">LessonsPage</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="#" aria-current="page">lesson_nav</a>
+      <button type="button" class="nav-toggle" data-category="lesson_nav" aria-controls="nav-api/alto.ui.lessons.lesson_nav" aria-expanded="true" aria-label="Collapse lesson_nav" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.lessons.lesson_nav"><li><a class="row" href="function-section_item/">section_item</a></li><li><a class="row" href="class-lessonnav/">LessonNav</a></li></ul></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.practice/">practice</a>
       <button type="button" class="nav-toggle" data-category="practice" aria-controls="nav-api/alto.ui.practice" aria-expanded="true" aria-label="Collapse practice" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -588,16 +603,6 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.keyboard_styles"><li><a class="row" href="../alto.ui.keyboard_styles/class-keyboardstyle/">KeyboardStyle</a></li><li><a class="row" href="../alto.ui.keyboard_styles/function-custom_colors/">custom_colors</a></li><li><a class="row" href="../alto.ui.keyboard_styles/function-custom_style/">custom_style</a></li><li><a class="row" href="../alto.ui.keyboard_styles/function-style_for/">style_for</a></li><li><a class="row" href="../alto.ui.keyboard_styles/function-current/">current</a></li><li><a class="row" href="../alto.ui.keyboard_styles/function-load_style/">load_style</a></li><li><a class="row" href="../alto.ui.keyboard_styles/function-set_style/">set_style</a></li><li><a class="row" href="../alto.ui.keyboard_styles/function-set_custom_color/">set_custom_color</a></li><li><a class="row" href="../alto.ui.keyboard_styles/function-on_redraw/">on_redraw</a></li><li><a class="row" href="../alto.ui.keyboard_styles/function-reversed_key/">reversed_key</a></li><li><a class="row" href="../alto.ui.keyboard_styles/function-key_brush/">key_brush</a></li><li><a class="row" href="../alto.ui.keyboard_styles/function-edge_color/">edge_color</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="#" aria-current="page">lesson</a>
-      <button type="button" class="nav-toggle" data-category="lesson" aria-controls="nav-api/alto.ui.lesson" aria-expanded="true" aria-label="Collapse lesson" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.lesson"><li><a class="row" href="function-saved_step/">saved_step</a></li><li><a class="row" href="function-save_step/">save_step</a></li><li><a class="row" href="class-stepview/">StepView</a></li><li><a class="row" href="class-lessonview/">LessonView</a></li><li><a class="row" href="class-lessonspage/">LessonsPage</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../alto.ui.lesson_nav/">lesson_nav</a>
-      <button type="button" class="nav-toggle" data-category="lesson_nav" aria-controls="nav-api/alto.ui.lesson_nav" aria-expanded="true" aria-label="Collapse lesson_nav" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.lesson_nav"><li><a class="row" href="../alto.ui.lesson_nav/function-section_item/">section_item</a></li><li><a class="row" href="../alto.ui.lesson_nav/class-lessonnav/">LessonNav</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.main_window/">main_window</a>
       <button type="button" class="nav-toggle" data-category="main_window" aria-controls="nav-api/alto.ui.main_window" aria-expanded="true" aria-label="Collapse main_window" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -903,40 +908,36 @@
           <nav class="breadcrumbs" aria-label="Breadcrumb">
             <ol>
               <li><a href="../../">Home</a></li>
-              <li><a href="../../development/">For developers</a></li><li><a href="../">API reference</a></li><li><a href="../alto/">alto</a></li><li><a href="../alto.ui/">alto.ui</a></li>
-              <li aria-current="page">alto.ui.lesson</li>
+              <li><a href="../../development/">For developers</a></li><li><a href="../">API reference</a></li><li><a href="../alto/">alto</a></li><li><a href="../alto.ui/">alto.ui</a></li><li><a href="../alto.ui.lessons/">alto.ui.lessons</a></li>
+              <li aria-current="page">alto.ui.lessons.lesson_nav</li>
             </ol>
           </nav>
           
           
-  <section id="module-alto.ui.lesson">
-<span id="alto-ui-lesson"></span><h1>alto.ui.lesson</h1>
-<p>The lesson pages: a page that walks through one lesson step by step.</p>
+  <section id="module-alto.ui.lessons.lesson_nav">
+<span id="alto-ui-lessons-lesson-nav"></span><h1>alto.ui.lessons.lesson_nav</h1>
+<p>The list on the left in lesson mode: the lessons, and the steps of the
+one that is open.</p>
 <section id="classes">
 <h2>Classes</h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="class-stepview/"><span class="doc">StepView</span></a> — One step of a lesson: its words, a sound to hear, the circle, and a task.</p></li>
-<li><p><a class="reference internal" href="class-lessonview/"><span class="doc">LessonView</span></a> — One lesson being taken: the step, a progress bar, and Back and Next.</p></li>
-<li><p><a class="reference internal" href="class-lessonspage/"><span class="doc">LessonsPage</span></a> — The page of an open lesson, with a button to leave it.</p></li>
+<li><p><a class="reference internal" href="class-lessonnav/"><span class="doc">LessonNav</span></a> — A flat list of the lessons by category, with the steps of the open lesson listed under it.</p></li>
 </ul>
 </section>
 <section id="functions">
 <h2>Functions</h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="function-saved_step/"><span class="doc">saved_step</span></a> — Return the step a lesson was left at, from the saved settings.</p></li>
-<li><p><a class="reference internal" href="function-save_step/"><span class="doc">save_step</span></a> — Remember the step a lesson is at.</p></li>
+<li><p><a class="reference internal" href="function-section_item/"><span class="doc">section_item</span></a> — Make a section label for a list: small, gray capitals that cannot be selected.</p></li>
 </ul>
-<details><summary>Module notes and examples</summary><p>A step has some words, sometimes a sound to hear, sometimes the circle
-of fifths to explore, and sometimes a small task. The
-tasks cannot be failed and are not recorded.</p>
+<details><summary>Module notes and examples</summary><p>It is the lessons’ counterpart of the exercise list, and looks the same.</p>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">LessonsPage</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="s2">"circle-of-fifths"</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">0</span>
-<span class="gp">... </span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="o">.</span><span class="n">counter</span><span class="o">.</span><span class="n">text</span><span class="p">()</span>
-<span class="go">'Step 1 of 8'</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">nav</span> <span class="o">=</span> <span class="n">LessonNav</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">nav</span><span class="o">.</span><span class="n">show_lesson</span><span class="p">(</span><span class="s2">"circle-of-fifths"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">nav</span><span class="o">.</span><span class="n">count</span><span class="p">()</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">LESSONS</span><span class="p">)</span>
+<span class="go">True</span>
 </pre></div>
 </div>
-</details><script type="application/json" id="api-fragments">{"saved_step": "function-saved_step/", "save_step": "function-save_step/", "stepview": "class-stepview/", "stepviewhear": "class-stepview/#stepviewhear", "stepviewwalk": "class-stepview/#stepviewwalk", "stepviewask": "class-stepview/#stepviewask", "lessonview": "class-lessonview/", "lessonviewgo": "class-lessonview/#lessonviewgo", "lessonspage": "class-lessonspage/"}</script><script>
+</details><script type="application/json" id="api-fragments">{"section_item": "function-section_item/", "lessonnav": "class-lessonnav/", "lessonnavshow_lesson": "class-lessonnav/#lessonnavshow_lesson", "lessonnavselect_step": "class-lessonnav/#lessonnavselect_step"}</script><script>
   // Follow bookmarks to the class, function or method on its component page.
   function followApiFragment() {
     const key = location.hash.slice(1);
@@ -956,20 +957,20 @@ tasks cannot be failed and are not recorded.</p>
           
           <nav class="page-nav" aria-label="Previous and next pages">
             
-            <a class="prev" rel="prev" href="../alto.ui.keyboard_styles/function-edge_color/">
+            <a class="prev" rel="prev" href="../alto.ui.lessons.lesson/class-lessonspage/">
               <span class="np-label">Previous</span>
               <span class="np-title">
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg>
-                edge_color
+                LessonsPage
                 
               </span>
             </a>
             
-            <a class="next" rel="next" href="function-saved_step/">
+            <a class="next" rel="next" href="function-section_item/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                saved_step
+                section_item
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>
