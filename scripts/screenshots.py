@@ -64,7 +64,6 @@ from alto.learning import (
 )
 from alto.learning.calendar import UNLIMITED
 from alto.ui.anki_exporter import AnkiExporter
-from alto.ui.app_settings import AppSettingsDialog
 from alto.ui.database_page import (
     ROW_ROLE,
     DatabasePage,
@@ -72,6 +71,7 @@ from alto.ui.database_page import (
 from alto.ui.glossary import GlossaryPage
 from alto.ui.main_window import MainWindow
 from alto.ui.metronome_spectrum import MetronomeSpectrum
+from alto.ui.preferences.app_settings import AppSettingsDialog
 from alto.ui.profile_dialog import ProfileDialog
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.response_times import ResponseTimeDialog

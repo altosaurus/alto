@@ -27,7 +27,7 @@ Alto uses all four, each where it fits:
 |---|---|---|
 | Light, dark or follow-the-system | Palette (through the color scheme) | `alto/ui/theme.py` |
 | Rounded buttons, check boxes, lists, menus, scroll bars | Style sheet | `alto/ui/style.py` |
-| Switches, theme cards, charts, the staff, the keyboard | Custom painting | `settings_menu.py`, `app_settings.py`, `charts.py`, `staff.py`, `keyboard.py` |
+| Switches, theme cards, charts, the staff, the keyboard | Custom painting | `settings_menu.py`, `preferences/app_settings.py`, `charts.py`, `staff.py`, `keyboard.py` |
 | Monochrome icons that match the text color | SVG, tinted and rendered | `alto/ui/icons.py` |
 
 ## Themes: the color scheme and the palette

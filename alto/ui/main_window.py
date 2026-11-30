@@ -50,12 +50,15 @@ from alto.ui.anki_exporter import ExporterSession
 from alto.ui.database_page import DatabasePage
 from alto.ui.exercise_shuffle import ExerciseShuffle
 from alto.ui.midi_input import MidiInput
+from alto.ui.preferences.settings_flow import (
+    SettingsSession,
+    load_preferences,
+)
 from alto.ui.profile_dialog import (
     choose_new_profile,
     remember_profile,
     remembered_profile,
 )
-from alto.ui.settings_flow import SettingsSession, load_preferences
 from alto.ui.shell.app_menu import AppMenuButton, show_about
 from alto.ui.shell.sidebar import SidebarSplitter
 from alto.ui.shell.top_bar import TopBar

@@ -190,7 +190,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`anki_exporter.py`]({{ source }}/alto/ui/anki_exporter.py) | Provides the dialog for choosing exercises and exporting an Anki deck. | Planned |
 | `   ├─` [`answer_bank.py`]({{ source }}/alto/ui/answer_bank.py) | Lays out large sets of answer buttons in a scrollable grid. | Planned |
 | `   ├─` [`answer_controls.py`]({{ source }}/alto/ui/answer_controls.py) | Builds answer choices and connects button selections to exercise input. | Planned |
-| `   ├─` [`app_settings.py`]({{ source }}/alto/ui/app_settings.py) | Presents application-wide options for appearance, instruments, metronome sounds, and updates. | Planned |
 | `   ├─` [`background.py`]({{ source }}/alto/ui/background.py) | Runs slow tasks on a worker thread and reports results to the interface. | Planned |
 | `   ├─` [`backup_flow.py`]({{ source }}/alto/ui/backup_flow.py) | Guides backup export and restore, including saving a safety copy before replacement. | Planned |
 | `   ├─` [`charts.py`]({{ source }}/alto/ui/charts.py) | Draws practice charts and calendar heatmaps with tooltips. | Planned |
@@ -251,6 +250,10 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │     ├─` [`note_construction.py`]({{ source }}/alto/ui/practice/settings/note_construction.py) | Builds Note Construction’s settings panel: clefs, staff key, question type, and octave. | Planned |
 | `   │     └─` [`note_names.py`]({{ source }}/alto/ui/practice/settings/note_names.py) | Builds Note Identification’s settings panel and the note naming page it shares with Keyboard Notes. | Planned |
 | `   ├─` [`practice_limits.py`]({{ source }}/alto/ui/practice_limits.py) | Provides controls for daily card allowances by profile and exercise. | Planned |
+| `   ├─` **`preferences/`** | The application Settings dialog and the session that opens it and applies its choices. | Planned |
+| `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/preferences/__init__.py) | Describes the preference modules. | Planned |
+| `   │  ├─` [`app_settings.py`]({{ source }}/alto/ui/preferences/app_settings.py) | Presents application-wide options for appearance, instruments, metronome sounds, and updates. | Planned |
+| `   │  └─` [`settings_flow.py`]({{ source }}/alto/ui/preferences/settings_flow.py) | Opens one Settings dialog per window, loads saved preferences at startup, and applies changes and defaults. | Planned |
 | `   ├─` [`profile_dialog.py`]({{ source }}/alto/ui/profile_dialog.py) | Lets learners choose the profile that holds their practice history. | Planned |
 | `   ├─` [`question_preview.py`]({{ source }}/alto/ui/question_preview.py) | Recreates a stored question and its answer in a preview window. | Planned |
 | `   ├─` [`question_view.py`]({{ source }}/alto/ui/question_view.py) | Displays the prompt and music and accepts input on the question’s editor. | Planned |
