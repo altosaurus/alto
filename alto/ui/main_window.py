@@ -17,19 +17,14 @@ from __future__ import annotations
 import random
 import sys
 import time
-from html import escape
+from functools import partial
 from importlib import metadata
-from os.path import samestat
-from pathlib import Path
 
 from PySide6.QtCore import (
     QByteArray,
     QEvent,
-    QFile,
-    QLockFile,
     QObject,
     QProcess,
-    QStandardPaths,
     Qt,
 )
 from PySide6.QtGui import (
@@ -41,7 +36,6 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
-    QFileDialog,
     QMainWindow,
     QMessageBox,
     QVBoxLayout,
@@ -53,14 +47,13 @@ from alto.audio import sounds
 from alto.exercises.base import Exercise
 from alto.exercises.packs import (
     InstalledPlugin,
-    install_pack,
 )
 from alto.learning import Learner
 from alto.learning.calendar import CALENDAR_SCHEDULERS, DEFAULT_SCHEDULER
-from alto.location import database_path
 from alto.ui import (
     backup_flow,
     icons,
+    plugin_flow,
     update_flow,
     zoom,
 )
@@ -75,7 +68,6 @@ from alto.ui.instrument_picker import load_instrument
 from alto.ui.keyboard_styles import load_style as load_keyboard_style
 from alto.ui.midi_input import MidiInput
 from alto.ui.notation import load_style as load_notation_style
-from alto.ui.plugins_dialog import PluginsDialog
 from alto.ui.profile_dialog import (
     ProfileDialog,
     remember_profile,
@@ -1237,16 +1229,14 @@ class MainWindow(QMainWindow):
         --------
         Choose Plugins in Tools to see the installed viola pack.
         """
-        dialog = PluginsDialog(database_path().parent / "plugins", parent=self)
-        dialog.restart_requested.connect(self.restart_app)
-        dialog.install_requested.connect(
-            lambda: self.install_plugin(parent=dialog),
+        plugin_flow.manage_plugins(
+            self,
+            restart=self.restart_app,
+            restart_after_removal=partial(
+                self.restart_app,
+                quit_on_failure=True,
+            ),
         )
-        dialog.uninstall_requested.connect(
-            lambda plugin: self.uninstall_plugin(plugin, parent=dialog),
-        )
-        dialog.finished.connect(dialog.deleteLater)
-        dialog.exec()
 
     def install_plugin(self, *, parent: QWidget | None = None) -> None:
         """
@@ -1263,37 +1253,7 @@ class MainWindow(QMainWindow):
         Press Install plugin from file in the Plugins dialog and open
         viola.zip.
         """
-        parent = parent or self
-        title = "Install plugin from file"
-        name, _ = QFileDialog.getOpenFileName(
-            parent,
-            title,
-            QStandardPaths.writableLocation(
-                QStandardPaths.StandardLocation.DownloadLocation,
-            ),
-            "Alto instrument packs (*.zip *.ZIP)",
-        )
-        if not name:
-            return
-        source = Path(name)
-        try:
-            pack_name = install_pack(
-                source,
-                folder=database_path().parent / "plugins",
-            )
-        except (ValueError, OSError) as error:
-            QMessageBox.warning(parent, title, str(error))
-            return
-        message = (
-            "<p>Installed "
-            f"{escape(pack_name)}"
-            ". Restart Alto now to use its exercises?</p>"
-        )
-        if (
-            QMessageBox.question(parent, "Plugin installed", message)
-            == QMessageBox.StandardButton.Yes
-        ):
-            self.restart_app()
+        plugin_flow.install_plugin(parent or self, restart=self.restart_app)
 
     def uninstall_plugin(
         self,
@@ -1318,61 +1278,11 @@ class MainWindow(QMainWindow):
         Select Viola Instrument Pack in the Plugins dialog and press
         Uninstall plugin.
         """
-        parent = parent or self
-        title = "Uninstall plugin"
-        message = (
-            "<p>Move <b>"
-            f"{escape(plugin.title)}"
-            "</b> ("
-            f"{escape(plugin.path.name)}"
-            ") to the system trash?</p>"
-            "<p>Selecting a folder moves all its contents. Alto will "
-            "restart. Your practice history is kept.</p>"
+        plugin_flow.uninstall_plugin(
+            parent or self,
+            plugin=plugin,
+            restart=partial(self.restart_app, quit_on_failure=True),
         )
-        if (
-            QMessageBox.question(parent, title, message)
-            != QMessageBox.StandardButton.Yes
-        ):
-            return
-        lock = QLockFile(str(plugin.path.parent / ".install.lock"))
-        if not lock.tryLock(0):
-            QMessageBox.warning(
-                parent,
-                title,
-                "Another plugin change is in progress. Try again.",
-            )
-            return
-        try:
-            if not plugin.manifest.is_file() or not samestat(
-                plugin.snapshot,
-                plugin.path.lstat(),
-            ):
-                QMessageBox.warning(
-                    parent,
-                    title,
-                    (
-                        "The installation changed. The list has been "
-                        "refreshed; choose the plugin again."
-                    ),
-                )
-                return
-            pack = QFile(str(plugin.path))
-            if not pack.moveToTrash():
-                QMessageBox.warning(
-                    parent,
-                    title,
-                    "Could not move "
-                    f"{plugin.path.name}"
-                    " to the system trash.\n\n"
-                    f"{pack.errorString()}",
-                )
-                return
-        except OSError as error:
-            QMessageBox.warning(parent, title, str(error))
-            return
-        finally:
-            lock.unlock()
-        self.restart_app(quit_on_failure=True)
 
     def restart_app(self, *, quit_on_failure: bool = False) -> None:
         """

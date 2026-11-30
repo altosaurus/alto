@@ -43,7 +43,7 @@ from alto.learning import Database, Learner
 from alto.lessons import LESSONS
 from alto.terms import PLUGIN_TERMS
 from alto.theory.pitch import Note
-from alto.ui import database_page, instrument_picker, main_window
+from alto.ui import database_page, instrument_picker, main_window, plugin_flow
 from alto.ui.anki_exporter import card_fields
 from alto.ui.exercise_page import ExercisePage
 from alto.ui.exercise_settings import (
@@ -99,16 +99,16 @@ def test_install_from_file(
     window = main_window.MainWindow()
     restart, warning, question = Mock(), Mock(), Mock()
     pick = Mock(side_effect=[("", ""), (str(source), "")])
-    buttons = main_window.QMessageBox.StandardButton
+    buttons = plugin_flow.QMessageBox.StandardButton
     question.return_value = buttons.Yes if restart_now else buttons.No
     monkeypatch.setattr(
-        main_window,
+        plugin_flow,
         "database_path",
         lambda: tmp_path / "alto.db",
     )
-    monkeypatch.setattr(main_window.QFileDialog, "getOpenFileName", pick)
-    monkeypatch.setattr(main_window.QMessageBox, "question", question)
-    monkeypatch.setattr(main_window.QMessageBox, "warning", warning)
+    monkeypatch.setattr(plugin_flow.QFileDialog, "getOpenFileName", pick)
+    monkeypatch.setattr(plugin_flow.QMessageBox, "question", question)
+    monkeypatch.setattr(plugin_flow.QMessageBox, "warning", warning)
     monkeypatch.setattr(window, "restart_app", restart)
     window.install_plugin()
     assert not folder.exists() and not question.called and not restart.called
@@ -572,15 +572,15 @@ def test_uninstall_plugin(
     plugins.mkdir()
     # noinspection PyUnresolvedReferences
     monkeypatch.setattr(
-        main_window,
+        plugin_flow,
         "database_path",
         lambda: tmp_path / "alto.db",
     )
     window = main_window.MainWindow()
     restart, warning, question = Mock(), Mock(), Mock()
     monkeypatch.setattr(window, "restart_app", restart)
-    monkeypatch.setattr(main_window.QMessageBox, "warning", warning)
-    monkeypatch.setattr(main_window.QMessageBox, "question", question)
+    monkeypatch.setattr(plugin_flow.QMessageBox, "warning", warning)
+    monkeypatch.setattr(plugin_flow.QMessageBox, "question", question)
     (plugins / "notes.txt").touch()
     assert installed_plugins(plugins) == ([], [])
     shutil.copy(VIOLA_ZIP, plugins / "viola.zip")
@@ -599,8 +599,8 @@ def test_uninstall_plugin(
     file = Mock()
     make_file = Mock(return_value=file)
     # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(main_window, "QFile", make_file)
-    buttons = main_window.QMessageBox.StandardButton
+    monkeypatch.setattr(plugin_flow, "QFile", make_file)
+    buttons = plugin_flow.QMessageBox.StandardButton
     question.return_value = buttons.No
     window.uninstall_plugin(plugin)
     make_file.assert_not_called()
@@ -721,21 +721,21 @@ def test_plugins_menu_item_runs_the_dialog(
     source = VIOLA_ZIP
     # noinspection PyUnresolvedReferences
     monkeypatch.setattr(
-        main_window,
+        plugin_flow,
         "database_path",
         lambda: tmp_path / "alto.db",
     )
     window = main_window.MainWindow()
     restart, question = Mock(), Mock()
-    buttons = main_window.QMessageBox.StandardButton
+    buttons = plugin_flow.QMessageBox.StandardButton
     question.side_effect = [
         buttons.No,
         buttons.Yes,
     ]  # keep running after installing, then confirm the uninstall
     monkeypatch.setattr(window, "restart_app", restart)
-    monkeypatch.setattr(main_window.QMessageBox, "question", question)
+    monkeypatch.setattr(plugin_flow.QMessageBox, "question", question)
     monkeypatch.setattr(
-        main_window.QFileDialog,
+        plugin_flow.QFileDialog,
         "getOpenFileName",
         Mock(return_value=(str(source), "")),
     )
@@ -744,7 +744,7 @@ def test_plugins_menu_item_runs_the_dialog(
         tmp_path / "viola.zip",
     )
     # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(main_window, "QFile", Mock(return_value=file))
+    monkeypatch.setattr(plugin_flow, "QFile", Mock(return_value=file))
     seen: list[str] = []
 
     def run(dialog: PluginsDialog) -> int:

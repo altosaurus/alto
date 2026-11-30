@@ -25,7 +25,7 @@ from alto.exercises.base import REGISTRY, FingerboardPosition, PicturePosition
 from alto.exercises.packs import InstalledPlugin, installed_plugins, load_packs
 from alto.instrument_packs import INSTALLED, PackKeyboard, PackString
 from alto.lessons import LESSONS
-from alto.ui import glossary, main_window, plugins_dialog
+from alto.ui import glossary, main_window, plugin_flow, plugins_dialog
 from alto.ui.exercise_settings import load_pack_options
 from alto.ui.fingerboard import FingerboardWidget, ruler_base
 from alto.ui.glossary import GlossaryPage
@@ -345,17 +345,17 @@ def test_installing_a_file_that_is_not_a_pack_is_reported(
     """
     del app
     monkeypatch.setattr(
-        main_window,
+        plugin_flow,
         "database_path",
         lambda: tmp_path / "alto.db",
     )
     window = main_window.MainWindow()
     warning = Mock()
-    monkeypatch.setattr(main_window.QMessageBox, "warning", warning)
+    monkeypatch.setattr(plugin_flow.QMessageBox, "warning", warning)
     notes = tmp_path / "notes.zip"
     notes.write_bytes(b"not a zip")
     monkeypatch.setattr(
-        main_window.QFileDialog,
+        plugin_flow.QFileDialog,
         "getOpenFileName",
         lambda *args, **kwargs: (str(notes), ""),
     )
@@ -385,18 +385,18 @@ def test_uninstalling_waits_for_another_change_and_reports_a_disk_error(
     plugins = tmp_path / "plugins"
     plugins.mkdir()
     monkeypatch.setattr(
-        main_window,
+        plugin_flow,
         "database_path",
         lambda: tmp_path / "alto.db",
     )
     window = main_window.MainWindow()
     warning, restart = Mock(), Mock()
     monkeypatch.setattr(window, "restart_app", restart)
-    monkeypatch.setattr(main_window.QMessageBox, "warning", warning)
+    monkeypatch.setattr(plugin_flow.QMessageBox, "warning", warning)
     monkeypatch.setattr(
-        main_window.QMessageBox,
+        plugin_flow.QMessageBox,
         "question",
-        lambda *args: main_window.QMessageBox.StandardButton.Yes,
+        lambda *args: plugin_flow.QMessageBox.StandardButton.Yes,
     )
     shutil.copyfile(VIOLA_ZIP, plugins / "viola.zip")
     plugin = installed_plugins(plugins)[0][0]
