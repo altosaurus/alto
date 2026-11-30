@@ -1,0 +1,224 @@
+"""
+The options guide on the help pane's Options tab: what each of an
+exercise's settings does, under the name the settings pane gives it.
+
+Examples
+--------
+>>> from alto.exercises.library import (
+...     KeySignatureConstruction,
+...     NoteNames,
+... )
+>>> options_guide_for(NoteNames()) is None
+True
+>>> guide = options_guide_for(KeySignatureConstruction())
+>>> assert guide is not None
+>>> [name.text() for name in guide.names]
+['Clefs', 'Scales', 'Key signatures', 'Next Question']
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QVBoxLayout,
+    QWidget,
+)
+
+from alto.exercises.base import Exercise
+from alto.exercises.library import KeySignatureConstruction
+from alto.ui.icons import (
+    SLIDERS,
+    svg_icon,
+)
+from alto.ui.widgets import vertical_scroll_area
+from alto.ui.zoom import px
+
+ICON_SIZE = 24  # the sliders button's picture, at 100% zoom
+
+
+@dataclass(frozen=True)
+class OptionNote:
+    """
+    One setting and what it does.
+
+    Attributes
+    ----------
+    name : str
+        The setting's name, as its row in the settings pane shows it.
+    text : str
+        What it does, as simple HTML.
+
+    Examples
+    --------
+    >>> OptionNote(name="Clefs", text="Which clefs.").name
+    'Clefs'
+    """
+
+    name: str
+    text: str
+
+
+NEXT_QUESTION = OptionNote(
+    name="Next Question",
+    text=(
+        "What happens after you answer. <b>Immediately</b> moves on "
+        "without the animation. <b>Wait</b> shows the feedback and stays "
+        "until you press <b>Next</b>. <b>After Animation</b>, the "
+        "default, moves on when the feedback finishes. Each exercise "
+        "remembers its own choice."
+    ),
+)
+
+KEY_CONSTRUCTION_OPTIONS = (
+    OptionNote(
+        name="Clefs",
+        text=(
+            "The clefs the blank staff can be drawn in; each question "
+            "picks one. A signature means the same in every clef, but "
+            "its sharps and flats sit on different lines and spaces, so "
+            "adding a clef is a new thing to learn. One always stays "
+            "chosen."
+        ),
+    ),
+    OptionNote(
+        name="Scales",
+        text=(
+            "The kinds of key the name under the staff can ask for: "
+            "major, minor, and the other modes. A mode has the signature "
+            "of a major key, started from another of its notes: D Dorian "
+            "has the signature of C major, with no sharps or flats."
+        ),
+    ),
+    OptionNote(
+        name="Key signatures",
+        text=(
+            "The signatures that can be asked for, from seven flats to "
+            "seven sharps. Each question picks one of them and one of "
+            "the scales, then names the key they make: two sharps in "
+            "Dorian asks for E Dorian."
+        ),
+    ),
+    NEXT_QUESTION,
+)
+
+
+class OptionsGuide(QWidget):
+    """
+    Explain what each of an exercise's settings does.
+
+    Attributes
+    ----------
+    names : list of QLabel
+        The settings' names, in the order of the settings pane.
+
+    Examples
+    --------
+    >>> guide = OptionsGuide(
+    ...     "Choose them in the settings.",
+    ...     options=(NEXT_QUESTION,),
+    ... )
+    >>> [name.text() for name in guide.names]
+    ['Next Question']
+    """
+
+    def __init__(
+        self,
+        intro: str,
+        *,
+        options: tuple[OptionNote, ...],
+    ) -> None:
+        """
+        Lay out the sliders button's picture beside the introduction,
+        then each setting's name and what it does.
+
+        Parameters
+        ----------
+        intro : str
+            A sentence or two above the list.
+        options : tuple of OptionNote
+            The settings, in the order of the settings pane.
+            Keyword-only.
+
+        Examples
+        --------
+        The list scrolls under the introduction when the pane is short.
+        """
+        super().__init__()
+        self.names: list[QLabel] = []
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        top = QHBoxLayout()
+        top.setSpacing(px(8))
+        sliders = QLabel()
+        sliders.setPixmap(
+            svg_icon(
+                SLIDERS,
+                color=self.palette().text().color(),
+                size=ICON_SIZE,
+            ).pixmap(QSize(px(ICON_SIZE), px(ICON_SIZE))),
+        )
+        sliders.setAccessibleName("The sliders button")
+        top.addWidget(sliders, 0, Qt.AlignmentFlag.AlignTop)
+        about = QLabel(intro)
+        about.setWordWrap(True)
+        top.addWidget(about, 1)
+        layout.addLayout(top)
+        body = QWidget()
+        contents = QVBoxLayout(body)
+        contents.setContentsMargins(0, px(4), px(4), 0)
+        contents.setSpacing(px(4))
+        for note in options:
+            name = QLabel(note.name)
+            name.setStyleSheet("font-weight: bold;")
+            self.names.append(name)
+            contents.addSpacing(px(8))
+            contents.addWidget(name)
+            text = QLabel(note.text)
+            text.setWordWrap(True)
+            text.setTextFormat(Qt.TextFormat.RichText)
+            contents.addWidget(text)
+        contents.addStretch()
+        layout.addWidget(vertical_scroll_area(body), 1)
+
+
+# each exercise with a guide: its introduction and its settings
+_GUIDES: dict[type[Exercise], tuple[str, tuple[OptionNote, ...]]] = {
+    KeySignatureConstruction: (
+        (
+            "Open the settings with the sliders button. A change applies "
+            "from the next question, and these settings are kept apart "
+            "from Key Signature Identification's."
+        ),
+        KEY_CONSTRUCTION_OPTIONS,
+    ),
+}
+
+
+def options_guide_for(exercise: Exercise) -> OptionsGuide | None:
+    """
+    Return the options guide for an exercise's help pane.
+
+    Parameters
+    ----------
+    exercise : Exercise
+        The exercise.
+
+    Returns
+    -------
+    OptionsGuide or None
+        The guide, or None for an exercise without one.
+
+    Examples
+    --------
+    >>> from alto.exercises.library import NoteNames
+    >>> options_guide_for(NoteNames()) is None
+    True
+    """
+    for kind, (intro, options) in _GUIDES.items():
+        if isinstance(exercise, kind):
+            return OptionsGuide(intro, options=options)
+    return None

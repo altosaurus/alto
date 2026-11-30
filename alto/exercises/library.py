@@ -2213,17 +2213,14 @@ class KeySignatureConstruction(Exercise):
             "is the one to build. Pick how many sharps (top) "
             "or flats (bottom) it has on the fork under the staff, then "
             "press Answer (or Return). The staff shows what you "
-            "have picked.<br><br>Click a number on the fork, or turn the "
-            "mouse wheel to move the circle along it. The "
+            "have picked. The "
             "natural sign at the end of the stem is C major, with no sharps"
             " or flats.<br><br>"
-            "Without the mouse: the Up or Right arrow adds a sharp, the "
-            "Down or Left arrow adds a flat, and Home goes "
-            "back to none. Then press Return to answer.<br><br>"
             "A mode uses the signature of a major key, started from another"
             " degree: D Dorian has the signature of C "
-            "major.<br><br>Use the sliders button to choose the clefs, the "
-            "scales and the key signatures."
+            "major.<br><br><b>Controls</b> shows how to pick a signature "
+            "with the mouse and the keyboard, and <b>Options</b> explains "
+            "the settings under the sliders button."
         )
 
     def generate(self, rng: random.Random) -> Question:

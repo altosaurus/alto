@@ -455,11 +455,16 @@ def test_only_an_exercise_with_a_reference_has_a_book_button(
     view.show()
     assert book.parentWidget() is view.toolbar
     assert view.toolbar.score is view.toolbar.score
+    toolbar = view.toolbar
+    # the help button sits directly to the left of the settings
     assert (
-        view.toolbar.help_btn.geometry().right()
+        toolbar.copy_btn.geometry().right()
         < book.geometry().left()
-        < view.toolbar.sound_btn.geometry().left()
+        < toolbar.sound_btn.geometry().left()
+        < toolbar.help_btn.geometry().left()
+        < toolbar.gear.geometry().left()
     )
+    assert toolbar.help_btn.nextInFocusChain() is toolbar.gear
 
 
 def test_the_reference_pane_slides_open_beside_the_settings_and_shuts_them(

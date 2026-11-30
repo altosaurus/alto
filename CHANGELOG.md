@@ -21,6 +21,10 @@ Alto uses [semantic versioning](https://semver.org/).
 
 - **Chord Construction** asks for a chord by its symbol, such as Cm7 or F♯dim, and you place its notes in root position on the staff. Choose the clefs, the chord types, starting notes (its root, 3rd, 5th or 7th already on the staff without their signs, given one at a time, all together or in any combination; you place the rest around them and add the sharps and flats), and whether chords are written with letters (Cdim, Cmaj7) or symbols (C°, CΔ7) in its settings.
 
+- In **Key Signature Construction**, the help pane also has an **Options** tab that explains each setting: Clefs, Scales, Key signatures, and Next Question. The help pane remembers the tab you chose last by its name.
+
+- In **Key Signature Construction**, the help pane has a **Controls** tab with pictures of the fork that shows how to pick a signature by clicking, dragging, or turning the wheel, and lists the keys that do the same. The fork no longer shows a tooltip while you use it. The fork is centered under the staff.
+
 - In **Chord Construction**, the help pane has a **Controls** tab that shows how to place, select, change and remove notes with the mouse, with pictures of the staff, and lists the keys that do the same. The pane opens on the tab you chose last.
 
 - **Settings → Appearance → Music size** sets how large a question's staff and notes are drawn, from 50% to 200%, apart from the zoom.
@@ -32,6 +36,8 @@ Alto uses [semantic versioning](https://semver.org/).
 - Note Identification remembers treble ranges that extend above C7 when Alto reopens.
 
 ### Changed
+
+- In an exercise, the help button (**?**) is now directly to the left of the settings button.
 
 - An exercise's **?** button opens its help in a pane on the right, like the settings, instead of a popup. Opening one pane closes the others.
 
