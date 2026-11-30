@@ -13,12 +13,12 @@
   ],
   "note-identification": [
     {"label": "Exercise list", "type": "MainWindow", "href": "/api/alto.ui.main_window/class-mainwindow/", "rect": [1,15,30,77]},
-    {"label": "Notated question", "type": "StaffWidget", "href": "/api/alto.ui.staff/class-staffwidget/", "rect": [42.8,20.5,45.5,47]},
+    {"label": "Notated question", "type": "StaffWidget", "href": "/api/alto.ui.notation.staff/class-staffwidget/", "rect": [42.8,20.5,45.5,47]},
     {"label": "Answer buttons", "type": "ExerciseView", "href": "/api/alto.ui.practice.exercise_view/class-exerciseview/", "rect": [34.5,68,62,7]},
     {"label": "Right-hand exercise pane", "type": "ExerciseView", "href": "/api/alto.ui.practice.exercise_view/class-exerciseview/", "rect": [31.5,14,67.7,85], "group": true}
   ],
   "exercise-view-anatomy": [
-    {"label": "Staff", "type": "StaffWidget", "href": "/api/alto.ui.staff/class-staffwidget/", "rect": [9.5,8.1,50.9,53.8]},
+    {"label": "Staff", "type": "StaffWidget", "href": "/api/alto.ui.notation.staff/class-staffwidget/", "rect": [9.5,8.1,50.9,53.8]},
     {"label": "Toolbar", "type": "ExerciseToolbar", "href": "/api/alto.ui.exercise_toolbar/class-exercisetoolbar/", "rect": [0.9,1.1,68,6.3]},
     {"label": "Answer controls", "type": "AnswerControls", "href": "/api/alto.ui.answer_controls/class-answercontrols/", "rect": [3.1,63.9,63.6,7.1], "label_below": true},
     {"label": "Settings pane", "type": "NoteNameSettingsPanel", "href": "/api/alto.ui.practice.settings.note_names/class-notenamesettingspanel/", "rect": [69.5,1.4,29.6,97.1]}
@@ -36,7 +36,7 @@
   ],
   "glossary": [
     {"label": "Term search and list", "type": "GlossaryPage", "href": "/api/alto.ui.glossary.page/class-glossarypage/", "rect": [2.5,14.5,19,82]},
-    {"label": "Harmonic minor scale example", "type": "StaffWidget", "href": "/api/alto.ui.staff/class-staffwidget/", "rect": [62.5,15.5,34.5,19.5]},
+    {"label": "Harmonic minor scale example", "type": "StaffWidget", "href": "/api/alto.ui.notation.staff/class-staffwidget/", "rect": [62.5,15.5,34.5,19.5]},
     {"label": "Related exercise tiles", "type": "ExerciseCard", "href": "/api/alto.ui.home/class-exercisecard/", "rect": [24,70,35.5,26]}
   ],
   "stats": [
@@ -51,7 +51,7 @@
     {"label": "Table data", "type": "RowsModel", "href": "/api/alto.ui.database_page/class-rowsmodel/", "rect": [2.5,21.5,95,76]}
   ],
   "question-preview": [
-    {"label": "Saved notation", "type": "StaffWidget", "href": "/api/alto.ui.staff/class-staffwidget/", "rect": [5.5,8,89,63.5]},
+    {"label": "Saved notation", "type": "StaffWidget", "href": "/api/alto.ui.notation.staff/class-staffwidget/", "rect": [5.5,8,89,63.5]},
     {"label": "Answer and timing details", "type": "QuestionPreview", "href": "/api/alto.ui.question_preview/class-questionpreview/", "rect": [2,73.5,94,17]}
   ],
   "settings": [

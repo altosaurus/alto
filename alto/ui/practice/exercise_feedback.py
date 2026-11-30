@@ -11,11 +11,11 @@ from alto.exercises.library import (
     BeatConstruction,
     ScaleIdentification,
 )
+from alto.ui.notation.staff_playback import StaffPlayback
 from alto.ui.practice.exercise_controller import (
     AnswerResult,
     ExerciseController,
 )
-from alto.ui.staff_playback import StaffPlayback
 
 SCALE_GAP_MS = 280
 

@@ -41,14 +41,14 @@ from alto.ui.keyboard import (
     KeyboardWidget,
 )
 from alto.ui.notation import notes
-from alto.ui.staff import (
+from alto.ui.notation.staff import (
     BOTTOM_LINE,
     KEY_STEP,
     MAX_STEP,
     MIN_COLUMNS,
     StaffWidget,
 )
-from alto.ui.staff_input import StaffInput
+from alto.ui.notation.staff_input import StaffInput
 from alto.ui.store import (
     int_value,
     store,

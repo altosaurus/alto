@@ -27,14 +27,14 @@ from alto.ui import exercise_settings as es
 from alto.ui import motion
 from alto.ui import settings_panel as sp
 from alto.ui.key_fork import KeyFork
-from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.practice.settings.clef_basics import ClefBasicsSettingsPanel
-from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
-from alto.ui.staff import (
+from alto.ui.notation.staff import (
     StaffWidget,
     clef_targets,
 )
-from alto.ui.staff_input import ClefInput
+from alto.ui.notation.staff_input import ClefInput
+from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.clef_basics import ClefBasicsSettingsPanel
+from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.store import store
 
 if TYPE_CHECKING:

@@ -218,7 +218,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` [`lesson.py`]({{ source }}/alto/ui/lessons/lesson.py) | Presents a guided lesson one step at a time, with examples and practice tasks. | Planned |
 | `   │  └─` [`lesson_nav.py`]({{ source }}/alto/ui/lessons/lesson_nav.py) | Lists lessons and provides navigation among the current lesson’s steps. | Planned |
 | `   ├─` [`main_window.py`]({{ source }}/alto/ui/main_window.py) | Hosts the main application screens and handles navigation between them. | Planned |
-| `   ├─` [`meter_staff.py`]({{ source }}/alto/ui/meter_staff.py) | Draws staffless rhythms and provides the editor for marking beats. | Planned |
 | `   ├─` [`metronome_spectrum.py`]({{ source }}/alto/ui/metronome_spectrum.py) | Animates the spectrum display for a metronome sound preview. | Planned |
 | `   ├─` [`midi_input.py`]({{ source }}/alto/ui/midi_input.py) | Reads notes from an ALSA MIDI device for use as exercise input. | Planned |
 | `   ├─` [`motion.py`]({{ source }}/alto/ui/motion.py) | Runs interface animations, timers, and delayed feedback. | Planned |
@@ -226,8 +225,12 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` **`notation/`** | Music-font notation shared by exercises, lessons, the glossary, and previews. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/notation/__init__.py) | Re-exports the notation style so the rest of Alto reads it from one place. | Planned |
 | `   │  ├─` [`engraving.py`]({{ source }}/alto/ui/notation/engraving.py) | Uses music-font glyphs and their measurements to draw notation. | Planned |
+| `   │  ├─` [`meter_staff.py`]({{ source }}/alto/ui/notation/meter_staff.py) | Draws staffless rhythms and provides the editor for marking beats. | Planned |
 | `   │  ├─` [`notes.py`]({{ source }}/alto/ui/notation/notes.py) | Draws note values from Noto Music glyphs, including stem-down variants. | Planned |
 | `   │  ├─` [`score_excerpt.py`]({{ source }}/alto/ui/notation/score_excerpt.py) | Draws an engraved score excerpt and locates individual symbols for interaction. | Planned |
+| `   │  ├─` [`staff.py`]({{ source }}/alto/ui/notation/staff.py) | Draws notes, clefs, and key signatures on single and grand staves. | Planned |
+| `   │  ├─` [`staff_input.py`]({{ source }}/alto/ui/notation/staff_input.py) | Provides interactive staves for placing notes, scales, and clefs. | Planned |
+| `   │  ├─` [`staff_playback.py`]({{ source }}/alto/ui/notation/staff_playback.py) | Synchronizes playback with highlights on the displayed music. | Planned |
 | `   │  └─` [`style.py`]({{ source }}/alto/ui/notation/style.py) | Manages notation font choices and how Alto writes the baritone clef. | Planned |
 | `   ├─` [`package_update.py`]({{ source }}/alto/ui/package_update.py) | Shows download and verification progress when updating a packaged installation. | Planned |
 | `   ├─` [`pictures.py`]({{ source }}/alto/ui/pictures.py) | Draws musical illustrations for settings rows and choices. | Planned |
@@ -269,9 +272,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`scale_explorer.py`]({{ source }}/alto/ui/scale_explorer.py) | Shows how the notes of a scale correspond to its step pattern. | Planned |
 | `   ├─` [`settings_menu.py`]({{ source }}/alto/ui/settings_menu.py) | Provides the rows, switches, and submenu navigation shared by exercise settings panels. | Planned |
 | `   ├─` [`settings_panel.py`]({{ source }}/alto/ui/settings_panel.py) | Picks each exercise’s settings panel and adds the rows every exercise shares, such as Next Question and Daily Limits. | Planned |
-| `   ├─` [`staff.py`]({{ source }}/alto/ui/staff.py) | Draws notes, clefs, and key signatures on single and grand staves. | Planned |
-| `   ├─` [`staff_input.py`]({{ source }}/alto/ui/staff_input.py) | Provides interactive staves for placing notes, scales, and clefs. | Planned |
-| `   ├─` [`staff_playback.py`]({{ source }}/alto/ui/staff_playback.py) | Synchronizes playback with highlights on the displayed music. | Planned |
 | `   ├─` [`stats_dialog.py`]({{ source }}/alto/ui/stats_dialog.py) | Displays practice statistics filtered by profile, exercise, and time period. | Planned |
 | `   ├─` [`store.py`]({{ source }}/alto/ui/store.py) | Reads and writes application preferences through Qt’s settings store. | Planned |
 | `   ├─` [`style.py`]({{ source }}/alto/ui/style.py) | Defines the shared stylesheet for application controls using the current palette. | Planned |

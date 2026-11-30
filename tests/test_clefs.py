@@ -32,6 +32,14 @@ from alto.exercises.library import (
 )
 from alto.theory.pitch import Note
 from alto.ui import notation
+
+# noinspection PyProtectedMember
+from alto.ui.notation.staff import (
+    _KEY_POSITIONS,
+    BOTTOM_LINE,
+    MIDDLE_C,
+    StaffWidget,
+)
 from alto.ui.pictures import CLEF_NAMES
 from alto.ui.practice.settings.arpeggio import ArpeggioSettingsPanel
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
@@ -40,14 +48,6 @@ from alto.ui.practice.settings.note_construction import (
 )
 from alto.ui.practice.settings.note_names import NoteNameSettingsPanel
 from alto.ui.preferences.app_settings import AppSettingsDialog
-
-# noinspection PyProtectedMember
-from alto.ui.staff import (
-    _KEY_POSITIONS,
-    BOTTOM_LINE,
-    MIDDLE_C,
-    StaffWidget,
-)
 from alto.ui.store import store
 
 if TYPE_CHECKING:

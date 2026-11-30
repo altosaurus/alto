@@ -53,18 +53,18 @@ from alto.ui.home import (
     EXERCISE_ICONS,
     ExerciseCard,
 )
-from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.practice.settings.chord_construction import (
-    ChordConstructionSettingsPanel,
-)
-from alto.ui.question_preview import QuestionPreview
-from alto.ui.staff_input import (
+from alto.ui.notation.staff_input import (
     BOTTOM_LINE,
     FLASH,
     PREVIEW,
     SELECTED,
     ScaleInput,
 )
+from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.chord_construction import (
+    ChordConstructionSettingsPanel,
+)
+from alto.ui.question_preview import QuestionPreview
 from alto.ui.store import store
 from test_scale_construction import click
 

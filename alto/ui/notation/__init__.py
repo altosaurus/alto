@@ -1,8 +1,10 @@
 """
 Notation drawing shared by the exercises, lessons, glossary and
-previews: the selected notation style (`style`), the music-font glyphs
-it draws with (`engraving`, `notes`) and engraved score excerpts
-(`score_excerpt`).
+previews: the staff (`staff`), the staves that take placed notes
+(`staff_input`), staffless rhythms (`meter_staff`), playback
+highlights (`staff_playback`), the selected notation style (`style`),
+the music-font glyphs it draws with (`engraving`, `notes`) and engraved
+score excerpts (`score_excerpt`).
 
 The style's public names are re-exported here, so
 `from alto.ui import notation` and `notation.current()` keep working.

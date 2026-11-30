@@ -67,6 +67,12 @@ from alto.ui.exercise_toolbar import ExerciseToolbar
 from alto.ui.key_fork import (
     KeyFork,
 )
+from alto.ui.notation.staff import (
+    StaffWidget,
+)
+from alto.ui.notation.staff_input import (
+    ClefInput,
+)
 from alto.ui.options_guide import options_guide_for
 from alto.ui.question_view import QuestionView
 from alto.ui.reference import (
@@ -78,12 +84,6 @@ from alto.ui.settings_panel import (
     settings_panel_for,
 )
 from alto.ui.side_pane import SidePane
-from alto.ui.staff import (
-    StaffWidget,
-)
-from alto.ui.staff_input import (
-    ClefInput,
-)
 from alto.ui.widgets import (
     HELP_WIDTH,
     HelpPanel,

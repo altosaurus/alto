@@ -74,7 +74,7 @@ from PySide6.QtGui import (
 from alto.audio import sounds
 from alto.theory.pitch import Note
 from alto.ui import zoom
-from alto.ui.staff import StaffWidget
+from alto.ui.notation.staff import StaffWidget
 
 SIZES = (
     8,

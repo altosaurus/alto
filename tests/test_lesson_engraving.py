@@ -24,7 +24,12 @@ from alto.ui.notation import (
     BY_KEY,
     engraving,
 )
-from alto.ui.staff import StaffWidget, _repaint_staffs
+
+# noinspection PyProtectedMember
+from alto.ui.notation.staff import (
+    StaffWidget,
+    _repaint_staffs,
+)
 from alto.ui.style import app_style
 
 

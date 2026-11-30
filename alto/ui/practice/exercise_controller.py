@@ -37,7 +37,7 @@ from alto.theory.note_naming import note_name
 from alto.theory.pitch import Interval, Note
 from alto.theory.scales import format_key_signature
 from alto.ui import motion
-from alto.ui.staff import clef_targets
+from alto.ui.notation.staff import clef_targets
 
 if TYPE_CHECKING:
     from alto.ui.practice.exercise_view import ExerciseView

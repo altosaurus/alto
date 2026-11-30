@@ -22,8 +22,8 @@ from PySide6.QtWidgets import (
 
 from alto.theory.pitch import Note
 from alto.theory.scales import SCALES, build
-from alto.ui.staff import StaffWidget
-from alto.ui.staff_playback import StaffPlayback
+from alto.ui.notation.staff import StaffWidget
+from alto.ui.notation.staff_playback import StaffPlayback
 from alto.ui.zoom import css, px
 
 

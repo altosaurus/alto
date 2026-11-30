@@ -48,12 +48,12 @@ from alto.ui import (
 from alto.ui.circle import question_circle
 from alto.ui.fingerboard import FingerboardWidget
 from alto.ui.keyboard import KeyboardWidget
-from alto.ui.staff import (
+from alto.ui.notation.staff import (
     MAX_STEP,
     StaffWidget,
     keyboard_key_staff,
 )
-from alto.ui.staff_playback import StaffPlayback
+from alto.ui.notation.staff_playback import StaffPlayback
 from alto.ui.zoom import css, px
 
 
