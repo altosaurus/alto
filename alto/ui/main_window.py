@@ -39,15 +39,11 @@ from PySide6.QtCore import (
     Qt,
     QTimer,
     QVariantAnimation,
-    Signal,
 )
 from PySide6.QtGui import (
-    QAction,
     QCloseEvent,
     QColor,
     QGuiApplication,
-    QKeySequence,
-    QPainter,
     QPalette,
     QPixmap,
 )
@@ -56,7 +52,6 @@ from PySide6.QtWidgets import (
     QDialog,
     QFileDialog,
     QFrame,
-    QGraphicsEffect,
     QHBoxLayout,
     QLabel,
     QListWidget,
@@ -113,6 +108,7 @@ from alto.ui.profile_dialog import (
 )
 from alto.ui.shell.app_menu import AppMenuButton
 from alto.ui.shell.top_bar import TopBar
+from alto.ui.shell.window_zoom import WindowZoom
 from alto.ui.stats_dialog import StatsPage
 from alto.ui.store import (
     import_settings,
@@ -229,106 +225,6 @@ class _PageState:
     shuffle: bool = False
 
 
-ZOOM_SETTLE_MS = 120
-ZOOM_INDICATOR_MS = 1200
-
-
-class _ZoomPreview(QGraphicsEffect):
-    """
-    Animate the workspace from a single frame captured by Qt during
-    painting.
-
-    Examples
-    --------
-    >>> preview = _ZoomPreview(
-    ...     window.splitter
-    ... )  # doctest: +SKIP
-    >>> preview.move_to(1.25)  # doctest: +SKIP
-    """
-
-    frame_ready = Signal()
-
-    def __init__(self, workspace: QWidget) -> None:
-        """
-        Prepare to capture the workspace on its first paint.
-
-        Parameters
-        ----------
-        workspace : QWidget
-            The live workspace below the toolbar.
-
-        Examples
-        --------
-        >>> preview = _ZoomPreview(
-        ...     window.splitter
-        ... )  # doctest: +SKIP
-        """
-        super().__init__(workspace)
-        self.frame = QPixmap()
-        self.animation = QVariantAnimation(self)
-        self.animation.setDuration(90)
-        self.animation.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self.animation.setStartValue(1.0)
-        self.animation.setEndValue(1.0)
-        self.animation.valueChanged.connect(lambda _value: self.update())
-        self.setEnabled(False)
-        workspace.setGraphicsEffect(self)
-
-    def move_to(self, scale: float) -> None:
-        """
-        Retarget the animation from the scale currently on screen.
-
-        Parameters
-        ----------
-        scale : float
-            Requested zoom divided by the zoom of the captured
-            workspace.
-
-        Examples
-        --------
-        >>> preview.move_to(1.25)  # doctest: +SKIP
-        """
-        current = self.animation.currentValue() if self.isEnabled() else 1.0
-        self.setEnabled(True)
-        self.animation.stop()
-        self.animation.setStartValue(current)
-        self.animation.setEndValue(scale)
-        if self.frame.isNull():
-            self.update()
-        else:
-            self.animation.start()
-
-    def draw(self, painter: QPainter) -> None:
-        """
-        Paint the workspace at the current animation scale.
-
-        Parameters
-        ----------
-        painter : QPainter
-            The workspace painter supplied by Qt.
-
-        Examples
-        --------
-        >>> preview.update()  # doctest: +SKIP
-        """
-        if self.frame.isNull():
-            self.frame = self.sourcePixmap(
-                mode=QGraphicsEffect.PixmapPadMode.NoPad,
-            )
-            self.animation.start()
-            self.frame_ready.emit()
-        scale = self.animation.currentValue()
-        painter.save()
-        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
-        painter.translate(
-            self.frame.deviceIndependentSize().width() * (1 - scale) / 2,
-            0,
-        )
-        painter.scale(scale, scale)
-        painter.drawPixmap(0, 0, self.frame)
-        painter.restore()
-
-
 class MainWindow(QMainWindow):
     """
     The application window.
@@ -435,28 +331,8 @@ class MainWindow(QMainWindow):
         # recording
         self.learner = learner
         zoom.load()
-        self._zoom_timer = QTimer(
-            self,
-            # a turn of the wheel makes several steps; the window is
-            # made
-            # again once they stop
-        )
-        self._zoom_timer.setSingleShot(True)
-        self._zoom_timer.setInterval(ZOOM_SETTLE_MS)
-        self._zoom_timer.timeout.connect(self._apply_zoom)
-        self._layout_zoom = zoom.percent()
-        self._zoom_notice_timer = QTimer(self)
-        self._zoom_notice_timer.setSingleShot(True)
-        self._zoom_notice_timer.setInterval(ZOOM_INDICATOR_MS)
-        zoom.signals.changed.connect(self._zoom_changed)
-        self._wheel_zoom = zoom.WheelZoom(self)
-        app = QApplication.instance()
-        assert isinstance(app, QApplication)
-        self._wheel_zoom.follow(
-            app,
-            # on each window in turn: a filter on the whole application
-            # slows every widget
-        )
+        self.window_zoom = WindowZoom(self)
+        self.window_zoom.rebuild_requested.connect(self.rebuild)
         self.setWindowTitle(self.APP_TITLE)
         self.resize(*default_size())
         saved_geometry = store().value("ui/windowGeometry", QByteArray())
@@ -495,7 +371,6 @@ class MainWindow(QMainWindow):
         >>> window.title_label.text()
         'Alto - Music Theory'
         """
-        self._layout_zoom = zoom.percent()
         self._pane_view = False
         self._exercise_page = None
         self._lesson_page = None
@@ -609,7 +484,7 @@ class MainWindow(QMainWindow):
                 self.menu_button.quit_action,
             ],
         )
-        self._add_zoom_actions()
+        self.addActions(self.window_zoom.shortcuts)
 
         load_exercise_settings()
         load_instrument()
@@ -621,8 +496,6 @@ class MainWindow(QMainWindow):
         # to resize, or drag the list
         # narrower than its minimum to collapse it.
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
-        self._zoom_preview = _ZoomPreview(self.splitter)
-        self._zoom_preview.frame_ready.connect(self._zoom_timer.start)
         self.splitter.setHandleWidth(10)
         self.splitter.addWidget(self.nav_stack)
         self.splitter.addWidget(workspace)
@@ -679,7 +552,6 @@ class MainWindow(QMainWindow):
         self.database_button.clicked.connect(self.open_database)
         self.stats_button.clicked.connect(self.open_stats)
         self.glossary_button.clicked.connect(self.open_glossary)
-        self._zoom_notice_timer.timeout.connect(self.zoom_indicator.hide)
         self.search_field.installEventFilter(self)
         self.search_field.textChanged.connect(self.home.set_search)
         self.pane_button.clicked.connect(self.toggle_navigation)
@@ -701,10 +573,10 @@ class MainWindow(QMainWindow):
         lay.addLayout(bar)
         self._show_mode_control()
         lay.addWidget(self.splitter, 1)
+        self.window_zoom.attach(self.splitter, indicator=self.zoom_indicator)
         self.setCentralWidget(root)
         if self.isVisible():
             root.show()
-        self.zoom_indicator.setVisible(self._zoom_notice_timer.isActive())
         self._update_sidebar_button()
 
     def eventFilter(  # noqa: PLR0917 (Qt calls this override with both positional arguments)
@@ -1298,106 +1170,6 @@ class MainWindow(QMainWindow):
         if old is not None:
             old.deleteLater()
 
-    def _add_zoom_actions(self) -> None:
-        """
-        Add the keyboard shortcuts that zoom in and out and go back to
-        100%, which work in every window of the app.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> sorted(
-        ...     action.text()
-        ...     for action in window.actions()
-        ...     if action.objectName().startswith(
-        ...         "zoom"
-        ...     )
-        ... )
-        ['Actual Size', 'Zoom In', 'Zoom Out']
-        """
-        for name, text, shortcuts, change in (
-            (
-                "zoomIn",
-                "Zoom In",
-                [
-                    *QKeySequence.keyBindings(QKeySequence.StandardKey.ZoomIn),
-                    QKeySequence("Ctrl+="),
-                ],
-                lambda: zoom.step(1),
-            ),
-            (
-                "zoomOut",
-                "Zoom Out",
-                QKeySequence.keyBindings(QKeySequence.StandardKey.ZoomOut),
-                lambda: zoom.step(-1),
-            ),
-            (
-                "zoomReset",
-                "Actual Size",
-                [QKeySequence("Ctrl+0")],
-                self._reset_zoom,
-            ),
-        ):
-            action = QAction(text, self.menu_button)
-            action.setObjectName(name)
-            action.setShortcuts(shortcuts)
-            action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
-            action.triggered.connect(change)
-            self.addAction(action)
-
-    def _reset_zoom(self) -> None:
-        """
-        Reset the workspace and confirm actual size even when it is
-        already at 100%.
-
-        Examples
-        --------
-        >>> window._reset_zoom()  # doctest: +SKIP
-        """
-        if not zoom.reset():
-            self.zoom_indicator.show()
-            self._zoom_notice_timer.start()
-
-    def _zoom_changed(self, percent: int) -> None:
-        """
-        Show the requested percentage and animate the workspace until
-        input settles.
-
-        Parameters
-        ----------
-        percent : int
-            The newly requested zoom level.
-
-        Examples
-        --------
-        >>> zoom.step(1)  # doctest: +SKIP
-        """
-        self.zoom_indicator.setText(f"{percent}%")
-        self.zoom_indicator.show()
-        self._zoom_notice_timer.start()
-        if self.isVisible():
-            self._zoom_preview.move_to(percent / self._layout_zoom)
-        self._zoom_timer.start()
-
-    def _apply_zoom(self) -> None:
-        """
-        Draw everything again at the new zoom: the stylesheet, and the
-        window with the sizes it fixes in pixels.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window._apply_zoom()
-        """
-        self._zoom_preview.animation.stop()
-        self._zoom_preview.setEnabled(False)
-        self._zoom_preview.frame = QPixmap()
-        if self._layout_zoom != zoom.percent():
-            self.rebuild()
-            self._layout_zoom = zoom.percent()
-            self.zoom_indicator.show()
-            self._zoom_notice_timer.start()
-
     def _settings_closed(self) -> None:
         """
         Pick up what the settings changed once they are closed: a new
@@ -1436,7 +1208,7 @@ class MainWindow(QMainWindow):
         self._overlay_return = None
         for action in self.actions():
             self.removeAction(action)
-        if self._layout_zoom != zoom.percent():
+        if self.window_zoom.layout_percent != zoom.percent():
             old = self.centralWidget()
             if old is not None:
                 old.deleteLater()
