@@ -58,23 +58,24 @@ from alto.learning.practice_session import PracticeSession
 from alto.ui.colors import (
     CORRECT_ANSWER_COLOR,
 )
-from alto.ui.control_area import ControlArea
-from alto.ui.controls_panel import (
-    CONTROLS_WIDTH,
-    controls_panel_for,
-)
-from alto.ui.exercise_toolbar import ExerciseToolbar
-from alto.ui.key_fork import (
-    KeyFork,
-)
 from alto.ui.notation.staff import (
     StaffWidget,
 )
 from alto.ui.notation.staff_input import (
     ClefInput,
 )
-from alto.ui.options_guide import options_guide_for
-from alto.ui.question_view import QuestionView
+from alto.ui.practice.control_area import ControlArea
+from alto.ui.practice.controls_panel import (
+    CONTROLS_WIDTH,
+    controls_panel_for,
+)
+from alto.ui.practice.exercise_toolbar import ExerciseToolbar
+from alto.ui.practice.key_fork import (
+    KeyFork,
+)
+from alto.ui.practice.options_guide import options_guide_for
+from alto.ui.practice.question_view import QuestionView
+from alto.ui.practice.side_pane import SidePane
 from alto.ui.reference import (
     REFERENCE_WIDTH,
     reference_panel_for,
@@ -83,7 +84,6 @@ from alto.ui.settings_panel import (
     ExerciseSettingsPanel,
     settings_panel_for,
 )
-from alto.ui.side_pane import SidePane
 from alto.ui.widgets import (
     HELP_WIDTH,
     HelpPanel,

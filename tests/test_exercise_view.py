@@ -40,13 +40,13 @@ from alto.theory.pitch import Note
 from alto.ui import motion
 from alto.ui.colors import CORRECT_ANSWER_COLOR
 from alto.ui.exercise_settings import load_exercise_settings
-from alto.ui.key_fork import KeyFork
 from alto.ui.notation.staff_input import (
     ScaleInput,
     StaffInput,
 )
 from alto.ui.pictures import ValuePictures
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.key_fork import KeyFork
 from alto.ui.settings_menu import ChoiceChecklist, ToggleRow
 from alto.ui.store import store
 

@@ -45,7 +45,8 @@ from alto.ui.home import (
     EXERCISE_ICONS,
     ExerciseCard,
 )
-from alto.ui.key_fork import (
+from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.key_fork import (
     APEX_X,
     BOTTOM_Y,
     JOINT_X,
@@ -58,7 +59,6 @@ from alto.ui.key_fork import (
     path_between,
     route,
 )
-from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.store import store

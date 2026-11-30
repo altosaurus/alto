@@ -188,18 +188,15 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `└─` **`ui/`** | Qt windows, controls, and drawing code for Alto’s desktop interface. | Planned |
 | `   ├─` [`__init__.py`]({{ source }}/alto/ui/__init__.py) | Describes the modules that display and draw the application’s screens. | Planned |
 | `   ├─` [`anki_exporter.py`]({{ source }}/alto/ui/anki_exporter.py) | Provides the dialog for choosing exercises and exporting an Anki deck. | Planned |
-| `   ├─` [`answer_bank.py`]({{ source }}/alto/ui/answer_bank.py) | Lays out large sets of answer buttons in a scrollable grid. | Planned |
-| `   ├─` [`answer_controls.py`]({{ source }}/alto/ui/answer_controls.py) | Builds answer choices and connects button selections to exercise input. | Planned |
 | `   ├─` [`background.py`]({{ source }}/alto/ui/background.py) | Runs slow tasks on a worker thread and reports results to the interface. | Planned |
 | `   ├─` [`backup_flow.py`]({{ source }}/alto/ui/backup_flow.py) | Guides backup export and restore, including saving a safety copy before replacement. | Planned |
 | `   ├─` [`charts.py`]({{ source }}/alto/ui/charts.py) | Draws practice charts and calendar heatmaps with tooltips. | Planned |
 | `   ├─` [`circle.py`]({{ source }}/alto/ui/circle.py) | Draws an interactive circle of fifths with major keys, relative minors, and key signatures. | Planned |
 | `   ├─` [`circle_colors.py`]({{ source }}/alto/ui/circle_colors.py) | Lets learners select or edit a color scheme for the circle of fifths. | Planned |
 | `   ├─` [`colors.py`]({{ source }}/alto/ui/colors.py) | Defines shared feedback colors and blends palette colors for highlights. | Planned |
-| `   ├─` [`control_area.py`]({{ source }}/alto/ui/control_area.py) | Groups answer choices, rating controls, and the Next button beneath the question. | Planned |
 | `   ├─` [`database_page.py`]({{ source }}/alto/ui/database_page.py) | Displays stored profiles, answers, and question records for inspection. | Planned |
 | `   ├─` [`exercise_settings.py`]({{ source }}/alto/ui/exercise_settings.py) | Loads and saves exercise preferences and converts older saved values. | Planned |
-| `   ├─` [`exercise_toolbar.py`]({{ source }}/alto/ui/exercise_toolbar.py) | Displays practice progress and provides access to exercise tools and settings. | Planned |
+| `   ├─` [`exercise_shuffle.py`]({{ source }}/alto/ui/exercise_shuffle.py) | Chooses the next exercise to shuffle to and provides its workspace controls. | Planned |
 | `   ├─` [`fingerboard.py`]({{ source }}/alto/ui/fingerboard.py) | Draws an instrument pack’s fingerboard using its image and calibrated string positions. | Planned |
 | `   ├─` **`glossary/`** | The glossary page, with searchable terms, playable examples, and related activities. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/glossary/__init__.py) | Re-exports the glossary page for the window and tests. | Planned |
@@ -208,7 +205,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`icons.py`]({{ source }}/alto/ui/icons.py) | Converts SVG artwork into icons tinted for the current theme. | Planned |
 | `   ├─` [`instrument_picker.py`]({{ source }}/alto/ui/instrument_picker.py) | Presents playback instruments and describes the recordings behind each choice. | Planned |
 | `   ├─` [`interval_range.py`]({{ source }}/alto/ui/interval_range.py) | Provides a two-handle slider for choosing the smallest and largest interval. | Planned |
-| `   ├─` [`key_fork.py`]({{ source }}/alto/ui/key_fork.py) | Lets learners select the number of sharps or flats on a fork-shaped control. | Planned |
 | `   ├─` [`keyboard.py`]({{ source }}/alto/ui/keyboard.py) | Draws the on-screen piano and its miniature key-range selector. | Planned |
 | `   ├─` [`keyboard_styles.py`]({{ source }}/alto/ui/keyboard_styles.py) | Defines the colors and materials used to draw piano keys. | Planned |
 | `   ├─` **`lessons/`** | Lesson pages, step presentation, and lesson navigation. | Planned |
@@ -219,7 +215,7 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`metronome_spectrum.py`]({{ source }}/alto/ui/metronome_spectrum.py) | Animates the spectrum display for a metronome sound preview. | Planned |
 | `   ├─` [`midi_input.py`]({{ source }}/alto/ui/midi_input.py) | Reads notes from an ALSA MIDI device for use as exercise input. | Planned |
 | `   ├─` [`motion.py`]({{ source }}/alto/ui/motion.py) | Runs interface animations, timers, and delayed feedback. | Planned |
-| `   ├─` [`pack_settings_panel.py`]({{ source }}/alto/ui/pack_settings_panel.py) | Builds settings panels from the controls declared by plugin exercises. | Planned |
+| `   ├─` [`music_size.py`]({{ source }}/alto/ui/music_size.py) | Sets how large the music of a question is drawn. | Planned |
 | `   ├─` **`notation/`** | Music-font notation shared by exercises, lessons, the glossary, and previews. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/notation/__init__.py) | Re-exports the notation style so the rest of Alto reads it from one place. | Planned |
 | `   │  ├─` [`degree_text.py`]({{ source }}/alto/ui/notation/degree_text.py) | Draws the scale-degree hat directly above its number. | Planned |
@@ -231,29 +227,41 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` [`staff_input.py`]({{ source }}/alto/ui/notation/staff_input.py) | Provides interactive staves for placing notes, scales, and clefs. | Planned |
 | `   │  ├─` [`staff_playback.py`]({{ source }}/alto/ui/notation/staff_playback.py) | Synchronizes playback with highlights on the displayed music. | Planned |
 | `   │  └─` [`style.py`]({{ source }}/alto/ui/notation/style.py) | Manages notation font choices and how Alto writes the baritone clef. | Planned |
+| `   ├─` [`pack_settings_panel.py`]({{ source }}/alto/ui/pack_settings_panel.py) | Builds settings panels from the controls declared by plugin exercises. | Planned |
 | `   ├─` [`package_update.py`]({{ source }}/alto/ui/package_update.py) | Shows download and verification progress when updating a packaged installation. | Planned |
 | `   ├─` [`pictures.py`]({{ source }}/alto/ui/pictures.py) | Draws musical illustrations for settings rows and choices. | Planned |
-| `   ├─` [`placement_controls.py`]({{ source }}/alto/ui/placement_controls.py) | Provides buttons for placing, undoing, and submitting construction answers. | Planned |
+| `   ├─` [`plugin_flow.py`]({{ source }}/alto/ui/plugin_flow.py) | Installs and removes local plugins and asks to restart afterward. | Planned |
 | `   ├─` [`plugins_dialog.py`]({{ source }}/alto/ui/plugins_dialog.py) | Lists installed plugins and provides controls to add or remove them. | Planned |
 | `   ├─` **`practice/`** | The exercise screen: its page, view, controller, and feedback playback. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/practice/__init__.py) | Describes the modules that make up the exercise screen. | Planned |
+| `   │  ├─` [`answer_bank.py`]({{ source }}/alto/ui/practice/answer_bank.py) | Lays out large sets of answer buttons in a scrollable grid. | Planned |
+| `   │  ├─` [`answer_controls.py`]({{ source }}/alto/ui/practice/answer_controls.py) | Builds answer choices and connects button selections to exercise input. | Planned |
+| `   │  ├─` [`control_area.py`]({{ source }}/alto/ui/practice/control_area.py) | Groups answer choices, rating controls, and the Next button beneath the question. | Planned |
+| `   │  ├─` [`controls_panel.py`]({{ source }}/alto/ui/practice/controls_panel.py) | Explains on the help pane how to answer an exercise with the mouse and keyboard. | Planned |
 | `   │  ├─` [`exercise_controller.py`]({{ source }}/alto/ui/practice/exercise_controller.py) | Selects questions, grades answers, and schedules feedback, retries, and advancement. | Planned |
 | `   │  ├─` [`exercise_feedback.py`]({{ source }}/alto/ui/practice/exercise_feedback.py) | Plays graded answers and signals when the display should highlight each onset. | Planned |
 | `   │  ├─` [`exercise_page.py`]({{ source }}/alto/ui/practice/exercise_page.py) | Connects the exercise view, practice controller, and audio playback. | Planned |
+| `   │  ├─` [`exercise_toolbar.py`]({{ source }}/alto/ui/practice/exercise_toolbar.py) | Displays practice progress and provides access to exercise tools and settings. | Planned |
 | `   │  ├─` [`exercise_view.py`]({{ source }}/alto/ui/practice/exercise_view.py) | Arranges the exercise widgets, displays practice updates, and forwards learner input. | Planned |
-| `   │  └─` **`settings/`** | Settings panels of the built-in exercises, one module per family. | Planned |
-| `   │     ├─` [`__init__.py`]({{ source }}/alto/ui/practice/settings/__init__.py) | Describes the per-family settings panel modules. | Planned |
-| `   │     ├─` [`arpeggio.py`]({{ source }}/alto/ui/practice/settings/arpeggio.py) | Builds Arpeggio Names’ settings panel: clefs, arpeggio types, inversions, and key signatures. | Planned |
-| `   │     ├─` [`chord_construction.py`]({{ source }}/alto/ui/practice/settings/chord_construction.py) | Builds Chord Construction’s settings panel: clefs, chord qualities, inversions, symbols, and starting notes. | Planned |
-| `   │     ├─` [`circle_of_fifths.py`]({{ source }}/alto/ui/practice/settings/circle_of_fifths.py) | Builds the Circle of Fifths’ settings panel: the questions asked and the color scheme. | Planned |
-| `   │     ├─` [`clef_basics.py`]({{ source }}/alto/ui/practice/settings/clef_basics.py) | Builds Clef Basics’ settings panel: the kind of question and the clefs asked about. | Planned |
-| `   │     ├─` [`intervals.py`]({{ source }}/alto/ui/practice/settings/intervals.py) | Builds the settings panel shared by Interval Identification and Interval Construction. | Planned |
-| `   │     ├─` [`key_signatures.py`]({{ source }}/alto/ui/practice/settings/key_signatures.py) | Builds the settings panel shared by the key signature and scale exercises: clefs, scales, and key signatures. | Planned |
-| `   │     ├─` [`keyboard_intervals.py`]({{ source }}/alto/ui/practice/settings/keyboard_intervals.py) | Builds Keyboard Intervals’ settings panel: range, intervals, and buttons. | Planned |
-| `   │     ├─` [`keyboard_notes.py`]({{ source }}/alto/ui/practice/settings/keyboard_notes.py) | Builds Keyboard Notes’ settings panel: range, black keys, octave numbers, key signatures, and note names. | Planned |
-| `   │     ├─` [`notation.py`]({{ source }}/alto/ui/practice/settings/notation.py) | Builds Notation Identification’s settings panel: the kind of question and the terms asked about. | Planned |
-| `   │     ├─` [`note_construction.py`]({{ source }}/alto/ui/practice/settings/note_construction.py) | Builds Note Construction’s settings panel: clefs, staff key, question type, and octave. | Planned |
-| `   │     └─` [`note_names.py`]({{ source }}/alto/ui/practice/settings/note_names.py) | Builds Note Identification’s settings panel and the note naming page it shares with Keyboard Notes. | Planned |
+| `   │  ├─` [`key_fork.py`]({{ source }}/alto/ui/practice/key_fork.py) | Lets learners select the number of sharps or flats on a fork-shaped control. | Planned |
+| `   │  ├─` [`options_guide.py`]({{ source }}/alto/ui/practice/options_guide.py) | Explains on the help pane what each of an exercise's settings does. | Planned |
+| `   │  ├─` [`placement_controls.py`]({{ source }}/alto/ui/practice/placement_controls.py) | Provides buttons for placing, undoing, and submitting construction answers. | Planned |
+| `   │  ├─` [`question_view.py`]({{ source }}/alto/ui/practice/question_view.py) | Displays the prompt and music and accepts input on the question’s editor. | Planned |
+| `   │  ├─` [`rating_controls.py`]({{ source }}/alto/ui/practice/rating_controls.py) | Displays self-grading buttons and the review interval for each rating. | Planned |
+| `   │  ├─` **`settings/`** | Settings panels of the built-in exercises, one module per family. | Planned |
+| `   │  │  ├─` [`__init__.py`]({{ source }}/alto/ui/practice/settings/__init__.py) | Describes the per-family settings panel modules. | Planned |
+| `   │  │  ├─` [`arpeggio.py`]({{ source }}/alto/ui/practice/settings/arpeggio.py) | Builds Arpeggio Names’ settings panel: clefs, arpeggio types, inversions, and key signatures. | Planned |
+| `   │  │  ├─` [`chord_construction.py`]({{ source }}/alto/ui/practice/settings/chord_construction.py) | Builds Chord Construction’s settings panel: clefs, chord qualities, inversions, symbols, and starting notes. | Planned |
+| `   │  │  ├─` [`circle_of_fifths.py`]({{ source }}/alto/ui/practice/settings/circle_of_fifths.py) | Builds the Circle of Fifths’ settings panel: the questions asked and the color scheme. | Planned |
+| `   │  │  ├─` [`clef_basics.py`]({{ source }}/alto/ui/practice/settings/clef_basics.py) | Builds Clef Basics’ settings panel: the kind of question and the clefs asked about. | Planned |
+| `   │  │  ├─` [`intervals.py`]({{ source }}/alto/ui/practice/settings/intervals.py) | Builds the settings panel shared by Interval Identification and Interval Construction. | Planned |
+| `   │  │  ├─` [`key_signatures.py`]({{ source }}/alto/ui/practice/settings/key_signatures.py) | Builds the settings panel shared by the key signature and scale exercises: clefs, scales, and key signatures. | Planned |
+| `   │  │  ├─` [`keyboard_intervals.py`]({{ source }}/alto/ui/practice/settings/keyboard_intervals.py) | Builds Keyboard Intervals’ settings panel: range, intervals, and buttons. | Planned |
+| `   │  │  ├─` [`keyboard_notes.py`]({{ source }}/alto/ui/practice/settings/keyboard_notes.py) | Builds Keyboard Notes’ settings panel: range, black keys, octave numbers, key signatures, and note names. | Planned |
+| `   │  │  ├─` [`notation.py`]({{ source }}/alto/ui/practice/settings/notation.py) | Builds Notation Identification’s settings panel: the kind of question and the terms asked about. | Planned |
+| `   │  │  ├─` [`note_construction.py`]({{ source }}/alto/ui/practice/settings/note_construction.py) | Builds Note Construction’s settings panel: clefs, staff key, question type, and octave. | Planned |
+| `   │  │  └─` [`note_names.py`]({{ source }}/alto/ui/practice/settings/note_names.py) | Builds Note Identification’s settings panel and the note naming page it shares with Keyboard Notes. | Planned |
+| `   │  └─` [`side_pane.py`]({{ source }}/alto/ui/practice/side_pane.py) | Slides a pane open beside an exercise from its toolbar. | Planned |
 | `   ├─` [`practice_limits.py`]({{ source }}/alto/ui/practice_limits.py) | Provides controls for daily card allowances by profile and exercise. | Planned |
 | `   ├─` **`preferences/`** | The application Settings dialog, its theme and transition controls, and the session that opens it and applies its choices. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/preferences/__init__.py) | Describes the preference modules. | Planned |
@@ -264,13 +272,20 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  └─` [`transition_preview.py`]({{ source }}/alto/ui/preferences/transition_preview.py) | Demonstrates a home-screen transition in the settings dialog. | Planned |
 | `   ├─` [`profile_dialog.py`]({{ source }}/alto/ui/profile_dialog.py) | Lets learners choose the profile that holds their practice history. | Planned |
 | `   ├─` [`question_preview.py`]({{ source }}/alto/ui/question_preview.py) | Recreates a stored question and its answer in a preview window. | Planned |
-| `   ├─` [`question_view.py`]({{ source }}/alto/ui/question_view.py) | Displays the prompt and music and accepts input on the question’s editor. | Planned |
-| `   ├─` [`rating_controls.py`]({{ source }}/alto/ui/rating_controls.py) | Displays self-grading buttons and the review interval for each rating. | Planned |
 | `   ├─` [`reference.py`]({{ source }}/alto/ui/reference.py) | Selects and displays the appropriate reference material alongside an exercise. | Planned |
 | `   ├─` [`response_times.py`]({{ source }}/alto/ui/response_times.py) | Displays response-time distributions and settings for grading answers by speed. | Planned |
 | `   ├─` [`scale_explorer.py`]({{ source }}/alto/ui/scale_explorer.py) | Shows how the notes of a scale correspond to its step pattern. | Planned |
 | `   ├─` [`settings_menu.py`]({{ source }}/alto/ui/settings_menu.py) | Provides the rows, switches, and submenu navigation shared by exercise settings panels. | Planned |
 | `   ├─` [`settings_panel.py`]({{ source }}/alto/ui/settings_panel.py) | Picks each exercise’s settings panel and adds the rows every exercise shares, such as Next Question and Daily Limits. | Planned |
+| `   ├─` **`shell/`** | The main window's parts: the toolbar, sidebar, zoom, navigation, and rebuild snapshots. | Planned |
+| `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/shell/__init__.py) | Describes the components of the main window. | Planned |
+| `   │  ├─` [`app_menu.py`]({{ source }}/alto/ui/shell/app_menu.py) | Builds the application menu and places its popup. | Planned |
+| `   │  ├─` [`sidebar.py`]({{ source }}/alto/ui/shell/sidebar.py) | Resizes and animates the navigation lists of exercises and lessons. | Planned |
+| `   │  ├─` [`top_bar.py`]({{ source }}/alto/ui/shell/top_bar.py) | Provides navigation, search, and tool controls above the workspace. | Planned |
+| `   │  ├─` [`window_zoom.py`]({{ source }}/alto/ui/shell/window_zoom.py) | Handles zoom shortcuts, the workspace preview, and the percentage indicator. | Planned |
+| `   │  ├─` [`workspace_browser.py`]({{ source }}/alto/ui/shell/workspace_browser.py) | Shows the tile catalog, navigation lists, and the scrollable activity stack. | Planned |
+| `   │  ├─` [`workspace_navigation.py`]({{ source }}/alto/ui/shell/workspace_navigation.py) | Opens activities and keeps the return paths between workspace pages. | Planned |
+| `   │  └─` [`workspace_snapshot.py`]({{ source }}/alto/ui/shell/workspace_snapshot.py) | Records workspace state so a window rebuild can restore it. | Planned |
 | `   ├─` [`stats_dialog.py`]({{ source }}/alto/ui/stats_dialog.py) | Displays practice statistics filtered by profile, exercise, and time period. | Planned |
 | `   ├─` [`store.py`]({{ source }}/alto/ui/store.py) | Reads and writes application preferences through Qt’s settings store. | Planned |
 | `   ├─` [`style.py`]({{ source }}/alto/ui/style.py) | Defines the shared stylesheet for application controls using the current palette. | Planned |

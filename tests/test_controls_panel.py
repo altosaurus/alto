@@ -12,7 +12,12 @@ from alto.exercises.library import (
     KeySignatureConstruction,
     NoteNames,
 )
-from alto.ui.controls_panel import (
+from alto.ui.notation.staff_input import (
+    PREVIEW,
+    SELECTED,
+    ScaleInput,
+)
+from alto.ui.practice.controls_panel import (
     CHORD_KEYS,
     CHORD_MOUSE,
     FORK_KEYS,
@@ -21,16 +26,11 @@ from alto.ui.controls_panel import (
     ControlsPanel,
     controls_panel_for,
 )
-from alto.ui.key_fork import (
+from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.key_fork import (
     FORK_W,
     KeyFork,
 )
-from alto.ui.notation.staff_input import (
-    PREVIEW,
-    SELECTED,
-    ScaleInput,
-)
-from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.store import store
 from alto.ui.widgets import HELP_TAB_SETTING
 

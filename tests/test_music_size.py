@@ -14,8 +14,8 @@ from alto.exercises.library import (
     NoteNames,
 )
 from alto.ui import music_size
+from alto.ui.practice.question_view import QuestionView
 from alto.ui.preferences.app_settings import AppSettingsDialog
-from alto.ui.question_view import QuestionView
 from alto.ui.store import store
 
 

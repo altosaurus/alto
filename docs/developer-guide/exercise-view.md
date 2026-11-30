@@ -24,7 +24,7 @@ Open **Exercise settings** with the sliders button. In the constructor, each ass
 
 #### 1. Staff
 
-`ExerciseController.question` holds the question being graded. The controller sends it to the screen, where `QuestionView.displayed_question` records what was drawn. If the review queue is empty, the controller clears its question and the question view displays the queue message. `QuestionView.prompt` shows instructions and retry messages above the music. Questions with an instruction printed on the staff usually hide this label. For Note Identification, `QuestionView` mounts a staff and draws the written pitches, clef, key signature, and note value. A keyboard question can show the keys alongside a key signature. Construction questions select an editor for placing notes, clefs, scales, or signatures. Consecutive questions that use the same display reuse its widget. During calendar practice, QuestionView also places the review interval beside the staff or below the keyboard. [QuestionView]({{ '/api/alto.ui.question_view/class-questionview/' | relative_url }})
+`ExerciseController.question` holds the question being graded. The controller sends it to the screen, where `QuestionView.displayed_question` records what was drawn. If the review queue is empty, the controller clears its question and the question view displays the queue message. `QuestionView.prompt` shows instructions and retry messages above the music. Questions with an instruction printed on the staff usually hide this label. For Note Identification, `QuestionView` mounts a staff and draws the written pitches, clef, key signature, and note value. A keyboard question can show the keys alongside a key signature. Construction questions select an editor for placing notes, clefs, scales, or signatures. Consecutive questions that use the same display reuse its widget. During calendar practice, QuestionView also places the review interval beside the staff or below the keyboard. [QuestionView]({{ '/api/alto.ui.practice.question_view/class-questionview/' | relative_url }})
 
 {% include exercise-view-source.html name="staff" %}
 
@@ -32,19 +32,19 @@ The staff stores the pitches in columns, sizes itself to fit the music, and requ
 
 #### 2. Toolbar
 
-`ExerciseView` creates an `ExerciseToolbar` and places it above the staff. The toolbar owns the score, help button, and exercise tools. It shows the book button when the exercise has a reference. Clicking the sliders button tells the view to open or close the settings pane, and the help button does the same for the help pane. Only one side pane is open at a time. [ExerciseToolbar]({{ '/api/alto.ui.exercise_toolbar/class-exercisetoolbar/' | relative_url }})
+`ExerciseView` creates an `ExerciseToolbar` and places it above the staff. The toolbar owns the score, help button, and exercise tools. It shows the book button when the exercise has a reference. Clicking the sliders button tells the view to open or close the settings pane, and the help button does the same for the help pane. Only one side pane is open at a time. [ExerciseToolbar]({{ '/api/alto.ui.practice.exercise_toolbar/class-exercisetoolbar/' | relative_url }})
 
 {% include exercise-view-source.html name="toolbar" %}
 
 #### 3. Answer controls
 
-The numbered region shows the answer controls inside `view.control_area`. In Note Identification the answer row displays one button per letter. The same area shows review ratings during manual self-grading and the **Next** button when the learner advances manually. When the review queue is empty, the button reads **Check again**. The controller listens to the answer controls. Clicking a letter sends its value for grading. With **Octave** enabled, the controller collects the note name and octave in either order and grades the pair once. Each new question replaces the choices and their keyboard shortcuts. [ControlArea]({{ '/api/alto.ui.control_area/class-controlarea/' | relative_url }}) · [AnswerControls]({{ '/api/alto.ui.answer_controls/class-answercontrols/' | relative_url }}) · [Answer submission]({{ '/api/alto.ui.practice.exercise_controller/class-exercisecontroller/#exercisecontrollersubmit_choice' | relative_url }})
+The numbered region shows the answer controls inside `view.control_area`. In Note Identification the answer row displays one button per letter. The same area shows review ratings during manual self-grading and the **Next** button when the learner advances manually. When the review queue is empty, the button reads **Check again**. The controller listens to the answer controls. Clicking a letter sends its value for grading. With **Octave** enabled, the controller collects the note name and octave in either order and grades the pair once. Each new question replaces the choices and their keyboard shortcuts. [ControlArea]({{ '/api/alto.ui.practice.control_area/class-controlarea/' | relative_url }}) · [AnswerControls]({{ '/api/alto.ui.practice.answer_controls/class-answercontrols/' | relative_url }}) · [Answer submission]({{ '/api/alto.ui.practice.exercise_controller/class-exercisecontroller/#exercisecontrollersubmit_choice' | relative_url }})
 
 {% include exercise-view-source.html name="answer" %}
 
-Construction questions can ask the learner to place an answer in the music. The active control is available as `view.question_view.editor`. For example, a Key Signature Construction question requests a fork for choosing the number of sharps or flats. The question view creates it on demand and resets it for the next key signature. [KeyFork]({{ '/api/alto.ui.key_fork/class-keyfork/' | relative_url }})
+Construction questions can ask the learner to place an answer in the music. The active control is available as `view.question_view.editor`. For example, a Key Signature Construction question requests a fork for choosing the number of sharps or flats. The question view creates it on demand and resets it for the next key signature. [KeyFork]({{ '/api/alto.ui.practice.key_fork/class-keyfork/' | relative_url }})
 
-For construction questions, the same answer area displays its `PlacementControls` row. In Scale Construction, **Place note** enters each note and **Answer** submits the completed scale. In Beat Construction, marking the first beat enables **Undo** and **Answer**. The Answer button asks QuestionView to read its active editor. The controller connects each submission to its matching grading method. [PlacementControls]({{ '/api/alto.ui.placement_controls/class-placementcontrols/' | relative_url }})
+For construction questions, the same answer area displays its `PlacementControls` row. In Scale Construction, **Place note** enters each note and **Answer** submits the completed scale. In Beat Construction, marking the first beat enables **Undo** and **Answer**. The Answer button asks QuestionView to read its active editor. The controller connects each submission to its matching grading method. [PlacementControls]({{ '/api/alto.ui.practice.placement_controls/class-placementcontrols/' | relative_url }})
 
 #### 4. Settings pane
 
@@ -52,7 +52,7 @@ The page asks the settings panel factory for the controls that belong to the act
 
 {% include exercise-view-source.html name="panel" %}
 
-The view places the panel in a `SidePane`, which stays hidden until the learner opens it. The toolbar toggle animates the pane’s width. Restyling the panel redraws the question’s keyboard and circle. [SidePane]({{ '/api/alto.ui.side_pane/class-sidepane/' | relative_url }}) Changing a question option, such as the clef, asks the controller for a new question.
+The view places the panel in a `SidePane`, which stays hidden until the learner opens it. The toolbar toggle animates the pane’s width. Restyling the panel redraws the question’s keyboard and circle. [SidePane]({{ '/api/alto.ui.practice.side_pane/class-sidepane/' | relative_url }}) Changing a question option, such as the clef, asks the controller for a new question.
 
 {% include exercise-view-source.html name="signals" %}
 
@@ -73,7 +73,7 @@ To inspect the layout with a known question, create an ExerciseView and pass the
 
 Inside the controller’s `next_question()`, follow `q = self._pick_question()`. With a profile open, this calls `Learner.pick()`. The profile’s scheduler decides which eligible question to show, so a question can be a review of a note the learner has seen before. To trace a freshly generated note, follow `ChoiceExercise.generate()` into `NoteNames.make_question()`. It chooses a pitch within the enabled clef and range, spells it in the question key, and selects the staff signature independently. `NoteNames._question_for()` turns that pitch into a `Question` with both the notation and the accepted answer. [Learner.pick]({{ '/api/alto.learning.learner/class-learner/#learnerpick' | relative_url }}) · [NoteNames.make_question]({{ '/api/alto.exercises.library/class-notenames/#notenamesmake_question' | relative_url }})
 
-To see how that one object drives the screen, put a breakpoint on `self.displayed_question = q` in `alto/ui/question_view.py`. The controller has already started the response timer and reset the attempt count. Inspect the question in your debugger.
+To see how that one object drives the screen, put a breakpoint on `self.displayed_question = q` in `alto/ui/practice/question_view.py`. The controller has already started the response timer and reset the attempt count. Inspect the question in your debugger.
 
 ```python
 str(q.staff[0][0])  # The written pitch, for example "C4"
