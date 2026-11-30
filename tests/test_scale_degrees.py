@@ -28,17 +28,17 @@ from alto.theory.scales import (
     build,
 )
 from alto.ui import motion
-from alto.ui.exercise_settings import (
-    load_keyboard,
-    load_note_names,
-    save_note_names,
-)
 from alto.ui.notation.degree_text import DegreeCheckBox
 from alto.ui.practice.answer_controls import (
     choice_keys,
     second_row_keys,
 )
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.exercise_settings import (
+    load_keyboard,
+    load_note_names,
+    save_note_names,
+)
 from alto.ui.practice.settings.keyboard_notes import KeyboardSettingsPanel
 from alto.ui.practice.settings.note_names import NoteNameSettingsPanel
 from alto.ui.question_preview import QuestionPreview

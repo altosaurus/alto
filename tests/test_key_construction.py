@@ -38,7 +38,6 @@ from alto.learning import (
     Learner,
 )
 from alto.theory.scales import format_key_signature
-from alto.ui import exercise_settings as es
 from alto.ui import motion
 from alto.ui.colors import CORRECT_ANSWER_COLOR
 from alto.ui.home import (
@@ -59,6 +58,7 @@ from alto.ui.practice.key_fork import (
     path_between,
     route,
 )
+from alto.ui.practice.settings import exercise_settings as es
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.store import store

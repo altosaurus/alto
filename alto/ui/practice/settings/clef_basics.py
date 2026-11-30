@@ -2,7 +2,7 @@
 The settings panel for Clef Basics: the kind of question and the
 clefs asked about.
 
-`alto.ui.settings_panel.settings_panel_for` builds it for the exercise.
+`settings_panel_for` in `settings_panel` builds it for the exercise.
 
 Examples
 --------
@@ -22,8 +22,8 @@ from PySide6.QtWidgets import (
 )
 
 from alto import settings
-from alto.ui.exercise_settings import save_clef_basics
-from alto.ui.settings_menu import (
+from alto.ui.practice.settings.exercise_settings import save_clef_basics
+from alto.ui.practice.settings.settings_menu import (
     ClefsPanel,
     MenuRow,
 )

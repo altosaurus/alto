@@ -2,7 +2,7 @@
 The settings panel for Keyboard Notes: range, black keys, octave
 numbers, key signatures, and note names.
 
-`alto.ui.settings_panel.settings_panel_for` builds it for the exercise.
+`settings_panel_for` in `settings_panel` builds it for the exercise.
 
 Examples
 --------
@@ -18,11 +18,11 @@ from PySide6.QtWidgets import QWidget
 
 from alto import settings
 from alto.settings import key_name
-from alto.ui.exercise_settings import save_keyboard
 from alto.ui.keyboard import KeyboardSpan
 from alto.ui.pictures import NamePicture
+from alto.ui.practice.settings.exercise_settings import save_keyboard
 from alto.ui.practice.settings.note_names import _note_naming_page
-from alto.ui.settings_menu import (
+from alto.ui.practice.settings.settings_menu import (
     KeyboardRangePanel,
     KeyDiagram,
     KeySignaturePage,

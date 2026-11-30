@@ -4,7 +4,7 @@ scale keys, note values, answer type, accidentals, and octave.
 
 `_note_naming_page` builds the page that chooses how notes are named,
 which the keyboard panel shares.
-`alto.ui.settings_panel.settings_panel_for` builds the panel for the
+`settings_panel_for` in `settings_panel` builds the panel for the
 exercise.
 
 Examples
@@ -34,7 +34,6 @@ from alto.settings import (
     NoteNameSettings,
 )
 from alto.theory.note_naming import DEGREE_NAMINGS
-from alto.ui.exercise_settings import save_note_names
 from alto.ui.notation.degree_text import degree_tooltip
 from alto.ui.pictures import (
     KeySignaturePicture,
@@ -42,7 +41,8 @@ from alto.ui.pictures import (
     RangePictures,
     ValuePictures,
 )
-from alto.ui.settings_menu import (
+from alto.ui.practice.settings.exercise_settings import save_note_names
+from alto.ui.practice.settings.settings_menu import (
     ROW_PICTURE_WIDTH,
     KeyChecklist,
     KeyDiagram,

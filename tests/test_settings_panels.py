@@ -15,9 +15,9 @@ from PySide6.QtWidgets import (
 )
 
 from alto import settings
-from alto.ui import exercise_settings as es
 from alto.ui import motion
-from alto.ui import settings_menu as sm
+from alto.ui.practice.settings import exercise_settings as es
+from alto.ui.practice.settings import settings_menu as sm
 from alto.ui.practice.settings.arpeggio import ArpeggioSettingsPanel
 from alto.ui.practice.settings.keyboard_notes import KeyboardSettingsPanel
 from alto.ui.practice.settings.note_construction import (

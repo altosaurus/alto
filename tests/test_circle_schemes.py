@@ -34,14 +34,14 @@ from alto.circle_schemes import (
     resolve,
 )
 from alto.exercises.library import CircleOfFifths
-from alto.ui import exercise_settings as es
 from alto.ui.circle import (
     FifthsCircle,
     wedge_color,
     wedge_middle,
 )
-from alto.ui.circle_colors import SchemeEditor
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings import exercise_settings as es
+from alto.ui.practice.settings.circle_colors import SchemeEditor
 from alto.ui.practice.settings.circle_of_fifths import CircleSettingsPanel
 from alto.ui.store import store
 

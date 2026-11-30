@@ -4,7 +4,7 @@ range, staff key, display, quality, intervals, accidentals, note
 value, buttons, inversions, and consonance.
 
 Interval Identification and Interval Construction each get one, with
-their own settings. `alto.ui.settings_panel.settings_panel_for` builds
+their own settings. `settings_panel_for` in `settings_panel` builds
 it.
 
 Examples
@@ -26,12 +26,12 @@ from PySide6.QtWidgets import (
 
 from alto import settings
 from alto.theory.pitch import ACCIDENTAL_SYMBOLS
-from alto.ui.interval_range import IntervalRangeSlider
 from alto.ui.pictures import (
     RangePictures,
     ValuePictures,
 )
-from alto.ui.settings_menu import (
+from alto.ui.practice.settings.interval_range import IntervalRangeSlider
+from alto.ui.practice.settings.settings_menu import (
     ROW_PICTURE_WIDTH,
     ChoiceChecklist,
     KeyChecklist,

@@ -12,7 +12,7 @@ from PySide6.QtCore import (
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from alto.ui.interval_range import IntervalRangeSlider
+from alto.ui.practice.settings.interval_range import IntervalRangeSlider
 
 
 @pytest.mark.parametrize("rtl", [False, True])

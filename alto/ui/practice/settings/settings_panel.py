@@ -9,9 +9,9 @@ are live: they change the shared settings object, are saved, and a
 question. The built-in exercises' panels are in
 `alto.ui.practice.settings`, one module per family, and `PANELS` maps
 each exercise to its panel. Plugin exercises' panels are in
-`alto.ui.pack_settings_panel`, the widgets the panels are built from
-are in `alto.ui.settings_menu`, and loading and saving the settings is
-in `alto.ui.exercise_settings`. This module adds the rows every
+`pack_settings_panel`, the widgets the panels are built from
+are in `settings_menu`, and loading and saving the settings is
+in `exercise_settings`. This module adds the rows every
 exercise shares, such as Next Question and Daily Limits, and the
 rhythm and choice-button options.
 
@@ -66,10 +66,6 @@ from alto.exercises.library import (
 from alto.exercises.packs import PackExercise
 from alto.learning import Learner
 from alto.learning.calendar import CALENDAR_SCHEDULERS
-from alto.ui.pack_settings_panel import (
-    PackKeyboardSettingsPanel,
-    PackSettingsPanel,
-)
 from alto.ui.pictures import (
     RHYTHM_SYMBOL_NAMES,
     ValuePictures,
@@ -91,8 +87,12 @@ from alto.ui.practice.settings.note_construction import (
     NoteConstructionSettingsPanel,
 )
 from alto.ui.practice.settings.note_names import NoteNameSettingsPanel
-from alto.ui.practice_limits import DailyLimitsEditor
-from alto.ui.settings_menu import (
+from alto.ui.practice.settings.pack_settings_panel import (
+    PackKeyboardSettingsPanel,
+    PackSettingsPanel,
+)
+from alto.ui.practice.settings.practice_limits import DailyLimitsEditor
+from alto.ui.practice.settings.settings_menu import (
     ChoiceChecklist,
     ExerciseSettingsPanel,
     MenuRow,

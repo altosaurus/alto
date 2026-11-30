@@ -87,7 +87,6 @@ from alto.notation_excerpts import excerpts
 from alto.ui import icons
 from alto.ui.circle import question_circle
 from alto.ui.colors import CORRECT_ANSWER_COLOR
-from alto.ui.exercise_settings import load_exercise_settings
 from alto.ui.fingerboard import FingerboardWidget
 from alto.ui.home import category_tree, exercise_icon
 from alto.ui.keyboard import KeyboardWidget
@@ -103,8 +102,9 @@ from alto.ui.notation.staff import (
 )
 from alto.ui.notation.staff_input import SignatureInput
 from alto.ui.pictures import RHYTHM_SYMBOL_NAMES, rhythm_picture
-from alto.ui.settings_menu import ExerciseSettingsPanel
-from alto.ui.settings_panel import settings_panel_for
+from alto.ui.practice.settings.exercise_settings import load_exercise_settings
+from alto.ui.practice.settings.settings_menu import ExerciseSettingsPanel
+from alto.ui.practice.settings.settings_panel import settings_panel_for
 from alto.ui.store import export_settings, import_settings, store, text_value
 from alto.ui.style import navigation_heading_style
 from alto.ui.theme import apply_theme, saved_theme

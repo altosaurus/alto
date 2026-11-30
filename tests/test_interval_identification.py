@@ -26,9 +26,9 @@ from alto.ui import (
     motion,
     music_size,
 )
-from alto.ui.exercise_settings import load_intervals
 from alto.ui.notation.staff import StaffWidget
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.exercise_settings import load_intervals
 from alto.ui.practice.settings.intervals import IntervalSettingsPanel
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.store import store

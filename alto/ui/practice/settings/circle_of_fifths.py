@@ -2,7 +2,7 @@
 The settings panel for the Circle of Fifths: the questions asked and
 the color scheme.
 
-`alto.ui.settings_panel.settings_panel_for` builds it for the exercise.
+`settings_panel_for` in `settings_panel` builds it for the exercise.
 
 Examples
 --------
@@ -25,12 +25,12 @@ from alto.circle_schemes import (
     DEFAULT_SCHEME,
     CustomRecord,
 )
-from alto.ui.circle_colors import (
+from alto.ui.practice.settings.circle_colors import (
     SchemeEditor,
     SchemePage,
 )
-from alto.ui.exercise_settings import save_circle
-from alto.ui.settings_menu import (
+from alto.ui.practice.settings.exercise_settings import save_circle
+from alto.ui.practice.settings.settings_menu import (
     ChoiceChecklist,
     ExerciseSettingsPanel,
     MenuRow,

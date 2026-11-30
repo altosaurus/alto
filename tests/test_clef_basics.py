@@ -23,9 +23,7 @@ from alto import settings
 from alto.exercises import REGISTRY
 from alto.exercises.base import Question
 from alto.exercises.library import ClefBasics
-from alto.ui import exercise_settings as es
 from alto.ui import motion
-from alto.ui import settings_panel as sp
 from alto.ui.notation.staff import (
     StaffWidget,
     clef_targets,
@@ -33,6 +31,8 @@ from alto.ui.notation.staff import (
 from alto.ui.notation.staff_input import ClefInput
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.practice.key_fork import KeyFork
+from alto.ui.practice.settings import exercise_settings as es
+from alto.ui.practice.settings import settings_panel as sp
 from alto.ui.practice.settings.clef_basics import ClefBasicsSettingsPanel
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.store import store

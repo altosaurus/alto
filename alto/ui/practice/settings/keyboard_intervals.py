@@ -2,7 +2,7 @@
 The settings panel for Keyboard Intervals: range, intervals, and
 buttons.
 
-`alto.ui.settings_panel.settings_panel_for` builds it for the exercise.
+`settings_panel_for` in `settings_panel` builds it for the exercise.
 
 Examples
 --------
@@ -30,10 +30,10 @@ from PySide6.QtWidgets import (
 
 from alto import settings
 from alto.settings import key_name
-from alto.ui.exercise_settings import save_keyboard_intervals
-from alto.ui.interval_range import IntervalRangeSlider
 from alto.ui.keyboard import KeyboardSpan
-from alto.ui.settings_menu import (
+from alto.ui.practice.settings.exercise_settings import save_keyboard_intervals
+from alto.ui.practice.settings.interval_range import IntervalRangeSlider
+from alto.ui.practice.settings.settings_menu import (
     ChoiceChecklist,
     KeyboardRangePanel,
     MenuRow,

@@ -30,14 +30,16 @@ from alto.ui import (
     plugin_flow,
     plugins_dialog,
 )
-from alto.ui.exercise_settings import load_pack_options
 from alto.ui.fingerboard import FingerboardWidget, ruler_base
 from alto.ui.glossary import GlossaryPage
 from alto.ui.glossary import page as glossary_page
 from alto.ui.instrument_picker import InstrumentPicker
 from alto.ui.lessons.lesson import LessonsPage
-from alto.ui.pack_settings_panel import PackKeyboardSettingsPanel
 from alto.ui.plugins_dialog import PluginsDialog
+from alto.ui.practice.settings.exercise_settings import load_pack_options
+from alto.ui.practice.settings.pack_settings_panel import (
+    PackKeyboardSettingsPanel,
+)
 from alto.ui.store import store
 from test_harpsichord_pack import _install as install_harpsichord
 from test_harpsichord_pack import _intervals
