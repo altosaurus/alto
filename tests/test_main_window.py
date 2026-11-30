@@ -15,6 +15,7 @@ import pytest
 from PySide6.QtCore import (
     QEvent,
     QObject,
+    QPoint,
     QRect,
     QSize,
     Qt,
@@ -1489,6 +1490,47 @@ def test_help_about_shows_the_development_status(
         f"Development status: {'Alpha' if installed else 'Unknown'}"
         in messages[0]
     )
+
+
+def test_submenu_placement_at_screen_edges(
+    app: QApplication,
+    window: MainWindow,
+) -> None:
+    """
+    Open Tools at either side of the screen, then as a detached menu.
+
+    Parameters
+    ----------
+    app : QApplication
+        Running application for processing deferred popup placement.
+    window : MainWindow
+        Window supplying the real application menu.
+    """
+    menu = window.menu_button.menu()
+    assert menu is not None
+    tools = next(a.menu() for a in menu.actions() if a.text() == "Tools")
+    assert isinstance(tools, QMenu)
+    screen = menu.screen().availableGeometry()
+    for right in (False, True):
+        x = screen.right() - menu.sizeHint().width() if right else screen.x()
+        menu.popup(QPoint(x, screen.y() + 20))
+        tools.popup(menu.pos())
+        app.processEvents()
+        edge = menu.frameGeometry()
+        expected = (
+            edge.x() - tools.width() if right else edge.x() + edge.width()
+        )
+        assert tools.frameGeometry().x() == expected
+        tools.hide()
+        menu.hide()
+
+    tools.setParent(None, tools.windowFlags())
+    position = screen.center()
+    tools.popup(position)
+    app.processEvents()
+    assert tools.frameGeometry().topLeft() == position
+    tools.close()
+    tools.deleteLater()
 
 
 def test_the_menu_has_the_shortcuts(window: MainWindow) -> None:
