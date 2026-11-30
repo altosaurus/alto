@@ -11,8 +11,8 @@ the copy is the package's file unchanged, and installs the package's
 copyright file under ``licenses/Linux``. For the
 packages in ``SOURCE_PACKAGES`` it downloads Ubuntu's source package of
 the exact version (the upstream source and Ubuntu's
-changes) from Launchpad, or from Ubuntu's archive when Launchpad
-fails, and packs them in one archive, published beside
+changes) from Ubuntu's archive, or from Launchpad for a version the
+archive no longer keeps, and packs them in one archive, published beside
 the download. If ``ALTO_LIBRARY_SOURCES_CACHE`` names a folder, the
 sources are kept there and reused by later builds. A library whose
 source package is in neither list stops the build, so a new one is
@@ -106,9 +106,17 @@ NOTICE_PACKAGES = frozenset(
 )
 LAUNCHPAD = "https://api.launchpad.net/1.0/ubuntu/+archive/primary"
 # Ubuntu's archive keeps the source of every version it currently
-# ships, so it stands in when Launchpad's file server is down.
-ARCHIVE = "https://archive.ubuntu.com/ubuntu/pool"
-# Retry server errors too, not only timeouts, so a short outage passes.
+# ships. It is tried before Launchpad, whose file server has had long
+# outages in which each file took minutes. GitHub's runners install
+# their packages from the Azure mirror, so it has the installed versions
+# and is close by; the main archive comes after it.
+ARCHIVES = (
+    "https://azure.archive.ubuntu.com/ubuntu/pool",
+    "https://archive.ubuntu.com/ubuntu/pool",
+)
+# --retry covers timeouts and the 408, 429, 500, 502, 503 and 504
+# errors, and leaves a 404 to fail at once. A download that stalls,
+# under 1 KB/s for 20 seconds, times out and is retried.
 CURL = [
     "curl",
     "--fail",
@@ -117,9 +125,12 @@ CURL = [
     "--location",
     "--retry",
     "5",
-    "--retry-all-errors",
     "--connect-timeout",
     "30",
+    "--speed-limit",
+    "1024",
+    "--speed-time",
+    "20",
 ]
 # The environment variable naming a folder that keeps the downloaded
 # sources between builds.
@@ -772,7 +783,8 @@ def from_archive(
     folder: Path,
 ) -> bool:
     """
-    Download one source package version from Ubuntu's archive.
+    Download one source package version from Ubuntu's archive, trying
+    each mirror in ``ARCHIVES``.
 
     The archive keeps only the versions Ubuntu currently ships, which
     include the ones installed on an up-to-date build machine.
@@ -794,13 +806,17 @@ def from_archive(
     # Debian's file names leave out the version's epoch, the number
     # before a colon.
     dsc = folder / f"{source}_{source_version.split(':', 1)[-1]}.dsc"
-    for component in ("main", "universe"):
-        base = f"{ARCHIVE}/{component}/{pool_folder(source)}"
-        if download(f"{base}/{dsc.name}", to=dsc):
-            return all(
+    for pool in ARCHIVES:
+        for component in ("main", "universe"):
+            base = f"{pool}/{component}/{pool_folder(source)}"
+            if not download(f"{base}/{dsc.name}", to=dsc):
+                continue
+            if all(
                 download(f"{base}/{name}", to=folder / name)
                 for name in dsc_checksums(dsc)
-            )
+            ):
+                return True
+            break  # this mirror failed partway, so try the next
     return False
 
 
@@ -809,11 +825,10 @@ def fetch_source(
     *,
     source_version: str,
     folder: Path,
-    launchpad_first: bool = True,
-) -> bool:
+) -> None:
     """
-    Download one source package version into a folder, from Launchpad
-    or Ubuntu's archive, trying the other if the first fails.
+    Download one source package version into a folder, from Ubuntu's
+    archive or, if it no longer keeps that version, from Launchpad.
 
     Parameters
     ----------
@@ -823,36 +838,24 @@ def fetch_source(
         Its exact version.
     folder : Path
         The folder to download it into, emptied first.
-    launchpad_first : bool, optional
-        Whether to try Launchpad before the archive. A build passes
-        False once Launchpad has failed, so an outage costs its retries
-        once rather than for every package.
-
-    Returns
-    -------
-    bool
-        Whether the package came from Launchpad.
 
     Raises
     ------
     SystemExit
         If neither has the whole package.
     """
-    fetchers = [from_launchpad, from_archive]
-    if not launchpad_first:
-        fetchers.reverse()
-    for fetch in fetchers:
+    for fetch in (from_archive, from_launchpad):
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir(parents=True)
         if fetch(source, source_version=source_version, folder=folder):
-            return fetch is from_launchpad
+            return
         print(
             f"Could not download {source} {source_version} with "
             f"{fetch.__name__}",
             file=sys.stderr,
         )
     raise SystemExit(
-        f"Neither Launchpad nor Ubuntu's archive gave {source} "
+        f"Neither Ubuntu's archive nor Launchpad gave {source} "
         f"{source_version}",
     )
 
@@ -868,8 +871,7 @@ def collect_sources(
     in one uncompressed tar archive.
 
     Each source package is in a folder named after it and its version.
-    The archives in it are compressed already. Packages come from
-    Launchpad until it fails, and then from Ubuntu's archive first.
+    The archives in it are compressed already.
 
     Parameters
     ----------
@@ -905,7 +907,6 @@ def collect_sources(
         store.mkdir(parents=True, exist_ok=True)
         listing = []
         names = set()
-        launchpad_first = True
         for source, source_version in wanted:
             # Debian's file names leave out the version's epoch, the
             # number before a colon.
@@ -914,11 +915,10 @@ def collect_sources(
             if complete(folder):
                 print(f"Reusing {folder.name} from {store}")
             else:
-                launchpad_first = fetch_source(
+                fetch_source(
                     source,
                     source_version=source_version,
                     folder=folder,
-                    launchpad_first=launchpad_first,
                 )
             dscs = list(folder.glob("*.dsc"))
             if len(dscs) != 1:

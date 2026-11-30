@@ -18,7 +18,6 @@ import shutil
 import subprocess
 import tarfile
 from pathlib import Path
-from typing import Never
 
 import pytest
 
@@ -340,15 +339,15 @@ def test_linux_download_leaves_out_gtk_and_readline_and_covers() -> None:
     )  # left out of the download, so never expected
 
 
-def test_library_sources_fall_back_to_the_archive_and_are_kept(
+def test_library_sources_come_from_the_archive_and_are_kept(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
-    Check that the library sources come from Ubuntu's archive when
-    Launchpad fails, that the build then stops asking Launchpad, that a
-    later build reuses the kept copy without downloading, and that
-    sources no longer needed are removed.
+    Check that the library sources come from Ubuntu's archive without
+    asking Launchpad, that Launchpad gives a version the archive no
+    longer keeps, that a later build reuses the kept copy without
+    downloading, and that sources no longer needed are removed.
 
     The build workflow keeps the folder between builds with the cache.
 
@@ -365,13 +364,13 @@ def test_library_sources_fall_back_to_the_archive_and_are_kept(
     orig = b"upstream source"
     digest = hashlib.sha256(orig).hexdigest()
     served = {}
-    # Only the universe component has dbus, so the main one is tried
-    # first and misses.
-    for pool, name in (
-        ("universe/d/dbus", "dbus_1.12"),
-        ("main/f/flac", "flac_1.3"),
+    # Only the last mirror has dbus, in its universe component, so the
+    # first mirror and main are tried first and miss. No mirror keeps
+    # flac's version any more, but Launchpad still has it.
+    for folder, name in (
+        (f"{helper['ARCHIVES'][-1]}/universe/d/dbus", "dbus_1.12"),
+        ("https://launchpad.test/flac", "flac_1.3"),
     ):
-        folder = f"{helper['ARCHIVE']}/{pool}"
         served[f"{folder}/{name}-1ubuntu1.dsc"] = (
             f"Checksums-Sha256:\n {digest} 15 {name}.orig.tar.gz\n"
         ).encode()
@@ -379,26 +378,42 @@ def test_library_sources_fall_back_to_the_archive_and_are_kept(
     downloads = []
     asked_launchpad = []
 
-    def launchpad_down(url: str) -> Never:
+    def source_files(source: str, *, source_version: str) -> list[str]:
         """
-        Fail as Launchpad does in an outage.
+        List the files Launchpad keeps of a version.
 
         Parameters
         ----------
-        url : str
-            The resource asked for.
+        source : str
+            The source package.
+        source_version : str
+            Its exact version.
+
+        Returns
+        -------
+        list of str
+            The addresses of its .dsc file and archives.
 
         Raises
         ------
         subprocess.CalledProcessError
-            Always.
+            If Launchpad serves none, as in an outage.
         """
-        asked_launchpad.append(url)
-        raise subprocess.CalledProcessError(22, ["curl", url])
+        asked_launchpad.append(source)
+        prefix = f"https://launchpad.test/{source}/"
+        urls = [
+            url
+            for url in served
+            if url.startswith(prefix)
+            and (source_version in url or ".orig." in url)
+        ]
+        if not urls:
+            raise subprocess.CalledProcessError(22, ["curl", prefix])
+        return urls
 
     def download(url: str, *, to: Path) -> bool:
         """
-        Serve the archive's files.
+        Serve the archive's and Launchpad's files.
 
         Parameters
         ----------
@@ -410,7 +425,7 @@ def test_library_sources_fall_back_to_the_archive_and_are_kept(
         Returns
         -------
         bool
-            Whether the archive has it.
+            Whether the file is served.
         """
         downloads.append(url)
         if url not in served:
@@ -419,34 +434,32 @@ def test_library_sources_fall_back_to_the_archive_and_are_kept(
         return True
 
     globals_ = collect_sources.__globals__
-    monkeypatch.setitem(globals_, "launchpad", launchpad_down)
+    monkeypatch.setitem(globals_, "source_files", source_files)
     monkeypatch.setitem(globals_, "download", download)
     cache = tmp_path / "cache"
     (cache / "glib2.0_2.72-1").mkdir(parents=True)
-    dbus = library(
-        "libdbus-1.so.3",
-        package="libdbus-1-3",
-        version="1.12-1ubuntu1",
-        source="dbus",
-        source_version="1.12-1ubuntu1",
-        sha256="",
-    )
-    flac = library(
-        "libFLAC.so.8",
-        package="libflac8",
-        version="1.3-1ubuntu1",
-        source="flac",
-        source_version="1.3-1ubuntu1",
-        sha256="",
+    dbus, flac = (
+        library(
+            f"lib{source}.so",
+            package=f"lib{source}",
+            version=version,
+            source=source,
+            source_version=version,
+            sha256="",
+        )
+        for source, version in (
+            ("dbus", "1.12-1ubuntu1"),
+            ("flac", "1.3-1ubuntu1"),
+        )
     )
     collect_sources(
         [dbus, flac],
         archive=tmp_path / "first.tar",
         cache=cache,
     )
-    # Launchpad failed for dbus, so flac came straight from the archive:
-    # dbus's .dsc missed in main, then three files and flac's two.
-    assert len(asked_launchpad) == 1 and len(downloads) == 5
+    # dbus: three .dsc misses, then two files. flac: four .dsc misses,
+    # then Launchpad's two files.
+    assert asked_launchpad == ["flac"] and len(downloads) == 11
     collect_sources(
         [dbus],
         archive=tmp_path / "second.tar",
@@ -460,18 +473,18 @@ def test_library_sources_fall_back_to_the_archive_and_are_kept(
             "dbus_1.12-1ubuntu1/dbus_1.12.orig.tar.gz",
         ]
     assert [path.name for path in cache.iterdir()] == ["dbus_1.12-1ubuntu1"]
-    assert len(downloads) == 5  # the second build reused the kept copy
+    assert len(downloads) == 11  # the second build reused the kept copy
     (cache / "dbus_1.12-1ubuntu1" / "dbus_1.12.orig.tar.gz").write_bytes(
         b"changed",
     )
     served.clear()
-    with pytest.raises(SystemExit, match="Neither Launchpad nor"):
+    with pytest.raises(SystemExit, match="Neither Ubuntu's archive nor"):
         collect_sources(
             [dbus],
             archive=tmp_path / "third.tar",
             cache=cache,
         )
-    assert "--retry-all-errors" in helper["CURL"]
+    assert "--retry-all-errors" not in helper["CURL"]  # a 404 fails at once
     cache_setting = (
         "ALTO_LIBRARY_SOURCES_CACHE: ${{ runner.temp }}/library-sources"
     )
