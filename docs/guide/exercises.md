@@ -124,7 +124,8 @@ If users should be able to change what is asked, there are four more places to t
 2. **The exercise reads it** when it generates a question: `settings.note_names.active_clefs()`. Because the instance is shared,
    a change takes effect on the next question.
 3. **A signature.** For a `ChoiceExercise`, return `signature(...)` from `practice_signature()`. The framework includes the button layout when matching stored questions. Other exercises return their signature from `settings_signature()`.
-4. **A panel and persistence.** In `alto/ui/settings_panel.py`, a panel class and an entry in `PANELS`. The panel
+4. **A panel and persistence.** A panel class in its own module under `alto/ui/practice/settings/`, and an entry in `PANELS` in
+   `alto/ui/settings_panel.py`. The panel
    subclasses `ExerciseSettingsPanel` from `alto/ui/settings_menu.py` (or `ClefsPanel` if it has a Clefs page), builds its
    pages from that module's rows and pages, and overrides `_persist` to save; `_save_and_emit` then saves and emits `changed`. In `alto/ui/exercise_settings.py`, `load_*`
    and `save_*` functions that read and write `QSettings` through `store()` with the readers in `alto/ui/store.py`, and a
@@ -132,7 +133,7 @@ If users should be able to change what is asked, there are four more places to t
    `next_question`, so edits apply at once.
 
 The panel is the largest piece of code in the program, and that is mostly widgets: copy a panel with a similar shape (for
-a menu of pages, `ArpeggioSettingsPanel`) and change it.
+a menu of pages, `ArpeggioSettingsPanel` in `alto/ui/practice/settings/arpeggio.py`) and change it.
 
 ## Showing a staff, a keyboard or a clickable staff
 

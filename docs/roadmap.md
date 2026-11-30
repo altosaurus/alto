@@ -235,7 +235,11 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` [`exercise_view.py`]({{ source }}/alto/ui/practice/exercise_view.py) | Arranges the exercise widgets, displays practice updates, and forwards learner input. | Planned |
 | `   │  └─` **`settings/`** | Settings panels of the built-in exercises, one module per family. | Planned |
 | `   │     ├─` [`__init__.py`]({{ source }}/alto/ui/practice/settings/__init__.py) | Describes the per-family settings panel modules. | Planned |
-| `   │     └─` [`chord_construction.py`]({{ source }}/alto/ui/practice/settings/chord_construction.py) | Builds Chord Construction’s settings panel: clefs, chord qualities, inversions, symbols, and starting notes. | Planned |
+| `   │     ├─` [`arpeggio.py`]({{ source }}/alto/ui/practice/settings/arpeggio.py) | Builds Arpeggio Names’ settings panel: clefs, arpeggio types, inversions, and key signatures. | Planned |
+| `   │     ├─` [`chord_construction.py`]({{ source }}/alto/ui/practice/settings/chord_construction.py) | Builds Chord Construction’s settings panel: clefs, chord qualities, inversions, symbols, and starting notes. | Planned |
+| `   │     ├─` [`clef_basics.py`]({{ source }}/alto/ui/practice/settings/clef_basics.py) | Builds Clef Basics’ settings panel: the kind of question and the clefs asked about. | Planned |
+| `   │     ├─` [`notation.py`]({{ source }}/alto/ui/practice/settings/notation.py) | Builds Notation Identification’s settings panel: the kind of question and the terms asked about. | Planned |
+| `   │     └─` [`note_construction.py`]({{ source }}/alto/ui/practice/settings/note_construction.py) | Builds Note Construction’s settings panel: clefs, staff key, question type, and octave. | Planned |
 | `   ├─` [`practice_limits.py`]({{ source }}/alto/ui/practice_limits.py) | Provides controls for daily card allowances by profile and exercise. | Planned |
 | `   ├─` [`profile_dialog.py`]({{ source }}/alto/ui/profile_dialog.py) | Lets learners choose the profile that holds their practice history. | Planned |
 | `   ├─` [`question_preview.py`]({{ source }}/alto/ui/question_preview.py) | Recreates a stored question and its answer in a preview window. | Planned |

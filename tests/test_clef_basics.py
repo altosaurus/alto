@@ -28,6 +28,7 @@ from alto.ui import motion
 from alto.ui import settings_panel as sp
 from alto.ui.key_fork import KeyFork
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.clef_basics import ClefBasicsSettingsPanel
 from alto.ui.staff import (
     StaffWidget,
     clef_targets,
@@ -960,7 +961,7 @@ def test_the_question_type_is_chosen_saved_and_loaded(
         The shared Qt application.
     """
     cfg = settings.ClefBasicsSettings()
-    panel = sp.ClefBasicsSettingsPanel(cfg)
+    panel = ClefBasicsSettingsPanel(cfg)
     changes: list[int] = []
     panel.changed.connect(lambda: changes.append(1))
     assert (
@@ -1022,7 +1023,7 @@ def test_the_clefs_page_lists_the_extra_clefs_at_the_bottom(
         The shared Qt application.
     """
     cfg = settings.ClefBasicsSettings(clefs={"treble"})
-    panel = sp.ClefBasicsSettingsPanel(cfg)
+    panel = ClefBasicsSettingsPanel(cfg)
     changes: list[int] = []
     panel.changed.connect(lambda: changes.append(1))
     assert list(panel.boxes) == list(settings.CLEF_BASICS_CLEFS) and list(
@@ -1073,9 +1074,9 @@ def test_the_clefs_are_saved_and_loaded(app: QApplication) -> None:
     app : QApplication
         The shared Qt application.
     """
-    sp.ClefBasicsSettingsPanel(settings.clef_basics).boxes[
-        "french"
-    ].setChecked(True)
+    ClefBasicsSettingsPanel(settings.clef_basics).boxes["french"].setChecked(
+        True,
+    )
     assert str(store().value("clefBasics/clefs")) == "treble,bass,french"
     settings.clef_basics.clefs = {"treble"}
     es.load_clef_basics()
@@ -1101,5 +1102,5 @@ def test_the_exercise_has_its_own_settings_panel(app: QApplication) -> None:
         The shared Qt application.
     """
     panel = sp.settings_panel_for(ClefBasics())
-    assert isinstance(panel, sp.ClefBasicsSettingsPanel)
+    assert isinstance(panel, ClefBasicsSettingsPanel)
     assert panel.stack.count() == 5 and panel.choice_buttons_row is not None

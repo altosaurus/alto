@@ -53,11 +53,11 @@ from alto.theory.pitch import Note
 from alto.ui import motion
 from alto.ui.main_window import MainWindow
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.settings_panel import (
-    NotationSettingsPanel,
+from alto.ui.practice.settings.notation import NotationSettingsPanel
+from alto.ui.practice.settings.note_construction import (
     NoteConstructionSettingsPanel,
-    NoteNameSettingsPanel,
 )
+from alto.ui.settings_panel import NoteNameSettingsPanel
 
 NOW = 1_700_000_000.0
 
