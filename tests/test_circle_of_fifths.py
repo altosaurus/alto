@@ -80,12 +80,12 @@ from alto.ui.circle import (
     wedge_path,
     write_text,
 )
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.home import (
     EXERCISE_ICONS,
     ExerciseCard,
 )
 from alto.ui.key_fork import KeyFork
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.store import store
 from keys import (

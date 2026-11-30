@@ -14,8 +14,8 @@
   "note-identification": [
     {"label": "Exercise list", "type": "MainWindow", "href": "/api/alto.ui.main_window/class-mainwindow/", "rect": [1,15,30,77]},
     {"label": "Notated question", "type": "StaffWidget", "href": "/api/alto.ui.staff/class-staffwidget/", "rect": [42.8,20.5,45.5,47]},
-    {"label": "Answer buttons", "type": "ExerciseView", "href": "/api/alto.ui.exercise_view/class-exerciseview/", "rect": [34.5,68,62,7]},
-    {"label": "Right-hand exercise pane", "type": "ExerciseView", "href": "/api/alto.ui.exercise_view/class-exerciseview/", "rect": [31.5,14,67.7,85], "group": true}
+    {"label": "Answer buttons", "type": "ExerciseView", "href": "/api/alto.ui.practice.exercise_view/class-exerciseview/", "rect": [34.5,68,62,7]},
+    {"label": "Right-hand exercise pane", "type": "ExerciseView", "href": "/api/alto.ui.practice.exercise_view/class-exerciseview/", "rect": [31.5,14,67.7,85], "group": true}
   ],
   "exercise-view-anatomy": [
     {"label": "Staff", "type": "StaffWidget", "href": "/api/alto.ui.staff/class-staffwidget/", "rect": [9.5,8.1,50.9,53.8]},

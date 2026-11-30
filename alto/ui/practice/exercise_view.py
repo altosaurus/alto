@@ -10,7 +10,7 @@ Examples
 --------
 >>> import random
 >>> from alto.exercises.library import NoteNames
->>> from alto.ui.exercise_page import ExercisePage
+>>> from alto.ui.practice.exercise_page import ExercisePage
 >>> view = ExercisePage(
 ...     NoteNames(), rng=random.Random(1)
 ... )
@@ -92,7 +92,7 @@ from alto.ui.widgets import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from alto.ui.exercise_controller import AnswerResult
+    from alto.ui.practice.exercise_controller import AnswerResult
 
 
 class ExerciseView(QWidget):
@@ -131,7 +131,7 @@ class ExerciseView(QWidget):
     --------
     >>> import random
     >>> from alto.exercises.library import NoteNames
-    >>> from alto.ui.exercise_page import ExercisePage
+    >>> from alto.ui.practice.exercise_page import ExercisePage
     >>> view = ExercisePage(
     ...     NoteNames(), rng=random.Random(1)
     ... )
@@ -309,7 +309,7 @@ class ExerciseView(QWidget):
         --------
         >>> import random
         >>> from alto.exercises.library import CircleOfFifths
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(CircleOfFifths(), rng=random.Random(1))
         >>> view.toolbar.gear.setChecked(True)
         >>> view.toolbar.book_btn.setChecked(True)
@@ -353,7 +353,7 @@ class ExerciseView(QWidget):
         --------
         >>> import random
         >>> from alto.exercises.library import NoteNames
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(NoteNames(), rng=random.Random(1))
         >>> view.toolbar.help_btn.setChecked(True)
         >>> view.help_pane.isHidden(), view.help_panel.switch is None
@@ -399,7 +399,7 @@ class ExerciseView(QWidget):
         --------
         >>> import random
         >>> from alto.exercises.library import ChordConstruction
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     ChordConstruction(), rng=random.Random(1)
         ... )
@@ -518,7 +518,7 @@ class ExerciseView(QWidget):
         Examples
         --------
         >>> from alto.exercises.library import NoteNames
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(NoteNames())
         >>> view.show()
         >>> reports = []
@@ -542,7 +542,7 @@ class ExerciseView(QWidget):
         Examples
         --------
         >>> from alto.exercises.library import NoteNames
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(NoteNames())
         >>> reports = []
         >>> connection = view.visibility_changed.connect(reports.append)
@@ -586,7 +586,7 @@ class ExerciseView(QWidget):
         --------
         >>> import random
         >>> from alto.exercises.library import NoteNames
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     NoteNames(), rng=random.Random(1)
         ... )
@@ -617,7 +617,7 @@ class ExerciseView(QWidget):
         --------
         >>> import random
         >>> from alto.exercises.library import NoteNames
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> ExercisePage(
         ...     NoteNames(), rng=random.Random(1)
         ... ).settings_state()
@@ -641,7 +641,7 @@ class ExerciseView(QWidget):
         --------
         >>> import random
         >>> from alto.exercises.library import NoteNames
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     NoteNames(), rng=random.Random(1)
         ... )
@@ -749,7 +749,7 @@ class ExerciseView(QWidget):
         --------
         >>> import random
         >>> from alto.exercises.library import KeySignatureConstruction
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     KeySignatureConstruction(),
         ...     rng=random.Random(2),
@@ -799,7 +799,7 @@ class ExerciseView(QWidget):
         >>> from alto.exercises.library import (
         ...     KeySignatureConstruction,
         ... )
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     KeySignatureConstruction(),
         ...     rng=random.Random(1),

@@ -26,8 +26,8 @@ from alto.exercises.library import ClefBasics
 from alto.ui import exercise_settings as es
 from alto.ui import motion
 from alto.ui import settings_panel as sp
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.key_fork import KeyFork
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.staff import (
     StaffWidget,
     clef_targets,

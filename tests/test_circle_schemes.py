@@ -42,7 +42,7 @@ from alto.ui.circle import (
     wedge_middle,
 )
 from alto.ui.circle_colors import SchemeEditor
-from alto.ui.exercise_page import ExercisePage
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.store import store
 
 MINE = record_of(

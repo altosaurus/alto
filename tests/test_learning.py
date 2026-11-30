@@ -23,7 +23,7 @@ from alto.learning import (
     scheduler,
 )
 from alto.theory.pitch import Note
-from alto.ui.exercise_page import ExercisePage
+from alto.ui.practice.exercise_page import ExercisePage
 
 if TYPE_CHECKING:
     from pathlib import Path

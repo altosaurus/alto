@@ -18,9 +18,9 @@ from PySide6.QtWidgets import (
 
 from alto.ui import icons, zoom
 from alto.ui.database_page import DatabasePage
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.glossary import GlossaryPage
 from alto.ui.icons import set_svg_icon
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.stats_dialog import StatsPage
 from alto.ui.widgets import SegmentedControl, SidebarToggle
 from alto.ui.zoom import px

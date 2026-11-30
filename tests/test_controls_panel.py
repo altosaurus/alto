@@ -21,11 +21,11 @@ from alto.ui.controls_panel import (
     ControlsPanel,
     controls_panel_for,
 )
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.key_fork import (
     FORK_W,
     KeyFork,
 )
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.staff_input import (
     PREVIEW,
     SELECTED,

@@ -50,11 +50,11 @@ from alto.theory.scales import (
 from alto.ui import exercise_settings as es
 from alto.ui import motion
 from alto.ui import settings_panel as sp
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.home import (
     EXERCISE_ICONS,
     ExerciseCard,
 )
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.staff_input import (
     BOTTOM_LINE,
@@ -378,7 +378,7 @@ def test_a_right_chord_placed_in_any_order_is_scored_and_played(
     played: list[object] = []
     # noinspection PyUnresolvedReferences
     monkeypatch.setattr(
-        "alto.ui.exercise_feedback.sounds.play_notes",
+        "alto.ui.practice.exercise_feedback.sounds.play_notes",
         lambda notes, **_: played.append(notes),
     )
     view, q = chord_page()

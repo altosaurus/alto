@@ -53,10 +53,10 @@ from alto.ui.answer_controls import (
     choice_keys,
     second_row_keys,
 )
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.home import ExerciseCard
 from alto.ui.key_fork import KeyFork
 from alto.ui.main_window import MainWindow
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.staff_input import (
     ScaleInput,
     StaffInput,

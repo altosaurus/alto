@@ -14,7 +14,7 @@ Open **Note Identification** from the exercise catalog. You’ll follow one writ
 
 {% include first-question-c4.html %}
 
-Start in `WorkspaceNavigation.open_exercise()`. On the first visit, the selected tile supplies the exercise class, `NoteNames`. The navigation component creates an ExercisePage for the exercise and active learner. The page creates an ExerciseController that owns the selected exercise. The screen uses that exercise to build its components. The controller connects practice inputs and updates before it publishes the first question for the view to draw. [WorkspaceNavigation.open_exercise]({{ '/api/alto.ui.shell.workspace_navigation/class-workspacenavigation/#workspacenavigationopen_exercise' | relative_url }}) · [ExerciseController.next_question]({{ '/api/alto.ui.exercise_controller/class-exercisecontroller/#exercisecontrollernext_question' | relative_url }})
+Start in `WorkspaceNavigation.open_exercise()`. On the first visit, the selected tile supplies the exercise class, `NoteNames`. The navigation component creates an ExercisePage for the exercise and active learner. The page creates an ExerciseController that owns the selected exercise. The screen uses that exercise to build its components. The controller connects practice inputs and updates before it publishes the first question for the view to draw. [WorkspaceNavigation.open_exercise]({{ '/api/alto.ui.shell.workspace_navigation/class-workspacenavigation/#workspacenavigationopen_exercise' | relative_url }}) · [ExerciseController.next_question]({{ '/api/alto.ui.practice.exercise_controller/class-exercisecontroller/#exercisecontrollernext_question' | relative_url }})
 
 ### ExerciseView components
 
@@ -38,7 +38,7 @@ The staff stores the pitches in columns, sizes itself to fit the music, and requ
 
 #### 3. Answer controls
 
-The numbered region shows the answer controls inside `view.control_area`. In Note Identification the answer row displays one button per letter. The same area shows review ratings during manual self-grading and the **Next** button when the learner advances manually. When the review queue is empty, the button reads **Check again**. The controller listens to the answer controls. Clicking a letter sends its value for grading. With **Octave** enabled, the controller collects the note name and octave in either order and grades the pair once. Each new question replaces the choices and their keyboard shortcuts. [ControlArea]({{ '/api/alto.ui.control_area/class-controlarea/' | relative_url }}) · [AnswerControls]({{ '/api/alto.ui.answer_controls/class-answercontrols/' | relative_url }}) · [Answer submission]({{ '/api/alto.ui.exercise_controller/class-exercisecontroller/#exercisecontrollersubmit_choice' | relative_url }})
+The numbered region shows the answer controls inside `view.control_area`. In Note Identification the answer row displays one button per letter. The same area shows review ratings during manual self-grading and the **Next** button when the learner advances manually. When the review queue is empty, the button reads **Check again**. The controller listens to the answer controls. Clicking a letter sends its value for grading. With **Octave** enabled, the controller collects the note name and octave in either order and grades the pair once. Each new question replaces the choices and their keyboard shortcuts. [ControlArea]({{ '/api/alto.ui.control_area/class-controlarea/' | relative_url }}) · [AnswerControls]({{ '/api/alto.ui.answer_controls/class-answercontrols/' | relative_url }}) · [Answer submission]({{ '/api/alto.ui.practice.exercise_controller/class-exercisecontroller/#exercisecontrollersubmit_choice' | relative_url }})
 
 {% include exercise-view-source.html name="answer" %}
 
@@ -67,7 +67,7 @@ The view places the panel in a `SidePane`, which stays hidden until the learner 
 | PracticeSession | Computes the next score, streak, and attempt count. The view receives the resulting snapshot. |
 | ExerciseFeedback | Plays the answer and sends each sounding column to the view. When playback ends, it tells the controller that feedback is complete. |
 
-To inspect the layout with a known question, create an ExerciseView and pass the question to its display method. To test grading, send the same answer directly to an ExerciseController. The running page connects those two paths. [Display API]({{ '/api/alto.ui.exercise_view/class-exerciseview/' | relative_url }}) · [Controller API]({{ '/api/alto.ui.exercise_controller/class-exercisecontroller/' | relative_url }}) · [Playback API]({{ '/api/alto.ui.exercise_feedback/class-exercisefeedback/' | relative_url }})
+To inspect the layout with a known question, create an ExerciseView and pass the question to its display method. To test grading, send the same answer directly to an ExerciseController. The running page connects those two paths. [Display API]({{ '/api/alto.ui.practice.exercise_view/class-exerciseview/' | relative_url }}) · [Controller API]({{ '/api/alto.ui.practice.exercise_controller/class-exercisecontroller/' | relative_url }}) · [Playback API]({{ '/api/alto.ui.practice.exercise_feedback/class-exercisefeedback/' | relative_url }})
 
 ### Question selection
 
@@ -92,7 +92,7 @@ self.settings_panel.parentWidget() is self.settings_pane
 
 ## An answer from click to feedback
 
-Set a breakpoint in `ExerciseController.submit_choice()` and click the name of the note you see. The button passes its choice string to the controller, which calls `q.check(choice)`. For the middle C example, clicking **C** succeeds. The staff drawing has already done its job by this point. The comparison uses the answer stored in the question. [ExerciseController.submit_choice]({{ '/api/alto.ui.exercise_controller/class-exercisecontroller/#exercisecontrollersubmit_choice' | relative_url }}) · [Question.check]({{ '/api/alto.exercises.base/class-question/#questioncheck' | relative_url }})
+Set a breakpoint in `ExerciseController.submit_choice()` and click the name of the note you see. The button passes its choice string to the controller, which calls `q.check(choice)`. For the middle C example, clicking **C** succeeds. The staff drawing has already done its job by this point. The comparison uses the answer stored in the question. [ExerciseController.submit_choice]({{ '/api/alto.ui.practice.exercise_controller/class-exercisecontroller/#exercisecontrollersubmit_choice' | relative_url }}) · [Question.check]({{ '/api/alto.exercises.base/class-question/#questioncheck' | relative_url }})
 
 Step into `ExerciseController.record()`. The controller asks `PracticeSession.after_attempt()` for the updated attempt count, score, and retry decision. With an active profile, the controller also passes the attempt number, submitted answer, and elapsed time to the learner. Try a wrong answer and then a correct retry in ordinary practice. The history shows two attempts, and the score shows one missed question. [PracticeSession]({{ '/api/alto.learning.practice_session/class-practicesession/' | relative_url }}) · [Learner.record]({{ '/api/alto.learning.learner/class-learner/#learnerrecord' | relative_url }})
 

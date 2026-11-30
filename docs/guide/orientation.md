@@ -71,7 +71,7 @@ pyproject.toml         dependencies, entry point, pytest, Ruff, Pyright and cove
 
 `alto/ui/` is large because drawing is verbose. The biggest files are `settings_panel.py` (the sliding settings panes for
 every exercise, built from the rows and pages in `settings_menu.py`), `charts.py`, `pictures.py` (the small illustrations in the settings), `staff.py`, `keyboard.py` and
-`exercise_view.py`. You will rarely need to read any of them from top to bottom. Read one class, and use its docstring.
+`practice/exercise_view.py`. You will rarely need to read any of them from top to bottom. Read one class, and use its docstring.
 
 ### The files to read first
 
@@ -81,7 +81,7 @@ If you read only five files, read these, in this order.
 2. `alto/exercises/library.py`: one real exercise, `NoteNames`, to see how a `Question` is made.
 3. `alto/learning/scheduler.py`: forty lines of arithmetic that decide what is asked next.
 4. `alto/learning/learner.py`: how a question is chosen and an answer recorded.
-5. `alto/ui/exercise_view.py`: `next_question`, `submit` and `_record`, the loop the user lives in.
+5. `alto/ui/practice/exercise_view.py`: `next_question`, `submit` and `_record`, the loop the user lives in.
 
 ## Learn the code by running it
 

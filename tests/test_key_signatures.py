@@ -40,7 +40,7 @@ from alto.theory.scales import (
 from alto.ui import exercise_settings as es
 from alto.ui import motion
 from alto.ui import settings_panel as sp
-from alto.ui.exercise_page import ExercisePage
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.store import store
 
@@ -279,12 +279,12 @@ def test_a_signature_is_drawn_and_a_right_answer_makes_no_sound(
     played = []
     # noinspection PyUnresolvedReferences
     monkeypatch.setattr(
-        "alto.ui.exercise_feedback.sounds.play_notes",
+        "alto.ui.practice.exercise_feedback.sounds.play_notes",
         lambda notes: played.append(notes),
     )
     # noinspection PyUnresolvedReferences
     monkeypatch.setattr(
-        "alto.ui.exercise_feedback.sounds.play_correct",
+        "alto.ui.practice.exercise_feedback.sounds.play_correct",
         lambda streak: played.append(streak),
     )
     view = ExercisePage(KeySignatures(), rng=random.Random(3))

@@ -41,7 +41,7 @@ from alto.report import (
     system_description,
 )
 from alto.ui import motion
-from alto.ui.exercise_page import ExercisePage
+from alto.ui.practice.exercise_page import ExercisePage
 
 FORM = Path(".github/ISSUE_TEMPLATE/bug-report.yml")
 FEATURE_FORM = Path(".github/ISSUE_TEMPLATE/feature-request.yml")

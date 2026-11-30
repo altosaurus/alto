@@ -71,7 +71,7 @@ from alto.ui.staff_input import (
 from alto.ui.zoom import css, px
 
 if TYPE_CHECKING:
-    from alto.ui.exercise_controller import AnswerResult
+    from alto.ui.practice.exercise_controller import AnswerResult
 
 _Widget = TypeVar("_Widget", bound=QWidget)
 
@@ -968,7 +968,7 @@ class QuestionView(QWidget):
 
         Examples
         --------
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> page = ExercisePage(RythmicEquations())
         >>> page.question_view._rhythm_term("2").text()
         '2'
@@ -1093,7 +1093,7 @@ class QuestionView(QWidget):
         >>> from alto.exercises.library import (
         ...     NoteConstruction,
         ... )
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     NoteConstruction(), rng=random.Random(2)
         ... )
@@ -1132,7 +1132,7 @@ class QuestionView(QWidget):
         >>> from alto.exercises.library import (
         ...     NoteConstruction,
         ... )
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     NoteConstruction(), rng=random.Random(2)
         ... )
@@ -1173,7 +1173,7 @@ class QuestionView(QWidget):
         --------
         >>> import random
         >>> from alto.exercises.library import NoteNames
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     NoteNames(), rng=random.Random(1)
         ... )
@@ -1184,7 +1184,7 @@ class QuestionView(QWidget):
         >>> from alto.exercises.library import (
         ...     ScaleConstruction,
         ... )
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     ScaleConstruction(),
         ...     rng=random.Random(1),
@@ -1237,7 +1237,7 @@ class QuestionView(QWidget):
         >>> from alto.exercises.library import (
         ...     NoteConstruction,
         ... )
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     NoteConstruction(), rng=random.Random(2)
         ... )
@@ -1360,7 +1360,7 @@ class QuestionView(QWidget):
         --------
         >>> import random
         >>> from alto.exercises.library import ChordConstruction
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     ChordConstruction(), rng=random.Random(2)
         ... )
@@ -1395,7 +1395,7 @@ class QuestionView(QWidget):
         >>> from alto.exercises.library import (
         ...     ScaleConstruction,
         ... )
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     ScaleConstruction(),
         ...     rng=random.Random(2),
@@ -1489,7 +1489,7 @@ class QuestionView(QWidget):
         >>> from alto.exercises.library import (
         ...     ScaleConstruction,
         ... )
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     ScaleConstruction(),
         ...     rng=random.Random(2),
@@ -1544,7 +1544,7 @@ class QuestionView(QWidget):
         >>> import random
         >>> from alto import settings
         >>> from alto.exercises.library import ChordConstruction
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> settings.chord_construction.starts = {"root"}
         >>> view = ExercisePage(
         ...     ChordConstruction(), rng=random.Random(2)
@@ -1602,7 +1602,7 @@ class QuestionView(QWidget):
         --------
         >>> import random
         >>> from alto.exercises.library import ChordConstruction
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     ChordConstruction(), rng=random.Random(2)
         ... )
@@ -1633,7 +1633,7 @@ class QuestionView(QWidget):
         >>> from alto.exercises.library import (
         ...     ScaleConstruction,
         ... )
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     ScaleConstruction(),
         ...     rng=random.Random(2),
@@ -1766,7 +1766,7 @@ class QuestionView(QWidget):
         >>> from alto.exercises.library import (
         ...     KeySignatureConstruction,
         ... )
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     KeySignatureConstruction(),
         ...     rng=random.Random(2),
@@ -1828,7 +1828,7 @@ class QuestionView(QWidget):
         >>> from alto.exercises.library import (
         ...     NoteConstruction,
         ... )
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     NoteConstruction(), rng=random.Random(2)
         ... )
@@ -1865,7 +1865,7 @@ class QuestionView(QWidget):
         >>> from alto.exercises.library import (
         ...     NoteConstruction,
         ... )
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     NoteConstruction(), rng=random.Random(2)
         ... )
@@ -1894,7 +1894,7 @@ class QuestionView(QWidget):
         ...     NoteConstruction,
         ... )
         >>> sounds.enabled = False
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     NoteConstruction(), rng=random.Random(2)
         ... )
@@ -1928,7 +1928,7 @@ class QuestionView(QWidget):
         >>> from alto.exercises.library import (
         ...     ScaleConstruction,
         ... )
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     ScaleConstruction(),
         ...     rng=random.Random(2),
@@ -1952,7 +1952,7 @@ class QuestionView(QWidget):
         >>> from alto.exercises.library import (
         ...     ScaleConstruction,
         ... )
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     ScaleConstruction(),
         ...     rng=random.Random(2),
@@ -1991,7 +1991,7 @@ class QuestionView(QWidget):
         >>> from alto.exercises.library import (
         ...     KeySignatureConstruction,
         ... )
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     KeySignatureConstruction(),
         ...     rng=random.Random(2),
@@ -2292,7 +2292,7 @@ class QuestionView(QWidget):
         --------
         >>> import random
         >>> from alto.exercises.library import ScaleIdentification
-        >>> from alto.ui.exercise_page import ExercisePage
+        >>> from alto.ui.practice.exercise_page import ExercisePage
         >>> view = ExercisePage(
         ...     ScaleIdentification(),
         ...     rng=random.Random(2),

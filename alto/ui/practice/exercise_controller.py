@@ -40,7 +40,7 @@ from alto.ui import motion
 from alto.ui.staff import clef_targets
 
 if TYPE_CHECKING:
-    from alto.ui.exercise_view import ExerciseView
+    from alto.ui.practice.exercise_view import ExerciseView
 
 
 @dataclass(frozen=True)

@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from alto.exercises.base import Exercise
-from alto.ui.exercise_page import ExercisePage
+from alto.ui.practice.exercise_page import ExercisePage
 
 
 def opened(

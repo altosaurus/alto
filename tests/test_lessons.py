@@ -47,7 +47,6 @@ from alto.theory.fifths import (
 from alto.theory.pitch import Note
 from alto.ui import motion
 from alto.ui.app_settings import AppSettingsDialog
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.home import HomePage
 from alto.ui.keyboard import KeyboardWidget
 from alto.ui.lesson import (
@@ -58,6 +57,7 @@ from alto.ui.lesson import (
     saved_step,
 )
 from alto.ui.main_window import MainWindow
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.store import store
 from alto.ui.transition_preview import (
     PAUSE_MS,

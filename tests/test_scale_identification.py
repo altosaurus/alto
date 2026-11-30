@@ -25,10 +25,10 @@ from alto.theory.scales import (
 )
 from alto.ui import icons
 from alto.ui.dropdown import FieldComboBox
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.exercise_settings import load_scale_identification
 from alto.ui.home import EXERCISE_ICONS
 from alto.ui.main_window import MainWindow
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.settings_panel import (
     KeySignatureSettingsPanel,
     settings_panel_for,

@@ -20,8 +20,8 @@ from alto.exercises.library import (
 from alto.ui import motion
 from alto.ui.answer_controls import AnswerControls
 from alto.ui.dropdown import FieldComboBox
-from alto.ui.exercise_page import ExercisePage
 from alto.ui.exercise_settings import load_choice_buttons
+from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.store import store
 
 
