@@ -23,7 +23,7 @@
     <link rel="icon" href="../../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../../about/" />
     <link rel="search" title="Search" href="../../../search/" />
-    <link rel="next" title="alto.ui.degree_text" href="../../alto.ui.degree_text/" />
+    <link rel="next" title="alto.ui.exercise_settings" href="../../alto.ui.exercise_settings/" />
     <link rel="prev" title="AnswerList" href="../class-answerlist/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
@@ -353,6 +353,11 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.notation"><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.notation.degree_text/">degree_text</a>
+      <button type="button" class="nav-toggle" data-category="degree_text" aria-controls="nav-api/alto.ui.notation.degree_text" aria-expanded="true" aria-label="Collapse degree_text" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.notation.degree_text"><li><a class="row" href="../../alto.ui.notation.degree_text/function-draw_degree_text/">draw_degree_text</a></li><li><a class="row" href="../../alto.ui.notation.degree_text/function-degree_tooltip/">degree_tooltip</a></li><li><a class="row" href="../../alto.ui.notation.degree_text/class-degreebutton/">DegreeButton</a></li><li><a class="row" href="../../alto.ui.notation.degree_text/class-degreecheckbox/">DegreeCheckBox</a></li><li><a class="row" href="../../alto.ui.notation.degree_text/class-degreelabel/">DegreeLabel</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.notation.engraving/">engraving</a>
       <button type="button" class="nav-toggle" data-category="engraving" aria-controls="nav-api/alto.ui.notation.engraving" aria-expanded="true" aria-label="Collapse engraving" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -623,11 +628,6 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.database_page"><li><a class="row" href="../class-rowsmodel/">RowsModel</a></li><li><a class="row" href="../class-questiontexts/">QuestionTexts</a></li><li><a class="row" href="../function-answer_cells/">answer_cells</a></li><li><a class="row" href="../function-open_preview/">open_preview</a></li><li><a class="row" href="../class-answerlist/">AnswerList</a></li><li><a class="row" href="#" aria-current="page">DatabasePage</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../../alto.ui.degree_text/">degree_text</a>
-      <button type="button" class="nav-toggle" data-category="degree_text" aria-controls="nav-api/alto.ui.degree_text" aria-expanded="true" aria-label="Collapse degree_text" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.degree_text"><li><a class="row" href="../../alto.ui.degree_text/function-draw_degree_text/">draw_degree_text</a></li><li><a class="row" href="../../alto.ui.degree_text/function-degree_tooltip/">degree_tooltip</a></li><li><a class="row" href="../../alto.ui.degree_text/class-degreebutton/">DegreeButton</a></li><li><a class="row" href="../../alto.ui.degree_text/class-degreecheckbox/">DegreeCheckBox</a></li><li><a class="row" href="../../alto.ui.degree_text/class-degreelabel/">DegreeLabel</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.exercise_settings/">exercise_settings</a>
       <button type="button" class="nav-toggle" data-category="exercise_settings" aria-controls="nav-api/alto.ui.exercise_settings" aria-expanded="true" aria-label="Collapse exercise_settings" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -938,7 +938,7 @@
 <h1>DatabasePage</h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="alto.ui.database_page.DatabasePage">
-<span id="databasepage"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.database_page.</span></span><span class="sig-name descname"><span class="pre">DatabasePage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">learner</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">alto.learning.Learner</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/2c795145fd38c995f2195944b7f85c550d489e03/alto/ui/database_page.py#L915"><span class="pre">Source</span></a></dt>
+<span id="databasepage"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.database_page.</span></span><span class="sig-name descname"><span class="pre">DatabasePage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">learner</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">alto.learning.Learner</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/10b9e282d77e6c6f10410bac8e3c8f21873eb804/alto/ui/database_page.py#L915"><span class="pre">Source</span></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">PySide6.QtWidgets.QWidget</span></code></p>
 <p>The tables behind the app.</p>
 <p>Answers and questions are the active profile’s own; profiles lists
@@ -1025,7 +1025,7 @@ everyone.</p>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.ui.database_page.DatabasePage.refresh_schedule">
-<span id="databasepagerefresh_schedule"></span><span class="sig-name descname"><span class="pre">refresh_schedule</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/2c795145fd38c995f2195944b7f85c550d489e03/alto/ui/database_page.py#L1293"><span class="pre">Source</span></a></dt>
+<span id="databasepagerefresh_schedule"></span><span class="sig-name descname"><span class="pre">refresh_schedule</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/10b9e282d77e6c6f10410bac8e3c8f21873eb804/alto/ui/database_page.py#L1293"><span class="pre">Source</span></a></dt>
 <dd><p>Refresh due dates on the visible question or answer table.</p>
 <p class="rubric">Examples</p>
 <p>Switching schedulers updates the due column in its sort order.</p>
@@ -1033,7 +1033,7 @@ everyone.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.ui.database_page.DatabasePage.show_table">
-<span id="databasepageshow_table"></span><span class="sig-name descname"><span class="pre">show_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_sort</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/2c795145fd38c995f2195944b7f85c550d489e03/alto/ui/database_page.py#L1306"><span class="pre">Source</span></a></dt>
+<span id="databasepageshow_table"></span><span class="sig-name descname"><span class="pre">show_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_sort</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/10b9e282d77e6c6f10410bac8e3c8f21873eb804/alto/ui/database_page.py#L1306"><span class="pre">Source</span></a></dt>
 <dd><p>Show one of the tables.</p>
 <table class="docutils align-default" id="id3">
 <caption><span class="caption-text">Parameters</span></caption>
@@ -1086,11 +1086,11 @@ everyone.</p>
               </span>
             </a>
             
-            <a class="next" rel="next" href="../../alto.ui.degree_text/">
+            <a class="next" rel="next" href="../../alto.ui.exercise_settings/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                alto.ui.degree_text
+                alto.ui.exercise_settings
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>
