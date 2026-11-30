@@ -14,7 +14,7 @@ Open **Note Identification** from the exercise catalog. You’ll follow one writ
 
 {% include first-question-c4.html %}
 
-Start in `MainWindow.open_exercise()`. On the first visit, the selected tile supplies the exercise class, `NoteNames`. The window creates an ExercisePage for the exercise and active learner. The page creates an ExerciseController that owns the selected exercise. The screen uses that exercise to build its components. The controller connects practice inputs and updates before it publishes the first question for the view to draw. [MainWindow.open_exercise]({{ '/api/alto.ui.main_window/class-mainwindow/#mainwindowopen_exercise' | relative_url }}) · [ExerciseController.next_question]({{ '/api/alto.ui.exercise_controller/class-exercisecontroller/#exercisecontrollernext_question' | relative_url }})
+Start in `WorkspaceNavigation.open_exercise()`. On the first visit, the selected tile supplies the exercise class, `NoteNames`. The navigation component creates an ExercisePage for the exercise and active learner. The page creates an ExerciseController that owns the selected exercise. The screen uses that exercise to build its components. The controller connects practice inputs and updates before it publishes the first question for the view to draw. [WorkspaceNavigation.open_exercise]({{ '/api/alto.ui.shell.workspace_navigation/class-workspacenavigation/#workspacenavigationopen_exercise' | relative_url }}) · [ExerciseController.next_question]({{ '/api/alto.ui.exercise_controller/class-exercisecontroller/#exercisecontrollernext_question' | relative_url }})
 
 ### ExerciseView components
 

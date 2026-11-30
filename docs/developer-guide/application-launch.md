@@ -77,18 +77,15 @@ window = MainWindow(learner)
 
 The first line pairs Ada’s profile with the open database. An exercise can now ask the learner for a question or record an answer against that profile. The second line passes the same learner into the window. To find the code behind the screen you now see, step into `MainWindow.__init__()` in `alto/ui/main_window.py`. It stores the learner, sets the starting size, restores saved window geometry if available, and calls `_build()`. [Learner API]({{ '/api/alto.learning.learner/class-learner/' | relative_url }}) · [MainWindow API]({{ '/api/alto.ui.main_window/class-mainwindow/' | relative_url }})
 
-Inside `_build()`, look for these lines:
+Inside `_build()`, follow `WorkspaceBrowser` into `alto/ui/shell/workspace_browser.py`. It creates a `CurrentPageStack` and adds the catalog as its first page. In the screenshot, select the **Note Identification** tile to inspect `ExerciseCard`, or select the catalog to inspect `HomePage`, which arranges those cards. `TopBar` provides the toolbar and search field.
+
+To trace a click, open `WorkspaceNavigation.__init__()` in `alto/ui/shell/workspace_navigation.py` and find these connections.
 
 ```python
-self.stack = QStackedWidget()
-self.home = HomePage(REGISTRY)  # start screen with a button for every exercise
 self.home.exercise_chosen.connect(self.open_exercise)
 self.home.lesson_chosen.connect(self.open_lessons)
 self.home.resume_button.clicked.connect(self._back_from_topbar)
-self.stack.addWidget(self.home)
 ```
-
-The stack holds pages that share the same area of the window. Its first page is the catalog. In the screenshot, select the **Note Identification** tile to inspect `ExerciseCard`, or select the catalog region to inspect `HomePage`, which arranges those cards. The toolbar and search field belong to the surrounding `MainWindow`.
 
 {% include component-shot.html screen="home" width=1100 height=720 alt="The initial exercise catalog with clickable regions for the toolbar switch, search field, tile, and catalog." %}
 
@@ -105,7 +102,7 @@ return app.exec()
 
 The first two assignments keep references to the active learner and window on the application. `window.show()` makes the constructed window visible. `app.exec()` runs Qt’s main event loop, which delivers input and paint events. `main()` stays at that call while you use Alto.
 
-In the running app, click **Note Identification**. The catalog emits `exercise_chosen` with the exercise class. The connection you saw in `_build()` sends it to `MainWindow.open_exercise()`, which opens an `ExercisePage` in the stack. The page creates the controller for the active learner. The controller connects its question and grading updates to the display. The toolbar stays in place as the catalog gives way to the staff and answer buttons. [ExerciseView API]({{ '/api/alto.ui.exercise_view/class-exerciseview/' | relative_url }})
+In the running app, click **Note Identification**. The catalog emits `exercise_chosen` with the exercise class. The catalog connection sends it to `WorkspaceNavigation.open_exercise()`, which opens an `ExercisePage` in the stack. The page creates the controller for the active learner. The controller connects its question and grading updates to the display. The toolbar stays in place as the catalog gives way to the staff and answer buttons. [ExerciseView API]({{ '/api/alto.ui.exercise_view/class-exerciseview/' | relative_url }})
 
 {% include component-shot.html screen="note-identification" width=1100 height=720 highlight="ExerciseView" alt="ExerciseView is outlined on the right below the toolbar. It contains the score counter, staff, and answer buttons. The exercise list is on the left." %}
 

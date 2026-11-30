@@ -49,7 +49,7 @@ The [exercise class tree]({{ '/developer-guide/exercises/' | relative_url }}) ma
 
 ### Exercise workspace
 
-Choosing **Note Identification** calls `MainWindow.open_exercise()`. It opens an `ExerciseView` for the exercise and connects it to the active learner. The staff is a separate widget. When tracing a misplaced note, start with `StaffWidget`. For a click on an answer button, start with `ExerciseView`.
+Choosing **Note Identification** calls `WorkspaceNavigation.open_exercise()`. It opens an `ExercisePage` for the exercise and the active learner. The staff is a separate widget. When tracing a misplaced note, start with `StaffWidget`. For a click on an answer button, start with `ExerciseView`.
 
 {% include component-shot.html screen="note-identification" width=1100 height=720 alt="Note Identification with the exercise list on the left and a note on the staff above the letter buttons." %}
 

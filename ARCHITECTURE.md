@@ -125,18 +125,23 @@ instrument's recordings.
 flowchart TD
     main["__main__.main()"] --> profile["startup_profile()"]
     main --> win["MainWindow"]
-    win --> home["HomePage<br>a card per exercise"]
-    win --> view["ExerciseView<br>one exercise"]
-    win --> stats["StatsPage"]
-    win --> dbpage["DatabasePage"]
+    win --> browser["WorkspaceBrowser"]
+    browser --> home["HomePage<br>exercise and lesson tiles"]
+    win --> nav["WorkspaceNavigation"]
+    nav --> view["ExercisePage<br>one exercise"]
+    nav --> lesson["LessonsPage"]
+    nav --> stats["StatsPage"]
+    nav --> dbpage["DatabasePage"]
     win --> appset["AppSettingsDialog"]
     view --> staff["StaffWidget / StaffInput"]
     view --> kb["KeyboardWidget"]
     view --> panel["settings panel<br>(slides in from the right)"]
 ```
 
-`MainWindow` has an exercise list on the left (which collapses) and a stack of pages on the right: the start screen, one
-`ExerciseView` per opened exercise, and the statistics or database page shown over them. `__main__.main()` creates the
+`MainWindow` assembles the toolbar and workspace. `WorkspaceBrowser` owns the catalog, the exercise and lesson lists,
+and the page stack. `WorkspaceNavigation` retains an exercise and a lesson while the learner browses tiles or opens
+a utility page. `WorkspaceSnapshot` records the return destinations and selections used to rebuild the layout.
+`__main__.main()` creates the
 `QApplication`, applies the saved theme, opens the database in the user's data folder, asks for a profile name the first time,
 and runs the event loop.
 
@@ -195,7 +200,7 @@ modules import them, not the other way around. So they call hooks that `staff.py
 
 `store.py` is a thin layer over `QSettings` (the organization and application are both "alto"). The window and the panels read
 and write through it. The theme, notation font, keyboard style, instrument and the exercise settings are all saved there, not
-in the database. Changing the theme builds a fresh `MainWindow` (`rebuild()`) so every icon and color is drawn again.
+in the database. Changing the theme calls `MainWindow.rebuild()`, which replaces the widgets inside the same window and restores the workspace snapshot.
 
 ## Where things are stored
 
