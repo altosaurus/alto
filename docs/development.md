@@ -349,7 +349,7 @@ Use `StaffPlayback` for a playable staff example. Its callback identifies each o
 light in reading order and a chord lights together. When two diagrams show the same sounding note, highlight both.
 Clear the playback highlight at the end and when changing examples.
 
-Lesson diagrams use `StaffWidget(lesson_layout=True)` in `alto/ui/lesson.py` and the lesson's scale explorer.
+Lesson diagrams use `StaffWidget(lesson_layout=True)` in `alto/ui/lessons/lesson.py` and the lesson's scale explorer.
 The renderer measures the selected notation font and keeps each chord together when wrapping. In the scale explorer,
 a step label followed by an arrow leads to the first pitch on the next line.
 

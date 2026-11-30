@@ -49,7 +49,7 @@ from alto.ui import motion
 from alto.ui.app_settings import AppSettingsDialog
 from alto.ui.home import HomePage
 from alto.ui.keyboard import KeyboardWidget
-from alto.ui.lesson import (
+from alto.ui.lessons.lesson import (
     GIVE_UP_AFTER,
     LessonsPage,
     LessonView,

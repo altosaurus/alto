@@ -27,11 +27,14 @@ from alto.instrument_packs import INSTALLED
 from alto.lessons import LESSONS, Lesson, register_lesson
 from alto.terms import PLUGIN_TERMS, PluginTerm, register_term
 from alto.ui import icons
-from alto.ui import lesson as lesson_page
 from alto.ui.glossary import GlossaryPage
 from alto.ui.home import TileCard, exercise_icon, lesson_card, lesson_icon
-from alto.ui.lesson import LessonsPage, StepView
-from alto.ui.lesson_nav import LessonNav
+from alto.ui.lessons import lesson as lesson_page
+from alto.ui.lessons.lesson import (
+    LessonsPage,
+    StepView,
+)
+from alto.ui.lessons.lesson_nav import LessonNav
 from alto.ui.main_window import MainWindow
 from alto.ui.reference import PluginReferencePanel, reference_panel_for
 from viola_pack import MANIFEST

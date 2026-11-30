@@ -4,7 +4,7 @@ the way.
 
 A lesson is plain data, a tuple of steps, so it can be read and tested
 without any window. The pages that show one are in
-`alto.ui.lesson`.
+`alto.ui.lessons.lesson`.
 
 Examples
 --------

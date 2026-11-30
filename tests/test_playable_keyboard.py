@@ -17,7 +17,7 @@ from alto.lessons.pitches_and_notes import (
     find_white_key,
 )
 from alto.ui.keyboard import KeyboardWidget, key_name
-from alto.ui.lesson import StepView
+from alto.ui.lessons.lesson import StepView
 
 
 @pytest.fixture

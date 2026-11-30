@@ -213,8 +213,10 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`key_fork.py`]({{ source }}/alto/ui/key_fork.py) | Lets learners select the number of sharps or flats on a fork-shaped control. | Planned |
 | `   ├─` [`keyboard.py`]({{ source }}/alto/ui/keyboard.py) | Draws the on-screen piano and its miniature key-range selector. | Planned |
 | `   ├─` [`keyboard_styles.py`]({{ source }}/alto/ui/keyboard_styles.py) | Defines the colors and materials used to draw piano keys. | Planned |
-| `   ├─` [`lesson.py`]({{ source }}/alto/ui/lesson.py) | Presents a guided lesson one step at a time, with examples and practice tasks. | Planned |
-| `   ├─` [`lesson_nav.py`]({{ source }}/alto/ui/lesson_nav.py) | Lists lessons and provides navigation among the current lesson’s steps. | Planned |
+| `   ├─` **`lessons/`** | Lesson pages, step presentation, and lesson navigation. | Planned |
+| `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/lessons/__init__.py) | Describes the lesson screen modules. | Planned |
+| `   │  ├─` [`lesson.py`]({{ source }}/alto/ui/lessons/lesson.py) | Presents a guided lesson one step at a time, with examples and practice tasks. | Planned |
+| `   │  └─` [`lesson_nav.py`]({{ source }}/alto/ui/lessons/lesson_nav.py) | Lists lessons and provides navigation among the current lesson’s steps. | Planned |
 | `   ├─` [`main_window.py`]({{ source }}/alto/ui/main_window.py) | Hosts the main application screens and handles navigation between them. | Planned |
 | `   ├─` [`meter_staff.py`]({{ source }}/alto/ui/meter_staff.py) | Draws staffless rhythms and provides the editor for marking beats. | Planned |
 | `   ├─` [`metronome_spectrum.py`]({{ source }}/alto/ui/metronome_spectrum.py) | Animates the spectrum display for a metronome sound preview. | Planned |

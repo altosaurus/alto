@@ -69,7 +69,7 @@ from alto.ui import (
 )
 from alto.ui.instrument_picker import InstrumentPicker, sound_picker_layout
 from alto.ui.keyboard import KeyboardWidget
-from alto.ui.lesson_nav import section_item
+from alto.ui.lessons.lesson_nav import section_item
 from alto.ui.metronome_spectrum import MetronomeSpectrum
 from alto.ui.midi_input import (
     MidiInput,

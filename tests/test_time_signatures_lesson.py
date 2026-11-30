@@ -35,7 +35,7 @@ from alto.settings import (
     metric_levels,
 )
 from alto.ui.home import lesson_icon
-from alto.ui.lesson import StepView
+from alto.ui.lessons.lesson import StepView
 from alto.ui.reference import NoteReferencePanel
 
 

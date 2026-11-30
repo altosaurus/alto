@@ -29,7 +29,7 @@ from alto.ui.home import (
     HomePage,
     lesson_card,
 )
-from alto.ui.lesson import (
+from alto.ui.lessons.lesson import (
     GIVE_UP_AFTER,
     LessonsPage,
     StepView,
