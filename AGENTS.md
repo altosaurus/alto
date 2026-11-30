@@ -37,7 +37,7 @@
 ## UI consistency
 
 - Write numeric scale degrees with a circumflex (hat) centered directly above the digit, as in **3̂** and **♭3̂**.
-  Put any accidental before the digit. In Qt, use the shared renderer in `alto/ui/degree_text.py` for staff captions,
+  Put any accidental before the digit. In Qt, use the shared renderer in `alto/ui/notation/degree_text.py` for staff captions,
   labels, and buttons so the hat stays centered across fonts.
 
 - Use `CORRECT_ANSWER_COLOR` from `alto/ui/colors.py` for correct-answer feedback, including animations on sounding notes.

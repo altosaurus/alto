@@ -34,8 +34,8 @@ from alto.settings import (
     NoteNameSettings,
 )
 from alto.theory.note_naming import DEGREE_NAMINGS
-from alto.ui.degree_text import degree_tooltip
 from alto.ui.exercise_settings import save_note_names
+from alto.ui.notation.degree_text import degree_tooltip
 from alto.ui.pictures import (
     KeySignaturePicture,
     NamePicture,
