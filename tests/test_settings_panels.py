@@ -19,6 +19,10 @@ from alto.ui import exercise_settings as es
 from alto.ui import motion
 from alto.ui import settings_menu as sm
 from alto.ui import settings_panel as sp
+from alto.ui.practice.settings.arpeggio import ArpeggioSettingsPanel
+from alto.ui.practice.settings.note_construction import (
+    NoteConstructionSettingsPanel,
+)
 from alto.ui.store import store
 
 if TYPE_CHECKING:
@@ -29,7 +33,6 @@ if TYPE_CHECKING:
 
     from alto.ui.settings_panel import (
         KeyboardSettingsPanel,
-        NoteConstructionSettingsPanel,
         NoteNameSettingsPanel,
     )
 
@@ -685,7 +688,7 @@ def test_the_keyboard_switches_and_key_signatures_change_the_settings(
 
 
 @pytest.fixture
-def construction(app: QApplication) -> sp.NoteConstructionSettingsPanel:
+def construction(app: QApplication) -> NoteConstructionSettingsPanel:
     """
     Build the note construction panel, sized and shown.
 
@@ -699,7 +702,7 @@ def construction(app: QApplication) -> sp.NoteConstructionSettingsPanel:
     NoteConstructionSettingsPanel
         The panel.
     """
-    panel = sp.NoteConstructionSettingsPanel(settings.construction)
+    panel = NoteConstructionSettingsPanel(settings.construction)
     panel.resize(290, 600)
     panel.show()
     return panel
@@ -760,7 +763,7 @@ def test_the_arpeggio_pane_opens_each_page_and_back_returns(
     app : QApplication
         The shared Qt application.
     """
-    panel = sp.ArpeggioSettingsPanel(settings.arpeggio)
+    panel = ArpeggioSettingsPanel(settings.arpeggio)
     panel.resize(290, 600)
     panel.show()
     for row, index in (

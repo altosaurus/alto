@@ -38,7 +38,7 @@ from alto.ui import (
     settings_panel,
 )
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.settings_panel import ArpeggioSettingsPanel
+from alto.ui.practice.settings.arpeggio import ArpeggioSettingsPanel
 
 if TYPE_CHECKING:
     from collections.abc import (

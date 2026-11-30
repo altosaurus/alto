@@ -35,6 +35,10 @@ from alto.ui import notation
 from alto.ui import settings_panel as sp
 from alto.ui.app_settings import AppSettingsDialog
 from alto.ui.pictures import CLEF_NAMES
+from alto.ui.practice.settings.arpeggio import ArpeggioSettingsPanel
+from alto.ui.practice.settings.note_construction import (
+    NoteConstructionSettingsPanel,
+)
 
 # noinspection PyProtectedMember
 from alto.ui.staff import (
@@ -247,8 +251,8 @@ def test_arpeggio_windows_sit_same_way_on_every_clef_but_treble() -> None:
     "panel_class, config, expect_grand",
     [
         (sp.NoteNameSettingsPanel, settings.note_names, True),
-        (sp.NoteConstructionSettingsPanel, settings.construction, True),
-        (sp.ArpeggioSettingsPanel, settings.arpeggio, False),
+        (NoteConstructionSettingsPanel, settings.construction, True),
+        (ArpeggioSettingsPanel, settings.arpeggio, False),
         (sp.KeySignatureSettingsPanel, settings.key_signatures, False),
     ],
 )

@@ -1960,7 +1960,7 @@ class ExerciseSettingsPanel(QWidget):
 
         Examples
         --------
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.clef_basics import (
         ...     ClefBasicsSettingsPanel,
         ... )
         >>> panel = ClefBasicsSettingsPanel(
@@ -2002,7 +2002,7 @@ class ExerciseSettingsPanel(QWidget):
 
         Examples
         --------
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.clef_basics import (
         ...     ClefBasicsSettingsPanel,
         ... )
         >>> panel = ClefBasicsSettingsPanel(
@@ -2039,7 +2039,9 @@ class ExerciseSettingsPanel(QWidget):
 
         Examples
         --------
-        >>> from alto.ui.settings_panel import NotationSettingsPanel
+        >>> from alto.ui.practice.settings.notation import (
+        ...     NotationSettingsPanel,
+        ... )
         >>> panel = NotationSettingsPanel()
         >>> label = QLabel("Body")
         >>> page = panel._scrolling_page("Extra", body=label)
@@ -2061,7 +2063,7 @@ class ExerciseSettingsPanel(QWidget):
 
         Examples
         --------
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.clef_basics import (
         ...     ClefBasicsSettingsPanel,
         ... )
         >>> panel = ClefBasicsSettingsPanel(
@@ -2089,7 +2091,7 @@ class ExerciseSettingsPanel(QWidget):
 
         Examples
         --------
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.clef_basics import (
         ...     ClefBasicsSettingsPanel,
         ... )
         >>> panel = ClefBasicsSettingsPanel(
@@ -2300,7 +2302,7 @@ class ClefsPanel(ExerciseSettingsPanel):
 
     Examples
     --------
-    >>> from alto.ui.settings_panel import (
+    >>> from alto.ui.practice.settings.clef_basics import (
     ...     ClefBasicsSettingsPanel,
     ... )
     >>> isinstance(
@@ -2335,7 +2337,7 @@ class ClefsPanel(ExerciseSettingsPanel):
 
         Examples
         --------
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.clef_basics import (
         ...     ClefBasicsSettingsPanel,
         ... )
         >>> panel = ClefBasicsSettingsPanel(
@@ -2378,7 +2380,7 @@ class ClefsPanel(ExerciseSettingsPanel):
 
         Examples
         --------
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.clef_basics import (
         ...     ClefBasicsSettingsPanel,
         ... )
         >>> panel = ClefBasicsSettingsPanel(
@@ -2403,7 +2405,7 @@ class ClefsPanel(ExerciseSettingsPanel):
 
         Examples
         --------
-        >>> from alto.ui.settings_panel import (
+        >>> from alto.ui.practice.settings.clef_basics import (
         ...     ClefBasicsSettingsPanel,
         ... )
         >>> from alto.ui.store import store

@@ -32,9 +32,9 @@ from alto.ui.engraving import notation_glyph
 from alto.ui.exercise_settings import load_notation_terms
 from alto.ui.notation import BY_KEY, STYLES
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.settings.notation import NotationSettingsPanel
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.score_excerpt import score_artwork
-from alto.ui.settings_panel import NotationSettingsPanel
 from alto.ui.staff import StaffWidget
 
 if TYPE_CHECKING:
