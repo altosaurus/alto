@@ -11,9 +11,12 @@ the copy is the package's file unchanged, and installs the package's
 copyright file under ``licenses/Linux``. For the
 packages in ``SOURCE_PACKAGES`` it downloads Ubuntu's source package of
 the exact version (the upstream source and Ubuntu's
-changes) from Launchpad and packs them in one archive, published beside
-the download. A library whose source package is in
-neither list stops the build, so a new one is looked at before it ships.
+changes) from Ubuntu's archive, or from Launchpad for a version the
+archive no longer keeps, and packs them in one archive, published beside
+the download. If ``ALTO_LIBRARY_SOURCES_CACHE`` names a folder, the
+sources are kept there and reused by later builds. A library whose
+source package is in neither list stops the build, so a new one is
+looked at before it ships.
 
 Run on the build machine, after PyInstaller:
 
@@ -23,6 +26,7 @@ Run on the build machine, after PyInstaller:
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -101,6 +105,18 @@ NOTICE_PACKAGES = frozenset(
     },
 )
 LAUNCHPAD = "https://api.launchpad.net/1.0/ubuntu/+archive/primary"
+# Ubuntu's archive keeps the source of every version it currently
+# ships. It is tried before Launchpad, whose file server has had long
+# outages in which each file took minutes. GitHub's runners install
+# their packages from the Azure mirror, so it has the installed versions
+# and is close by; the main archive comes after it.
+ARCHIVES = (
+    "https://azure.archive.ubuntu.com/ubuntu/pool",
+    "https://archive.ubuntu.com/ubuntu/pool",
+)
+# --retry covers timeouts and the 408, 429, 500, 502, 503 and 504
+# errors, and leaves a 404 to fail at once. A download that stalls,
+# under 1 KB/s for 20 seconds, times out and is retried.
 CURL = [
     "curl",
     "--fail",
@@ -108,10 +124,17 @@ CURL = [
     "--show-error",
     "--location",
     "--retry",
-    "3",
+    "5",
     "--connect-timeout",
     "30",
+    "--speed-limit",
+    "1024",
+    "--speed-time",
+    "20",
 ]
+# The environment variable naming a folder that keeps the downloaded
+# sources between builds.
+CACHE_VARIABLE = "ALTO_LIBRARY_SOURCES_CACHE"
 
 
 @dataclass(frozen=True)
@@ -543,6 +566,46 @@ def source_files(source: str, *, source_version: str) -> list[str]:
     return [str(url) for url in urls]
 
 
+def dsc_checksums(dsc: Path) -> dict[str, str]:
+    r"""
+    Return the files a source package's .dsc file lists, with their
+    SHA-256 checksums.
+
+    Parameters
+    ----------
+    dsc : Path
+        The .dsc file.
+
+    Returns
+    -------
+    dict of str to str
+        Each listed file's name and hexadecimal digest; empty if the
+        file lists no SHA-256 checksums.
+
+    Examples
+    --------
+    >>> import tempfile
+    >>> with (
+    ...     tempfile.TemporaryDirectory() as folder
+    ... ):
+    ...     listing = Path(folder) / "a_1.dsc"
+    ...     _ = listing.write_text(
+    ...         "Checksums-Sha256:\n abc 3 a_1.tar.xz\nFiles:\n",
+    ...     )
+    ...     dsc_checksums(listing)
+    {'a_1.tar.xz': 'abc'}
+    """
+    text = dsc.read_text(encoding="utf-8", errors="replace")
+    block = re.search(r"^Checksums-Sha256:\n((?: .+\n?)+)", text, re.MULTILINE)
+    if block is None:
+        return {}
+    checksums = {}
+    for line in block.group(1).splitlines():
+        digest, _, name = line.split()
+        checksums[name] = digest
+    return checksums
+
+
 def check_dsc(folder: Path, *, dsc: Path) -> None:
     """
     Check the archives a source package's .dsc file lists against the
@@ -560,12 +623,10 @@ def check_dsc(folder: Path, *, dsc: Path) -> None:
     SystemExit
         If a listed file is missing or its checksum differs.
     """
-    text = dsc.read_text(encoding="utf-8", errors="replace")
-    block = re.search(r"^Checksums-Sha256:\n((?: .+\n?)+)", text, re.MULTILINE)
-    if block is None:
+    checksums = dsc_checksums(dsc)
+    if not checksums:
         raise SystemExit(f"{dsc.name} lists no SHA-256 checksums")
-    for line in block.group(1).splitlines():
-        digest, _size, name = line.split()
+    for name, digest in checksums.items():
         if not (folder / name).is_file() or sha256(folder / name) != digest:
             raise SystemExit(
                 f"{name}"
@@ -574,7 +635,237 @@ def check_dsc(folder: Path, *, dsc: Path) -> None:
             )
 
 
-def collect_sources(libraries: list[Library], *, archive: Path) -> None:
+def complete(folder: Path) -> bool:
+    r"""
+    Return whether a folder holds one whole source package, so a build
+    can reuse it.
+
+    Parameters
+    ----------
+    folder : Path
+        A folder kept from an earlier build.
+
+    Returns
+    -------
+    bool
+        Whether it has exactly one .dsc file and every file that lists,
+        matching its checksum, and nothing else.
+
+    Examples
+    --------
+    >>> import tempfile
+    >>> with (
+    ...     tempfile.TemporaryDirectory() as work
+    ... ):
+    ...     kept = Path(work)
+    ...     empty = complete(kept)
+    ...     _ = (kept / "a_1.tar.xz").write_bytes(b"abc")
+    ...     _ = (kept / "a_1.dsc").write_text(
+    ...         "Checksums-Sha256:\n"
+    ...         f" {sha256(kept / 'a_1.tar.xz')} 3 a_1.tar.xz\n",
+    ...     )
+    ...     whole = complete(kept)
+    ...     _ = (kept / "a_1.tar.xz").write_bytes(b"abd")
+    ...     (empty, whole, complete(kept))
+    (False, True, False)
+    """
+    dscs = list(folder.glob("*.dsc"))
+    if len(dscs) != 1:
+        return False
+    checksums = dsc_checksums(dscs[0])
+    present = {file.name for file in folder.iterdir()}
+    return (
+        bool(checksums)
+        and present == {dscs[0].name, *checksums}
+        and all(
+            sha256(folder / name) == digest
+            for name, digest in checksums.items()
+        )
+    )
+
+
+def download(url: str, *, to: Path) -> bool:
+    """
+    Download one file, retrying a few times.
+
+    Parameters
+    ----------
+    url : str
+        The file's address.
+    to : Path
+        Where to write it.
+
+    Returns
+    -------
+    bool
+        Whether the download succeeded.
+    """
+    return (
+        subprocess.run(
+            [*CURL, "--output", str(to), url],
+            check=False,
+        ).returncode
+        == 0
+    )
+
+
+def pool_folder(source: str) -> str:
+    """
+    Return a source package's folder in Ubuntu's archive pool.
+
+    Parameters
+    ----------
+    source : str
+        The source package.
+
+    Returns
+    -------
+    str
+        Its folder under a component of the pool: the package's first
+        letter, or its first four for a ``lib`` package, then its name.
+
+    Examples
+    --------
+    >>> pool_folder("dbus")
+    'd/dbus'
+    >>> pool_folder("libsndfile")
+    'libs/libsndfile'
+    """
+    prefix = source[:4] if source.startswith("lib") else source[0]
+    return f"{prefix}/{source}"
+
+
+def from_launchpad(
+    source: str,
+    *,
+    source_version: str,
+    folder: Path,
+) -> bool:
+    """
+    Download one source package version from Launchpad.
+
+    Parameters
+    ----------
+    source : str
+        The source package.
+    source_version : str
+        Its exact version.
+    folder : Path
+        The empty folder to download it into.
+
+    Returns
+    -------
+    bool
+        Whether every file downloaded.
+
+    Raises
+    ------
+    SystemExit
+        If Launchpad answers that it has no such version.
+    """
+    try:
+        urls = source_files(source, source_version=source_version)
+    except subprocess.CalledProcessError:
+        return False
+    return all(
+        download(
+            url,
+            to=folder / urllib.parse.unquote(url.rsplit("/", 1)[1]),
+        )
+        for url in urls
+    )
+
+
+def from_archive(
+    source: str,
+    *,
+    source_version: str,
+    folder: Path,
+) -> bool:
+    """
+    Download one source package version from Ubuntu's archive, trying
+    each mirror in ``ARCHIVES``.
+
+    The archive keeps only the versions Ubuntu currently ships, which
+    include the ones installed on an up-to-date build machine.
+
+    Parameters
+    ----------
+    source : str
+        The source package.
+    source_version : str
+        Its exact version.
+    folder : Path
+        The empty folder to download it into.
+
+    Returns
+    -------
+    bool
+        Whether the .dsc file and every file it lists downloaded.
+    """
+    # Debian's file names leave out the version's epoch, the number
+    # before a colon.
+    dsc = folder / f"{source}_{source_version.split(':', 1)[-1]}.dsc"
+    for pool in ARCHIVES:
+        for component in ("main", "universe"):
+            base = f"{pool}/{component}/{pool_folder(source)}"
+            if not download(f"{base}/{dsc.name}", to=dsc):
+                continue
+            if all(
+                download(f"{base}/{name}", to=folder / name)
+                for name in dsc_checksums(dsc)
+            ):
+                return True
+            break  # this mirror failed partway, so try the next
+    return False
+
+
+def fetch_source(
+    source: str,
+    *,
+    source_version: str,
+    folder: Path,
+) -> None:
+    """
+    Download one source package version into a folder, from Ubuntu's
+    archive or, if it no longer keeps that version, from Launchpad.
+
+    Parameters
+    ----------
+    source : str
+        The source package.
+    source_version : str
+        Its exact version.
+    folder : Path
+        The folder to download it into, emptied first.
+
+    Raises
+    ------
+    SystemExit
+        If neither has the whole package.
+    """
+    for fetch in (from_archive, from_launchpad):
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir(parents=True)
+        if fetch(source, source_version=source_version, folder=folder):
+            return
+        print(
+            f"Could not download {source} {source_version} with "
+            f"{fetch.__name__}",
+            file=sys.stderr,
+        )
+    raise SystemExit(
+        f"Neither Ubuntu's archive nor Launchpad gave {source} "
+        f"{source_version}",
+    )
+
+
+def collect_sources(
+    libraries: list[Library],
+    *,
+    archive: Path,
+    cache: Path | None = None,
+) -> None:
     """
     Download the source packages of the copyleft libraries and pack them
     in one uncompressed tar archive.
@@ -588,11 +879,17 @@ def collect_sources(libraries: list[Library], *, archive: Path) -> None:
         The system libraries in the download.
     archive : Path
         The tar archive to write.
+    cache : Path or None, optional
+        A folder that keeps the source packages between builds. A
+        package already there whole is not downloaded again, and the
+        ones no longer needed are removed. None downloads every package
+        into a temporary folder.
 
     Raises
     ------
     SystemExit
-        If a source package has no .dsc file or a file differs from it.
+        If a source package cannot be downloaded, has no .dsc file, or
+        a file differs from it.
     """
     wanted = sorted(
         {
@@ -606,19 +903,22 @@ def collect_sources(libraries: list[Library], *, archive: Path) -> None:
         tempfile.TemporaryDirectory() as work,
         tarfile.open(archive, "w") as tar,
     ):
+        store = Path(work) if cache is None else cache
+        store.mkdir(parents=True, exist_ok=True)
         listing = []
+        names = set()
         for source, source_version in wanted:
             # Debian's file names leave out the version's epoch, the
             # number before a colon.
-            folder = (
-                Path(work) / f"{source}_{source_version.split(':', 1)[-1]}"
-            )
-            folder.mkdir()
-            for url in source_files(source, source_version=source_version):
-                name = urllib.parse.unquote(url.rsplit("/", 1)[1])
-                subprocess.run(
-                    [*CURL, "--output", str(folder / name), url],
-                    check=True,
+            folder = store / f"{source}_{source_version.split(':', 1)[-1]}"
+            names.add(folder.name)
+            if complete(folder):
+                print(f"Reusing {folder.name} from {store}")
+            else:
+                fetch_source(
+                    source,
+                    source_version=source_version,
+                    folder=folder,
                 )
             dscs = list(folder.glob("*.dsc"))
             if len(dscs) != 1:
@@ -636,6 +936,12 @@ def collect_sources(libraries: list[Library], *, archive: Path) -> None:
                 for file in sorted(folder.iterdir())
             ]
             tar.add(folder, arcname=folder.name)
+        for old in store.iterdir():
+            if old.name not in names:
+                if old.is_dir():
+                    shutil.rmtree(old)
+                else:
+                    old.unlink()
         sums = Path(work) / "SHA256SUMS"
         sums.write_text("\n".join(listing) + "\n", encoding="utf-8")
         tar.add(sums, arcname="SHA256SUMS")
@@ -650,13 +956,20 @@ def main(arguments: list[str]) -> None:
     ----------
     arguments : list of str
         The frozen program's folder, the library list the build wrote,
-        and the sources archive to write.
+        and the sources archive to write. The environment variable
+        ``ALTO_LIBRARY_SOURCES_CACHE`` may name a folder that keeps the
+        sources between builds.
     """
     frozen, listing, archive = (Path(argument) for argument in arguments)
+    cache = os.environ.get(CACHE_VARIABLE)
     entries = json.loads(listing.read_text(encoding="utf-8"))
     libraries = identify(frozen / "_internal", entries=entries)
     install_notices(frozen, libraries=libraries, archive=archive.name)
-    collect_sources(libraries, archive=archive)
+    collect_sources(
+        libraries,
+        archive=archive,
+        cache=Path(cache) if cache else None,
+    )
     sources = sorted(
         {
             library.source

@@ -16,6 +16,7 @@ import re
 import runpy
 import shutil
 import subprocess
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -336,6 +337,160 @@ def test_linux_download_leaves_out_gtk_and_readline_and_covers() -> None:
     assert not {"gtk+3.0", "readline"} & (
         copyleft | permissive
     )  # left out of the download, so never expected
+
+
+def test_library_sources_come_from_the_archive_and_are_kept(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Check that the library sources come from Ubuntu's archive without
+    asking Launchpad, that Launchpad gives a version the archive no
+    longer keeps, that a later build reuses the kept copy without
+    downloading, and that sources no longer needed are removed.
+
+    The build workflow keeps the folder between builds with the cache.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        The kept sources and the archives written.
+    monkeypatch : pytest.MonkeyPatch
+        Stands in for Launchpad and the archive.
+    """
+    helper = runpy.run_path(str(ROOT / "packaging" / "linux_libraries.py"))
+    collect_sources = helper["collect_sources"]
+    library = helper["Library"]
+    orig = b"upstream source"
+    digest = hashlib.sha256(orig).hexdigest()
+    served = {}
+    # Only the last mirror has dbus, in its universe component, so the
+    # first mirror and main are tried first and miss. No mirror keeps
+    # flac's version any more, but Launchpad still has it.
+    for folder, name in (
+        (f"{helper['ARCHIVES'][-1]}/universe/d/dbus", "dbus_1.12"),
+        ("https://launchpad.test/flac", "flac_1.3"),
+    ):
+        served[f"{folder}/{name}-1ubuntu1.dsc"] = (
+            f"Checksums-Sha256:\n {digest} 15 {name}.orig.tar.gz\n"
+        ).encode()
+        served[f"{folder}/{name}.orig.tar.gz"] = orig
+    downloads = []
+    asked_launchpad = []
+
+    def source_files(source: str, *, source_version: str) -> list[str]:
+        """
+        List the files Launchpad keeps of a version.
+
+        Parameters
+        ----------
+        source : str
+            The source package.
+        source_version : str
+            Its exact version.
+
+        Returns
+        -------
+        list of str
+            The addresses of its .dsc file and archives.
+
+        Raises
+        ------
+        subprocess.CalledProcessError
+            If Launchpad serves none, as in an outage.
+        """
+        asked_launchpad.append(source)
+        prefix = f"https://launchpad.test/{source}/"
+        urls = [
+            url
+            for url in served
+            if url.startswith(prefix)
+            and (source_version in url or ".orig." in url)
+        ]
+        if not urls:
+            raise subprocess.CalledProcessError(22, ["curl", prefix])
+        return urls
+
+    def download(url: str, *, to: Path) -> bool:
+        """
+        Serve the archive's and Launchpad's files.
+
+        Parameters
+        ----------
+        url : str
+            The file asked for.
+        to : Path
+            Where to write it.
+
+        Returns
+        -------
+        bool
+            Whether the file is served.
+        """
+        downloads.append(url)
+        if url not in served:
+            return False
+        to.write_bytes(served[url])
+        return True
+
+    globals_ = collect_sources.__globals__
+    monkeypatch.setitem(globals_, "source_files", source_files)
+    monkeypatch.setitem(globals_, "download", download)
+    cache = tmp_path / "cache"
+    (cache / "glib2.0_2.72-1").mkdir(parents=True)
+    dbus, flac = (
+        library(
+            f"lib{source}.so",
+            package=f"lib{source}",
+            version=version,
+            source=source,
+            source_version=version,
+            sha256="",
+        )
+        for source, version in (
+            ("dbus", "1.12-1ubuntu1"),
+            ("flac", "1.3-1ubuntu1"),
+        )
+    )
+    collect_sources(
+        [dbus, flac],
+        archive=tmp_path / "first.tar",
+        cache=cache,
+    )
+    # dbus: three .dsc misses, then two files. flac: four .dsc misses,
+    # then Launchpad's two files.
+    assert asked_launchpad == ["flac"] and len(downloads) == 11
+    collect_sources(
+        [dbus],
+        archive=tmp_path / "second.tar",
+        cache=cache,
+    )
+    with tarfile.open(tmp_path / "second.tar") as tar:
+        assert sorted(tar.getnames()) == [
+            "SHA256SUMS",
+            "dbus_1.12-1ubuntu1",
+            "dbus_1.12-1ubuntu1/dbus_1.12-1ubuntu1.dsc",
+            "dbus_1.12-1ubuntu1/dbus_1.12.orig.tar.gz",
+        ]
+    assert [path.name for path in cache.iterdir()] == ["dbus_1.12-1ubuntu1"]
+    assert len(downloads) == 11  # the second build reused the kept copy
+    (cache / "dbus_1.12-1ubuntu1" / "dbus_1.12.orig.tar.gz").write_bytes(
+        b"changed",
+    )
+    served.clear()
+    with pytest.raises(SystemExit, match="Neither Ubuntu's archive nor"):
+        collect_sources(
+            [dbus],
+            archive=tmp_path / "third.tar",
+            cache=cache,
+        )
+    assert "--retry-all-errors" not in helper["CURL"]  # a 404 fails at once
+    cache_setting = (
+        "ALTO_LIBRARY_SOURCES_CACHE: ${{ runner.temp }}/library-sources"
+    )
+    assert cache_setting in BUILD
+    assert "actions/cache/restore@v4" in BUILD
+    assert "actions/cache/save@v4" in BUILD
 
 
 def test_packages_carry_notices_of_python_packages_and_native() -> None:
