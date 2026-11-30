@@ -18,11 +18,15 @@ from PySide6.QtWidgets import QApplication
 from scripts.build_glossary import write_catalog
 
 from alto.audio import sounds
-from alto.glossary import GLOSSARY_DIR, load_glossary
+from alto.glossary import (
+    GLOSSARY_DIR,
+    TERMS,
+    load_glossary,
+)
 from alto.glossary_examples import read_example
 from alto.theory.pitch import Note
 from alto.ui import engraving
-from alto.ui.glossary import TERMS, GlossaryPage
+from alto.ui.glossary import GlossaryPage
 from alto.ui.meter_staff import MeterStaff
 
 _STEPS = {

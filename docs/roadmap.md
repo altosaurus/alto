@@ -205,7 +205,9 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`exercise_settings.py`]({{ source }}/alto/ui/exercise_settings.py) | Loads and saves exercise preferences and converts older saved values. | Planned |
 | `   ├─` [`exercise_toolbar.py`]({{ source }}/alto/ui/exercise_toolbar.py) | Displays practice progress and provides access to exercise tools and settings. | Planned |
 | `   ├─` [`fingerboard.py`]({{ source }}/alto/ui/fingerboard.py) | Draws an instrument pack’s fingerboard using its image and calibrated string positions. | Planned |
-| `   ├─` [`glossary.py`]({{ source }}/alto/ui/glossary.py) | Displays searchable musical terms with definitions and examples. | Planned |
+| `   ├─` **`glossary/`** | The glossary page, with searchable terms, playable examples, and related activities. | Planned |
+| `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/glossary/__init__.py) | Re-exports the glossary page for the window and tests. | Planned |
+| `   │  └─` [`page.py`]({{ source }}/alto/ui/glossary/page.py) | Displays searchable musical terms with definitions and examples. | Planned |
 | `   ├─` [`home.py`]({{ source }}/alto/ui/home.py) | Displays the exercise and lesson tiles on the start screen. | Planned |
 | `   ├─` [`icons.py`]({{ source }}/alto/ui/icons.py) | Converts SVG artwork into icons tinted for the current theme. | Planned |
 | `   ├─` [`instrument_picker.py`]({{ source }}/alto/ui/instrument_picker.py) | Presents playback instruments and describes the recordings behind each choice. | Planned |

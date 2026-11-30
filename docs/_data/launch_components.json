@@ -35,7 +35,7 @@
     {"label": "Annotated keyboard example", "type": "KeyboardWidget", "href": "/api/alto.ui.keyboard/class-keyboardwidget/", "rect": [34.5,38,27.5,39]}
   ],
   "glossary": [
-    {"label": "Term search and list", "type": "GlossaryPage", "href": "/api/alto.ui.glossary/class-glossarypage/", "rect": [2.5,14.5,19,82]},
+    {"label": "Term search and list", "type": "GlossaryPage", "href": "/api/alto.ui.glossary.page/class-glossarypage/", "rect": [2.5,14.5,19,82]},
     {"label": "Harmonic minor scale example", "type": "StaffWidget", "href": "/api/alto.ui.staff/class-staffwidget/", "rect": [62.5,15.5,34.5,19.5]},
     {"label": "Related exercise tiles", "type": "ExerciseCard", "href": "/api/alto.ui.home/class-exercisecard/", "rect": [24,70,35.5,26]}
   ],

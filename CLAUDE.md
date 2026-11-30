@@ -122,6 +122,6 @@ These choices were made with the user; preserve them when continuing work on the
   search filter, example index, related activities tab, and description scroll position, as well as the previous screen
   reached through Back. Bind deferred layout and scroll callbacks to their widgets' lifetimes.
 - Initial terms: pitch, octave, octave register, staff, ledger lines, clef, grand staff.
-- Implementation: `alto/ui/glossary.py` contains entries, examples, filtering, and activity tiles; `alto/ui/main_window.py`
+- Implementation: `alto/ui/glossary/page.py` contains entries, examples, filtering, and activity tiles; `alto/ui/main_window.py`
   owns the toolbar entry and navigation; `alto/ui/icons.py` contains the chosen icon. Related activities currently use
   existing exercise cards and the Clef Basics lesson. The glossary itself is a reference page, not a lesson.

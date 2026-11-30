@@ -25,10 +25,15 @@ from alto.exercises.base import REGISTRY, FingerboardPosition, PicturePosition
 from alto.exercises.packs import InstalledPlugin, installed_plugins, load_packs
 from alto.instrument_packs import INSTALLED, PackKeyboard, PackString
 from alto.lessons import LESSONS
-from alto.ui import glossary, main_window, plugin_flow, plugins_dialog
+from alto.ui import (
+    main_window,
+    plugin_flow,
+    plugins_dialog,
+)
 from alto.ui.exercise_settings import load_pack_options
 from alto.ui.fingerboard import FingerboardWidget, ruler_base
 from alto.ui.glossary import GlossaryPage
+from alto.ui.glossary import page as glossary_page
 from alto.ui.instrument_picker import InstrumentPicker
 from alto.ui.lessons.lesson import LessonsPage
 from alto.ui.pack_settings_panel import PackKeyboardSettingsPanel
@@ -282,7 +287,8 @@ def test_a_term_whose_lessons_are_gone_says_so(
     install_viola(tmp_path)
     page = GlossaryPage()
     page.search.setText("scroll")
-    monkeypatch.setattr(glossary, "LESSONS", [])
+    # noinspection PyUnresolvedReferences
+    monkeypatch.setattr(glossary_page, "LESSONS", [])
     page._show_activities(1)  # noqa: SLF001
     labels = [
         page.activity_tiles.itemAt(i).widget()

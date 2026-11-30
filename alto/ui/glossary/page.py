@@ -1,4 +1,4 @@
-"""A searchable glossary of the notation terms used in Alto."""
+"""The glossary page: terms, definitions, examples and activities."""
 
 from collections import Counter
 from functools import partial
