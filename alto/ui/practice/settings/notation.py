@@ -21,7 +21,6 @@ from PySide6.QtWidgets import (
 
 from alto import settings
 from alto.notation_terms import CATALOG
-from alto.ui.dropdown import FieldComboBox
 from alto.ui.exercise_settings import saved_notation_terms
 from alto.ui.settings_menu import (
     ChoiceChecklist,
@@ -32,6 +31,7 @@ from alto.ui.settings_menu import (
     subpage,
 )
 from alto.ui.store import store
+from alto.ui.widgets.dropdown import FieldComboBox
 
 
 class NotationSettingsPanel(ExerciseSettingsPanel):

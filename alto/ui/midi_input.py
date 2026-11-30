@@ -12,11 +12,11 @@ from PySide6.QtCore import (
 )
 from PySide6.QtWidgets import QLabel
 
-from alto.ui.dropdown import FieldComboBox
 from alto.ui.store import (
     store,
     text_value,
 )
+from alto.ui.widgets.dropdown import FieldComboBox
 
 _PORT = re.compile(r"\s*(\d+:\d+)\s+(.+)")
 _NOTE_ON = re.compile(

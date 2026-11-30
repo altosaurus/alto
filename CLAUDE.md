@@ -35,7 +35,7 @@ enforce a rule, follow it anyway in every line you write or touch.
 
 ## UI consistency
 
-- Match dropdowns to Alto's existing controls. Use `FieldComboBox` from `alto/ui/dropdown.py`; it marks the field for the
+- Match dropdowns to Alto's existing controls. Use `FieldComboBox` from `alto/ui/widgets/dropdown.py`; it marks the field for the
   shared theme-aware styles in `alto/ui/style.py` and rounds the popup's outer window as well as its item view.
 - Dropdown popup corners must be visibly rounded. Styling only the closed field or inner list is insufficient: retain
   the shared popup mask and verify the open menu, including after resizing and scrolling.

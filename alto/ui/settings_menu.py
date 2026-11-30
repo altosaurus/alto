@@ -92,7 +92,6 @@ from alto.ui import (
 )
 from alto.ui.colors import blend
 from alto.ui.degree_text import DegreeCheckBox
-from alto.ui.dropdown import FieldComboBox
 from alto.ui.keyboard import KeyboardSpan
 from alto.ui.notation.staff import StaffWidget
 from alto.ui.pictures import (
@@ -106,6 +105,7 @@ from alto.ui.pictures import (
 )
 from alto.ui.practice_limits import DailyLimitsEditor
 from alto.ui.widgets import vertical_scroll_area
+from alto.ui.widgets.dropdown import FieldComboBox
 from alto.ui.zoom import (
     css,
     px,
