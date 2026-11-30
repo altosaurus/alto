@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>NoteNameSettingsPanel · Alto</title>
+<title>KeySignatureSettingsPanel · Alto</title>
   <script>
   // Apply a remembered choice before the page paints, so there is no flash of the other theme.
   try { var saved = localStorage.getItem("alto-docs-theme"); if (saved === "light" || saved === "dark") { document.documentElement.setAttribute("data-theme", saved); } } catch (e) {}
@@ -19,20 +19,20 @@
     <script src="../../../_static/documentation_options.js?v=a5603611"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.settings_panel/class-notenamesettingspanel/" />
+    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.practice.settings.key_signatures/class-keysignaturesettingspanel/" />
     <link rel="icon" href="../../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../../about/" />
     <link rel="search" title="Search" href="../../../search/" />
-    <link rel="next" title="KeyboardSettingsPanel" href="../class-keyboardsettingspanel/" />
-    <link rel="prev" title="alto.ui.settings_panel" href="../" />
+    <link rel="next" title="alto.ui.practice.settings.keyboard_notes" href="../../alto.ui.practice.settings.keyboard_notes/" />
+    <link rel="prev" title="alto.ui.practice.settings.key_signatures" href="../" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Alto">
-  <meta property="og:title" content="NoteNameSettingsPanel · Alto">
+  <meta property="og:title" content="KeySignatureSettingsPanel · Alto">
   <meta property="og:description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
-  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.settings_panel/class-notenamesettingspanel/">
+  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.practice.settings.key_signatures/class-keysignaturesettingspanel/">
   <meta property="og:image" content="https://altosaurus.github.io/alto/assets/img/note-identification.png">
   <meta name="twitter:card" content="summary_large_image">
   
@@ -348,6 +348,16 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.practice.settings.clef_basics"><li><a class="row" href="../../alto.ui.practice.settings.clef_basics/class-clefbasicssettingspanel/">ClefBasicsSettingsPanel</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../">key_signatures</a>
+      <button type="button" class="nav-toggle" data-category="key_signatures" aria-controls="nav-api/alto.ui.practice.settings.key_signatures" aria-expanded="true" aria-label="Collapse key_signatures" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.practice.settings.key_signatures"><li><a class="row" href="#" aria-current="page">KeySignatureSettingsPanel</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.practice.settings.keyboard_notes/">keyboard_notes</a>
+      <button type="button" class="nav-toggle" data-category="keyboard_notes" aria-controls="nav-api/alto.ui.practice.settings.keyboard_notes" aria-expanded="true" aria-label="Collapse keyboard_notes" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.practice.settings.keyboard_notes"><li><a class="row" href="../../alto.ui.practice.settings.keyboard_notes/class-keyboardsettingspanel/">KeyboardSettingsPanel</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.practice.settings.notation/">notation</a>
       <button type="button" class="nav-toggle" data-category="notation" aria-controls="nav-api/alto.ui.practice.settings.notation" aria-expanded="true" aria-label="Collapse notation" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -357,7 +367,12 @@
       <button type="button" class="nav-toggle" data-category="note_construction" aria-controls="nav-api/alto.ui.practice.settings.note_construction" aria-expanded="true" aria-label="Collapse note_construction" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.practice.settings.note_construction"><li><a class="row" href="../../alto.ui.practice.settings.note_construction/class-noteconstructionsettingspanel/">NoteConstructionSettingsPanel</a></li></ul></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.practice.settings.note_construction"><li><a class="row" href="../../alto.ui.practice.settings.note_construction/class-noteconstructionsettingspanel/">NoteConstructionSettingsPanel</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.practice.settings.note_names/">note_names</a>
+      <button type="button" class="nav-toggle" data-category="note_names" aria-controls="nav-api/alto.ui.practice.settings.note_names" aria-expanded="true" aria-label="Collapse note_names" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.practice.settings.note_names"><li><a class="row" href="../../alto.ui.practice.settings.note_names/class-notenamesettingspanel/">NoteNameSettingsPanel</a></li></ul></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.practice.exercise_controller/">exercise_controller</a>
       <button type="button" class="nav-toggle" data-category="exercise_controller" aria-controls="nav-api/alto.ui.practice.exercise_controller" aria-expanded="true" aria-label="Collapse exercise_controller" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -698,11 +713,11 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.settings_menu"><li><a class="row" href="../../alto.ui.settings_menu/function-guard_last/">guard_last</a></li><li><a class="row" href="../../alto.ui.settings_menu/function-arrow_button/">arrow_button</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-rangeeditor/">RangeEditor</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-keydiagram/">KeyDiagram</a></li><li><a class="row" href="../../alto.ui.settings_menu/function-label_with_picture/">label_with_picture</a></li><li><a class="row" href="../../alto.ui.settings_menu/function-clef_choice_page/">clef_choice_page</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-switchedkeys/">SwitchedKeys</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-keypagepanel/">KeyPagePanel</a></li><li><a class="row" href="../../alto.ui.settings_menu/function-show_key_choice/">show_key_choice</a></li><li><a class="row" href="../../alto.ui.settings_menu/function-take_key_page/">take_key_page</a></li><li><a class="row" href="../../alto.ui.settings_menu/function-show_keys/">show_keys</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-menurow/">MenuRow</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-switch/">Switch</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-togglerow/">ToggleRow</a></li><li><a class="row" href="../../alto.ui.settings_menu/function-subpage/">subpage</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-slidestack/">SlideStack</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-exercisesettingspanel/">ExerciseSettingsPanel</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-keyboardrangepanel/">KeyboardRangePanel</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-clefspanel/">ClefsPanel</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-staffrangepanel/">StaffRangePanel</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-noteanswersettingspanel/">NoteAnswerSettingsPanel</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-keychecklist/">KeyChecklist</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-keysignaturepage/">KeySignaturePage</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-scalekeypicker/">ScaleKeyPicker</a></li><li><a class="row" href="../../alto.ui.settings_menu/class-choicechecklist/">ChoiceChecklist</a></li><li><a class="row" href="../../alto.ui.settings_menu/function-chord_type_checklist/">chord_type_checklist</a></li><li><a class="row" href="../../alto.ui.settings_menu/function-buttons_page/">buttons_page</a></li><li><a class="row" href="../../alto.ui.settings_menu/function-direction_choices/">direction_choices</a></li><li><a class="row" href="../../alto.ui.settings_menu/function-scrolling/">scrolling</a></li><li><a class="row" href="../../alto.ui.settings_menu/function-add_radio_option/">add_radio_option</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../">settings_panel</a>
+      <a class="row" href="../../alto.ui.settings_panel/">settings_panel</a>
       <button type="button" class="nav-toggle" data-category="settings_panel" aria-controls="nav-api/alto.ui.settings_panel" aria-expanded="true" aria-label="Collapse settings_panel" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.settings_panel"><li><a class="row" href="#" aria-current="page">NoteNameSettingsPanel</a></li><li><a class="row" href="../class-keyboardsettingspanel/">KeyboardSettingsPanel</a></li><li><a class="row" href="../class-intervalsettingspanel/">IntervalSettingsPanel</a></li><li><a class="row" href="../class-keyboardintervalsettingspanel/">KeyboardIntervalSettingsPanel</a></li><li><a class="row" href="../class-keysignaturesettingspanel/">KeySignatureSettingsPanel</a></li><li><a class="row" href="../class-circlesettingspanel/">CircleSettingsPanel</a></li><li><a class="row" href="../function-settings_panel_for/">settings_panel_for</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.settings_panel"><li><a class="row" href="../../alto.ui.settings_panel/class-intervalsettingspanel/">IntervalSettingsPanel</a></li><li><a class="row" href="../../alto.ui.settings_panel/class-keyboardintervalsettingspanel/">KeyboardIntervalSettingsPanel</a></li><li><a class="row" href="../../alto.ui.settings_panel/class-circlesettingspanel/">CircleSettingsPanel</a></li><li><a class="row" href="../../alto.ui.settings_panel/function-settings_panel_for/">settings_panel_for</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.side_pane/">side_pane</a>
       <button type="button" class="nav-toggle" data-category="side_pane" aria-controls="nav-api/alto.ui.side_pane" aria-expanded="true" aria-label="Collapse side_pane" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -873,23 +888,27 @@
           <nav class="breadcrumbs" aria-label="Breadcrumb">
             <ol>
               <li><a href="../../../">Home</a></li>
-              <li><a href="../../../development/">For developers</a></li><li><a href="../../">API reference</a></li><li><a href="../../alto/">alto</a></li><li><a href="../../alto.ui/">alto.ui</a></li><li><a href="../">alto.ui.settings_panel</a></li>
-              <li aria-current="page">NoteNameSettingsPanel</li>
+              <li><a href="../../../development/">For developers</a></li><li><a href="../../">API reference</a></li><li><a href="../../alto/">alto</a></li><li><a href="../../alto.ui/">alto.ui</a></li><li><a href="../../alto.ui.practice/">alto.ui.practice</a></li><li><a href="../../alto.ui.practice.settings/">alto.ui.practice.settings</a></li><li><a href="../">alto.ui.practice.settings.key_signatures</a></li>
+              <li aria-current="page">KeySignatureSettingsPanel</li>
             </ol>
           </nav>
           
           
-  <section id="notenamesettingspanel">
-<h1>NoteNameSettingsPanel</h1>
+  <section id="keysignaturesettingspanel">
+<h1>KeySignatureSettingsPanel</h1>
 <dl class="py class">
-<dt class="sig sig-object py" id="alto.ui.settings_panel.NoteNameSettingsPanel">
-<span id="notenamesettingspanel"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.settings_panel.</span></span><span class="sig-name descname"><span class="pre">NoteNameSettingsPanel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../alto.settings/class-notenamesettings/#alto.settings.NoteNameSettings" title="alto.settings.NoteNameSettings"><span class="pre">alto.settings.NoteNameSettings</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/5beefdf2a3cb68ca275a0042e6203176725f55d6/alto/ui/settings_panel.py#L265"><span class="pre">Source</span></a></dt>
-<dd><p>Bases: <a class="reference internal" href="../../alto.ui.settings_menu/class-noteanswersettingspanel/#alto.ui.settings_menu.NoteAnswerSettingsPanel" title="alto.ui.settings_menu.NoteAnswerSettingsPanel"><code class="xref py py-class docutils literal notranslate"><span class="pre">alto.ui.settings_menu.NoteAnswerSettingsPanel</span></code></a></p>
-<p>The settings of the note identification exercise: a menu leading to
-a page for each group of settings.</p>
-<p>The menu opens pages for Clefs, Range, Staff Key, Scale Key,
-Note values and Answer Type. Accidentals and Octave are switches.
-Each edit saves the settings and emits <code class="docutils literal notranslate"><span class="pre">changed</span></code>.</p>
+<dt class="sig sig-object py" id="alto.ui.practice.settings.key_signatures.KeySignatureSettingsPanel">
+<span id="keysignaturesettingspanel"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.practice.settings.key_signatures.</span></span><span class="sig-name descname"><span class="pre">KeySignatureSettingsPanel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../alto.settings/class-keysignaturesettings/#alto.settings.KeySignatureSettings" title="alto.settings.KeySignatureSettings"><span class="pre">alto.settings.KeySignatureSettings</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'keySignatures'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keys_title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'Key</span> <span class="pre">signatures'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/8772f7bf44b096a41d5c707a9e656f61de5f3405/alto/ui/practice/settings/key_signatures.py#L44"><span class="pre">Source</span></a></dt>
+<dd><p>Bases: <a class="reference internal" href="../../alto.ui.settings_menu/class-clefspanel/#alto.ui.settings_menu.ClefsPanel" title="alto.ui.settings_menu.ClefsPanel"><code class="xref py py-class docutils literal notranslate"><span class="pre">alto.ui.settings_menu.ClefsPanel</span></code></a></p>
+<p>The settings of a key signature exercise: a menu with a page for
+each group of settings.</p>
+<p>The same panel serves key signature identification, key signature
+construction and both scale exercises, each saving
+under its own name.</p>
+<p>The menu has Clefs, Scales and Key signatures. Both scale exercises
+have independent staff and scale key choices;
+construction also has Octave and Steps switches. Edits are live:
+each changes the settings, saves them and emits <code class="docutils literal notranslate"><span class="pre">changed</span></code>.</p>
 <table class="docutils align-default" id="id1">
 <caption><span class="caption-text">Attributes</span></caption>
 <thead>
@@ -900,45 +919,41 @@ Each edit saves the settings and emits <code class="docutils literal notranslate
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cfg</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">NoteNameSettings</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">KeySignatureSettings</span></code></p></td>
 <td><p>The settings being edited.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stack</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prefix</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p>What the settings are saved under, such as “keySignatures”.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stack</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">SlideStack</span></code></p></td>
 <td><p>The menu and its pages.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">boxes</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">boxes</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">dict</span> <span class="pre">of</span> <span class="pre">str</span> <span class="pre">to</span> <span class="pre">QCheckBox</span></code></p></td>
 <td><p>The clef checkboxes.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">key_boxes</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dict</span> <span class="pre">of</span> <span class="pre">int</span> <span class="pre">to</span> <span class="pre">QCheckBox</span></code></p></td>
-<td><p>The key signature checkboxes.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">modes</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ChoiceChecklist</span></code></p></td>
+<td><p>The scales (major, minor and the modes).</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">value_boxes</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dict</span> <span class="pre">of</span> <span class="pre">str</span> <span class="pre">to</span> <span class="pre">QCheckBox</span></code></p></td>
-<td><p>The note value checkboxes.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">key_list</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">KeyChecklist</span></code></p></td>
+<td><p>The key signatures (of the scales, in scale construction).</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">naming_radios</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dict</span> <span class="pre">of</span> <span class="pre">str</span> <span class="pre">to</span> <span class="pre">QRadioButton</span></code></p></td>
-<td><p>The letters and solfège choices, plus caret and function notation in the Scale degrees group.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">octave_row</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ToggleRow</span></code></p></td>
-<td><p>Whether the answer must include the written octave.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">range_editors</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dict</span> <span class="pre">of</span> <span class="pre">str</span> <span class="pre">to</span> <span class="pre">RangeEditor</span></code></p></td>
-<td><p>The range editor of each clef in use, built when the Range page opens.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">staff_key_list</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">KeyChecklist</span> <span class="pre">or</span> <span class="pre">None</span></code></p></td>
+<td><p>The key signatures that may be drawn on the staff; only scale construction has it.</p></td>
 </tr>
 </tbody>
 </table>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span> <span class="o">=</span> <span class="n">NoteNameSettingsPanel</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">NoteNameSettings</span><span class="p">()</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span> <span class="o">=</span> <span class="n">KeySignatureSettingsPanel</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">settings</span><span class="o">.</span><span class="n">KeySignatureSettings</span><span class="p">()</span>
 <span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span><span class="o">.</span><span class="n">cfg</span><span class="o">.</span><span class="n">active_clefs</span><span class="p">()</span>
-<span class="go">['treble', 'bass']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span><span class="o">.</span><span class="n">modes_row</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">text</span><span class="p">()</span>
+<span class="go">'2 of 7'</span>
 </pre></div>
 </div>
 <p><strong>Constructor</strong></p>
@@ -953,8 +968,16 @@ Each edit saves the settings and emits <code class="docutils literal notranslate
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cfg</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">NoteNameSettings</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">KeySignatureSettings</span></code></p></td>
 <td><p>The settings to edit.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prefix</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str,</span> <span class="pre">default</span> <span class="pre">&quot;keySignatures&quot;</span></code></p></td>
+<td><p>What the settings are saved under. Keyword-only.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">keys_title</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str,</span> <span class="pre">default</span> <span class="pre">&quot;Key</span> <span class="pre">signatures&quot;</span></code></p></td>
+<td><p>Title for the signature checklist when the exercise uses a single list. Keyword-only.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">parent</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">QWidget</span> <span class="pre">or</span> <span class="pre">None,</span> <span class="pre">default</span> <span class="pre">None</span></code></p></td>
@@ -963,11 +986,10 @@ Each edit saves the settings and emits <code class="docutils literal notranslate
 </tbody>
 </table>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span> <span class="o">=</span> <span class="n">NoteNameSettingsPanel</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">NoteNameSettings</span><span class="p">()</span>
-<span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span><span class="o">.</span><span class="n">stack</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>  <span class="c1"># the menu and six pages</span>
-<span class="go">7</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">KeySignatureSettingsPanel</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">settings</span><span class="o">.</span><span class="n">KeySignatureSettings</span><span class="p">()</span>
+<span class="gp">... </span><span class="p">)</span><span class="o">.</span><span class="n">stack</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>  <span class="c1"># the menu and three pages</span>
+<span class="go">4</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -982,16 +1004,16 @@ Each edit saves the settings and emits <code class="docutils literal notranslate
               <span class="np-label">Previous</span>
               <span class="np-title">
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg>
-                alto.ui.settings_panel
+                alto.ui.practice.settings.key_signatures
                 
               </span>
             </a>
             
-            <a class="next" rel="next" href="../class-keyboardsettingspanel/">
+            <a class="next" rel="next" href="../../alto.ui.practice.settings.keyboard_notes/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                KeyboardSettingsPanel
+                alto.ui.practice.settings.keyboard_notes
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>
