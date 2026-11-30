@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>style_combo_popup · Alto</title>
+<title>HelpPanel · Alto</title>
   <script>
   // Apply a remembered choice before the page paints, so there is no flash of the other theme.
   try { var saved = localStorage.getItem("alto-docs-theme"); if (saved === "light" || saved === "dark") { document.documentElement.setAttribute("data-theme", saved); } } catch (e) {}
@@ -19,20 +19,20 @@
     <script src="../../../_static/documentation_options.js?v=a5603611"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.dropdown/function-style_combo_popup/" />
+    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.widgets.controls/class-helppanel/" />
     <link rel="icon" href="../../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../../about/" />
     <link rel="search" title="Search" href="../../../search/" />
-    <link rel="next" title="alto.ui.exercise_settings" href="../../alto.ui.exercise_settings/" />
-    <link rel="prev" title="FieldComboBox" href="../class-fieldcombobox/" />
+    <link rel="next" title="SegmentedControl" href="../class-segmentedcontrol/" />
+    <link rel="prev" title="HelpButton" href="../class-helpbutton/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Alto">
-  <meta property="og:title" content="style_combo_popup · Alto">
+  <meta property="og:title" content="HelpPanel · Alto">
   <meta property="og:description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
-  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.dropdown/function-style_combo_popup/">
+  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.widgets.controls/class-helppanel/">
   <meta property="og:image" content="https://altosaurus.github.io/alto/assets/img/note-identification.png">
   <meta name="twitter:card" content="summary_large_image">
   
@@ -548,6 +548,21 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.shell.workspace_snapshot"><li><a class="row" href="../../alto.ui.shell.workspace_snapshot/class-workspacesnapshot/">WorkspaceSnapshot</a></li></ul></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.widgets/">widgets</a>
+      <button type="button" class="nav-toggle" data-category="widgets" aria-controls="nav-api/alto.ui.widgets" aria-expanded="true" aria-label="Collapse widgets" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.widgets"><li><div class="nav-row">
+      <a class="row" href="../">controls</a>
+      <button type="button" class="nav-toggle" data-category="controls" aria-controls="nav-api/alto.ui.widgets.controls" aria-expanded="true" aria-label="Collapse controls" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.widgets.controls"><li><a class="row" href="../function-vertical_scroll_area/">vertical_scroll_area</a></li><li><a class="row" href="../function-busy_progress_bar/">busy_progress_bar</a></li><li><a class="row" href="../class-practicecounts/">PracticeCounts</a></li><li><a class="row" href="../class-sidebartoggle/">SidebarToggle</a></li><li><a class="row" href="../class-currentpagestack/">CurrentPageStack</a></li><li><a class="row" href="../class-helpbutton/">HelpButton</a></li><li><a class="row" href="#" aria-current="page">HelpPanel</a></li><li><a class="row" href="../class-segmentedcontrol/">SegmentedControl</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.widgets.dropdown/">dropdown</a>
+      <button type="button" class="nav-toggle" data-category="dropdown" aria-controls="nav-api/alto.ui.widgets.dropdown" aria-expanded="true" aria-label="Collapse dropdown" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.widgets.dropdown"><li><a class="row" href="../../alto.ui.widgets.dropdown/class-fieldcombobox/">FieldComboBox</a></li><li><a class="row" href="../../alto.ui.widgets.dropdown/function-style_combo_popup/">style_combo_popup</a></li></ul></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.anki_exporter/">anki_exporter</a>
       <button type="button" class="nav-toggle" data-category="anki_exporter" aria-controls="nav-api/alto.ui.anki_exporter" aria-expanded="true" aria-label="Collapse anki_exporter" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -613,11 +628,6 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.degree_text"><li><a class="row" href="../../alto.ui.degree_text/function-draw_degree_text/">draw_degree_text</a></li><li><a class="row" href="../../alto.ui.degree_text/function-degree_tooltip/">degree_tooltip</a></li><li><a class="row" href="../../alto.ui.degree_text/class-degreebutton/">DegreeButton</a></li><li><a class="row" href="../../alto.ui.degree_text/class-degreecheckbox/">DegreeCheckBox</a></li><li><a class="row" href="../../alto.ui.degree_text/class-degreelabel/">DegreeLabel</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../">dropdown</a>
-      <button type="button" class="nav-toggle" data-category="dropdown" aria-controls="nav-api/alto.ui.dropdown" aria-expanded="true" aria-label="Collapse dropdown" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.dropdown"><li><a class="row" href="../class-fieldcombobox/">FieldComboBox</a></li><li><a class="row" href="#" aria-current="page">style_combo_popup</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.exercise_settings/">exercise_settings</a>
       <button type="button" class="nav-toggle" data-category="exercise_settings" aria-controls="nav-api/alto.ui.exercise_settings" aria-expanded="true" aria-label="Collapse exercise_settings" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -823,11 +833,6 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.warmup"><li><a class="row" href="../../alto.ui.warmup/function-warmup_steps/">warmup_steps</a></li><li><a class="row" href="../../alto.ui.warmup/function-start/">start</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../../alto.ui.widgets/">widgets</a>
-      <button type="button" class="nav-toggle" data-category="widgets" aria-controls="nav-api/alto.ui.widgets" aria-expanded="true" aria-label="Collapse widgets" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.widgets"><li><a class="row" href="../../alto.ui.widgets/function-vertical_scroll_area/">vertical_scroll_area</a></li><li><a class="row" href="../../alto.ui.widgets/function-busy_progress_bar/">busy_progress_bar</a></li><li><a class="row" href="../../alto.ui.widgets/class-practicecounts/">PracticeCounts</a></li><li><a class="row" href="../../alto.ui.widgets/class-sidebartoggle/">SidebarToggle</a></li><li><a class="row" href="../../alto.ui.widgets/class-currentpagestack/">CurrentPageStack</a></li><li><a class="row" href="../../alto.ui.widgets/class-helpbutton/">HelpButton</a></li><li><a class="row" href="../../alto.ui.widgets/class-helppanel/">HelpPanel</a></li><li><a class="row" href="../../alto.ui.widgets/class-segmentedcontrol/">SegmentedControl</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.zoom/">zoom</a>
       <button type="button" class="nav-toggle" data-category="zoom" aria-controls="nav-api/alto.ui.zoom" aria-expanded="true" aria-label="Collapse zoom" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -923,20 +928,59 @@
           <nav class="breadcrumbs" aria-label="Breadcrumb">
             <ol>
               <li><a href="../../../">Home</a></li>
-              <li><a href="../../../development/">For developers</a></li><li><a href="../../">API reference</a></li><li><a href="../../alto/">alto</a></li><li><a href="../../alto.ui/">alto.ui</a></li><li><a href="../">alto.ui.dropdown</a></li>
-              <li aria-current="page">style_combo_popup</li>
+              <li><a href="../../../development/">For developers</a></li><li><a href="../../">API reference</a></li><li><a href="../../alto/">alto</a></li><li><a href="../../alto.ui/">alto.ui</a></li><li><a href="../../alto.ui.widgets/">alto.ui.widgets</a></li><li><a href="../">alto.ui.widgets.controls</a></li>
+              <li aria-current="page">HelpPanel</li>
             </ol>
           </nav>
           
           
-  <section id="style-combo-popup">
-<h1>style_combo_popup</h1>
-<dl class="py function">
-<dt class="sig sig-object py" id="alto.ui.dropdown.style_combo_popup">
-<span id="style_combo_popup"></span><span class="sig-prename descclassname"><span class="pre">alto.ui.dropdown.</span></span><span class="sig-name descname"><span class="pre">style_combo_popup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">combo</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QComboBox</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/e43d0f3fd617054ff682957c062973bf270d75ab/alto/ui/dropdown.py#L80"><span class="pre">Source</span></a></dt>
-<dd><p>Apply the shared field and popup styling to a dropdown, including
-one created by Qt.</p>
+  <section id="helppanel">
+<h1>HelpPanel</h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="alto.ui.widgets.controls.HelpPanel">
+<span id="helppanel"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.widgets.controls.</span></span><span class="sig-name descname"><span class="pre">HelpPanel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text_provider</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">controls</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/2c795145fd38c995f2195944b7f85c550d489e03/alto/ui/widgets/controls.py#L442"><span class="pre">Source</span></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">PySide6.QtWidgets.QWidget</span></code></p>
+<p>Show an exercise’s help in a pane: its name, then the help text and,
+for an exercise that has them, a guide to its controls and one to
+its options, with a switch between them.</p>
+<p>The switch remembers the tab chosen last, by name, for every
+exercise that has it.</p>
 <table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Attributes</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Attribute</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">text</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QLabel</span></code></p></td>
+<td><p>The help text, as simple HTML.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">switch</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SegmentedControl</span> <span class="pre">or</span> <span class="pre">None</span></code></p></td>
+<td><p>Switches between <strong>About</strong>, <strong>Controls</strong> and <strong>Options</strong>, or None for help with only the text.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pages</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QStackedWidget</span></code></p></td>
+<td><p>The help text and, after it, the guides, in the switch’s order.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">texts</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="s2">"&lt;b&gt;First&lt;/b&gt;"</span><span class="p">,</span> <span class="s2">"&lt;b&gt;Second&lt;/b&gt;"</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span> <span class="o">=</span> <span class="n">HelpPanel</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">next</span><span class="p">(</span><span class="n">texts</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Demo"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">text</span><span class="p">(),</span> <span class="n">panel</span><span class="o">.</span><span class="n">switch</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="go">('&lt;b&gt;First&lt;/b&gt;', True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span><span class="o">.</span><span class="n">refresh</span><span class="p">()</span>  <span class="c1"># the text follows the current settings</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">text</span><span class="p">()</span>
+<span class="go">'&lt;b&gt;Second&lt;/b&gt;'</span>
+</pre></div>
+</div>
+<p><strong>Constructor</strong></p>
+<p>Lay out the heading, the switch and the pages.</p>
+<table class="docutils align-default" id="id2">
 <caption><span class="caption-text">Parameters</span></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Parameter</p></th>
@@ -945,12 +989,53 @@ one created by Qt.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">combo</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">QComboBox</span></code></p></td>
-<td><p>Field whose item view and outer popup should follow the application theme.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">text_provider</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">callable</span></code></p></td>
+<td><p>Called with no arguments for the text, now and on each <code class="docutils literal notranslate"><span class="pre">refresh</span></code>, so it can follow the current settings. It returns simple HTML. A first line that repeats the title in bold is left out, since the heading names the exercise.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">title</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p>The heading, the exercise’s name. Keyword-only.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">controls</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QWidget</span> <span class="pre">or</span> <span class="pre">None,</span> <span class="pre">default</span> <span class="pre">None</span></code></p></td>
+<td><p>A guide to the exercise’s mouse and keyboard controls, shown under <strong>Controls</strong>. Keyword-only.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">options</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QWidget</span> <span class="pre">or</span> <span class="pre">None,</span> <span class="pre">default</span> <span class="pre">None</span></code></p></td>
+<td><p>A guide to the exercise’s settings, shown under <strong>Options</strong>. Keyword-only.</p></td>
 </tr>
 </tbody>
 </table>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span> <span class="o">=</span> <span class="n">HelpPanel</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="k">lambda</span><span class="p">:</span> <span class="s2">"&lt;b&gt;Demo&lt;/b&gt;&lt;br&gt;Press Return."</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">title</span><span class="o">=</span><span class="s2">"Demo"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">controls</span><span class="o">=</span><span class="n">QLabel</span><span class="p">(</span><span class="s2">"Keys"</span><span class="p">),</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">text</span><span class="p">(),</span> <span class="n">panel</span><span class="o">.</span><span class="n">switch</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+<span class="go">('Press Return.', True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">only_options</span> <span class="o">=</span> <span class="n">HelpPanel</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="k">lambda</span><span class="p">:</span> <span class="s2">"Help"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Demo"</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="n">QLabel</span><span class="p">(</span><span class="s2">"Clefs"</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">only_options</span><span class="o">.</span><span class="n">switch</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">b</span><span class="o">.</span><span class="n">text</span><span class="p">()</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">only_options</span><span class="o">.</span><span class="n">switch</span><span class="o">.</span><span class="n">buttons</span><span class="p">]</span>
+<span class="go">['About', 'Options']</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.widgets.controls.HelpPanel.refresh">
+<span id="helppanelrefresh"></span><span class="sig-name descname"><span class="pre">refresh</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/2c795145fd38c995f2195944b7f85c550d489e03/alto/ui/widgets/controls.py#L602"><span class="pre">Source</span></a></dt>
+<dd><p>Ask for the help text again and show it.</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span> <span class="o">=</span> <span class="n">HelpPanel</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="s2">"Help"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Demo"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span><span class="o">.</span><span class="n">refresh</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">text</span><span class="p">()</span>
+<span class="go">'Help'</span>
+</pre></div>
+</div>
+</dd></dl>
+
 </dd></dl>
 
 </section>
@@ -959,20 +1044,20 @@ one created by Qt.</p>
           
           <nav class="page-nav" aria-label="Previous and next pages">
             
-            <a class="prev" rel="prev" href="../class-fieldcombobox/">
+            <a class="prev" rel="prev" href="../class-helpbutton/">
               <span class="np-label">Previous</span>
               <span class="np-title">
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg>
-                FieldComboBox
+                HelpButton
                 
               </span>
             </a>
             
-            <a class="next" rel="next" href="../../alto.ui.exercise_settings/">
+            <a class="next" rel="next" href="../class-segmentedcontrol/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                alto.ui.exercise_settings
+                SegmentedControl
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>
