@@ -91,8 +91,8 @@ from alto.ui import (
     zoom,
 )
 from alto.ui.colors import blend
-from alto.ui.degree_text import DegreeCheckBox
 from alto.ui.keyboard import KeyboardSpan
+from alto.ui.notation.degree_text import DegreeCheckBox
 from alto.ui.notation.staff import StaffWidget
 from alto.ui.pictures import (
     CLEF_NAMES,

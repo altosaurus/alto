@@ -198,7 +198,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`colors.py`]({{ source }}/alto/ui/colors.py) | Defines shared feedback colors and blends palette colors for highlights. | Planned |
 | `   ├─` [`control_area.py`]({{ source }}/alto/ui/control_area.py) | Groups answer choices, rating controls, and the Next button beneath the question. | Planned |
 | `   ├─` [`database_page.py`]({{ source }}/alto/ui/database_page.py) | Displays stored profiles, answers, and question records for inspection. | Planned |
-| `   ├─` [`degree_text.py`]({{ source }}/alto/ui/degree_text.py) | Draws the scale-degree hat directly above its number. | Planned |
 | `   ├─` [`exercise_settings.py`]({{ source }}/alto/ui/exercise_settings.py) | Loads and saves exercise preferences and converts older saved values. | Planned |
 | `   ├─` [`exercise_toolbar.py`]({{ source }}/alto/ui/exercise_toolbar.py) | Displays practice progress and provides access to exercise tools and settings. | Planned |
 | `   ├─` [`fingerboard.py`]({{ source }}/alto/ui/fingerboard.py) | Draws an instrument pack’s fingerboard using its image and calibrated string positions. | Planned |
@@ -223,6 +222,7 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`pack_settings_panel.py`]({{ source }}/alto/ui/pack_settings_panel.py) | Builds settings panels from the controls declared by plugin exercises. | Planned |
 | `   ├─` **`notation/`** | Music-font notation shared by exercises, lessons, the glossary, and previews. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/notation/__init__.py) | Re-exports the notation style so the rest of Alto reads it from one place. | Planned |
+| `   │  ├─` [`degree_text.py`]({{ source }}/alto/ui/notation/degree_text.py) | Draws the scale-degree hat directly above its number. | Planned |
 | `   │  ├─` [`engraving.py`]({{ source }}/alto/ui/notation/engraving.py) | Uses music-font glyphs and their measurements to draw notation. | Planned |
 | `   │  ├─` [`meter_staff.py`]({{ source }}/alto/ui/notation/meter_staff.py) | Draws staffless rhythms and provides the editor for marking beats. | Planned |
 | `   │  ├─` [`notes.py`]({{ source }}/alto/ui/notation/notes.py) | Draws note values from Noto Music glyphs, including stem-down variants. | Planned |

@@ -37,7 +37,7 @@ from alto.ui.colors import (
     CORRECT_ANSWER_COLOR,
     blend,
 )
-from alto.ui.degree_text import DegreeButton
+from alto.ui.notation.degree_text import DegreeButton
 from alto.ui.notation.meter_staff import MeterButton
 from alto.ui.pictures import RHYTHM_SYMBOL_NAMES, ValuePictures
 from alto.ui.placement_controls import PlacementControls

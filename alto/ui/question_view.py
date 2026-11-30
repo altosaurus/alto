@@ -49,11 +49,11 @@ from alto.ui.colors import (
     CORRECT_ANSWER_COLOR,
     blend,
 )
-from alto.ui.degree_text import DegreeLabel
 from alto.ui.fingerboard import FingerboardWidget
 from alto.ui.icons import set_palette_icon
 from alto.ui.key_fork import MAX_ACCIDENTALS, KeyFork
 from alto.ui.keyboard import KeyboardWidget
+from alto.ui.notation.degree_text import DegreeLabel
 from alto.ui.notation.meter_staff import (
     BeatPlacementStaff,
     MeterStaff,

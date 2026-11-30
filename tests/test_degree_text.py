@@ -17,7 +17,7 @@ from PySide6.QtGui import (
 )
 
 from alto import settings
-from alto.ui.degree_text import (
+from alto.ui.notation.degree_text import (
     degree_tooltip,
     draw_degree_text,
 )

@@ -69,7 +69,6 @@ from alto.theory.pitch import (
     key_accidental,
 )
 from alto.ui import zoom
-from alto.ui.degree_text import draw_degree_text
 from alto.ui.notation import (
     NotationStyle,
     clef_shape,
@@ -77,6 +76,7 @@ from alto.ui.notation import (
     on_redraw,
 )
 from alto.ui.notation import current as current_style
+from alto.ui.notation.degree_text import draw_degree_text
 from alto.ui.notation.notes import draw_note
 from alto.ui.notation.score_excerpt import (
     ScoreExcerpt,
