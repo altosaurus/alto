@@ -609,7 +609,16 @@ class QuestionView(QWidget):
                 self.editor.notes_changed.connect(self._scale_changed)
             elif isinstance(self.editor, ClefInput):
                 self.editor.changed.connect(self.update_placement)
-            self.grid.addWidget(self.editor, 2, 0)
+            if isinstance(self.editor, KeyFork):
+                # the fork is narrower than the staff: center it below
+                self.grid.addWidget(
+                    self.editor,
+                    2,
+                    0,
+                    Qt.AlignmentFlag.AlignHCenter,
+                )
+            else:
+                self.grid.addWidget(self.editor, 2, 0)
             self.widget_created.emit(self.editor)
             self.editor.show()
         editor = self.editor

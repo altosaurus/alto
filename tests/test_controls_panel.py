@@ -9,18 +9,27 @@ from PySide6.QtCore import Qt
 
 from alto.exercises.library import (
     ChordConstruction,
+    KeySignatureConstruction,
     NoteNames,
 )
 from alto.ui.controls_panel import (
     CHORD_KEYS,
     CHORD_MOUSE,
+    FORK_KEYS,
+    FORK_MOUSE,
+    FORK_SCALE,
     ControlsPanel,
     controls_panel_for,
 )
 from alto.ui.exercise_page import ExercisePage
+from alto.ui.key_fork import (
+    FORK_W,
+    KeyFork,
+)
 from alto.ui.staff_input import (
     PREVIEW,
     SELECTED,
+    ScaleInput,
 )
 from alto.ui.store import store
 from alto.ui.widgets import HELP_TAB_SETTING
@@ -45,7 +54,7 @@ def test_chord_construction_help_has_a_controls_tab(
     plain = ExercisePage(NoteNames(), rng=random.Random(1))
     assert plain.help_panel.switch is None
     assert plain.help_panel.pages.count() == 1
-    store().setValue(HELP_TAB_SETTING, 0)
+    store().setValue(HELP_TAB_SETTING, "About")
     view = ExercisePage(ChordConstruction(), rng=random.Random(1))
     panel = view.help_panel
     switch = panel.switch
@@ -73,7 +82,7 @@ def test_the_help_pane_remembers_the_tab_chosen_last(
     app : QApplication
         The shared Qt application.
     """
-    store().setValue(HELP_TAB_SETTING, 0)
+    store().setValue(HELP_TAB_SETTING, "About")
     first = ExercisePage(ChordConstruction(), rng=random.Random(1))
     assert first.help_panel.switch is not None
     first.help_panel.switch.buttons[1].click()
@@ -81,10 +90,14 @@ def test_the_help_pane_remembers_the_tab_chosen_last(
     assert again.help_panel.pages.currentIndex() == 1
     assert again.help_panel.switch is not None
     assert again.help_panel.switch.current() == 1
-    store().setValue(HELP_TAB_SETTING, 7)  # a value from nowhere
-    odd = ExercisePage(ChordConstruction(), rng=random.Random(3))
-    assert odd.help_panel.pages.currentIndex() == 1
-    store().setValue(HELP_TAB_SETTING, 0)
+    assert store().value(HELP_TAB_SETTING) == "Controls"
+    store().setValue(HELP_TAB_SETTING, 1)  # as an earlier version saved it
+    old = ExercisePage(ChordConstruction(), rng=random.Random(3))
+    assert old.help_panel.pages.currentIndex() == 1
+    store().setValue(HELP_TAB_SETTING, "Nowhere")
+    odd = ExercisePage(ChordConstruction(), rng=random.Random(4))
+    assert odd.help_panel.pages.currentIndex() == 0
+    store().setValue(HELP_TAB_SETTING, "About")
 
 
 def test_the_pictures_show_each_mouse_step_as_the_exercise_draws_it(
@@ -103,6 +116,8 @@ def test_the_pictures_show_each_mouse_step_as_the_exercise_draws_it(
     panel = controls_panel_for(ChordConstruction())
     assert panel is not None
     place, sign, select = panel.pictures
+    assert isinstance(place, ScaleInput) and isinstance(sign, ScaleInput)
+    assert isinstance(select, ScaleInput)
     assert [str(n) for n in place.columns[0]] == ["C4", "E4"]
     assert place.note_colors[0, place.columns[0][1]] == PREVIEW
     assert [str(n) for n in sign.columns[0]] == ["C4", "E♭4"]
@@ -148,3 +163,41 @@ def test_chord_construction_help_points_to_the_controls_tab() -> None:
     text = ChordConstruction().instructions()
     assert "<b>Controls</b> shows how to place" in text
     assert "Right click" not in text and "Page Up" not in text
+
+
+def test_key_signature_construction_shows_the_fork_in_its_controls(
+    app: QApplication,
+) -> None:
+    """
+    Check that the guide draws each mouse step on a smaller fork that
+    takes neither the mouse nor the keyboard, puts the words under it,
+    and lists the fork's keys; and that the real fork has no tooltip.
+
+    Parameters
+    ----------
+    app : QApplication
+        The shared Qt application.
+    """
+    view = ExercisePage(KeySignatureConstruction(), rng=random.Random(1))
+    panel = view.help_panel.pages.widget(1)
+    assert isinstance(panel, ControlsPanel)
+    assert [cap.text() for cap in panel.keycaps] == [
+        name for keys, _ in FORK_KEYS for name in keys
+    ]
+    forks = [p for p in panel.pictures if isinstance(p, KeyFork)]
+    assert [fork.value for fork in forks] == [s.value for s in FORK_MOUSE]
+    for fork in forks:
+        assert fork.locked and fork.width() < FORK_W
+        assert fork.width() == round(FORK_W * FORK_SCALE)
+        assert fork.testAttribute(
+            Qt.WidgetAttribute.WA_TransparentForMouseEvents,
+        )
+        assert fork.focusPolicy() == Qt.FocusPolicy.NoFocus
+        assert fork.accessibleName() and not fork.accessibleDescription()
+        assert not fork.grab().isNull()
+    real = view.question_view.editor
+    assert isinstance(real, KeyFork)
+    assert not real.toolTip() and real.accessibleDescription()
+    text = KeySignatureConstruction().instructions()
+    assert "<b>Controls</b> shows how to pick" in text
+    assert "Up or Right arrow" not in text

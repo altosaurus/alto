@@ -67,6 +67,7 @@ from alto.ui.exercise_toolbar import ExerciseToolbar
 from alto.ui.key_fork import (
     KeyFork,
 )
+from alto.ui.options_guide import options_guide_for
 from alto.ui.question_view import QuestionView
 from alto.ui.reference import (
     REFERENCE_WIDTH,
@@ -174,6 +175,7 @@ class ExerciseView(QWidget):
             exercise.instructions,
             title=exercise.name,
             controls=controls_panel_for(exercise),
+            options=options_guide_for(exercise),
         )
         self.toolbar = ExerciseToolbar(
             has_reference=self.reference_panel is not None,

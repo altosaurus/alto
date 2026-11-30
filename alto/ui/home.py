@@ -39,6 +39,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import (
     QColor,
+    QHideEvent,
     QPainter,
     QPainterPath,
     QPaintEvent,
@@ -896,6 +897,12 @@ class HomePage(QWidget):
         self._transition_start.timeout.connect(self._begin)
         self.canvas.finished.connect(self._transition_start.stop)
         self.scroll_area = scroll
+        # where the tiles were scrolled to when the page was left, put
+        # back once they are laid out again; None when nothing is owed
+        self._resume_scroll: int | None = None
+        bar = scroll.verticalScrollBar()
+        bar.rangeChanged.connect(self._resume)
+        bar.actionTriggered.connect(self._forget_scroll)
         grid = QHBoxLayout()
         grid.setSpacing(0)
         grid.addWidget(self.queue_totals, alignment=Qt.AlignmentFlag.AlignTop)
@@ -1368,6 +1375,7 @@ class HomePage(QWidget):
                     if selected:
                         self.tile_filters[mode] = selected
             self.mode = mode
+            self._forget_scroll()  # the other section's tiles
             self._update_categories()
         self.refresh_counts()
         self.mode_control.set_current(1 if mode == "lessons" else 0)
@@ -1527,6 +1535,75 @@ class HomePage(QWidget):
         self.refresh_counts()
         self._make_lesson_cards()
         self._reflow(force=True)
+        self._resume()
+
+    def hideEvent(self, event: QHideEvent) -> None:
+        """
+        Remember how far the tiles were scrolled, to come back to the
+        same place.
+
+        Parameters
+        ----------
+        event : QHideEvent
+            The hide.
+
+        Examples
+        --------
+        >>> from alto.exercises import REGISTRY
+        >>> page = HomePage(REGISTRY)
+        >>> page.resize(800, 300)
+        >>> page.show()
+        >>> page.scroll_area.verticalScrollBar().setValue(40)
+        >>> page.hide()
+        >>> page._resume_scroll
+        40
+        >>> page.show()
+        >>> page.scroll_area.verticalScrollBar().value()
+        40
+        """
+        super().hideEvent(event)
+        self._resume_scroll = self.scroll_area.verticalScrollBar().value()
+
+    def _resume(self) -> None:
+        """
+        Scroll back to where the tiles were when the page was left.
+
+        Showing the page lays the tiles out again, and the scroll range
+        can shrink and grow while it does, which would clamp the
+        position. So this runs again each time the range changes, until
+        the position fits.
+
+        Examples
+        --------
+        >>> from alto.exercises import REGISTRY
+        >>> page = HomePage(REGISTRY)
+        >>> page._resume()  # nothing owed, nothing moves
+        >>> page._resume_scroll is None
+        True
+        """
+        wanted = self._resume_scroll
+        if wanted is None:
+            return
+        bar = self.scroll_area.verticalScrollBar()
+        bar.setValue(wanted)
+        if bar.value() == wanted:
+            self._resume_scroll = None
+
+    def _forget_scroll(self) -> None:
+        """
+        Give up putting the tiles back, once the learner scrolls or
+        changes section.
+
+        Examples
+        --------
+        >>> from alto.exercises import REGISTRY
+        >>> page = HomePage(REGISTRY)
+        >>> page._resume_scroll = 120
+        >>> page._forget_scroll()
+        >>> page._resume_scroll is None
+        True
+        """
+        self._resume_scroll = None
 
     def resizeEvent(self, event: QResizeEvent) -> None:
         """

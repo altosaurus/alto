@@ -137,7 +137,10 @@ from alto.ui.theme import (
     saved_theme,
 )
 from alto.ui.transitions import SIDEBAR_SLIDE_MS, saved_transition
-from alto.ui.widgets import SidebarToggle
+from alto.ui.widgets import (
+    CurrentPageStack,
+    SidebarToggle,
+)
 from alto.ui.zoom import css, px
 
 DEFAULT_WIDTH, DEFAULT_HEIGHT = (
@@ -606,7 +609,9 @@ class MainWindow(QMainWindow):
         self.nav_stack.setMinimumWidth(px(self.SIDEBAR_MIN))
         self.lesson_nav.lesson_chosen.connect(self._lesson_picked)
         self.lesson_nav.step_chosen.connect(self._step_picked)
-        self.stack = QStackedWidget()
+        # sized by the page showing, so a tall exercise kept for later
+        # does not stretch the tiles
+        self.stack = CurrentPageStack()
         workspace = QWidget()
         workspace_layout = QHBoxLayout(workspace)
         workspace_layout.setContentsMargins(0, 0, 0, 0)

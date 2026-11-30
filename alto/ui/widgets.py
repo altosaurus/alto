@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QStackedWidget,
     QToolButton,
     QVBoxLayout,
@@ -43,10 +44,7 @@ from alto.ui.icons import (
     SIDEBAR_OPEN,
     set_svg_icon,
 )
-from alto.ui.store import (
-    int_value,
-    store,
-)
+from alto.ui.store import store
 from alto.ui.zoom import px
 
 
@@ -293,8 +291,118 @@ class SidebarToggle(QToolButton):
 
 
 HELP_WIDTH = 380  # width of the open help pane at 100% zoom
-# the help pane's tab chosen last: 0 for About, 1 for Controls
+# the name of the help pane's tab chosen last, such as "Controls"
 HELP_TAB_SETTING = "ui/helpTab"
+
+
+class CurrentPageStack(QStackedWidget):
+    """
+    A stack of pages that takes the size of the page showing, not of
+    its largest page.
+
+    A plain `QStackedWidget` is at least as large as every page it
+    holds, shown or not. Inside a scroll area, a tall page kept for
+    later would then stretch a short one and give it a second
+    scrollbar. Here a hidden page's size policy is set to ignored, which
+    leaves its layout's minimum out of the stack's, and given back when
+    the page shows. A minimum size set on the page itself still counts.
+
+    Examples
+    --------
+    >>> stack = CurrentPageStack()
+    >>> short = QLabel("Short")
+    >>> tall = QWidget()  # tall because of what is in it
+    >>> inside = QLabel("Tall")
+    >>> inside.setMinimumHeight(900)
+    >>> QVBoxLayout(tall).addWidget(inside)
+    >>> stack.addWidget(short)
+    0
+    >>> stack.addWidget(tall)
+    1
+    >>> stack.minimumSizeHint().height() < 900
+    True
+    >>> stack.setCurrentWidget(tall)
+    >>> stack.minimumSizeHint().height() >= 900
+    True
+    """
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        """
+        Build an empty stack.
+
+        Parameters
+        ----------
+        parent : QWidget or None, default None
+            The widget that owns it.
+
+        Examples
+        --------
+        >>> CurrentPageStack().count()
+        0
+        """
+        super().__init__(parent)
+        # each hidden page's own size policy, given back when it shows
+        self._policies: dict[QWidget, QSizePolicy] = {}
+        self.currentChanged.connect(self._fit_current)
+        self.widgetRemoved.connect(self._fit_current)
+
+    def addWidget(self, w: QWidget) -> int:
+        """
+        Add a page, which counts toward the size only while it shows.
+
+        Parameters
+        ----------
+        w : QWidget
+            The page.
+
+        Returns
+        -------
+        int
+            Its place in the stack.
+
+        Examples
+        --------
+        >>> stack = CurrentPageStack()
+        >>> stack.addWidget(QLabel("First"))
+        0
+        """
+        index = super().addWidget(w)
+        self._fit_current()
+        return index
+
+    def _fit_current(self) -> None:
+        """
+        Let only the page showing count toward the stack's size.
+
+        Examples
+        --------
+        >>> stack = CurrentPageStack()
+        >>> first, second = QLabel("1"), QLabel("2")
+        >>> _ = stack.addWidget(first), stack.addWidget(second)
+        >>> second.sizePolicy().verticalPolicy().name
+        'Ignored'
+        >>> first.sizePolicy().verticalPolicy().name
+        'Preferred'
+        """
+        current = self.currentWidget()
+        pages = [
+            page
+            for page in (self.widget(i) for i in range(self.count()))
+            if page is not None
+        ]
+        for page in pages:
+            if page is current:
+                own = self._policies.pop(page, None)
+                if own is not None:
+                    page.setSizePolicy(own)
+            elif page not in self._policies:
+                self._policies[page] = page.sizePolicy()
+                page.setSizePolicy(
+                    QSizePolicy.Policy.Ignored,
+                    QSizePolicy.Policy.Ignored,
+                )
+        for gone in [page for page in self._policies if page not in pages]:
+            del self._policies[gone]
 
 
 class HelpButton(QToolButton):
@@ -334,20 +442,21 @@ class HelpButton(QToolButton):
 class HelpPanel(QWidget):
     """
     Show an exercise's help in a pane: its name, then the help text and,
-    for an exercise that has one, a guide to its controls, with a switch
-    between the two.
+    for an exercise that has them, a guide to its controls and one to
+    its options, with a switch between them.
 
-    The switch remembers the tab chosen last, for every exercise.
+    The switch remembers the tab chosen last, by name, for every
+    exercise that has it.
 
     Attributes
     ----------
     text : QLabel
         The help text, as simple HTML.
     switch : SegmentedControl or None
-        Switches between **About** and **Controls**, or None without a
-        controls guide.
+        Switches between **About**, **Controls** and **Options**, or
+        None for help with only the text.
     pages : QStackedWidget
-        The help text and, after it, the controls guide.
+        The help text and, after it, the guides, in the switch's order.
 
     Examples
     --------
@@ -366,6 +475,7 @@ class HelpPanel(QWidget):
         *,
         title: str,
         controls: QWidget | None = None,
+        options: QWidget | None = None,
     ) -> None:
         """
         Lay out the heading, the switch and the pages.
@@ -382,6 +492,9 @@ class HelpPanel(QWidget):
         controls : QWidget or None, default None
             A guide to the exercise's mouse and keyboard controls, shown
             under **Controls**. Keyword-only.
+        options : QWidget or None, default None
+            A guide to the exercise's settings, shown under
+            **Options**. Keyword-only.
 
         Examples
         --------
@@ -392,6 +505,12 @@ class HelpPanel(QWidget):
         ... )
         >>> panel.text.text(), panel.switch is not None
         ('Press Return.', True)
+        >>> only_options = HelpPanel(
+        ...     lambda: "Help", title="Demo", options=QLabel("Clefs")
+        ... )
+        >>> assert only_options.switch is not None
+        >>> [b.text() for b in only_options.switch.buttons]
+        ['About', 'Options']
         """
         super().__init__()
         # called each time, so the text can follow the current settings
@@ -412,21 +531,52 @@ class HelpPanel(QWidget):
         self.pages = QStackedWidget()
         self.pages.addWidget(vertical_scroll_area(self.text))
         self.switch: SegmentedControl | None = None
-        if controls is not None:
-            self.pages.addWidget(controls)
-            switch = SegmentedControl(["About", "Controls"])
+        self._tabs = ["About"]
+        for name, guide in (("Controls", controls), ("Options", options)):
+            if guide is not None:
+                self._tabs.append(name)
+                self.pages.addWidget(guide)
+        if len(self._tabs) > 1:
+            switch = SegmentedControl(self._tabs)
             switch.setAccessibleName("Help pages")
             row = QHBoxLayout()
             row.addWidget(switch)
             row.addStretch()
             layout.addLayout(row)
             switch.chosen.connect(self._show_page)
-            chosen = int_value(store(), key=HELP_TAB_SETTING, default=0)
-            switch.set_current(min(max(chosen, 0), 1))
+            switch.set_current(self._remembered_tab())
             self.pages.setCurrentIndex(switch.current())
             self.switch = switch
         layout.addWidget(self.pages, 1)
         self.refresh()
+
+    def _remembered_tab(self) -> int:
+        """
+        Find the tab chosen last among this pane's tabs.
+
+        Returns
+        -------
+        int
+            Its place in the switch, or 0 for **About** when this pane
+            does not have it. A number saved by an earlier version, 1,
+            meant **Controls**.
+
+        Examples
+        --------
+        >>> store().setValue(HELP_TAB_SETTING, "Options")
+        >>> remembered = HelpPanel(
+        ...     lambda: "Help", title="Demo", options=QLabel("Clefs")
+        ... )
+        >>> remembered.pages.currentIndex()
+        1
+        >>> store().setValue(HELP_TAB_SETTING, "About")
+        """
+        chosen = store().value(HELP_TAB_SETTING, "About")
+        if chosen in (1, "1"):
+            chosen = "Controls"
+        if isinstance(chosen, str) and chosen in self._tabs:
+            return self._tabs.index(chosen)
+        return 0
 
     def _show_page(self, number: int) -> None:
         """
@@ -435,7 +585,7 @@ class HelpPanel(QWidget):
         Parameters
         ----------
         number : int
-            0 for **About**, 1 for **Controls**.
+            The tab's place in the switch: 0 for **About**.
 
         Examples
         --------
@@ -447,7 +597,7 @@ class HelpPanel(QWidget):
         0
         """
         self.pages.setCurrentIndex(number)
-        store().setValue(HELP_TAB_SETTING, number)
+        store().setValue(HELP_TAB_SETTING, self._tabs[number])
 
     def refresh(self) -> None:
         """

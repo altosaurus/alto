@@ -445,6 +445,7 @@ class KeyFork(QWidget):
         self,
         *,
         parent: QWidget | None = None,
+        scale: float = 1.0,
     ) -> None:
         """
         Build the fork, set to no sharps or flats.
@@ -453,6 +454,9 @@ class KeyFork(QWidget):
         ----------
         parent : QWidget or None, default None
             The widget that owns the fork. Keyword-only.
+        scale : float, default 1.0
+            How large to draw the fork, such as smaller for a picture
+            of it in the help pane. Keyword-only.
 
         Examples
         --------
@@ -462,6 +466,7 @@ class KeyFork(QWidget):
         super().__init__(parent)
         self.value = 0
         self.locked = False
+        self._scale = scale
         self._wheel = 0  # the part of a wheel notch not yet used
         self._hover: int | None = (
             None  # the number under the mouse, which is lit a little
@@ -483,18 +488,37 @@ class KeyFork(QWidget):
         self._slide.setEndValue(1.0)
         self._slide.valueChanged.connect(self._move)
         self._path = [self._marker]  # the way the circle is sliding along
-        self.setFixedSize(px(FORK_W), px(FORK_H))
+        self.setFixedSize(px(FORK_W * scale), px(FORK_H * scale))
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setMouseTracking(
             True,
         )  # numbers light up as the mouse passes over them
-        self.setToolTip(
-            (
-                "Click a number, drag the circle or turn the mouse wheel: "
-                "sharps on top, flats below, none at the left"
-            ),
+        # no tooltip, which would cover the fork while it is in use; a
+        # screen reader still hears how to work it
+        self.setAccessibleDescription(
+            "Click a number, drag the circle or turn the mouse wheel: "
+            "sharps on top, flats below, none at the left",
         )
+
+    def light(self, value: int | None) -> None:
+        """
+        Light a number as if the mouse were over it.
+
+        Parameters
+        ----------
+        value : int or None
+            The signature whose number to light, or None for none.
+
+        Examples
+        --------
+        >>> fork = KeyFork()
+        >>> fork.light(3)
+        >>> fork.grab().isNull()
+        False
+        """
+        self._hover = value
+        self.update()
 
     def reset(self, *, slide: bool = False) -> None:
         """
@@ -980,6 +1004,7 @@ class KeyFork(QWidget):
         """
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.scale(self._scale, self._scale)
         palette = self.palette()
         ink = palette.color(QPalette.ColorRole.WindowText)
         ground = palette.color(QPalette.ColorRole.Window)
