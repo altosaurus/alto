@@ -408,18 +408,20 @@ def test_pending_zoom_across_rebuild_and_window_destruction(
     control = window.window_zoom
     requests = QSignalSpy(control.rebuild_requested)
     zoom.step(1)
+    settled = QSignalSpy(control._settle_timer.timeout)
     window.rebuild()
     assert control.preview is window.splitter.graphicsEffect()
     assert control.indicator is window.zoom_indicator
-    QTest.qWait(ZOOM_SETTLE_MS + 60)
+    assert settled.count() or settled.wait(2000)
     assert requests.count() == 0
 
     zoom.step(1)
     assert control._settle_timer.isActive()
+    timer_destroyed = QSignalSpy(control._settle_timer.destroyed)
     window.close()
     window.deleteLater()
     app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
-    QTest.qWait(ZOOM_SETTLE_MS + 60)
+    assert timer_destroyed.count() == 1
     assert requests.count() == 0
 
 
