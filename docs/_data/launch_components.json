@@ -55,7 +55,7 @@
     {"label": "Answer and timing details", "type": "QuestionPreview", "href": "/api/alto.ui.question_preview/class-questionpreview/", "rect": [2,73.5,94,17]}
   ],
   "settings": [
-    {"label": "Settings categories", "type": "AppSettingsDialog", "href": "/api/alto.ui.app_settings/class-appsettingsdialog/", "rect": [1,2,17,89]},
-    {"label": "Notation font cards", "type": "StyleCard", "href": "/api/alto.ui.app_settings/class-stylecard/", "rect": [20,7,72,74]}
+    {"label": "Settings categories", "type": "AppSettingsDialog", "href": "/api/alto.ui.preferences.app_settings/class-appsettingsdialog/", "rect": [1,2,17,89]},
+    {"label": "Notation font cards", "type": "StyleCard", "href": "/api/alto.ui.preferences.app_settings/class-stylecard/", "rect": [20,7,72,74]}
   ]
 }

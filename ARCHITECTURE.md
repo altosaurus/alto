@@ -152,7 +152,7 @@ Start in [MainWindow._build](alto/ui/main_window.py) to find which command a men
 
 | Interaction | Where to follow it |
 | --- | --- |
-| Open Settings or restore defaults | [SettingsSession](alto/ui/settings_flow.py) owns the modeless dialog and applies preferences. The window replaces its workspace when a theme change or reset requires it. |
+| Open Settings or restore defaults | [SettingsSession](alto/ui/preferences/settings_flow.py) owns the modeless dialog and applies preferences. The window replaces its workspace when a theme change or reset requires it. |
 | Shuffle exercises | [ExerciseShuffle](alto/ui/exercise_shuffle.py) reads the visible exercise rows, checks the learner's schedule, and asks workspace navigation to open the next exercise. |
 | Switch profiles | [The profile picker](alto/ui/profile_dialog.py) returns the selection. The window closes profile-specific tools and clears the previous learner's activities. |
 | Install or remove a plugin | [The plugin workflow](alto/ui/plugin_flow.py) handles the file picker, confirmation, and restart request. |
