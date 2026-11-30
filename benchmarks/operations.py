@@ -262,8 +262,7 @@ class Workbench:
 
     def _home(self) -> None:
         """Go to the home page, with the settings closed."""
-        # noinspection PyProtectedMember
-        settings = self.window._settings
+        settings = self.window.preferences.dialog
         if settings is not None:
             settings.close()
         self.window.show_home()

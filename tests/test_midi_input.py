@@ -66,10 +66,10 @@ def test_play_interval(
     window = MainWindow()
     window.show()
     window.open_exercise(IntervalConstruction)
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     assert view is not None
     window.open_settings()
-    dialog = window._settings
+    dialog = window.preferences.dialog
     assert dialog is not None
     (item,) = dialog.categories.findItems(
         "MIDI input",
@@ -133,7 +133,7 @@ def test_play_interval(
     assert process.waitForReadyRead(2000)
     assert "disconnected" in midi.message
     window.open_settings()
-    dialog = window._settings
+    dialog = window.preferences.dialog
     assert dialog is not None
     (item,) = dialog.categories.findItems(
         "MIDI input",
@@ -151,12 +151,12 @@ def test_play_interval(
     picker.activated.emit(1)
     assert process.waitForStarted(1000)
     window.open_exercise(NoteConstruction)
-    unsupported = window._exercise_page
+    unsupported = window.navigation.exercise_page
     assert unsupported is not None
     midi.note_pressed.emit(66)
     assert unsupported.session.total == 0
     window.open_exercise(NoteNames)
-    notes = window._exercise_page
+    notes = window.navigation.exercise_page
     assert notes is not None and notes.question is not None
     midi.note_pressed.emit(notes.question.staff[0][0].midi)
     assert notes.session.correct == 1

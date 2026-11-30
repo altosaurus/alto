@@ -164,7 +164,7 @@ def test_return_to_tiles_animates_from_a_blank_grid(
         window.view_button.click()
     else:
         window.open_exercise(NoteNames)
-        window._set_sidebar(True, animate=False)
+        window.splitter.set_open(True, animate=False)
         if source == "lessons shortcut":
             window.show_lessons()
         else:
@@ -814,7 +814,9 @@ def test_search_filters_tiles_and_navigation_and_clear_restores_them(
         "Keyboard Interval Identification",
     ]
     assert [
-        name for name, item in window._items.items() if not item.isHidden()
+        name
+        for name, item in window.browser.exercise_rows.items()
+        if not item.isHidden()
     ] == [KeyboardNotes, KeyboardIntervals]
     headings = [
         window.nav.item(i)
@@ -826,7 +828,9 @@ def test_search_filters_tiles_and_navigation_and_clear_restores_them(
     ] == ["NOTATION", "INTERVALS"]
     window.search_field.clear()
     assert all(not card.isHidden() for card in window.home.cards)
-    assert all(not item.isHidden() for item in window._items.values())
+    assert all(
+        not item.isHidden() for item in window.browser.exercise_rows.values()
+    )
     assert all(not heading.isHidden() for heading in headings)
 
 
@@ -850,16 +854,18 @@ def test_shuffle_uses_matching_exercises_from_another_category(
         < home.category_filter.mapTo(window, QPoint()).x()
     )
     window.search_field.setText("keyboard")
-    assert set(window._shuffle_choices()) == {KeyboardNotes, KeyboardIntervals}
+    assert set(window.shuffle.choices()) == {KeyboardNotes, KeyboardIntervals}
     home._filter_leaves[KeyboardIntervals.name].setCheckState(
         0,
         Qt.CheckState.Unchecked,
     )
     shuffle.click()
-    assert window.stack.currentWidget() is window._exercise_page
-    assert window.nav.currentItem() is window._items[KeyboardNotes]
+    assert window.stack.currentWidget() is window.navigation.exercise_page
+    assert (
+        window.nav.currentItem() is window.browser.exercise_rows[KeyboardNotes]
+    )
     assert shuffle.isVisible() and shuffle.isChecked()
-    first = window._exercise_page
+    first = window.navigation.exercise_page
     assert first is not None and not first.controller.shuffle_answers
     home.category_filter.click()
     assert (
@@ -871,7 +877,9 @@ def test_shuffle_uses_matching_exercises_from_another_category(
         Qt.CheckState.Checked,
     )
     assert {
-        cls for cls, row in window._items.items() if not row.isHidden()
+        cls
+        for cls, row in window.browser.exercise_rows.items()
+        if not row.isHidden()
     } == {KeyboardNotes, KeyboardIntervals}
     assert first.controller.shuffle_answers and first.question is not None
     first.settings_panel.next_question_mode = "Wait"
@@ -881,23 +889,28 @@ def test_shuffle_uses_matching_exercises_from_another_category(
         and window.stack.currentWidget() is first
     )
     first.control_area.next_button.click()
-    second = window._exercise_page
+    second = window.navigation.exercise_page
     assert (
         second is not None
         and second.question is not None
         and second.controller.shuffle_answers
     )
-    assert window.nav.currentItem() is window._items[KeyboardIntervals]
+    assert (
+        window.nav.currentItem()
+        is window.browser.exercise_rows[KeyboardIntervals]
+    )
     second.settings_panel.next_question_mode = "Immediately"
     second.submit("wrong", button=None)
     assert second.session.answered and second.controller._advance.isActive()
     shuffled = QSignalSpy(second.controller.shuffle_requested)
     motion.settle()  # the next question comes, from the other exercise
     assert shuffled.count() == 1
-    assert window.nav.currentItem() is window._items[KeyboardNotes]
+    assert (
+        window.nav.currentItem() is window.browser.exercise_rows[KeyboardNotes]
+    )
     assert shuffle.isChecked()
     shuffle.click()
-    current = window._exercise_page
+    current = window.navigation.exercise_page
     assert (
         current is not None
         and current.question is not None
@@ -906,16 +919,21 @@ def test_shuffle_uses_matching_exercises_from_another_category(
     current.settings_panel.next_question_mode = "Immediately"
     current.submit(current.question.answer, button=None)
     motion.settle()  # the next question comes
-    assert window._exercise_page is current and not current.session.answered
+    assert (
+        window.navigation.exercise_page is current
+        and not current.session.answered
+    )
     shuffle.click()
     assert (
-        window._exercise_page is current and current.controller.shuffle_answers
+        window.navigation.exercise_page is current
+        and current.controller.shuffle_answers
     )
     window.rebuild()
     shuffle = window.shuffle_button
     assert (
         shuffle.isChecked()
-        and window.nav.currentItem() is window._items[KeyboardNotes]
+        and window.nav.currentItem()
+        is window.browser.exercise_rows[KeyboardNotes]
     )
     window.search_field.setText("no matching exercise")
     assert shuffle.isEnabled()
@@ -946,7 +964,7 @@ def test_shuffle_between_two_notation_exercises(window: MainWindow) -> None:
     assert shuffle.isEnabled()
     shuffle.click()
     for expected in (KeyboardNotes, NoteNames):
-        view = window._exercise_page
+        view = window.navigation.exercise_page
         assert (
             view is not None
             and view.question is not None
@@ -955,7 +973,9 @@ def test_shuffle_between_two_notation_exercises(window: MainWindow) -> None:
         view.settings_panel.next_question_mode = "Wait"
         view.submit(view.question.answer, button=None)
         view.control_area.next_button.click()
-        assert window.nav.currentItem() is window._items[expected]
+        assert (
+            window.nav.currentItem() is window.browser.exercise_rows[expected]
+        )
         shuffle.click()
         assert not shuffle.isChecked() and shuffle.isEnabled()
         shuffle.click()
@@ -969,9 +989,9 @@ def test_shuffle_between_two_notation_exercises(window: MainWindow) -> None:
     shuffle.click()
     assert (
         shuffle.isChecked()
-        and window.stack.currentWidget() is window._exercise_page
+        and window.stack.currentWidget() is window.navigation.exercise_page
     )
-    assert window.nav.currentItem() is window._items[NoteNames]
+    assert window.nav.currentItem() is window.browser.exercise_rows[NoteNames]
 
 
 @pytest.mark.parametrize("pace", ["After Animation", "Immediately"])
@@ -995,14 +1015,17 @@ def test_shuffle_after_correct_audio_answer(
     window.search_field.setText("keyboard")
     window.open_exercise(KeyboardNotes)
     window.shuffle_button.click()
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     assert view is not None and view.question is not None
     view.settings_panel.next_question_mode = pace
     changes = QSignalSpy(view.controller.shuffle_requested)
     view.submit(view.question.answer, button=None)
     assert window.stack.currentWidget() is view
     assert changes.wait(3000)
-    assert window.nav.currentItem() is window._items[KeyboardIntervals]
+    assert (
+        window.nav.currentItem()
+        is window.browser.exercise_rows[KeyboardIntervals]
+    )
     assert window.shuffle_button.isChecked()
 
 
@@ -1025,7 +1048,7 @@ def test_calendar_shuffle_with_no_other_cards_ready(
     learner.calendar.set_limits(profile, new_cards=0, reviews=0)
     window.search_field.setText("keyboard")
     window.shuffle_button.click()
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     assert view is not None and view.question is None
     learner.calendar.set_limits(
         profile,
@@ -1040,7 +1063,7 @@ def test_calendar_shuffle_with_no_other_cards_ready(
     view.submit(question.answer, button=None)
     view.control_area.next_button.click()
     assert (
-        window._exercise_page is view
+        window.navigation.exercise_page is view
         and view.question is not None
         and view.question is not question
     )
@@ -1077,14 +1100,19 @@ def test_shuffle_prefers_another_category_with_cards_ready(
     )
     window.open_exercise(NoteNames)
     window.shuffle_button.click()
-    window._shuffle_exercise()
-    assert window.nav.currentItem() is window._items[KeyboardIntervals]
-    view = window._exercise_page
+    window.navigation.shuffle_requested.emit()
+    assert (
+        window.nav.currentItem()
+        is window.browser.exercise_rows[KeyboardIntervals]
+    )
+    view = window.navigation.exercise_page
     assert view is not None and view.question is not None
     view.submit(view.question.answer, button=None)
     window.open_exercise(NoteNames)
-    window._shuffle_exercise()
-    assert window.nav.currentItem() is window._items[KeyboardNotes]
+    window.navigation.shuffle_requested.emit()
+    assert (
+        window.nav.currentItem() is window.browser.exercise_rows[KeyboardNotes]
+    )
 
 
 def test_category_filter_on_the_search_row(window: MainWindow) -> None:
@@ -1174,7 +1202,9 @@ def test_category_filter_on_the_search_row(window: MainWindow) -> None:
     next(card for card in home.cards if card.isVisible()).click()
     assert picker.isVisible() and home.filter_sidebar.isVisible()
     assert {
-        cls.name for cls, row in window._items.items() if not row.isHidden()
+        cls.name
+        for cls, row in window.browser.exercise_rows.items()
+        if not row.isHidden()
     } == visible
     window.open_stats()
     assert picker.isHidden() and not home.filter_sidebar.isVisible()
@@ -1208,7 +1238,7 @@ def test_shuffle_after_filtering_out_the_current_exercise(
     window.open_exercise(NoteNames)
     window.shuffle_button.click()
     home.category_filter.click()
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     assert view is not None
     question = view.question
     home._filter_root.setCheckState(0, Qt.CheckState.Unchecked)
@@ -1218,14 +1248,18 @@ def test_shuffle_after_filtering_out_the_current_exercise(
     )
     assert question is not None and view.question is question
     assert (
-        [cls for cls, row in window._items.items() if not row.isHidden()]
-        == window._shuffle_choices()
+        [
+            cls
+            for cls, row in window.browser.exercise_rows.items()
+            if not row.isHidden()
+        ]
+        == window.shuffle.choices()
         == [KeyboardNotes]
     )
     view.settings_panel.next_question_mode = "Wait"
     view.submit(question.answer, button=None)
     view.control_area.next_button.click()
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     assert (
         view is not None
         and isinstance(view.controller.exercise, KeyboardNotes)
@@ -1492,9 +1526,7 @@ def test_search_row_is_no_wider_than_the_remembered_sidebar(
     assert window.search_row.width() == window.SIDEBAR_DEFAULT
     window.pane_button.click()
     QTest.qWait(220)
-    window.splitter.setSizes([300, 800])
-    # noinspection PyProtectedMember
-    window._sidebar_dragged()
+    window.splitter.moveSplitter(300, 1)
     assert window.search_row.width() == window.sidebar_width()
     assert window.search_field.width() < window.search_row.width()
     assert window.search_field.geometry().right() < window.search_row.width()
@@ -1600,6 +1632,40 @@ def test_sidebar_toggle_follows_the_browsing_section(
         assert toggle.noun == noun and noun in toggle.toolTip()
 
 
+def test_rebuilt_tiles_resume_practice_and_return_to_the_lesson_step(
+    window: MainWindow,
+) -> None:
+    """
+    Keep both return destinations when rebuilding underneath a glossary.
+
+    Parameters
+    ----------
+    window : MainWindow
+        The window under test.
+    """
+    window.open_lessons("circle-of-fifths")
+    lesson = window.stack.currentWidget()
+    assert isinstance(lesson, LessonsPage)
+    lesson.view.go(to=2)
+    lesson.practice_requested.emit("CircleOfFifths")
+    window.view_button.click()
+    window.open_glossary()
+    window.rebuild()
+    window.close_overlay()
+    assert window.stack.currentWidget() is window.home
+    window.home.resume_button.click()
+    practice = window.stack.currentWidget()
+    assert isinstance(practice, ExercisePage)
+    assert practice.toolbar.lesson_back_button.isVisible()
+    practice.toolbar.lesson_back_button.click()
+    restored = window.stack.currentWidget()
+    assert isinstance(restored, LessonsPage)
+    assert (restored.view.lesson.key, restored.view.current) == (
+        "circle-of-fifths",
+        2,
+    )
+
+
 def test_restored_lesson_returns_to_its_original_page(
     window: MainWindow,
 ) -> None:
@@ -1612,10 +1678,60 @@ def test_restored_lesson_returns_to_its_original_page(
         Window browsing lessons from the tiles.
     """
     window.open_lessons("circle-of-fifths")
-    state = window._page_state()
-    window._restore_page(state)
-    assert window._lesson_return is not None
-    expected = (
-        window.empty_page if state.lesson_parent == "empty" else window.home
-    )
-    assert window._lesson_return[0] is expected
+    window.rebuild()
+    assert window.navigation.lesson_return is not None
+    assert window.navigation.lesson_return[0] is window.home
+
+
+@pytest.mark.parametrize(
+    "tool",
+    ["database_button", "stats_button", "glossary_button"],
+)
+def test_utility_toggle_returns_to_lesson_after_rebuild(
+    window: MainWindow,
+    tool: str,
+) -> None:
+    """
+    Use the same toolbar action to leave a restored utility page.
+
+    Parameters
+    ----------
+    window : MainWindow
+        The window under test.
+    tool : str
+        The toolbar button for the utility page.
+    """
+    window.open_lessons("circle-of-fifths")
+    getattr(window, tool).click()
+    utility_title = window.title_label.text()
+    window.rebuild()
+    assert window.title_label.text() == utility_title
+    getattr(window, tool).click()
+    assert isinstance(window.stack.currentWidget(), LessonsPage)
+    assert window.title_label.text() == "The Circle of Fifths"
+
+
+def test_glossary_lesson_link_keeps_the_original_empty_workspace(
+    window: MainWindow,
+) -> None:
+    """
+    Follow a glossary lesson link while a different lesson is retained.
+
+    Parameters
+    ----------
+    window : MainWindow
+        The window under test.
+    """
+    window.show_lessons()
+    window.pane_button.click()
+    assert window.stack.currentWidget() is window.empty_page
+    window.lesson_nav.lesson_chosen.emit("circle-of-fifths")
+    window.open_glossary()
+    glossary = window.stack.currentWidget()
+    assert isinstance(glossary, GlossaryPage)
+    glossary.lesson_requested.emit("pitches-and-notes")
+    lesson = window.stack.currentWidget()
+    assert isinstance(lesson, LessonsPage)
+    assert lesson.view.lesson.key == "pitches-and-notes"
+    lesson.back_button.click()
+    assert window.stack.currentWidget() is window.empty_page

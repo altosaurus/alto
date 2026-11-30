@@ -483,7 +483,7 @@ def test_grading_preference_follows_profile(app: QApplication) -> None:
     learner = Learner(db, profile=db.add_profile("Ada"))
     window = MainWindow(learner)
     window.open_settings()
-    dialog = window._settings
+    dialog = window.preferences.dialog
     dialog.categories.setCurrentRow(10)
     assert dialog.self_grading.isHidden()
     dialog.scheduler_list.setCurrentRow(2)
@@ -995,7 +995,7 @@ def test_tile_tracks_missed_card_until_correct(
         and "1 new card available" in totals.accessibleName()
     )
     window.open_exercise(NoteNames)
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     assert view is not None and view.question is not None
     counts = view.toolbar.queue_counts
     assert counts.isVisible() and counts.text().split(" / ")[0].endswith(
@@ -2140,7 +2140,7 @@ def test_scheduler_controls(
     card = next(c for c in window.home.cards if c.exercise_class is NoteNames)
     assert card.counts.isHidden() and window.home.queue_totals.isHidden()
     window.open_settings()
-    dialog = window._settings
+    dialog = window.preferences.dialog
     changes = QSignalSpy(dialog.scheduler_changed)
     dialog.categories.setCurrentRow(10)
     algorithms = dialog.scheduler_list
@@ -2169,7 +2169,7 @@ def test_scheduler_controls(
     assert card.counts.isHidden()
     dialog.close()
     window.open_settings()
-    dialog = window._settings
+    dialog = window.preferences.dialog
     dialog.categories.setCurrentRow(10)
     algorithms = dialog.scheduler_list
     assert (
@@ -2197,7 +2197,7 @@ def test_scheduler_controls(
     ) in card.accessibleDescription()
     dialog.close()
     card.click()
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     q = view.question
     view.submit(q.answer, button=None)
     view.next_question()
@@ -2225,23 +2225,25 @@ def test_scheduler_controls(
     card.click()
     assert view.question is None
     window.open_settings()
-    window._settings.categories.setCurrentRow(10)
-    assert window._settings.scheduler_list.currentItem().text() == "FSRS"
+    window.preferences.dialog.categories.setCurrentRow(10)
+    assert (
+        window.preferences.dialog.scheduler_list.currentItem().text() == "FSRS"
+    )
     assert (
         "Free Spaced Repetition Scheduler"
-        in window._settings.scheduler_description.text()
+        in window.preferences.dialog.scheduler_description.text()
     )
-    window._settings.scheduler_list.setCurrentRow(0)
+    window.preferences.dialog.scheduler_list.setCurrentRow(0)
     assert view.question is not None
     assert (
         view.toolbar.queue_counts.isHidden()
         and not view.controller._count_timer.isActive()
     )
-    window._settings.close()
+    window.preferences.dialog.close()
     window.show_home()
     assert card.counts.isHidden()
     learner.set_mode("FSRS")
-    window._restore_defaults()
+    window.preferences.restore_defaults()
     assert (
         learner.mode == "ASRS" and db.count_attempts(learner.profile.id) == 1
     )
@@ -2264,7 +2266,7 @@ def test_daily_limit_controls_follow_the_scheduler(app: QApplication) -> None:
     window.show()
     window.home.set_mode("exercises", animate=False)
     window.open_settings()
-    dialog = window._settings
+    dialog = window.preferences.dialog
     dialog.categories.setCurrentRow(10)
     assert dialog.daily_limits.isHidden()
     dialog.scheduler_list.setCurrentRow(2)
@@ -2277,7 +2279,7 @@ def test_daily_limit_controls_follow_the_scheduler(app: QApplication) -> None:
     )
     assert "3 new cards available" in tile.accessibleDescription()
     tile.click()
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     panel = view.settings_panel
     editor = panel.limits_editor
     assert (
@@ -2297,7 +2299,7 @@ def test_daily_limit_controls_follow_the_scheduler(app: QApplication) -> None:
         exercise="NoteNames",
     ) == (5, None)
     window.open_settings()
-    dialog = window._settings
+    dialog = window.preferences.dialog
     dialog.categories.setCurrentRow(10)
     dialog.daily_limits.fields[0].setValue(2)
     dialog.daily_limits.fields[1].setValue(4)
@@ -2318,8 +2320,8 @@ def test_daily_limit_controls_follow_the_scheduler(app: QApplication) -> None:
     tile.click()
     assert panel.limits_row.value.text() == "1 new · 4 reviews"
     window.open_settings()
-    window._settings.categories.setCurrentRow(10)
-    global_editor = window._settings.daily_limits
+    window.preferences.dialog.categories.setCurrentRow(10)
+    global_editor = window.preferences.dialog.daily_limits
     global_editor.unlimited[0].click()
     assert panel.limits_row.value.text() == "∞ new · 4 reviews"
     assert (
@@ -2337,7 +2339,7 @@ def test_daily_limit_controls_follow_the_scheduler(app: QApplication) -> None:
     assert panel.limits_row.value.text() == "1 new · ∞ reviews"
     editor.inherit[1].click()
     assert panel.limits_row.value.text() == "1 new · 4 reviews"
-    window._settings.close()
+    window.preferences.dialog.close()
     window.close()
 
 
@@ -2454,7 +2456,7 @@ def test_adding_a_key_after_finishing_a_note_exercise(
     )
     assert "12 new cards available" in tile.accessibleDescription()
     tile.click()
-    view = window._exercise_page
+    view = window.navigation.exercise_page
     for _ in range(12):
         question = view.question
         assert question is not None and question.key == 0

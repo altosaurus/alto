@@ -369,7 +369,7 @@ def test_settings_filter_and_restore_questions(
             and reopened.question == view.question
         )
         assert exercise.settings_signature() == selected
-        window._restore_defaults()
+        window.preferences.restore_defaults()
         assert (
             settings.order_of_keys == settings.OrderOfKeysSettings()
             and exercise.settings_signature() == ""

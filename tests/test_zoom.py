@@ -12,12 +12,11 @@ the mouse wheel, and it is saved.
 from __future__ import annotations
 
 import random
-from unittest.mock import Mock
 
 import pytest
 from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, Qt
 from PySide6.QtGui import QColor, QFont, QWheelEvent
-from PySide6.QtTest import QTest
+from PySide6.QtTest import QSignalSpy, QTest
 from PySide6.QtWidgets import QApplication
 
 from alto.exercises.library import KeyboardNotes, NoteNames
@@ -26,6 +25,7 @@ from alto.ui.exercise_page import ExercisePage
 from alto.ui.icons import PLAY, svg_icon
 from alto.ui.instrument_picker import InstrumentPicker
 from alto.ui.keyboard import KeyboardWidget
+from alto.ui.shell.window_zoom import ZOOM_SETTLE_MS
 from alto.ui.staff import StaffWidget
 from alto.ui.store import store
 from alto.ui.theme import apply_theme
@@ -261,7 +261,6 @@ def test_the_wheel_zooms_with_ctrl_held_and_scrolls_without_it() -> None:
 
 def test_the_window_has_the_zoom_shortcuts_and_the_wheel(
     app: QApplication,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
     Offer Ctrl with Plus, Equals, Minus and 0 as shortcuts that work
@@ -271,8 +270,6 @@ def test_the_window_has_the_zoom_shortcuts_and_the_wheel(
     ----------
     app : QApplication
         Shared Qt application.
-    monkeypatch : pytest.MonkeyPatch
-        Count the times the window is made again.
     """
     window = main_window.MainWindow()
     actions = {
@@ -292,19 +289,18 @@ def test_the_window_has_the_zoom_shortcuts_and_the_wheel(
         actions["zoomOut"].shortcut().toString() == "Ctrl+-"
         and actions["zoomReset"].shortcut().toString() == "Ctrl+0"
     )
-    rebuilt = Mock()
-    monkeypatch.setattr(window, "rebuild", rebuilt)
+    rebuilt = QSignalSpy(window.window_zoom.rebuild_requested)
     actions["zoomIn"].trigger()
     actions["zoomIn"].trigger()
     assert zoom.percent() == 125
-    rebuilt.assert_not_called()  # it waits until the steps stop
-    window._zoom_timer.timeout.emit()
-    rebuilt.assert_called_once()
+    assert rebuilt.count() == 0  # it waits until the steps stop
+    assert rebuilt.wait(2000) and rebuilt.count() == 1
+    assert len([a for a in window.actions() if a in actions.values()]) == 3
     actions["zoomOut"].trigger()
     actions["zoomReset"].trigger()
     assert zoom.percent() == 100
-    QTest.qWait(main_window.ZOOM_SETTLE_MS + 60)
-    assert rebuilt.call_count == 2
+    QTest.qWait(ZOOM_SETTLE_MS + 60)
+    assert rebuilt.count() == 2
     window.show()
     window.activateWindow()
     assert QTest.qWaitForWindowActive(
@@ -343,7 +339,7 @@ def test_zoom_feedback_and_settled_layout(app: QApplication) -> None:
     root = window.centralWidget()
     assert window.zoom_indicator.isHidden()
     zoom.step(1)
-    preview = window._zoom_preview
+    preview = window.window_zoom.preview
     assert preview.isEnabled() and window.splitter.graphicsEffect() is preview
     app.processEvents()
     assert not preview.frame.isNull()
@@ -353,21 +349,25 @@ def test_zoom_feedback_and_settled_layout(app: QApplication) -> None:
     )
     zoom.step(1)
     assert (
-        window._zoom_preview is preview
+        window.window_zoom.preview is preview
         and preview.animation.endValue() == 1.25
     )
     zoom.reset()
-    QTest.qWait(main_window.ZOOM_SETTLE_MS + 50)
+    QTest.qWait(ZOOM_SETTLE_MS + 50)
     assert (
-        window.centralWidget() is root and not window._zoom_preview.isEnabled()
+        window.centralWidget() is root
+        and not window.window_zoom.preview.isEnabled()
     )
     assert window.zoom_indicator.text() == "100%"
 
     window.open_exercise(NoteNames)
     zoom.step(-1)
     app.processEvents()
-    QTest.qWait(main_window.ZOOM_SETTLE_MS + 50)
-    assert not window._zoom_preview.isEnabled() and window._layout_zoom == 90
+    QTest.qWait(ZOOM_SETTLE_MS + 50)
+    assert (
+        not window.window_zoom.preview.isEnabled()
+        and window.window_zoom.layout_percent == 90
+    )
     assert (
         window.title_label.text() == NoteNames.name
         and window.zoom_indicator.text() == "90%"
@@ -377,17 +377,52 @@ def test_zoom_feedback_and_settled_layout(app: QApplication) -> None:
         window.zoom_indicator.geometry().right()
         < window.glossary_button.geometry().left()
     )
-    window._reset_zoom()
-    window._zoom_timer.stop()
-    window._apply_zoom()
-    window._zoom_notice_timer.setInterval(20)
-    window._reset_zoom()
+    reset = next(a for a in window.actions() if a.objectName() == "zoomReset")
+    rebuilt = QSignalSpy(window.window_zoom.rebuild_requested)
+    reset.trigger()
+    assert rebuilt.wait(2000)
+    window.window_zoom._indicator_timer.setInterval(20)
+    reset.trigger()
     assert (
         window.zoom_indicator.isVisible()
         and window.zoom_indicator.text() == "100%"
     )
     QTest.qWait(50)
     assert window.zoom_indicator.isHidden()
+
+
+def test_pending_zoom_across_rebuild_and_window_destruction(
+    app: QApplication,
+) -> None:
+    """
+    Keep pending zoom work attached to the current workspace and window.
+
+    Parameters
+    ----------
+    app : QApplication
+        The running Qt application.
+    """
+    window = main_window.MainWindow()
+    window.show()
+    app.processEvents()
+    control = window.window_zoom
+    requests = QSignalSpy(control.rebuild_requested)
+    zoom.step(1)
+    settled = QSignalSpy(control._settle_timer.timeout)
+    window.rebuild()
+    assert control.preview is window.splitter.graphicsEffect()
+    assert control.indicator is window.zoom_indicator
+    assert settled.count() or settled.wait(2000)
+    assert requests.count() == 0
+
+    zoom.step(1)
+    assert control._settle_timer.isActive()
+    timer_destroyed = QSignalSpy(control._settle_timer.destroyed)
+    window.close()
+    window.deleteLater()
+    app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    assert timer_destroyed.count() == 1
+    assert requests.count() == 0
 
 
 def test_the_window_opens_at_the_saved_zoom(app: QApplication) -> None:

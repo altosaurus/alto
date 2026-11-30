@@ -408,13 +408,13 @@ def test_browser_shows_due_for_the_selected_scheduler(
 
     window = MainWindow(learner)
     window.open_database()
-    page = window._overlay
+    page = window.navigation.overlay
     assert isinstance(page, DatabasePage)
     page.tabs[tab].click()
     column = page.model.headers.index("Due")
     page.view.sortByColumn(column, Qt.SortOrder.AscendingOrder)
     window.open_settings()
-    dialog = window._settings
+    dialog = window.preferences.dialog
     assert dialog is not None
     dialog.categories.setCurrentRow(10)  # Practice
     # Two attempts at the third question share its current schedule.

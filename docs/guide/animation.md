@@ -98,15 +98,15 @@ zoom-adjusted open width, such as `ExerciseSettingsPanel.PANE_WIDTH` (`QProperty
 the room and shrinks its neighbor. This is a common Qt trick: **animate a constraint, not a position**, and let the layout
 move everything. The pane is hidden when it finishes at zero (`SidePane._settled`) so it takes no space and cannot be tabbed into.
 
-### The sidebar: animate the splitter
+### Sidebar splitter animation
 
-The sidebar collapse in `MainWindow._set_sidebar` uses a `QVariantAnimation` from the current width to the target and, on each
-tick, calls `splitter.setSizes`. The animation is a number; the callback decides what the number means. Two details:
+`SidebarSplitter.set_open` in `alto/ui/shell/sidebar.py` animates the width of the navigation list.
+At each tick, `QVariantAnimation` supplies the list width and `setSizes` gives the remaining space to the workspace.
+The list's minimum width drops to zero during the slide and returns to its usual value when the slide finishes.
 
-- It temporarily lowers the list's minimum width so the width can pass through values below the usual minimum, and restores it
-  in `done`.
-- It stops the previous animation first (`self._sidebar_anim.stop()`) and starts from wherever the sidebar currently is, so
-  clicking the toggle in the middle of a slide reverses smoothly instead of jumping.
+Clicking the toggle during a slide reverses it from the current width. The splitter remembers the last settled open width,
+so reversing a collapse returns the list to the width the user chose. Opening the tile grid hides the list immediately
+and preserves the workspace preference.
 
 ### The switch knob: animate a number, paint from it
 

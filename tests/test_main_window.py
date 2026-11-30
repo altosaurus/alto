@@ -15,12 +15,19 @@ import pytest
 from PySide6.QtCore import (
     QEvent,
     QObject,
+    QPoint,
     QRect,
     QSize,
     Qt,
     QUrl,
 )
-from PySide6.QtGui import QColor, QHelpEvent, QKeySequence, QPalette
+from PySide6.QtGui import (
+    QColor,
+    QDesktopServices,
+    QHelpEvent,
+    QKeySequence,
+    QPalette,
+)
 from PySide6.QtTest import (
     QSignalSpy,
     QTest,
@@ -57,7 +64,7 @@ from alto.report import (
     bug_report_url,
     feature_request_url,
 )
-from alto.ui import icons, motion
+from alto.ui import icons, motion, profile_dialog
 from alto.ui import main_window as mw
 from alto.ui.colors import blend_name
 from alto.ui.exercise_page import ExercisePage
@@ -72,6 +79,7 @@ from alto.ui.lesson import LessonsPage
 from alto.ui.main_window import MainWindow
 from alto.ui.pictures import ClefPictures
 from alto.ui.settings_panel import KeyboardIntervalSettingsPanel
+from alto.ui.shell import app_menu
 from alto.ui.store import store
 from alto.ui.theme import apply_theme, custom_theme, theme_palette
 
@@ -791,7 +799,7 @@ def test_without_profile_nothing_recorded_and_history_buttons(
     w.open_stats()
     w.open_database()
     w.switch_profile()
-    assert w._overlay is None  # all three need a profile
+    assert w.navigation.overlay is None  # all three need a profile
     w.open_exercise(REGISTRY[0])
     current = w.stack.currentWidget()
     assert (
@@ -851,7 +859,7 @@ def test_the_exercise_list_can_be_collapsed_and_the_choice_is_remembered(
     open_width = window.sidebar_width()
     window.toggle_sidebar()
     settle()
-    assert window.sidebar_width() == 0 and not window._sidebar_pref
+    assert window.sidebar_width() == 0 and not window.splitter.preferred_open
     window.open_exercise(
         REGISTRY[1],
     )  # the choice sticks while moving between exercises
@@ -859,21 +867,49 @@ def test_the_exercise_list_can_be_collapsed_and_the_choice_is_remembered(
     assert window.sidebar_width() == 0
     window.toggle_sidebar()
     settle()
-    assert window.sidebar_width() > 0 and window._sidebar_pref
+    assert window.sidebar_width() > 0 and window.splitter.preferred_open
     assert abs(window.sidebar_width() - open_width) < 60
 
     assert str(store().value("ui/sidebarCollapsed")) == "false"
-    window.splitter.setSizes(
-        [0, 800],
-    )  # dragging the handle shut counts as the user's choice too
-    window._sidebar_dragged()
-    assert not window._sidebar_pref
-    window.splitter.setSizes([250, 550])
-    window._sidebar_dragged()
-    assert (
-        window._sidebar_pref
-        and window._sidebar_width == window.sidebar_width()
-    )
+    window.splitter.moveSplitter(0, 1)
+    assert not window.splitter.preferred_open
+    window.splitter.moveSplitter(250, 1)
+    width = window.sidebar_width()
+    assert width > 0 and window.splitter.remembered_width == width
+    assert int(str(store().value("ui/sidebarWidth"))) == width
+
+    window.show_home()
+    assert window.sidebar_width() == 0
+    assert not window.splitter.handle(1).isEnabled()
+    window.rebuild()
+    window.home.resume_button.click()
+    settle()
+    assert window.sidebar_width() == width
+    assert window.splitter.handle(1).isEnabled()
+    assert window.title_label.text() == REGISTRY[1].name
+
+
+def test_reversing_a_pending_collapse_keeps_the_workspace_width(
+    window: MainWindow,
+) -> None:
+    """
+    Restore the dragged width when a second click cancels a collapse.
+
+    Parameters
+    ----------
+    window : MainWindow
+        The window under test.
+    """
+    window.open_exercise(REGISTRY[0])
+    settle()
+    window.splitter.moveSplitter(270, 1)
+    width = window.sidebar_width()
+    window.pane_button.click()
+    window.pane_button.click()
+    settle()
+    assert window.sidebar_width() == width
+    assert window.pane_button.isChecked()
+    assert str(store().value("ui/sidebarCollapsed")) == "false"
 
 
 def test_going_home_closes_the_list(window: MainWindow) -> None:
@@ -917,25 +953,28 @@ def test_statistics_and_database_pages_replace_current_page_and(
     window.stats_button.click()
     assert (
         window.title_label.text() == "Statistics"
-        and window.stack.currentWidget() is window._overlay
+        and window.stack.currentWidget() is window.navigation.overlay
     )
     # noinspection PyUnresolvedReferences
-    window._overlay.back.emit()
+    window.navigation.overlay.back.emit()
     assert (
         window.stack.currentWidget() is exercise
         and window.title_label.text() == REGISTRY[0].name
     )
     window.database_button.click()
-    first = window._overlay
+    first = window.navigation.overlay
     assert window.title_label.text() == "Database"
     window.open_stats()  # opening another replaces the first
     assert (
-        window._overlay is not first
+        window.navigation.overlay is not first
         and window.title_label.text() == "Statistics"
     )
     window.close_overlay()
     window.close_overlay()  # closing with nothing open is harmless
-    assert window._overlay is None and window.stack.currentWidget() is exercise
+    assert (
+        window.navigation.overlay is None
+        and window.stack.currentWidget() is exercise
+    )
 
 
 def test_switching_profile_changes_who_is_practicing_and_goes_home(
@@ -1003,11 +1042,11 @@ def test_switching_profile_changes_who_is_practicing_and_goes_home(
             return QDialog.DialogCode.Accepted
 
     # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(mw, "ProfileDialog", Chooses)
+    monkeypatch.setattr(profile_dialog, "ProfileDialog", Chooses)
     window.open_exercise(REGISTRY[0])
     window.open_settings()
     window.switch_profile()
-    assert window._settings is None
+    assert window.preferences.dialog is None
     # noinspection PyUnresolvedReferences
     assert (
         window.learner.profile == ben
@@ -1034,7 +1073,7 @@ def test_switching_profile_changes_who_is_practicing_and_goes_home(
             return QDialog.DialogCode.Rejected
 
     # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(mw, "ProfileDialog", Cancels)
+    monkeypatch.setattr(profile_dialog, "ProfileDialog", Cancels)
     window.switch_profile()
     # noinspection PyUnresolvedReferences
     assert window.learner.profile == ben  # nothing changed
@@ -1073,7 +1112,7 @@ def test_switching_profile_changes_who_is_practicing_and_goes_home(
             self.chosen = ben
 
     # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(mw, "ProfileDialog", SameAgain)
+    monkeypatch.setattr(profile_dialog, "ProfileDialog", SameAgain)
     window.open_exercise(REGISTRY[1])
     window.switch_profile()
     assert isinstance(
@@ -1084,7 +1123,6 @@ def test_switching_profile_changes_who_is_practicing_and_goes_home(
 
 def test_changing_the_theme_in_settings_opens_a_fresh_window(
     window: MainWindow,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
     Check that changing the theme in settings rebuilds the window, once
@@ -1094,26 +1132,88 @@ def test_changing_the_theme_in_settings_opens_a_fresh_window(
     ----------
     window : MainWindow
         The main window under test.
-    monkeypatch : pytest.MonkeyPatch
-        Replaces settings, functions or attributes for the length of the
-        test.
     """
-    rebuilt = []
-    monkeypatch.setattr(window, "rebuild", lambda: rebuilt.append(1))
+    original = window.centralWidget()
     window.open_settings()
-    first = window._settings
+    first = window.preferences.dialog
     assert first is not None
     first.close()
-    assert rebuilt == [] and not settings_are_open(window)  # nothing changed
+    assert window.centralWidget() is original and not settings_are_open(
+        window,
+    )  # nothing changed
     window.open_settings()
-    second = window._settings
+    second = window.preferences.dialog
     assert second is not None
     second.theme_changed = True
     assert (
-        rebuilt == []
+        window.centralWidget() is original
     )  # the window is not rebuilt while the settings are still open
     second.close()
-    assert rebuilt == [1] and not settings_are_open(window)
+    assert window.centralWidget() is not original and not settings_are_open(
+        window,
+    )
+
+
+def test_restoring_defaults_replaces_the_workspace_with_the_catalog(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Apply the confirmed settings reset to the visible window.
+
+    Parameters
+    ----------
+    window : MainWindow
+        The window under test.
+    monkeypatch : pytest.MonkeyPatch
+        Confirm the reset prompt.
+    """
+    monkeypatch.setattr(
+        mw.QMessageBox,
+        "question",
+        lambda *args: mw.QMessageBox.StandardButton.RestoreDefaults,
+    )
+    window.open_exercise(REGISTRY[0])
+    old = window.centralWidget()
+    window.open_settings()
+    dialog = window.preferences.dialog
+    assert dialog is not None
+    next(
+        button
+        for button in dialog.findChildren(QPushButton)
+        if button.text() == "Restore defaults…"
+    ).click()
+    assert window.preferences.dialog is None
+    assert window.centralWidget() is not old
+    assert window.stack.currentWidget() is window.home
+    assert window.navigation.exercise_page is None
+    assert window.sidebar_width() == 0
+    assert window.size() == QSize(*mw.default_size())
+
+
+def test_open_settings_updates_the_rebuilt_catalog(window: MainWindow) -> None:
+    """
+    Apply a scheduler change to the catalog created during a rebuild.
+
+    Parameters
+    ----------
+    window : MainWindow
+        The visible window with a learner.
+    """
+    window.open_settings()
+    dialog = window.preferences.dialog
+    assert dialog is not None
+    window.rebuild()
+    assert window.preferences.dialog is dialog
+    assert window.home.queue_totals.isHidden()
+    dialog.categories.setCurrentRow(10)
+    scheduler = dialog.scheduler_list.findItems(
+        "FSRS",
+        Qt.MatchFlag.MatchExactly,
+    )[0]
+    dialog.scheduler_list.setCurrentItem(scheduler)
+    assert window.home.queue_totals.isVisible()
+    dialog.close()
 
 
 def settings_are_open(window: MainWindow) -> bool:
@@ -1131,7 +1231,7 @@ def settings_are_open(window: MainWindow) -> bool:
         True if they are.
     """
     # noinspection PyProtectedMember
-    return window._settings is not None
+    return window.preferences.dialog is not None
 
 
 def test_the_settings_do_not_block_the_window(
@@ -1151,10 +1251,10 @@ def test_the_settings_do_not_block_the_window(
     """
     window.show()
     window.open_settings()
-    dialog = window._settings
+    dialog = window.preferences.dialog
     assert dialog is not None and not dialog.isModal() and dialog.isVisible()
     window.open_settings()
-    assert window._settings is dialog  # the same one, not a second
+    assert window.preferences.dialog is dialog  # the same one, not a second
     window.open_exercise(
         REGISTRY[0],
     )  # the window can be used while the settings are open
@@ -1222,11 +1322,11 @@ def test_a_rebuilt_window_shows_the_page_that_was_open(
     fresh.close_overlay()
     assert fresh.title_label.text() == REGISTRY[0].name
     fresh.open_lessons("circle-of-fifths")
-    page = fresh._overlay
+    page = fresh.navigation.overlay
     assert isinstance(page, LessonsPage)
     page.view.go(to=2)
     fresh.rebuild()
-    page = fresh._overlay
+    page = fresh.navigation.overlay
     assert isinstance(page, LessonsPage) and page.view.current == 2
     fresh.close()
 
@@ -1397,7 +1497,7 @@ def test_help_menu_opens_the_issue_forms(
     """
     opened: list[str] = []
     monkeypatch.setattr(
-        mw.QDesktopServices,
+        QDesktopServices,
         "openUrl",
         lambda url: opened.append(url.toString()) or True,
     )
@@ -1460,9 +1560,9 @@ def test_help_about_shows_the_development_status(
             PackageNotFoundError
                 The distribution has no installed metadata.
             """
-            raise mw.metadata.PackageNotFoundError(name)
+            raise app_menu.metadata.PackageNotFoundError(name)
 
-        monkeypatch.setattr(mw.metadata, "metadata", missing_metadata)
+        monkeypatch.setattr(app_menu.metadata, "metadata", missing_metadata)
     messages: list[str] = []
     monkeypatch.setattr(
         mw.QMessageBox,
@@ -1485,6 +1585,47 @@ def test_help_about_shows_the_development_status(
     )
 
 
+def test_submenu_placement_at_screen_edges(
+    app: QApplication,
+    window: MainWindow,
+) -> None:
+    """
+    Open Tools at either side of the screen, then as a detached menu.
+
+    Parameters
+    ----------
+    app : QApplication
+        Running application for processing deferred popup placement.
+    window : MainWindow
+        Window supplying the real application menu.
+    """
+    menu = window.menu_button.menu()
+    assert menu is not None
+    tools = next(a.menu() for a in menu.actions() if a.text() == "Tools")
+    assert isinstance(tools, QMenu)
+    screen = menu.screen().availableGeometry()
+    for right in (False, True):
+        x = screen.right() - menu.sizeHint().width() if right else screen.x()
+        menu.popup(QPoint(x, screen.y() + 20))
+        tools.popup(menu.pos())
+        app.processEvents()
+        edge = menu.frameGeometry()
+        expected = (
+            edge.x() - tools.width() if right else edge.x() + edge.width()
+        )
+        assert tools.frameGeometry().x() == expected
+        tools.hide()
+        menu.hide()
+
+    tools.setParent(None, tools.windowFlags())
+    position = screen.center()
+    tools.popup(position)
+    app.processEvents()
+    assert tools.frameGeometry().topLeft() == position
+    tools.close()
+    tools.deleteLater()
+
+
 def test_the_menu_has_the_shortcuts(window: MainWindow) -> None:
     """
     Check that the menu has the shortcuts.
@@ -1503,10 +1644,10 @@ def test_the_menu_has_the_shortcuts(window: MainWindow) -> None:
         "Quit",
     } <= set(actions)
     window.stats_button.click()
-    assert window._overlay is not None
+    assert window.navigation.overlay is not None
     window.close_overlay()
     window.database_button.click()
-    assert window._overlay is not None
+    assert window.navigation.overlay is not None
     window.close_overlay()
 
 
@@ -1759,7 +1900,7 @@ def retained_exercise_page(window: MainWindow) -> ExercisePage:
         The retained exercise view.
     """
     # noinspection PyProtectedMember
-    page = window._exercise_page
+    page = window.navigation.exercise_page
     assert isinstance(page, ExercisePage)
     return page
 
@@ -1814,7 +1955,7 @@ def test_theme_changes_preserve_the_exercise_settings_pane(
     try:
         for theme in ("dark", "light"):
             window.open_settings()
-            dialog = window._settings
+            dialog = window.preferences.dialog
             assert dialog is not None
             dialog.choose_theme(theme)
             dialog.close()

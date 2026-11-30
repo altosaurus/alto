@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
 
 from alto.learning import (
     Database,
+    Learner,
     Profile,
 )
 from alto.ui.store import (
@@ -238,6 +239,57 @@ def remember_profile(profile: Profile) -> None:
     store().setValue("profile/last", profile.id)
 
 
+def choose_new_profile(parent: QWidget, *, learner: Learner) -> Profile | None:
+    """
+    Ask which profile to switch to.
+
+    Parameters
+    ----------
+    parent : QWidget
+        Window that owns the profile picker.
+    learner : Learner
+        Active learner whose database provides the choices.
+
+    Returns
+    -------
+    Profile or None
+        A different profile if the user confirms the switch.
+
+    Examples
+    --------
+    Selecting the current profile leaves practice on the current page.
+    """
+    dialog = ProfileDialog(learner.db, current=learner.profile, parent=parent)
+    if (
+        dialog.exec() == QDialog.DialogCode.Accepted
+        and dialog.chosen != learner.profile
+    ):
+        return dialog.chosen
+    return None
+
+
+def remembered_profile(db: Database) -> Profile | None:
+    """
+    Look up the saved profile in the current database.
+
+    Parameters
+    ----------
+    db : Database
+        Database containing the learner profiles.
+
+    Returns
+    -------
+    Profile or None
+        The saved profile when its ID exists in this database.
+
+    Examples
+    --------
+    >>> remembered_profile(Database()) is None
+    True
+    """
+    return db.profile(int_value(store(), key="profile/last", default=-1))
+
+
 def startup_profile(db: Database) -> Profile | None:
     """
     Return the profile to open with: the one used last time, else ask.
@@ -265,7 +317,7 @@ def startup_profile(db: Database) -> Profile | None:
     # Look up the available profiles.
     profiles = db.profiles()
     if profiles:
-        last = db.profile(int_value(store(), key="profile/last", default=-1))
+        last = remembered_profile(db)
         if last:
             return last
         if len(profiles) == 1:
