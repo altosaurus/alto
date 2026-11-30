@@ -77,6 +77,12 @@ from alto.ui.midi_input import (
 )
 from alto.ui.pictures import ClefPictures
 from alto.ui.practice_limits import DailyLimitsEditor
+from alto.ui.preferences.theme_cards import (
+    ThemeCard,
+    ThemeThumb,
+)
+from alto.ui.preferences.theme_editor import ThemeEditor
+from alto.ui.preferences.transition_preview import TransitionPreview
 from alto.ui.response_times import ResponseTimeDialog
 from alto.ui.staff import (
     MAX_STEP,
@@ -96,12 +102,6 @@ from alto.ui.theme import (
     user_records,
     variant_key,
 )
-from alto.ui.theme_cards import (
-    ThemeCard,
-    ThemeThumb,
-)
-from alto.ui.theme_editor import ThemeEditor
-from alto.ui.transition_preview import TransitionPreview
 from alto.ui.transitions import (
     TRANSITIONS,
     save_transition,

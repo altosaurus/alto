@@ -58,11 +58,11 @@ from alto.ui.lessons.lesson import (
 from alto.ui.main_window import MainWindow
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.preferences.app_settings import AppSettingsDialog
-from alto.ui.store import store
-from alto.ui.transition_preview import (
+from alto.ui.preferences.transition_preview import (
     PAUSE_MS,
     TransitionPreview,
 )
+from alto.ui.store import store
 from alto.ui.transitions import (
     TRANSITIONS,
     save_transition,
