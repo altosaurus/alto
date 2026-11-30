@@ -4,7 +4,12 @@ from dataclasses import dataclass
 from itertools import pairwise
 
 from alto.instrument_packs import pitch, read_text
-from alto.settings import CLEFS, RHYTHM_DURATIONS, beat_note
+from alto.settings import (
+    CLEFS,
+    COMPOUND_METERS,
+    RHYTHM_DURATIONS,
+    beat_note,
+)
 
 
 @dataclass(frozen=True)
@@ -37,7 +42,7 @@ class GlossaryExample:
             return None
         meter = self.meter or (4, 4)
         unit_ms = 60_000 / self.bpm * 4 / meter[1]
-        units = 3 if meter in ((6, 8), (9, 8), (12, 8)) else 1
+        units = 3 if meter in COMPOUND_METERS else 1
         return round(units * unit_ms)
 
     def durations_ms(self) -> tuple[int, ...]:

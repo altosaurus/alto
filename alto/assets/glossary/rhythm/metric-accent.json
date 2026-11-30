@@ -18,5 +18,8 @@
   "exercises": [
     "NotationIdentification",
     "RythmicEquations"
+  ],
+  "lessons": [
+    "time-signatures"
   ]
 }
