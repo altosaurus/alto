@@ -46,7 +46,6 @@ from PySide6.QtGui import (
     QCloseEvent,
     QColor,
     QGuiApplication,
-    QIcon,
     QKeySequence,
     QPainter,
     QPalette,
@@ -58,10 +57,8 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QFrame,
     QGraphicsEffect,
-    QGridLayout,
     QHBoxLayout,
     QLabel,
-    QLineEdit,
     QListWidget,
     QListWidgetItem,
     QMainWindow,
@@ -69,7 +66,6 @@ from PySide6.QtWidgets import (
     QScrollArea,
     QSplitter,
     QStackedWidget,
-    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -116,6 +112,7 @@ from alto.ui.profile_dialog import (
     remember_profile,
 )
 from alto.ui.shell.app_menu import AppMenuButton
+from alto.ui.shell.top_bar import TopBar
 from alto.ui.stats_dialog import StatsPage
 from alto.ui.store import (
     import_settings,
@@ -657,205 +654,36 @@ class MainWindow(QMainWindow):
 
         root = QWidget()
         lay = QVBoxLayout(root)
-        # Navigation on the left, data tools on the right, with the
-        # activity title centered.
-        self.title_label = QLabel(self.APP_TITLE)
-        self.title_label.setObjectName("activityTitle")
-        buttons = QHBoxLayout()
-        buttons.setContentsMargins(
-            0,
-            0,
-            0,
-            0,
+        bar = TopBar(
+            title=self.APP_TITLE,
+            menu_button=self.menu_button,
+            mode_control=self.home.mode_control,
+            resume_button=self.home.resume_button,
+            category_filter=self.home.category_filter,
+            search_width=max(px(self.SIDEBAR_MIN), self._sidebar_width),
+            has_profile=self.learner is not None,
         )
-        # noinspection DuplicatedCode
-        buttons.addWidget(self.menu_button)
-        self.view_button = QToolButton()
-        self.view_button.setToolButtonStyle(
-            Qt.ToolButtonStyle.ToolButtonIconOnly,
-        )
-        self.view_button.setIconSize(QSize(px(18), px(18)))
-        self.view_button.setAutoRaise(True)
-        self.view_button.clicked.connect(self._toggle_tiles_workspace)
-        self.pane_button = SidebarToggle(noun="navigation pane")
-        self.pane_button.setObjectName("navigationPane")
-        self.pane_button.setCheckable(True)
-        self.pane_button.setIconSize(QSize(px(18), px(18)))
-        self.pane_button.set_open(False)
-        set_svg_icon(self.pane_button, icons.NAVIGATION_OPEN)
-        self.pane_button.clicked.connect(self.toggle_navigation)
-        self.search_field = QLineEdit()
-        self.search_field.setObjectName("navigationSearch")
-        self.search_field.setClearButtonEnabled(True)
-        self.search_field.setMinimumWidth(0)
-        self.search_field.setMinimumHeight(px(32))
-        self.search_field.textChanged.connect(self.home.set_search)
-        self.search_action = self.search_field.addAction(
-            QIcon(),
-            QLineEdit.ActionPosition.LeadingPosition,
-        )
-        set_svg_icon(
-            self.search_action,
-            icons.SEARCH,
-            role=QPalette.ColorRole.Text,
-        )
-        self.search_action.setText("Search")
-        self.search_action.triggered.connect(
-            lambda: self.search_field.setFocus(),
-        )
-        self.view_button.setObjectName("navigationView")
-        self.view_button.setMinimumHeight(px(32))
-        self.search_row = QFrame()
-        self.search_row.setObjectName("navigationSearchGroup")
-        self.search_row.setProperty("focusWithin", False)
-        self.search_row.setFixedWidth(
-            max(px(self.SIDEBAR_MIN), self._sidebar_width),
-        )
-        self.navigation_group = QFrame()
-        self.navigation_group.setObjectName("navigationGroup")
-        self.home.mode_control.setStyleSheet("""
-            QFrame#segments { background: transparent; border: none; }
-            QFrame#segments QPushButton,
-            QFrame#segments QPushButton:hover,
-            QFrame#segments QPushButton:pressed,
-            QFrame#segments QPushButton:checked,
-            QFrame#segments QPushButton:focus {
-                background: transparent; border: none; outline: none;
-            }
-            QFrame#segments QPushButton:checked { color: palette(highlight); }
-        """)
-        for name, button in zip(
-            ("navigationExercises", "navigationLessons"),
-            self.home.mode_control.buttons,
-            strict=True,
-        ):
-            button.setObjectName(name)
-            button.setMinimumHeight(px(32))
-        section_layout = self.home.mode_control.layout()
-        assert section_layout is not None
-        section_layout.setContentsMargins(
-            0,
-            0,
-            0,
-            0,
-        )
-        section_layout.setSpacing(2)
-        navigation_row = QHBoxLayout(self.navigation_group)
-        navigation_row.setContentsMargins(
-            0,
-            0,
-            0,
-            0,
-        )
-        navigation_row.setSpacing(10)
-        navigation_row.addWidget(self.home.mode_control)
-        navigation_row.addWidget(self.pane_button)
-        self.navigation_divider = QFrame()
-        self.navigation_divider.setObjectName("navigationDivider")
-        self.navigation_divider.setFixedSize(px(1), px(22))
-        navigation_row.addWidget(
-            self.navigation_divider,
-            alignment=Qt.AlignmentFlag.AlignVCenter,
-        )
-        navigation_row.addWidget(self.view_button)
-        buttons.addWidget(self.navigation_group)
-        self.search_field.installEventFilter(self)
-        search_row = QHBoxLayout(self.search_row)
-        search_row.setContentsMargins(
-            1,
-            1,
-            1,
-            1,
-        )
-        search_row.setSpacing(0)
-        search_row.addWidget(self.search_field, 1)
-        tools = QHBoxLayout()
-        tools.setContentsMargins(
-            0,
-            0,
-            0,
-            0,
-        )
-        self.zoom_indicator = QLabel(f"{zoom.percent()}%")
-        self.zoom_indicator.setAccessibleName("Zoom level")
-        self._zoom_notice_timer.timeout.connect(self.zoom_indicator.hide)
-        tools.addWidget(self.zoom_indicator)
-        self.glossary_button = QToolButton()
-        self.glossary_button.setIconSize(QSize(px(22), px(22)))
-        self.glossary_button.setAutoRaise(True)
-        self.glossary_button.setCheckable(True)
-        self.glossary_button.setStyleSheet(
-            "QToolButton:checked { background: transparent; }",
-        )
-        self.glossary_button.setToolTip("Glossary")
-        self.glossary_button.setAccessibleName("Glossary")
-        self.glossary_button.clicked.connect(self.open_glossary)
-        tools.addWidget(self.glossary_button)
-        self.stats_button = (
-            QToolButton()
-        )  # data tools stay separate from navigation
-        set_svg_icon(self.stats_button, icons.CHART)
-        self.stats_button.setIconSize(QSize(px(22), px(22)))
-        self.stats_button.setAutoRaise(True)
-        self.stats_button.setCheckable(True)
-        self.stats_button.setStyleSheet(
-            "QToolButton:checked { background: transparent; }",
-        )
-        self.stats_button.setToolTip("Statistics")
-        self.stats_button.setAccessibleName("Statistics")
-        if (
-            self.learner is None
-            # hidden, never shown here: a button with no parent that is
-            # shown opens as a window of its own
-        ):
-            self.stats_button.hide()
-        self.stats_button.clicked.connect(self.open_stats)
-        tools.addWidget(self.stats_button)
-        self.database_button = QToolButton()
-        set_svg_icon(self.database_button, icons.DATABASE)
-        self.database_button.setIconSize(QSize(px(22), px(22)))
-        self.database_button.setAutoRaise(True)
-        self.database_button.setCheckable(True)
-        self.database_button.setStyleSheet(
-            "QToolButton:checked { background: transparent; }",
-        )
-        self.database_button.setToolTip("Browse the database")
-        self.database_button.setAccessibleName("Browse the database")
-        if self.learner is None:
-            self.database_button.hide()
+        self.title_label = bar.title_label
+        self.view_button = bar.view_button
+        self.pane_button = bar.pane_button
+        self.search_field = bar.search_field
+        self.search_action = bar.search_action
+        self.search_row = bar.search_row
+        self.navigation_group = bar.navigation_group
+        self.navigation_divider = bar.navigation_divider
+        self.zoom_indicator = bar.zoom_indicator
+        self.glossary_button = bar.glossary_button
+        self.stats_button = bar.stats_button
+        self.database_button = bar.database_button
+        self.shuffle_button = bar.shuffle_button
         self.database_button.clicked.connect(self.open_database)
-        tools.addWidget(self.database_button)
-        bar = QGridLayout()
-        bar.addLayout(
-            buttons,
-            0,
-            0,
-            Qt.AlignmentFlag.AlignLeft,
-        )
-        bar.addWidget(
-            self.title_label,
-            0,
-            1,
-            Qt.AlignmentFlag.AlignCenter,
-        )
-        bar.addLayout(
-            tools,
-            0,
-            2,
-            Qt.AlignmentFlag.AlignRight,
-        )
-        browser_row = QHBoxLayout()
-        browser_row.addWidget(self.search_row)
-        browser_row.addWidget(self.home.resume_button)
-        browser_row.addStretch(1)
-        self.shuffle_button = QToolButton(root)
-        self.shuffle_button.setAutoRaise(True)
-        self.shuffle_button.setCheckable(True)
-        self.shuffle_button.setIconSize(self.home.category_filter.iconSize())
-        self.shuffle_button.setMinimumSize(
-            self.home.category_filter.minimumSize(),
-        )
-        self.shuffle_button.setAccessibleName("Shuffle exercises")
+        self.stats_button.clicked.connect(self.open_stats)
+        self.glossary_button.clicked.connect(self.open_glossary)
+        self._zoom_notice_timer.timeout.connect(self.zoom_indicator.hide)
+        self.search_field.installEventFilter(self)
+        self.search_field.textChanged.connect(self.home.set_search)
+        self.pane_button.clicked.connect(self.toggle_navigation)
+        self.view_button.clicked.connect(self._toggle_tiles_workspace)
         self.shuffle_button.toggled.connect(self._update_shuffle_button)
         self.shuffle_button.clicked.connect(
             lambda checked: (
@@ -866,23 +694,12 @@ class MainWindow(QMainWindow):
         )
         self.home.filters_changed.connect(self._filter_navigation)
         self.home.filters_changed.connect(self._update_shuffle_button)
-        browser_row.addWidget(self.shuffle_button)
-        browser_row.addWidget(self.home.category_filter)
-        bar.addLayout(
-            browser_row,
-            1,
-            0,
-            1,
-            3,
-        )
         self.stack.currentChanged.connect(self._show_mode_control)
         self.stack.currentChanged.connect(self._show_nav)
         self.stack.currentChanged.connect(self.home.page_changed)
         self.home.mode_control.chosen.connect(self._mode_chosen)
-        self._show_mode_control()
-        bar.setColumnStretch(0, 1)
-        bar.setColumnStretch(2, 1)
         lay.addLayout(bar)
+        self._show_mode_control()
         lay.addWidget(self.splitter, 1)
         self.setCentralWidget(root)
         if self.isVisible():
