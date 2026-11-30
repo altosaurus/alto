@@ -30,7 +30,7 @@ from alto.ui.exercise_settings import load_pack_options
 from alto.ui.fingerboard import FingerboardWidget, ruler_base
 from alto.ui.glossary import GlossaryPage
 from alto.ui.instrument_picker import InstrumentPicker
-from alto.ui.lesson import LessonsPage
+from alto.ui.lessons.lesson import LessonsPage
 from alto.ui.pack_settings_panel import PackKeyboardSettingsPanel
 from alto.ui.plugins_dialog import PluginsDialog
 from alto.ui.store import store

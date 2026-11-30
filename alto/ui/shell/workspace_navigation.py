@@ -17,7 +17,7 @@ from alto.learning import Learner
 from alto.ui import motion
 from alto.ui.database_page import DatabasePage
 from alto.ui.glossary import GlossaryPage
-from alto.ui.lesson import LessonsPage
+from alto.ui.lessons.lesson import LessonsPage
 from alto.ui.midi_input import MidiInput
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.shell.top_bar import TopBar

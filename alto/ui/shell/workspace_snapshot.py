@@ -10,7 +10,7 @@ from PySide6.QtCore import QTimer
 from alto.exercises.base import Exercise
 from alto.ui.database_page import DatabasePage
 from alto.ui.glossary import GlossaryPage
-from alto.ui.lesson import LessonsPage
+from alto.ui.lessons.lesson import LessonsPage
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.stats_dialog import StatsPage
 

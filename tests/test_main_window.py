@@ -74,7 +74,7 @@ from alto.ui.home import (
     ExerciseCard,
     HomePage,
 )
-from alto.ui.lesson import LessonsPage
+from alto.ui.lessons.lesson import LessonsPage
 from alto.ui.main_window import MainWindow
 from alto.ui.pictures import ClefPictures
 from alto.ui.practice.exercise_page import ExercisePage

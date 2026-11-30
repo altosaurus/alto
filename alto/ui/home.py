@@ -74,7 +74,7 @@ from alto.ui import (
     icons,
     motion,
 )
-from alto.ui.lesson import saved_step
+from alto.ui.lessons.lesson import saved_step
 from alto.ui.store import (
     store,
     text_value,

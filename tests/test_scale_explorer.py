@@ -11,7 +11,7 @@ from alto.lessons.scale_identification import (
     SCALE_IDENTIFICATION,
     SCALE_PATTERNS,
 )
-from alto.ui.lesson import StepView
+from alto.ui.lessons.lesson import StepView
 from alto.ui.reference import ScaleReferencePanel
 from alto.ui.scale_explorer import ScaleExplorer
 

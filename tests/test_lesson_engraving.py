@@ -19,7 +19,7 @@ from alto.lessons.key_signatures import KEY_SIGNATURES
 from alto.lessons.scale_identification import SCALE_IDENTIFICATION
 from alto.theory.pitch import Note
 from alto.ui import engraving, theme
-from alto.ui.lesson import StepView
+from alto.ui.lessons.lesson import StepView
 from alto.ui.notation import BY_KEY
 from alto.ui.staff import StaffWidget, _repaint_staffs
 from alto.ui.style import app_style

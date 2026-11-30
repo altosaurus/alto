@@ -28,7 +28,7 @@ from alto.learning import (
 )
 from alto.ui import motion
 from alto.ui.glossary import GlossaryPage
-from alto.ui.lesson import LessonsPage
+from alto.ui.lessons.lesson import LessonsPage
 from alto.ui.main_window import MainWindow
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.transitions import SIDEBAR_SLIDE_MS, save_transition
