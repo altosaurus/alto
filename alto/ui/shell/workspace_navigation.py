@@ -75,6 +75,7 @@ class WorkspaceNavigation(QObject):
         bar.glossary_button.clicked.connect(self.open_glossary)
         bar.pane_button.clicked.connect(self.toggle_navigation)
         bar.view_button.clicked.connect(self._toggle_tiles_workspace)
+        bar.search_field.textChanged.connect(self.home.set_search)
         self.home.mode_control.chosen.connect(self._mode_chosen)
 
     def open_exercise(self, cls: type[Exercise] | None) -> None:

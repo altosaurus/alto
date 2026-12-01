@@ -328,24 +328,24 @@ class MainWindow(QMainWindow):
         self.empty_page = self.browser.empty_page
         self.splitter = self.browser.splitter
         self.SIDEBAR_DEFAULT = self.browser.default_width
-        self.menu_button = AppMenuButton()
-        self.profile_action = self.menu_button.profile_action
-        self.import_action = self.menu_button.import_action
-        self.export_action = self.menu_button.export_action
-        self.update_action = self.menu_button.update_action
-        self.menu_button.profile_action.triggered.connect(self.switch_profile)
-        self.menu_button.settings_action.triggered.connect(self.open_settings)
-        self.menu_button.import_action.triggered.connect(self.import_backup)
-        self.menu_button.export_action.triggered.connect(self.export_backup)
-        self.menu_button.plugins_action.triggered.connect(self.open_plugins)
-        self.menu_button.exporter_action.triggered.connect(
-            self.open_anki_exporter,
-        )
-        self.menu_button.update_action.triggered.connect(
-            self.check_for_updates,
-        )
-        self.menu_button.about.triggered.connect(self.show_about)
-        self.menu_button.restart.triggered.connect(self.restart_app)
+
+        self.menu_button = menu = AppMenuButton()
+        self.profile_action = menu.profile_action
+        self.import_action = menu.import_action
+        self.export_action = menu.export_action
+        self.update_action = menu.update_action
+        for action, command in (
+            (menu.profile_action, self.switch_profile),
+            (menu.settings_action, self.open_settings),
+            (menu.import_action, self.import_backup),
+            (menu.export_action, self.export_backup),
+            (menu.plugins_action, self.open_plugins),
+            (menu.exporter_action, self.open_anki_exporter),
+            (menu.update_action, self.check_for_updates),
+            (menu.about, self.show_about),
+            (menu.restart, self.restart_app),
+        ):
+            action.triggered.connect(command)
         learner = self.learner
         self.menu_button.set_profile(
             learner.profile.name if learner is not None else None,
@@ -385,6 +385,7 @@ class MainWindow(QMainWindow):
         self.stats_button = bar.stats_button
         self.database_button = bar.database_button
         self.shuffle_button = bar.shuffle_button
+
         self.navigation = WorkspaceNavigation(
             self.browser,
             bar=bar,
@@ -394,17 +395,16 @@ class MainWindow(QMainWindow):
         )
         self.navigation.changed.connect(self._show_mode_control)
         self.navigation.changed.connect(self._update_sidebar_button)
-        self.search_field.textChanged.connect(self.home.set_search)
         self.splitter.layout_changed.connect(self._update_sidebar_button)
-        self.home.filters_changed.connect(self.browser.filter_navigation)
         self.shuffle = ExerciseShuffle(self.navigation)
         self.stack.currentChanged.connect(self._show_mode_control)
-        self.stack.currentChanged.connect(self.browser.show_nav)
-        self.stack.currentChanged.connect(self.home.page_changed)
         lay.addLayout(bar)
         self._show_mode_control()
         lay.addWidget(self.splitter, 1)
-        self.window_zoom.attach(self.splitter, indicator=self.zoom_indicator)
+        self.window_zoom.attach(
+            self.splitter,
+            indicator=self.zoom_indicator,
+        )
         self.setCentralWidget(root)
         if self.isVisible():
             root.show()

@@ -95,7 +95,7 @@ self.home.resume_button.clicked.connect(self._back_from_topbar)
 
 {% include component-shot.html screen="home" width=1100 height=720 alt="The initial exercise catalog with clickable regions for the toolbar switch, search field, tile, and catalog." %}
 
-## The event loop and the first click
+## The event loop
 
 Back in `__main__.py`, `main()` shows the window and then runs the event loop:
 
@@ -107,8 +107,4 @@ return app.exec()
 
 `window.show()` makes the constructed window visible. `app.exec()` runs Qt’s main event loop, which delivers input and paint events. `main()` stays at that call while you use Alto.
 
-In the running app, click **Note Identification**. The catalog emits `exercise_chosen` with the exercise class. The catalog connection sends it to `WorkspaceNavigation.open_exercise()`, which opens an `ExercisePage` in the stack. The page creates the controller for the active learner. The controller connects its question and grading updates to the display. The toolbar stays in place as the catalog gives way to the staff and answer buttons. [ExerciseView API]({{ '/api/alto.ui.practice.exercise_view/class-exerciseview/' | relative_url }})
-
-{% include component-shot.html screen="note-identification" width=1100 height=720 highlight="ExerciseView" alt="ExerciseView is outlined on the right below the toolbar. It contains the score counter, staff, and answer buttons. The exercise list is on the left." %}
-
-Close the window. Qt’s event loop returns, and its exit code travels back through `main()` to the terminal. In the same shell, run `ALTO_HOME="$practice_dir" python -m alto` again. This time you should go straight to the catalog. To watch the difference in a debugger, set a breakpoint on `profile = startup_profile(db)` and step over it. On the second launch, the call returns Ada’s profile without waiting for a dialog.
+Continue with [Main window]({{ '/developer-guide/main-window/' | relative_url }}) to see how the window is put together and what happens when you click a tile.

@@ -11,6 +11,18 @@
     {"label": "Note Identification tile", "type": "ExerciseCard", "href": "/api/alto.ui.shell.home/class-exercisecard/", "rect": [13.5,15,17.3,26]},
     {"label": "Exercise catalog", "type": "HomePage", "href": "/api/alto.ui.shell.home/class-homepage/", "rect": [13,14.5,74,84.5], "group": true}
   ],
+  "main-window-anatomy": [
+    {"label": "Exercise list", "type": "WorkspaceBrowser", "href": "/api/alto.ui.shell.workspace_browser/class-workspacebrowser/", "rect": [0.8,13.5,30,85.3]},
+    {"label": "Page stack", "type": "CurrentPageStack", "href": "/api/alto.ui.widgets.controls/class-currentpagestack/", "rect": [31.7,13.5,67.5,85.3]},
+    {"label": "Sidebar splitter", "type": "SidebarSplitter", "href": "/api/alto.ui.shell.sidebar/class-sidebarsplitter/", "rect": [0.8,13.5,98.4,85.3], "group": true},
+    {"label": "Application menu", "type": "AppMenuButton", "href": "/api/alto.ui.shell.app_menu/class-appmenubutton/", "rect": [0.8,1.2,4.2,5.6]},
+    {"label": "Exercise and lesson switch", "type": "SegmentedControl", "href": "/api/alto.ui.widgets.controls/class-segmentedcontrol/", "rect": [5.5,1.2,8.5,5.6]},
+    {"label": "Navigation pane and tiles buttons", "type": "TopBar", "href": "/api/alto.ui.shell.top_bar/class-topbar/", "rect": [15,1.8,8.1,4.4]},
+    {"label": "Title", "type": "TopBar", "href": "/api/alto.ui.shell.top_bar/class-topbar/", "rect": [41.7,2.2,16.5,3.6]},
+    {"label": "Glossary, statistics and database buttons", "type": "TopBar", "href": "/api/alto.ui.shell.top_bar/class-topbar/", "rect": [87.5,1.7,11.7,4.6]},
+    {"label": "Search field", "type": "TopBar", "href": "/api/alto.ui.shell.top_bar/class-topbar/", "rect": [0.8,7.6,30,5]},
+    {"label": "Category filter", "type": "HomePage", "href": "/api/alto.ui.shell.home/class-homepage/", "rect": [95.8,7.9,3.4,4.4]}
+  ],
   "note-identification": [
     {"label": "Exercise list", "type": "MainWindow", "href": "/api/alto.ui.main_window/class-mainwindow/", "rect": [1,15,30,77]},
     {"label": "Notated question", "type": "StaffWidget", "href": "/api/alto.ui.notation.staff/class-staffwidget/", "rect": [42.8,20.5,45.5,47]},

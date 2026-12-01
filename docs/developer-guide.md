@@ -11,7 +11,7 @@ Follow [Development environment]({{ '/developer-guide/environment-setup/' | rela
 
 ## Application launch
 
-For a code walkthrough, start with [Application launch]({{ '/developer-guide/application-launch/' | relative_url }}). It follows `alto/__main__.py` from the terminal command to the first click on an exercise tile.
+For a code walkthrough, start with [Application launch]({{ '/developer-guide/application-launch/' | relative_url }}). It follows `alto/__main__.py` from the terminal command to the open window. [Main window]({{ '/developer-guide/main-window/' | relative_url }}) continues with how the window is built and rebuilt, and the first click on an exercise tile.
 
 Run `python -m alto` from the repository with the project environment active. The installed `alto` command and the packaged desktop launcher also call `main()` in `alto/__main__.py`.
 
