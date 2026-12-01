@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>alto.ui.instrument_picker · Alto</title>
+<title>alto.ui.preferences.instrument_picker · Alto</title>
   <script>
   // Apply a remembered choice before the page paints, so there is no flash of the other theme.
   try { var saved = localStorage.getItem("alto-docs-theme"); if (saved === "light" || saved === "dark") { document.documentElement.setAttribute("data-theme", saved); } } catch (e) {}
@@ -19,20 +19,20 @@
     <script src="../../_static/documentation_options.js?v=a5603611"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.instrument_picker/" />
+    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.preferences.instrument_picker/" />
     <link rel="icon" href="../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../about/" />
     <link rel="search" title="Search" href="../../search/" />
     <link rel="next" title="sound_picker_layout" href="function-sound_picker_layout/" />
-    <link rel="prev" title="DatabasePage" href="../alto.ui.database_page/class-databasepage/" />
+    <link rel="prev" title="AppSettingsDialog" href="../alto.ui.preferences.app_settings/class-appsettingsdialog/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Alto">
-  <meta property="og:title" content="alto.ui.instrument_picker · Alto">
+  <meta property="og:title" content="alto.ui.preferences.instrument_picker · Alto">
   <meta property="og:description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
-  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.instrument_picker/">
+  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.preferences.instrument_picker/">
   <meta property="og:image" content="https://altosaurus.github.io/alto/assets/img/note-identification.png">
   <meta name="twitter:card" content="summary_large_image">
   
@@ -658,6 +658,21 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.preferences.app_settings"><li><a class="row" href="../alto.ui.preferences.app_settings/function-load_metronome_click/">load_metronome_click</a></li><li><a class="row" href="../alto.ui.preferences.app_settings/class-previewcard/">PreviewCard</a></li><li><a class="row" href="../alto.ui.preferences.app_settings/class-stylecard/">StyleCard</a></li><li><a class="row" href="../alto.ui.preferences.app_settings/class-keyboardcard/">KeyboardCard</a></li><li><a class="row" href="../alto.ui.preferences.app_settings/class-keyboardbuilder/">KeyboardBuilder</a></li><li><a class="row" href="../alto.ui.preferences.app_settings/class-appsettingsdialog/">AppSettingsDialog</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="#" aria-current="page">instrument_picker</a>
+      <button type="button" class="nav-toggle" data-category="instrument_picker" aria-controls="nav-api/alto.ui.preferences.instrument_picker" aria-expanded="true" aria-label="Collapse instrument_picker" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.preferences.instrument_picker"><li><a class="row" href="function-sound_picker_layout/">sound_picker_layout</a></li><li><a class="row" href="function-load_instrument/">load_instrument</a></li><li><a class="row" href="function-save_instrument/">save_instrument</a></li><li><a class="row" href="function-tokens/">tokens</a></li><li><a class="row" href="function-format_size/">format_size</a></li><li><a class="row" href="class-instrumentpicker/">InstrumentPicker</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../alto.ui.preferences.metronome_spectrum/">metronome_spectrum</a>
+      <button type="button" class="nav-toggle" data-category="metronome_spectrum" aria-controls="nav-api/alto.ui.preferences.metronome_spectrum" aria-expanded="true" aria-label="Collapse metronome_spectrum" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.preferences.metronome_spectrum"><li><a class="row" href="../alto.ui.preferences.metronome_spectrum/class-metronomespectrum/">MetronomeSpectrum</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../alto.ui.preferences.response_times/">response_times</a>
+      <button type="button" class="nav-toggle" data-category="response_times" aria-controls="nav-api/alto.ui.preferences.response_times" aria-expanded="true" aria-label="Collapse response_times" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.preferences.response_times"><li><a class="row" href="../alto.ui.preferences.response_times/class-responsetimedialog/">ResponseTimeDialog</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.preferences.settings_flow/">settings_flow</a>
       <button type="button" class="nav-toggle" data-category="settings_flow" aria-controls="nav-api/alto.ui.preferences.settings_flow" aria-expanded="true" aria-label="Collapse settings_flow" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -773,21 +788,11 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.database_page"><li><a class="row" href="../alto.ui.database_page/class-rowsmodel/">RowsModel</a></li><li><a class="row" href="../alto.ui.database_page/class-questiontexts/">QuestionTexts</a></li><li><a class="row" href="../alto.ui.database_page/function-answer_cells/">answer_cells</a></li><li><a class="row" href="../alto.ui.database_page/function-open_preview/">open_preview</a></li><li><a class="row" href="../alto.ui.database_page/class-answerlist/">AnswerList</a></li><li><a class="row" href="../alto.ui.database_page/class-databasepage/">DatabasePage</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="#" aria-current="page">instrument_picker</a>
-      <button type="button" class="nav-toggle" data-category="instrument_picker" aria-controls="nav-api/alto.ui.instrument_picker" aria-expanded="true" aria-label="Collapse instrument_picker" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.instrument_picker"><li><a class="row" href="function-sound_picker_layout/">sound_picker_layout</a></li><li><a class="row" href="function-load_instrument/">load_instrument</a></li><li><a class="row" href="function-save_instrument/">save_instrument</a></li><li><a class="row" href="function-tokens/">tokens</a></li><li><a class="row" href="function-format_size/">format_size</a></li><li><a class="row" href="class-instrumentpicker/">InstrumentPicker</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.main_window/">main_window</a>
       <button type="button" class="nav-toggle" data-category="main_window" aria-controls="nav-api/alto.ui.main_window" aria-expanded="true" aria-label="Collapse main_window" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.main_window"><li><a class="row" href="../alto.ui.main_window/function-default_size/">default_size</a></li><li><a class="row" href="../alto.ui.main_window/class-mainwindow/">MainWindow</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../alto.ui.metronome_spectrum/">metronome_spectrum</a>
-      <button type="button" class="nav-toggle" data-category="metronome_spectrum" aria-controls="nav-api/alto.ui.metronome_spectrum" aria-expanded="true" aria-label="Collapse metronome_spectrum" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.metronome_spectrum"><li><a class="row" href="../alto.ui.metronome_spectrum/class-metronomespectrum/">MetronomeSpectrum</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.midi_input/">midi_input</a>
       <button type="button" class="nav-toggle" data-category="midi_input" aria-controls="nav-api/alto.ui.midi_input" aria-expanded="true" aria-label="Collapse midi_input" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -823,11 +828,6 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.question_preview"><li><a class="row" href="../alto.ui.question_preview/class-questionpreview/">QuestionPreview</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../alto.ui.response_times/">response_times</a>
-      <button type="button" class="nav-toggle" data-category="response_times" aria-controls="nav-api/alto.ui.response_times" aria-expanded="true" aria-label="Collapse response_times" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.response_times"><li><a class="row" href="../alto.ui.response_times/class-responsetimedialog/">ResponseTimeDialog</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.stats_dialog/">stats_dialog</a>
       <button type="button" class="nav-toggle" data-category="stats_dialog" aria-controls="nav-api/alto.ui.stats_dialog" aria-expanded="true" aria-label="Collapse stats_dialog" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -938,14 +938,14 @@
           <nav class="breadcrumbs" aria-label="Breadcrumb">
             <ol>
               <li><a href="../../">Home</a></li>
-              <li><a href="../../development/">For developers</a></li><li><a href="../">API reference</a></li><li><a href="../alto/">alto</a></li><li><a href="../alto.ui/">alto.ui</a></li>
-              <li aria-current="page">alto.ui.instrument_picker</li>
+              <li><a href="../../development/">For developers</a></li><li><a href="../">API reference</a></li><li><a href="../alto/">alto</a></li><li><a href="../alto.ui/">alto.ui</a></li><li><a href="../alto.ui.preferences/">alto.ui.preferences</a></li>
+              <li aria-current="page">alto.ui.preferences.instrument_picker</li>
             </ol>
           </nav>
           
           
-  <section id="module-alto.ui.instrument_picker">
-<span id="alto-ui-instrument-picker"></span><h1>alto.ui.instrument_picker</h1>
+  <section id="module-alto.ui.preferences.instrument_picker">
+<span id="alto-ui-preferences-instrument-picker"></span><h1>alto.ui.preferences.instrument_picker</h1>
 <p>Choosing the instrument that plays notes, with a summary of what each
 one is made from.</p>
 <section id="classes">
@@ -990,11 +990,11 @@ one is made from.</p>
           
           <nav class="page-nav" aria-label="Previous and next pages">
             
-            <a class="prev" rel="prev" href="../alto.ui.database_page/class-databasepage/">
+            <a class="prev" rel="prev" href="../alto.ui.preferences.app_settings/class-appsettingsdialog/">
               <span class="np-label">Previous</span>
               <span class="np-title">
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg>
-                DatabasePage
+                AppSettingsDialog
                 
               </span>
             </a>

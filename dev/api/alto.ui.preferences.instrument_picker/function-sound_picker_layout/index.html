@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>format_size · Alto</title>
+<title>sound_picker_layout · Alto</title>
   <script>
   // Apply a remembered choice before the page paints, so there is no flash of the other theme.
   try { var saved = localStorage.getItem("alto-docs-theme"); if (saved === "light" || saved === "dark") { document.documentElement.setAttribute("data-theme", saved); } } catch (e) {}
@@ -19,20 +19,20 @@
     <script src="../../../_static/documentation_options.js?v=a5603611"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.instrument_picker/function-format_size/" />
+    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.preferences.instrument_picker/function-sound_picker_layout/" />
     <link rel="icon" href="../../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../../about/" />
     <link rel="search" title="Search" href="../../../search/" />
-    <link rel="next" title="InstrumentPicker" href="../class-instrumentpicker/" />
-    <link rel="prev" title="tokens" href="../function-tokens/" />
+    <link rel="next" title="load_instrument" href="../function-load_instrument/" />
+    <link rel="prev" title="alto.ui.preferences.instrument_picker" href="../" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Alto">
-  <meta property="og:title" content="format_size · Alto">
+  <meta property="og:title" content="sound_picker_layout · Alto">
   <meta property="og:description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
-  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.instrument_picker/function-format_size/">
+  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.preferences.instrument_picker/function-sound_picker_layout/">
   <meta property="og:image" content="https://altosaurus.github.io/alto/assets/img/note-identification.png">
   <meta name="twitter:card" content="summary_large_image">
   
@@ -658,6 +658,21 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.preferences.app_settings"><li><a class="row" href="../../alto.ui.preferences.app_settings/function-load_metronome_click/">load_metronome_click</a></li><li><a class="row" href="../../alto.ui.preferences.app_settings/class-previewcard/">PreviewCard</a></li><li><a class="row" href="../../alto.ui.preferences.app_settings/class-stylecard/">StyleCard</a></li><li><a class="row" href="../../alto.ui.preferences.app_settings/class-keyboardcard/">KeyboardCard</a></li><li><a class="row" href="../../alto.ui.preferences.app_settings/class-keyboardbuilder/">KeyboardBuilder</a></li><li><a class="row" href="../../alto.ui.preferences.app_settings/class-appsettingsdialog/">AppSettingsDialog</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../">instrument_picker</a>
+      <button type="button" class="nav-toggle" data-category="instrument_picker" aria-controls="nav-api/alto.ui.preferences.instrument_picker" aria-expanded="true" aria-label="Collapse instrument_picker" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.preferences.instrument_picker"><li><a class="row" href="#" aria-current="page">sound_picker_layout</a></li><li><a class="row" href="../function-load_instrument/">load_instrument</a></li><li><a class="row" href="../function-save_instrument/">save_instrument</a></li><li><a class="row" href="../function-tokens/">tokens</a></li><li><a class="row" href="../function-format_size/">format_size</a></li><li><a class="row" href="../class-instrumentpicker/">InstrumentPicker</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.preferences.metronome_spectrum/">metronome_spectrum</a>
+      <button type="button" class="nav-toggle" data-category="metronome_spectrum" aria-controls="nav-api/alto.ui.preferences.metronome_spectrum" aria-expanded="true" aria-label="Collapse metronome_spectrum" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.preferences.metronome_spectrum"><li><a class="row" href="../../alto.ui.preferences.metronome_spectrum/class-metronomespectrum/">MetronomeSpectrum</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../../alto.ui.preferences.response_times/">response_times</a>
+      <button type="button" class="nav-toggle" data-category="response_times" aria-controls="nav-api/alto.ui.preferences.response_times" aria-expanded="true" aria-label="Collapse response_times" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.ui.preferences.response_times"><li><a class="row" href="../../alto.ui.preferences.response_times/class-responsetimedialog/">ResponseTimeDialog</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.preferences.settings_flow/">settings_flow</a>
       <button type="button" class="nav-toggle" data-category="settings_flow" aria-controls="nav-api/alto.ui.preferences.settings_flow" aria-expanded="true" aria-label="Collapse settings_flow" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -773,21 +788,11 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.database_page"><li><a class="row" href="../../alto.ui.database_page/class-rowsmodel/">RowsModel</a></li><li><a class="row" href="../../alto.ui.database_page/class-questiontexts/">QuestionTexts</a></li><li><a class="row" href="../../alto.ui.database_page/function-answer_cells/">answer_cells</a></li><li><a class="row" href="../../alto.ui.database_page/function-open_preview/">open_preview</a></li><li><a class="row" href="../../alto.ui.database_page/class-answerlist/">AnswerList</a></li><li><a class="row" href="../../alto.ui.database_page/class-databasepage/">DatabasePage</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../">instrument_picker</a>
-      <button type="button" class="nav-toggle" data-category="instrument_picker" aria-controls="nav-api/alto.ui.instrument_picker" aria-expanded="true" aria-label="Collapse instrument_picker" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.instrument_picker"><li><a class="row" href="../function-sound_picker_layout/">sound_picker_layout</a></li><li><a class="row" href="../function-load_instrument/">load_instrument</a></li><li><a class="row" href="../function-save_instrument/">save_instrument</a></li><li><a class="row" href="../function-tokens/">tokens</a></li><li><a class="row" href="#" aria-current="page">format_size</a></li><li><a class="row" href="../class-instrumentpicker/">InstrumentPicker</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.main_window/">main_window</a>
       <button type="button" class="nav-toggle" data-category="main_window" aria-controls="nav-api/alto.ui.main_window" aria-expanded="true" aria-label="Collapse main_window" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.main_window"><li><a class="row" href="../../alto.ui.main_window/function-default_size/">default_size</a></li><li><a class="row" href="../../alto.ui.main_window/class-mainwindow/">MainWindow</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../../alto.ui.metronome_spectrum/">metronome_spectrum</a>
-      <button type="button" class="nav-toggle" data-category="metronome_spectrum" aria-controls="nav-api/alto.ui.metronome_spectrum" aria-expanded="true" aria-label="Collapse metronome_spectrum" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.metronome_spectrum"><li><a class="row" href="../../alto.ui.metronome_spectrum/class-metronomespectrum/">MetronomeSpectrum</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.midi_input/">midi_input</a>
       <button type="button" class="nav-toggle" data-category="midi_input" aria-controls="nav-api/alto.ui.midi_input" aria-expanded="true" aria-label="Collapse midi_input" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -823,11 +828,6 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.question_preview"><li><a class="row" href="../../alto.ui.question_preview/class-questionpreview/">QuestionPreview</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../../alto.ui.response_times/">response_times</a>
-      <button type="button" class="nav-toggle" data-category="response_times" aria-controls="nav-api/alto.ui.response_times" aria-expanded="true" aria-label="Collapse response_times" hidden>
-        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
-      </button>
-    </div><ul class="kids" id="nav-api/alto.ui.response_times"><li><a class="row" href="../../alto.ui.response_times/class-responsetimedialog/">ResponseTimeDialog</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.stats_dialog/">stats_dialog</a>
       <button type="button" class="nav-toggle" data-category="stats_dialog" aria-controls="nav-api/alto.ui.stats_dialog" aria-expanded="true" aria-label="Collapse stats_dialog" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -938,18 +938,18 @@
           <nav class="breadcrumbs" aria-label="Breadcrumb">
             <ol>
               <li><a href="../../../">Home</a></li>
-              <li><a href="../../../development/">For developers</a></li><li><a href="../../">API reference</a></li><li><a href="../../alto/">alto</a></li><li><a href="../../alto.ui/">alto.ui</a></li><li><a href="../">alto.ui.instrument_picker</a></li>
-              <li aria-current="page">format_size</li>
+              <li><a href="../../../development/">For developers</a></li><li><a href="../../">API reference</a></li><li><a href="../../alto/">alto</a></li><li><a href="../../alto.ui/">alto.ui</a></li><li><a href="../../alto.ui.preferences/">alto.ui.preferences</a></li><li><a href="../">alto.ui.preferences.instrument_picker</a></li>
+              <li aria-current="page">sound_picker_layout</li>
             </ol>
           </nav>
           
           
-  <section id="format-size">
-<h1>format_size</h1>
+  <section id="sound-picker-layout">
+<h1>sound_picker_layout</h1>
 <dl class="py function">
-<dt class="sig sig-object py" id="alto.ui.instrument_picker.format_size">
-<span id="format_size"></span><span class="sig-prename descclassname"><span class="pre">alto.ui.instrument_picker.</span></span><span class="sig-name descname"><span class="pre">format_size</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nbytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/7c957e586eb49b41e075daa2e150e86a6870afb5/alto/ui/instrument_picker.py#L205"><span class="pre">Source</span></a></dt>
-<dd><p>Write a file size the way the instrument page shows it.</p>
+<dt class="sig sig-object py" id="alto.ui.preferences.instrument_picker.sound_picker_layout">
+<span id="sound_picker_layout"></span><span class="sig-prename descclassname"><span class="pre">alto.ui.preferences.instrument_picker.</span></span><span class="sig-name descname"><span class="pre">sound_picker_layout</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">picker</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">choices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QListWidget</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">card</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/41d3ff32d6fb3f7bdb9544255eecd948e631f9e8/alto/ui/preferences/instrument_picker.py#L71"><span class="pre">Source</span></a></dt>
+<dd><p>Place sound choices beside their detail card in Settings.</p>
 <table class="docutils align-default" id="id1">
 <caption><span class="caption-text">Parameters</span></caption>
 <thead>
@@ -959,34 +959,22 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nbytes</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
-<td><p>The size in bytes.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">picker</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QWidget</span></code></p></td>
+<td><p>The instrument or metronome picker.</p></td>
 </tr>
-</tbody>
-</table>
-<table class="docutils align-default" id="id2">
-<caption><span class="caption-text">Returns</span></caption>
-<thead>
-<tr class="row-odd"><th class="head"><p>Type</p></th>
-<th class="head"><p>Description</p></th>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">choices</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QListWidget</span></code></p></td>
+<td><p>The list of sounds.</p></td>
 </tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
-<td><p>Megabytes with one decimal from a million bytes, otherwise whole kilobytes (at least 1).</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">card</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QFrame</span></code></p></td>
+<td><p>The selected sound’s details and preview.</p></td>
 </tr>
 </tbody>
 </table>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">format_size</span><span class="p">(</span><span class="mi">2_500_000</span><span class="p">),</span>
-<span class="gp">... </span>    <span class="n">format_size</span><span class="p">(</span><span class="mi">500_000</span><span class="p">),</span>
-<span class="gp">... </span>    <span class="n">format_size</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span>
-<span class="gp">... </span><span class="p">)</span>
-<span class="go">('2.5 MB', '500 KB', '1 KB')</span>
-</pre></div>
-</div>
+<p>Resizing the picker gives extra width to the detail card.</p>
 </dd></dl>
 
 </section>
@@ -995,20 +983,20 @@
           
           <nav class="page-nav" aria-label="Previous and next pages">
             
-            <a class="prev" rel="prev" href="../function-tokens/">
+            <a class="prev" rel="prev" href="../">
               <span class="np-label">Previous</span>
               <span class="np-title">
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg>
-                tokens
+                alto.ui.preferences.instrument_picker
                 
               </span>
             </a>
             
-            <a class="next" rel="next" href="../class-instrumentpicker/">
+            <a class="next" rel="next" href="../function-load_instrument/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                InstrumentPicker
+                load_instrument
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>
