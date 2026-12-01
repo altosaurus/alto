@@ -1016,6 +1016,42 @@ KEYBOARD_INTERVAL_NAMES = tuple(
 )
 
 
+def two_key_bounds(low: int, *, high: int) -> tuple[int, int]:
+    """
+    Turn a chosen range of piano keys into one that can be used: sorted,
+    on the piano, and at least two keys wide.
+
+    Parameters
+    ----------
+    low : int
+        One end of the range, as a MIDI number.
+    high : int
+        The other end. Keyword-only.
+
+    Returns
+    -------
+    tuple of (int, int)
+        The lowest and highest key, widened by one key if both ends are
+        the same.
+
+    Examples
+    --------
+    >>> two_key_bounds(60, high=60)
+    (60, 61)
+    >>> top = KEYBOARD_FULL[1]
+    >>> two_key_bounds(200, high=200) == (top - 1, top)
+    True
+    """
+    first, last = KEYBOARD_FULL
+    low, high = sorted(min(max(value, first), last) for value in (low, high))
+    if low == high:
+        if high < last:
+            high += 1
+        else:
+            low -= 1
+    return low, high
+
+
 @dataclass(kw_only=True)
 class KeyboardIntervalSettings:
     """
@@ -1093,16 +1129,7 @@ class KeyboardIntervalSettings:
         ... ).bounds()
         (60, 61)
         """
-        first, last = KEYBOARD_FULL
-        low, high = sorted(
-            min(max(value, first), last) for value in (self.low, self.high)
-        )
-        if low == high:
-            if high < last:
-                high += 1
-            else:
-                low -= 1
-        return low, high
+        return two_key_bounds(self.low, high=self.high)
 
     def active_intervals(self) -> list[int]:
         """
@@ -1556,6 +1583,318 @@ class ChordConstructionSettings(ClefChoice):
 
 
 chord_construction = ChordConstructionSettings()
+
+
+# What Chord Identification asks for, by the name it is saved under:
+# the chord's quality, its root and quality, or its chord symbol.
+CHORD_QUESTION_TYPES = {
+    "quality": "Quality Only",
+    "root_quality": "Root and Quality",
+    "root_symbol": "Root and Symbol",
+}
+
+# Where the notes of a chord may sit on each clef by default: up to two
+# ledger lines either side of the staff, as arpeggios are drawn.
+CHORD_RANGES = {
+    "treble": (
+        Note(3, letter=6).diatonic,
+        Note(6, letter=0).diatonic,
+    ),  # B3..C6
+    "bass": (Note(2, letter=0).diatonic, Note(4, letter=2).diatonic),  # C2..E4
+    "alto": (Note(2, letter=6).diatonic, Note(5, letter=1).diatonic),  # B2..D5
+    "tenor": (
+        Note(2, letter=4).diatonic,
+        Note(4, letter=6).diatonic,
+    ),  # G2..B4
+    "soprano": (
+        Note(3, letter=3).diatonic,
+        Note(5, letter=5).diatonic,
+    ),  # F3..A5
+    "mezzo": (
+        Note(3, letter=1).diatonic,
+        Note(5, letter=3).diatonic,
+    ),  # D3..F5
+    "baritone": (
+        Note(2, letter=2).diatonic,
+        Note(4, letter=4).diatonic,
+    ),  # E2..G4
+    "grand": (
+        Note(2, letter=0).diatonic,
+        Note(6, letter=0).diatonic,
+    ),  # C2..C6
+}
+
+
+@dataclass
+class ChordChoice:
+    """
+    The chords asked by the keyboard and staff chord exercises: the keys
+    they are built in, their types, and inversions.
+
+    Attributes
+    ----------
+    keys : set of int
+        Major keys whose tonic a chord is built on. Keyword-only.
+    minor_keys : set of int
+        Minor keys whose tonic a chord is built on. Keyword-only.
+    types : set of str
+        The chord types to ask, from `ARPEGGIO_TYPES`. Keyword-only.
+    inversions : bool, default False
+        Also ask chords in inversion, with a note other than the root
+        lowest. Keyword-only.
+
+    Examples
+    --------
+    >>> ChordChoice(types={"minor"}).active_types()
+    ['minor']
+    """
+
+    _: KW_ONLY
+    keys: set[int] = field(default_factory=lambda: set(range(-7, 8)))
+    minor_keys: set[int] = field(default_factory=lambda: set(range(-7, 8)))
+    types: set[str] = field(default_factory=lambda: set(ARPEGGIO_TYPES))
+    inversions: bool = False
+
+    def active_keys(self) -> tuple[list[int], list[int]]:
+        """
+        Return the major and minor keys to build chords in, lowest
+        first.
+
+        Returns
+        -------
+        tuple of (list of int, list of int)
+            The major and the minor keys; C major alone if none are
+            chosen.
+
+        Examples
+        --------
+        >>> ChordChoice(
+        ...     keys=set(), minor_keys=set()
+        ... ).active_keys()
+        ([0], [])
+        """
+        if not self.keys and not self.minor_keys:
+            return [0], []
+        return sorted(self.keys), sorted(self.minor_keys)
+
+    def active_types(self) -> list[str]:
+        """
+        Return the chord types to ask, triads first and then seventh
+        chords.
+
+        Returns
+        -------
+        list of str
+            The chosen types in the order of `ARPEGGIO_TYPES`, or
+            "major" if none are chosen.
+
+        Examples
+        --------
+        >>> ChordChoice(
+        ...     types={"minor 7th", "major"}
+        ... ).active_types()
+        ['major', 'minor 7th']
+        """
+        return [t for t in ARPEGGIO_TYPES if t in self.types] or ["major"]
+
+
+@dataclass
+class ChordNaming(ChordChoice):
+    """
+    The chords of `ChordChoice`, and what the learner names about each.
+
+    Attributes
+    ----------
+    question_type : str, default "quality"
+        What to name, a key of `CHORD_QUESTION_TYPES`: the quality, the
+        root and quality, or the chord symbol, written in Chord
+        Construction's symbol style. Keyword-only.
+
+    Examples
+    --------
+    >>> ChordNaming().question_type
+    'quality'
+    """
+
+    _: KW_ONLY
+    question_type: str = "quality"
+
+
+@dataclass
+class KeyboardRange:
+    """
+    The piano keys an exercise's chords may use.
+
+    Attributes
+    ----------
+    low : int
+        The lowest key a chord may use, as a MIDI number. Keyword-only.
+    high : int
+        The highest key a chord may use, inclusive. Keyword-only.
+
+    Examples
+    --------
+    >>> KeyboardRange().bounds()
+    (48, 72)
+    """
+
+    _: KW_ONLY
+    low: int = KEYBOARD_DEFAULT[0]
+    high: int = KEYBOARD_DEFAULT[1]
+
+    def bounds(self) -> tuple[int, int]:
+        """
+        Return the range of keys: sorted, on the piano, and at least two
+        keys wide.
+
+        Returns
+        -------
+        tuple of (int, int)
+            The lowest and highest key, as MIDI numbers.
+
+        Examples
+        --------
+        >>> KeyboardRange(low=72, high=60).bounds()
+        (60, 72)
+        """
+        return two_key_bounds(self.low, high=self.high)
+
+
+@dataclass
+class ChordIdentificationSettings(StaffRangeSettings, ChordNaming):
+    """
+    The settings of the chord identification exercise: the chords of
+    `ChordNaming`, written on a staff.
+
+    Attributes
+    ----------
+    clefs : set of str
+        The clefs to draw on, any of `RANGE_KEYS`, so "grand" is
+        allowed.
+    ranges : dict of str to tuple of (int, int)
+        Overrides of `CHORD_RANGES`, as inclusive staff-step ranges.
+        Every note of a chord stays inside its clef's range.
+        Keyword-only.
+    staff_keys : set of int
+        Signatures drawn on the staff, independently of the chord's
+        key, as sharps (positive) or flats (negative). Keyword-only.
+
+    Examples
+    --------
+    >>> cfg = ChordIdentificationSettings(
+    ...     keys={2}, minor_keys=set(), staff_keys={-3}
+    ... )
+    >>> cfg.active_keys(), cfg.active_staff_keys()
+    (([2], []), [-3])
+    """
+
+    _: KW_ONLY
+    staff_keys: set[int] = field(default_factory=lambda: {0})
+
+    def range_for(self, clef: str) -> tuple[int, int]:
+        """
+        Return the range a chord's notes may sit in on a clef.
+
+        Parameters
+        ----------
+        clef : str
+            A key of `CHORD_RANGES`.
+
+        Returns
+        -------
+        tuple of (int, int)
+            The lowest and highest staff step, inclusive; the user's
+            override if there is one, otherwise up to two ledger lines
+            either side of the staff.
+
+        Examples
+        --------
+        >>> low, high = ChordIdentificationSettings().range_for("bass")
+        >>> str(Note.from_diatonic(low)), str(Note.from_diatonic(high))
+        ('C2', 'E4')
+        >>> ChordIdentificationSettings(
+        ...     ranges={"bass": (20, 10)}
+        ... ).range_for("bass")
+        (10, 20)
+        """
+        lo, hi = self.ranges.get(clef, CHORD_RANGES[clef])
+        return (lo, hi) if lo <= hi else (hi, lo)
+
+    def active_staff_keys(self) -> list[int]:
+        """
+        Return the signatures to draw on the staff, lowest first.
+
+        Returns
+        -------
+        list of int
+            The chosen signatures, or no signature if none are chosen.
+
+        Examples
+        --------
+        >>> ChordIdentificationSettings(
+        ...     staff_keys=set()
+        ... ).active_staff_keys()
+        [0]
+        """
+        return sorted(self.staff_keys) or [0]
+
+
+chord_identification = ChordIdentificationSettings()
+
+
+@dataclass
+class KeyboardChordChoice(KeyboardRange, ChordChoice):
+    """
+    The chords of `ChordChoice`, on the piano inside the keys of
+    `KeyboardRange`.
+
+    Examples
+    --------
+    >>> KeyboardChordChoice(low=60, high=72).bounds()
+    (60, 72)
+    """
+
+
+@dataclass
+class KeyboardChordSettings(KeyboardChordChoice, ChordNaming):
+    """
+    The settings of the keyboard chord identification exercise: the
+    chords of `KeyboardChordChoice`, highlighted, with what to name
+    from `ChordNaming`.
+
+    Examples
+    --------
+    >>> KeyboardChordSettings(low=72, high=60).bounds()
+    (60, 72)
+    """
+
+
+keyboard_chords = KeyboardChordSettings()
+
+
+@dataclass
+class KeyboardChordConstructionSettings(KeyboardChordChoice):
+    """
+    The settings of the keyboard chord construction exercise: the
+    chords of `KeyboardChordChoice`, named by their symbols, to play.
+
+    Attributes
+    ----------
+    symbols : str, default "letters"
+        How chords are written, one of `CHORD_SYMBOL_STYLES`: "letters"
+        (Cdim, Cmaj7) or "symbols" (C°, CΔ7). Keyword-only.
+
+    Examples
+    --------
+    >>> KeyboardChordConstructionSettings().symbols
+    'letters'
+    """
+
+    _: KW_ONLY
+    symbols: str = "letters"
+
+
+keyboard_chord_construction = KeyboardChordConstructionSettings()
 
 
 # Key signature identification: read the signature on a staff and name

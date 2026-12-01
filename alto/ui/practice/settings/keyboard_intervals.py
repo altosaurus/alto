@@ -29,7 +29,6 @@ from PySide6.QtWidgets import (
 )
 
 from alto import settings
-from alto.settings import key_name
 from alto.ui.appearance.zoom import px
 from alto.ui.diagrams.keyboard import KeyboardSpan
 from alto.ui.practice.settings.exercise_settings import save_keyboard_intervals
@@ -338,9 +337,7 @@ class KeyboardIntervalSettingsPanel(KeyboardRangePanel):
         self.button_count_up.setEnabled(
             cfg.answer_button_limit() < len(settings.KEYBOARD_INTERVAL_NAMES),
         )
-        self.low_label.setText(key_name(cfg.low))
-        self.high_label.setText(key_name(cfg.high))
-        self.span.set_span(cfg.low, hi=cfg.high)
+        self._show_range(cfg.low, high=cfg.high, span=self.span)
         available = cfg.high - cfg.low
         low = min(cfg.intervals) if cfg.intervals else 1
         high = max(cfg.intervals) if cfg.intervals else 1
@@ -369,15 +366,6 @@ class KeyboardIntervalSettingsPanel(KeyboardRangePanel):
         self.interval_arrows["high"][1].setEnabled(
             not active or high < available,
         )
-        self.range_keyboard.set_span(cfg.low, hi=cfg.high)
-        self.range_keyboard.setToolTip(
-            f"{key_name(cfg.low)} to {key_name(cfg.high)}",
-        )
-        first, last = settings.KEYBOARD_FULL
-        self.arrows["low"][0].setEnabled(cfg.low > first)
-        self.arrows["low"][1].setEnabled(cfg.low + 1 < cfg.high)
-        self.arrows["high"][0].setEnabled(cfg.high - 1 > cfg.low)
-        self.arrows["high"][1].setEnabled(cfg.high < last)
         names = [
             settings.KEYBOARD_INTERVAL_NAMES[distance - 1]
             for distance in sorted(cfg.intervals)

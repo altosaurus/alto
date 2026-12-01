@@ -546,13 +546,50 @@ A chord is spelled as its key spells it: in F♯ major the V is C♯, although t
 
 This exercise makes no sound.
 
-## Chord Quality
+## Chord Identification
 
-A chord is drawn in root position on a treble or bass staff. Press its type:
+A triad or seventh chord is drawn on the staff. Name it as **Question Type** asks:
 
-major, minor, diminished, augmented, major 7th, dominant 7th, minor 7th, half-diminished 7th and diminished 7th.
+- **Quality Only:** press its type: major, minor, diminished, augmented, major 7th, dominant 7th, minor 7th, half-diminished
+  7th or diminished 7th.
+- **Root and Quality:** name its root and type, such as "D minor".
+- **Root and Symbol:** write its chord symbol, such as "Dm" or "B♭maj7". The symbols follow the **Chord symbols** setting of
+  [Chord Construction](#chord-construction): letters (Cm, Cdim, Cmaj7) or signs (C−, C°, CΔ7).
 
-Check the size of the intervals stacked above the lowest note to tell the types apart.
+Stack the notes in thirds to find the root, then check the size of the intervals above it to tell the types apart.
+
+- **Clefs** and **Range** choose the staves and how high and low the chord's notes may go. By default a chord stays within two
+  ledger lines of the staff.
+- **Staff Key** selects the signatures drawn beside the clef. Choose zero for a blank signature.
+- **Scale Key** selects the keys the chords are built in, with separate **Major** and **Minor** tabs. Each chord is built on the
+  tonic of a checked key: D major and B minor give chords on D and on B. The staff's signature need not be the chord's key.
+  With two flats on the staff, a C major chord needs a natural on its E.
+- **Chords** selects the chord types to ask. The answer buttons offer only the checked types.
+- **Inversions** also draws chords with the third, fifth or seventh as the lowest note. The root is then not at the bottom,
+  so restack the notes in thirds before you name the chord.
+- **Buttons** chooses between a limited set of answers and one button for each checked type. With **All** and a root to
+  name, press a root (the rows of flats, naturals and sharps) and a type, in either order. In Root and Symbol, the
+  **major** button stands for a major triad, whose symbol is the root alone.
+
+If no chord fits the settings, the exercise asks you to widen a range or change **Scale Key** or **Chords**.
+
+## Keyboard Chord Identification
+
+The keys of a triad or seventh chord are highlighted on the piano. Name it as **Question Type** asks: its quality, its root
+and quality, or its chord symbol, as in [Chord Identification](#chord-identification).
+
+Count the half steps between the keys: a major third is four, a minor third three. When the chord is inverted, the root is
+not the lowest key, so find the arrangement in thirds first. A keyboard shows pitches without their written spellings, so a
+root on a black key has two names, shown as **C♯ / D♭**, and either is right.
+
+- **Range:** drag on the keyboard, adjust the lowest and highest keys with the arrows, or choose **Entire keyboard**. Every
+  key of a chord stays within this range. **Reset to default** restores C3–C5.
+- **Scale Key**, **Chords**, **Question Type** and **Inversions** work as in Chord Identification. Each chord is built on the
+  tonic of a checked key.
+- **Buttons** chooses between a limited set of answers and one button for each checked type. With **All** and a root to
+  name, press one of the twelve keys' roots and a type, in either order.
+
+If no chord fits the settings, the exercise asks you to widen the range or change **Scale Key** or **Chords**.
 
 ## Chord Construction
 
@@ -601,6 +638,27 @@ can choose:
   so it is never given one; when a chord is given whole, only the signs are left to give.
 - **Chord symbols:** **Letters** (the default) or **Symbols**, the signs of jazz lead sheets. Switching keeps your
   progress, since the chords asked are the same.
+
+## Keyboard Chord Construction
+
+A chord symbol is named above an empty piano, such as "Play E♭m7 on the keyboard." Click each key of the chord, so that it
+lights up, then press **Answer** (or Return). Click a lit key again to let go of it, or press **Undo** to let go of the last
+key you pressed. A MIDI keyboard presses the keys too.
+
+Play the chord in **close position**: its lowest note first, then each of its other notes on the nearest key above. Without a
+slash the root is lowest, so C is C, E, G. A slash names the lowest note of an inverted chord, so **C/E** is a C major chord
+with E lowest: E, G, C. Any octave counts, but the spacing has to match: C, G, E an octave higher is not C. The symbols are
+those of [Chord Construction](#chord-construction). A wrong chord is cleared so that you can try again, and a right one
+plays back.
+
+- **Range:** drag on the keyboard, adjust the lowest and highest keys with the arrows, or choose **Entire keyboard**. The
+  piano shows this range, and every key of a chord fits inside it. **Reset to default** restores C3–C5.
+- **Scale Key** and **Chords** work as in [Chord Identification](#chord-identification): each chord is built on the tonic of
+  a checked key.
+- **Inversions** also asks chords with the third, fifth or seventh lowest, written with a slash.
+- **Chord symbols:** **Letters** (the default) or **Symbols**. Switching keeps your progress.
+
+If no chord fits the settings, the exercise asks you to widen the range or change **Scale Key** or **Chords**.
 
 ## Arpeggio Identification
 

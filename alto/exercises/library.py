@@ -27,6 +27,7 @@ from dataclasses import asdict, replace
 from functools import lru_cache
 from itertools import accumulate
 from types import MappingProxyType
+from typing import NamedTuple
 
 from alto import settings
 from alto.exercises.base import (
@@ -81,6 +82,14 @@ from alto.theory.scales import (
     build,
     format_key_signature,
     mode_tonic,
+)
+
+# Every root or tonic spelled with at most one sharp or flat: the flats,
+# then the naturals, then the sharps, each from C to B.
+SPELLED_ROOTS = tuple(
+    Note.from_diatonic(letter, accidental=sign).name
+    for sign in (-1, 0, 1)
+    for letter in range(7)
 )
 
 CLEF_RANGES = {  # inclusive diatonic range that sits comfortably on the staff
@@ -2647,11 +2656,7 @@ class ScaleIdentification(Exercise):
         tonic = notes[0]
         kind = _blank_scale(mode)[2:]
         modes = [_blank_scale(m)[2:] for m in settings.KEY_MODES]
-        tonics = [
-            Note.from_diatonic(letter, accidental=sign).name
-            for sign in (-1, 0, 1)
-            for letter in range(7)
-        ]
+        tonics = list(SPELLED_ROOTS)
         all_buttons = cfg.button_mode == "all"
         combined = cfg.question_type == "combined"
         if cfg.question_type == "mode":
@@ -3318,10 +3323,524 @@ class CircleOfFifths(ChoiceExercise):
         )
 
 
+class _ChordShape(NamedTuple):
+    """
+    A chord the settings allow, rooted in octave 4 before it is moved
+    into a clef's range.
+
+    Attributes
+    ----------
+    root : Note
+        The root of the chord.
+    kind : str
+        The chord type, a key of `CHORDS`.
+    inversion : int
+        0 for root position, 1 for the first inversion and so on.
+    notes : list of Note
+        The chord's notes, lowest first.
+
+    Examples
+    --------
+    >>> _ChordShape(
+    ...     Note.parse("C4"),
+    ...     kind="major",
+    ...     inversion=0,
+    ...     notes=[],
+    ... ).kind
+    'major'
+    """
+
+    root: Note
+    kind: str
+    inversion: int
+    notes: list[Note]
+
+
+def _octave_shifts(
+    notes: list[Note],
+    *,
+    bounds: tuple[int, int],
+) -> list[int]:
+    """
+    Find the octaves a chord can be moved by and still fit a range.
+
+    Parameters
+    ----------
+    notes : list of Note
+        The chord, lowest note first.
+    bounds : tuple of (int, int)
+        The lowest and highest staff step allowed, inclusive.
+        Keyword-only.
+
+    Returns
+    -------
+    list of int
+        Each number of octaves, up or down, that keeps every note
+        inside the bounds.
+
+    Examples
+    --------
+    >>> chord = [Note.parse(n) for n in ("C4", "E4", "G4")]
+    >>> bottom, top = Note.parse("A3"), Note.parse("A5")
+    >>> _octave_shifts(
+    ...     chord,
+    ...     bounds=(bottom.diatonic, top.diatonic),
+    ... )
+    [0, 1]
+    """
+    low, high = bounds
+    return [
+        shift
+        for shift in range(-6, 7)
+        if notes[0].diatonic + 7 * shift >= low
+        and notes[-1].diatonic + 7 * shift <= high
+    ]
+
+
+def _moved(shape: _ChordShape, *, octaves: int) -> _ChordShape:
+    """
+    Move a chord up or down by whole octaves.
+
+    Parameters
+    ----------
+    shape : _ChordShape
+        The chord.
+    octaves : int
+        How many octaves up (positive) or down (negative).
+        Keyword-only.
+
+    Returns
+    -------
+    _ChordShape
+        The same chord with every note moved.
+
+    Examples
+    --------
+    >>> chord = _ChordShape(
+    ...     Note.parse("C4"),
+    ...     kind="major",
+    ...     inversion=0,
+    ...     notes=[Note.parse("C4"), Note.parse("E4")],
+    ... )
+    >>> [str(n) for n in _moved(chord, octaves=-1).notes]
+    ['C3', 'E3']
+    """
+    return shape._replace(
+        notes=[
+            Note(
+                note.octave + octaves,
+                letter=note.letter,
+                accidental=note.accidental,
+            )
+            for note in shape.notes
+        ],
+    )
+
+
+def _chord_shapes(cfg: settings.ChordChoice) -> list[_ChordShape]:
+    """
+    List every chord the settings allow, rooted in octave 4.
+
+    Each chord is built on the tonic of a chosen major or minor key, in
+    root position, or in any inversion when Inversions is on. Chords
+    that would need a triple sharp or flat are left out.
+
+    Parameters
+    ----------
+    cfg : ChordChoice
+        The keys, chord types and inversions in force.
+
+    Returns
+    -------
+    list of _ChordShape
+        One entry for each root, chord type and inversion.
+
+    Examples
+    --------
+    >>> listed = _chord_shapes(
+    ...     settings.ChordIdentificationSettings(
+    ...         keys={0},
+    ...         minor_keys=set(),
+    ...         types={"major"},
+    ...         inversions=True,
+    ...     )
+    ... )
+    >>> [" ".join(map(str, shape.notes)) for shape in listed]
+    ['C4 E4 G4', 'E4 G4 C5', 'G4 C5 E5']
+    """
+    majors, minors = cfg.active_keys()
+    tonics = [mode_tonic(k, mode="Major (Ionian)") for k in majors]
+    tonics += [mode_tonic(k, mode="Natural minor (Aeolian)") for k in minors]
+    spellings = dict.fromkeys((t.letter, t.accidental) for t in tonics)
+    shapes: list[_ChordShape] = []
+    for letter, accidental in spellings:
+        root = Note(4, letter=letter, accidental=accidental)
+        for kind in cfg.active_types():
+            intervals = CHORDS[kind]
+            positions = range(len(intervals)) if cfg.inversions else (0,)
+            for inversion in positions:
+                tones = arpeggio(
+                    root,
+                    intervals=intervals,
+                    inversion=inversion,
+                )
+                if any(abs(tone.accidental) > 2 for tone in tones):
+                    continue
+                shapes.append(
+                    _ChordShape(
+                        root,
+                        kind=kind,
+                        inversion=inversion,
+                        notes=tones[:-1],  # without the repeated lowest note
+                    ),
+                )
+    return shapes
+
+
+def _place_chord(
+    cfg: settings.ChordIdentificationSettings,
+    *,
+    rng: random.Random,
+) -> tuple[str, _ChordShape] | None:
+    """
+    Choose a clef and a chord that fits inside the clef's range.
+
+    Chords with double sharps or flats are only used when no other
+    chord fits the settings.
+
+    Parameters
+    ----------
+    cfg : ChordIdentificationSettings
+        The clefs, ranges, keys, chord types and inversions in force.
+    rng : random.Random
+        The random number generator. Keyword-only.
+
+    Returns
+    -------
+    tuple of (str, _ChordShape) or None
+        The clef, and the chord with its notes moved into the clef's
+        range; None if no chord fits any clef's range.
+
+    Examples
+    --------
+    >>> placed = _place_chord(
+    ...     settings.ChordIdentificationSettings(clefs={"bass"}),
+    ...     rng=random.Random(2),
+    ... )
+    >>> placed is not None and placed[0]
+    'bass'
+    >>> narrow = settings.ChordIdentificationSettings(
+    ...     clefs={"treble"},
+    ...     ranges={"treble": (30, 32)},
+    ... )
+    >>> _place_chord(narrow, rng=random.Random(2)) is None
+    True
+    """
+    shapes = _chord_shapes(cfg)
+    plain = [
+        shape
+        for shape in shapes
+        if all(abs(note.accidental) <= 1 for note in shape.notes)
+    ]
+    clefs = cfg.active_clefs()
+    for pool in (plain, shapes):
+        fits: dict[str, list[tuple[_ChordShape, list[int]]]] = {}
+        for clef in clefs:
+            bounds = cfg.range_for(clef)
+            for shape in pool:
+                shifts = _octave_shifts(shape.notes, bounds=bounds)
+                if shifts:
+                    fits.setdefault(clef, []).append((shape, shifts))
+        if fits:
+            clef = rng.choice(list(fits))
+            shape, shifts = rng.choice(fits[clef])
+            return clef, _moved(shape, octaves=rng.choice(shifts))
+    return None
+
+
+def _keyboard_chord(
+    cfg: settings.ChordChoice,
+    *,
+    bounds: tuple[int, int],
+    rng: random.Random,
+) -> _ChordShape | None:
+    """
+    Choose a chord whose keys all fit inside the keyboard range.
+
+    Parameters
+    ----------
+    cfg : ChordChoice
+        The keys, chord types and inversions in force.
+    bounds : tuple of (int, int)
+        The lowest and highest key a chord may use, as MIDI numbers.
+        Keyword-only.
+    rng : random.Random
+        The random number generator. Keyword-only.
+
+    Returns
+    -------
+    _ChordShape or None
+        The chord, moved into the range; None if no chord fits.
+
+    Examples
+    --------
+    >>> chosen = settings.ChordChoice()
+    >>> chord = _keyboard_chord(
+    ...     chosen,
+    ...     bounds=(60, 67),
+    ...     rng=random.Random(1),
+    ... )
+    >>> chord is not None and 60 <= chord.notes[0].midi
+    True
+    >>> narrow = _keyboard_chord(
+    ...     chosen,
+    ...     bounds=(60, 64),
+    ...     rng=random.Random(1),
+    ... )
+    >>> narrow is None
+    True
+    """
+    low, high = bounds
+    fits = []
+    for shape in _chord_shapes(cfg):
+        bottom, top = shape.notes[0].midi, shape.notes[-1].midi
+        shifts = [
+            shift
+            for shift in range(-6, 7)
+            if bottom + 12 * shift >= low and top + 12 * shift <= high
+        ]
+        if shifts:
+            fits.append((shape, shifts))
+    if not fits:
+        return None
+    shape, shifts = rng.choice(fits)
+    return _moved(shape, octaves=rng.choice(shifts))
+
+
+def _keyboard_root(pitch_class: int) -> str:
+    """
+    Name a piano key as a chord root: a white key by its letter, a
+    black key by both its sharp and its flat name.
+
+    Parameters
+    ----------
+    pitch_class : int
+        0 for C up to 11 for B.
+
+    Returns
+    -------
+    str
+        Such as "D" or "C♯ / D♭".
+
+    Examples
+    --------
+    >>> _keyboard_root(2), _keyboard_root(1)
+    ('D', 'C♯ / D♭')
+    """
+    names = [
+        Note(4, letter=letter, accidental=sign).name
+        for sign in (0, 1, -1)
+        for letter in range(7)
+        if Note(4, letter=letter, accidental=sign).pitch_class == pitch_class
+    ]
+    return names[0] if "♯" not in names[0] else " / ".join(names)
+
+
+# The piano's twelve keys, as chord roots, from C up.
+KEYBOARD_ROOTS = tuple(_keyboard_root(pc) for pc in range(12))
+
+# What a keyboard chord exercise asks when no chord fits its settings.
+_NO_KEYBOARD_CHORD = Question(
+    "Widen the Range, or change Scale Key or Chords in Settings, to fit "
+    "a chord.",
+    choices=[],
+    answer="",
+)
+
+
+def _chord_answer(
+    question: Question,
+    *,
+    chord: _ChordShape,
+    root: str,
+    roots: Sequence[str],
+    cfg: settings.ChordNaming,
+    buttons: ButtonSettings,
+    rng: random.Random,
+) -> Question:
+    """
+    Give a chord question the answer and buttons its question type
+    asks for.
+
+    A root named "C♯ / D♭" may be given in either spelling.
+
+    Parameters
+    ----------
+    question : Question
+        The chord, drawn or highlighted, with its explanation.
+    chord : _ChordShape
+        The chord asked about. Keyword-only.
+    root : str
+        Its root as the root buttons name it. Keyword-only.
+    roots : sequence of str
+        Every root button, in order. Keyword-only.
+    cfg : ChordNaming
+        The chord types and question type in force. Keyword-only.
+    buttons : ButtonSettings
+        Limited or All buttons, and how many. Keyword-only.
+    rng : random.Random
+        The random number generator. Keyword-only.
+
+    Returns
+    -------
+    Question
+        The question with its answer and choices: the checked types,
+        a few complete answers, or a root row and a type row.
+
+    Examples
+    --------
+    >>> major = _ChordShape(
+    ...     Note.parse("C#4"),
+    ...     kind="major",
+    ...     inversion=0,
+    ...     notes=[],
+    ... )
+    >>> q = _chord_answer(
+    ...     Question("", choices=[], answer=""),
+    ...     chord=major,
+    ...     root="C♯ / D♭",
+    ...     roots=KEYBOARD_ROOTS,
+    ...     cfg=settings.ChordNaming(question_type="root_quality"),
+    ...     buttons=ButtonSettings("limited", 4),
+    ...     rng=random.Random(1),
+    ... )
+    >>> q.answer, q.check("D♭ major")
+    ('C♯ / D♭ major', True)
+    """
+    types = cfg.active_types()
+    if cfg.question_type == "quality":
+        choices = list(types)
+        if buttons.button_mode == "limited":
+            rng.shuffle(choices)
+        return replace(question, choices=choices, answer=chord.kind)
+    style = settings.chord_construction.symbols
+    symbol = cfg.question_type == "root_symbol"
+
+    def named(name: str, *, kind: str) -> str:
+        """
+        Write a chord the way the question type answers it.
+
+        Parameters
+        ----------
+        name : str
+            The root, such as "F♯" or "C♯ / D♭".
+        kind : str
+            The chord type, a key of `CHORDS`. Keyword-only.
+
+        Returns
+        -------
+        str
+            The chord symbol, such as "F♯m" or "C♯m / D♭m", or the root
+            and quality, such as "F♯ minor".
+
+        Examples
+        --------
+        In Root and Quality a D minor chord is "D minor".
+        """
+        if symbol:
+            suffix = CHORD_SYMBOLS[style][kind]
+            return " / ".join(part + suffix for part in name.split(" / "))
+        return f"{name} {kind}"
+
+    answer = named(root, kind=chord.kind)
+    # The major triad's symbol adds nothing to the root, so its button
+    # needs a name of its own.
+    suffixes = [CHORD_SYMBOLS[style][kind] or "major" for kind in types]
+    question = replace(
+        question,
+        answer=answer,
+        first_label="Root",
+        second_label="Symbol" if symbol else "Quality",
+        joiner="" if symbol else " ",
+        second_values={"major": ""} if symbol else {},
+    )
+    spellings = [named(part, kind=chord.kind) for part in root.split(" / ")]
+    joined = question.join_parts(
+        root,
+        second=suffixes[types.index(chord.kind)] if symbol else chord.kind,
+    )
+    accept = tuple(
+        dict.fromkeys(a for a in (*spellings, joined) if a != answer),
+    )
+    if buttons.button_mode == "limited":
+        # Half the wrong answers share the root and half the type, so
+        # neither part can be guessed from the buttons.
+        wrong = buttons.button_count - 1
+        same_root = [named(root, kind=k) for k in types if k != chord.kind]
+        same_type = [named(r, kind=chord.kind) for r in roots if r != root]
+        rng.shuffle(same_root)
+        rng.shuffle(same_type)
+        half = min(len(same_root), (wrong + 1) // 2)
+        choices = pick_distractors(
+            answer,
+            pool=same_root[:half] + same_type[: wrong - half],
+            n=wrong,
+            rng=rng,
+        )
+        return replace(question, choices=choices, accept=accept)
+    columns = 7 if len(roots) > 12 else 6
+    return replace(
+        question,
+        choices=list(roots),
+        accept=accept,
+        grid={name: divmod(i, columns) for i, name in enumerate(roots)},
+        octaves=suffixes if symbol else types,
+    )
+
+
+def _chord_settings(cfg: settings.ChordNaming) -> dict[str, object]:
+    """
+    Collect the settings that shape a chord identification question.
+
+    Parameters
+    ----------
+    cfg : ChordNaming
+        The exercise's settings.
+
+    Returns
+    -------
+    dict of str to object
+        Every setting, and Chord Construction's symbol style when the
+        answer is a chord symbol.
+
+    Examples
+    --------
+    >>> chosen = settings.ChordNaming(question_type="root_symbol")
+    >>> _chord_settings(chosen)["symbols"]
+    'letters'
+    """
+    parts = vars(cfg).copy()
+    if cfg.question_type == "root_symbol":
+        parts["symbols"] = settings.chord_construction.symbols
+    return parts
+
+
+# What a flashcard asks for in each of `settings.CHORD_QUESTION_TYPES`.
+_CHORD_PROMPTS = {
+    "quality": "Identify the chord.",
+    "root_quality": "Name the chord's root and quality.",
+    "root_symbol": "Write the chord's symbol.",
+}
+
+
 @register
 class ChordQualities(ChoiceExercise):
     """
-    Identify the quality of a triad or seventh chord in root position.
+    Identify the quality of a triad or seventh chord.
+
+    The chord is built on the tonic of one of the chosen keys, and all
+    of its notes stay inside the clef's range. The class keeps its
+    original name, which saved progress and settings are stored under.
 
     Examples
     --------
@@ -3335,9 +3854,9 @@ class ChordQualities(ChoiceExercise):
     True
     """
 
-    name = "Chord Quality"
+    name = "Chord Identification"
     category = "Chords"
-    description = "Identify triads and seventh chords in root position."
+    description = "Identify triads and seventh chords on the staff."
     default_limit = 5
     par_seconds = 6.0
 
@@ -3360,10 +3879,10 @@ class ChordQualities(ChoiceExercise):
         >>> ChordQualities().card_prompt(
         ...     Question("", choices=[], answer="Major")
         ... )
-        'Identify the Chord Quality.'
+        'Identify the chord.'
         """
         del question
-        return "Identify the Chord Quality."
+        return _CHORD_PROMPTS[settings.chord_identification.question_type]
 
     def instructions(self) -> str:
         """
@@ -3376,20 +3895,55 @@ class ChordQualities(ChoiceExercise):
 
         Examples
         --------
-        >>> "root position" in ChordQualities().instructions()
+        >>> "Scale Key" in ChordQualities().instructions()
         True
         """
         return (
-            "<b>Chord Quality</b><br>A chord is shown in root position. "
-            "Press its type. Check the size of the "
-            "intervals stacked above the lowest note to tell the types "
-            "apart. You can press an answer's number instead "
-            "of the button: 1 is the first."
+            "<b>Chord Identification</b><br>A triad or seventh chord is "
+            "drawn on the staff. Name its quality, its root and quality, "
+            "or its chord symbol, as Question Type asks. Stack the notes "
+            "in thirds to find the root, which is not the lowest note "
+            "when the chord is inverted, then check the size of the "
+            "intervals above it to tell the types apart. The staff's key "
+            "signature need not be the chord's key: written accidentals "
+            "show where they differ. Use Settings to choose Clefs, Range,"
+            " Staff Key, Scale Key, Chords, Question Type, Inversions and"
+            " Buttons. With All buttons and a root to name, press the "
+            "root and the type in either order. You can press an "
+            "answer's number instead of the button: 1 is the first."
         )
+
+    def practice_signature(self) -> str:
+        """
+        Identify the clefs, ranges, keys, chord types and inversions in
+        force.
+
+        Returns
+        -------
+        str
+            Empty at the default settings, which questions saved before
+            these settings existed are stored under; otherwise the
+            serialized settings.
+
+        Examples
+        --------
+        >>> ChordQualities().practice_signature()
+        ''
+        >>> settings.chord_identification.inversions = True
+        >>> ChordQualities().practice_signature().startswith("[")
+        True
+        >>> settings.chord_identification.inversions = False
+        """
+        parts = _chord_settings(settings.chord_identification)
+        defaults = _chord_settings(settings.ChordIdentificationSettings())
+        for chosen in (parts, defaults):
+            del chosen["note_values"]  # chords are always whole notes
+        return "" if parts == defaults else signature(parts)
 
     def make_question(self, rng: random.Random) -> Question:
         """
-        Make a chord in root position whose quality is to be named.
+        Make a chord on the tonic of a chosen key whose quality is to be
+        named.
 
         Parameters
         ----------
@@ -3400,7 +3954,8 @@ class ChordQualities(ChoiceExercise):
         -------
         Question
             The chord drawn as one stack of notes, with its type (such
-            as 'minor 7th') as the answer.
+            as 'minor 7th') as the answer, or a request to change the
+            settings when no chord fits the clefs' ranges.
 
         Examples
         --------
@@ -3410,27 +3965,180 @@ class ChordQualities(ChoiceExercise):
         >>> q.answer in CHORDS
         True
         """
-        while True:
-            clef = rng.choice(("treble", "bass"))
-            quality = rng.choice(list(CHORDS))
-            root = _random_note(rng, clef=clef, accidentals=True)
-            chord = build(root, intervals=CHORDS[quality])
-            if (
-                all(abs(note.accidental) <= 1 for note in chord)
-                and chord[-1].diatonic <= CLEF_RANGES[clef][1].diatonic + 3
-            ):
-                break
-        choices = list(CHORDS)
-        if self.button_settings().button_mode == "limited":
-            rng.shuffle(choices)
-        expl = f"{root.name} {quality}: " + " ".join(n.name for n in chord)
-        return Question(
-            "",
-            choices=choices,
-            answer=quality,
-            staff=[chord],
-            clef=clef,
-            explanation=expl,
+        cfg = settings.chord_identification
+        placed = _place_chord(cfg, rng=rng)
+        if placed is None:
+            return Question(
+                "Widen a clef’s Range, or change Scale Key or Chords in"
+                " Settings, to fit a chord.",
+                choices=[],
+                answer="",
+            )
+        clef, chord = placed
+        position = (
+            f", {INVERSION_NAMES[chord.inversion]}" if chord.inversion else ""
+        )
+        expl = f"{chord.root.name} {chord.kind}{position}: " + " ".join(
+            n.name for n in chord.notes
+        )
+        return _chord_answer(
+            Question(
+                "",
+                choices=[],
+                answer=chord.kind,
+                staff=[chord.notes],
+                clef=clef,
+                key=rng.choice(cfg.active_staff_keys()),
+                explanation=expl,
+            ),
+            chord=chord,
+            root=chord.root.name,
+            roots=SPELLED_ROOTS,
+            cfg=cfg,
+            buttons=self.button_settings(),
+            rng=rng,
+        )
+
+
+@register
+class KeyboardChords(ChoiceExercise):
+    """
+    Identify a triad or seventh chord from its highlighted piano keys.
+
+    Examples
+    --------
+    >>> q = KeyboardChords().generate(
+    ...     random.Random(3)
+    ... )
+    >>> len(q.keyboard_notes) in (3, 4), q.answer in q.choices, q.staff
+    (True, True, [])
+    """
+
+    name = "Keyboard Chord Identification"
+    category = "Chords"
+    description = "Name the chord on the highlighted piano keys."
+    default_limit = 5
+    par_seconds = 6.0
+
+    def card_prompt(self, question: Question) -> str:
+        """
+        Say what to name on a flashcard.
+
+        Parameters
+        ----------
+        question : Question
+            The question on the card.
+
+        Returns
+        -------
+        str
+            The instruction.
+
+        Examples
+        --------
+        >>> KeyboardChords().card_prompt(
+        ...     Question("", choices=[], answer="minor")
+        ... )
+        'Identify the chord.'
+        """
+        del question
+        return _CHORD_PROMPTS[settings.keyboard_chords.question_type]
+
+    def instructions(self) -> str:
+        """
+        Return the help text for the exercise.
+
+        Returns
+        -------
+        str
+            Simple HTML.
+
+        Examples
+        --------
+        >>> "C♯ / D♭" in KeyboardChords().instructions()
+        True
+        """
+        return (
+            "<b>Keyboard Chord Identification</b><br>The keys of a triad "
+            "or seventh chord are highlighted. Name its quality, its root "
+            "and quality, or its chord symbol, as Question Type asks. "
+            "Count the half steps between the keys: a major third is four, "
+            "a minor third three. When the chord is inverted, the root is "
+            "not the lowest key: find the arrangement in thirds first."
+            "<br><br>A keyboard shows pitches without their spellings, so "
+            "a black key's root has two names, such as <b>C♯ / D♭</b>, and "
+            "either is right. Use Settings to choose Range, Scale Key, "
+            "Chords, Question Type, Inversions and Buttons. With All "
+            "buttons and a root to name, press the root and the type in "
+            "either order. You can press an answer's number instead of "
+            "the button: 1 is the first."
+        )
+
+    def practice_signature(self) -> str:
+        """
+        Identify the range, keys, chord types, inversions and question
+        type in force.
+
+        Returns
+        -------
+        str
+            The serialized settings, with the chord symbol style when
+            the answer is a symbol.
+
+        Examples
+        --------
+        >>> KeyboardChords().practice_signature().startswith("[")
+        True
+        """
+        return signature(_chord_settings(settings.keyboard_chords))
+
+    def make_question(self, rng: random.Random) -> Question:
+        """
+        Highlight the keys of a chord built on the tonic of a chosen
+        key.
+
+        Parameters
+        ----------
+        rng : random.Random
+            The random number generator.
+
+        Returns
+        -------
+        Question
+            The chord's keys on a keyboard, with what to name, or a
+            request to change the settings when no chord fits the range.
+
+        Examples
+        --------
+        >>> q = KeyboardChords().generate(random.Random(4))
+        >>> q.answer in CHORDS and q.keyboard_range == (48, 72)
+        True
+        """
+        cfg = settings.keyboard_chords
+        chord = _keyboard_chord(cfg, bounds=cfg.bounds(), rng=rng)
+        if chord is None:
+            return _NO_KEYBOARD_CHORD
+        position = (
+            f", {INVERSION_NAMES[chord.inversion]}" if chord.inversion else ""
+        )
+        expl = f"{chord.root.name} {chord.kind}{position}: " + " ".join(
+            n.name for n in chord.notes
+        )
+        return _chord_answer(
+            Question(
+                "",
+                choices=[],
+                answer=chord.kind,
+                keyboard_notes=chord.notes,
+                keyboard_range=cfg.bounds(),
+                explanation=expl,
+            ),
+            chord=chord,
+            root=KEYBOARD_ROOTS[chord.root.pitch_class],
+            roots=KEYBOARD_ROOTS,
+            cfg=cfg,
+            buttons=self.button_settings(),
+            rng=rng,
         )
 
 
@@ -3553,6 +4261,333 @@ def chord_type_of(notes: list[Note]) -> str:
         if build(notes[0], intervals=intervals) == notes:
             return kind
     raise ValueError("the notes are not a chord in root position")
+
+
+def slash_symbol(
+    root: Note,
+    *,
+    chord_type: str,
+    bass: Note,
+    style: str = "letters",
+) -> str:
+    """
+    Write a chord symbol, with the lowest note after a slash when it is
+    not the root.
+
+    Parameters
+    ----------
+    root : Note
+        The chord's root.
+    chord_type : str
+        A key of `CHORDS`. Keyword-only.
+    bass : Note
+        The chord's lowest note. Keyword-only.
+    style : str, default "letters"
+        "letters" (Cdim, Cmaj7) or "symbols" (C°, CΔ7). Keyword-only.
+
+    Returns
+    -------
+    str
+        Such as "C", or "Cm/E♭" for an inverted chord.
+
+    Examples
+    --------
+    >>> c, e = Note.parse("C4"), Note.parse("Eb4")
+    >>> slash_symbol(c, chord_type="minor", bass=c)
+    'Cm'
+    >>> slash_symbol(c, chord_type="minor", bass=e)
+    'Cm/E♭'
+    """
+    symbol = chord_symbol(root, chord_type=chord_type, style=style)
+    if bass.pitch_class == root.pitch_class:
+        return symbol
+    return f"{symbol}/{bass.name}"
+
+
+def keyboard_chord_question(
+    chord: _ChordShape,
+    *,
+    bounds: tuple[int, int],
+    style: str = "letters",
+) -> Question:
+    """
+    Build the Keyboard Chord Construction question for a chosen chord.
+
+    Parameters
+    ----------
+    chord : _ChordShape
+        The chord, with its notes on the keys to play, lowest first.
+    bounds : tuple of (int, int)
+        The keys the keyboard shows, as MIDI numbers. Keyword-only.
+    style : str, default "letters"
+        How the chord symbol is written, "letters" or "symbols".
+        Keyword-only.
+
+    Returns
+    -------
+    Question
+        The question, captioned with the chord symbol. The prompt and
+        answer do not depend on the symbol style or the octave, so a
+        chord is the same card in either style and any octave.
+
+    Examples
+    --------
+    >>> inverted = _ChordShape(
+    ...     Note.parse("C4"),
+    ...     kind="major",
+    ...     inversion=1,
+    ...     notes=[Note.parse(n) for n in ("E4", "G4", "C5")],
+    ... )
+    >>> q = keyboard_chord_question(inverted, bounds=(48, 72))
+    >>> q.caption, q.answer, q.explanation
+    ('C/E', 'E G C', 'C/E (C major, 1st inversion): E G C')
+    >>> q.check_keys([52, 55, 60])
+    True
+    """
+    symbol = slash_symbol(
+        chord.root,
+        chord_type=chord.kind,
+        bass=chord.notes[0],
+        style=style,
+    )
+    position = (
+        f", {INVERSION_NAMES[chord.inversion]}" if chord.inversion else ""
+    )
+    names = " ".join(note.name for note in chord.notes)
+    return Question(
+        "Play the chord on the keyboard.",
+        choices=[],
+        answer=names,
+        caption=symbol,
+        construct_keys=chord.notes,
+        keyboard_range=bounds,
+        explanation=(
+            f"{symbol} ({chord.root.name} {chord.kind}{position}): {names}"
+        ),
+    )
+
+
+def _keys_shape(notes: list[Note]) -> _ChordShape:
+    """
+    Find the root, type and inversion of a chord played on the keys.
+
+    Parameters
+    ----------
+    notes : list of Note
+        The chord in close position, lowest note first.
+
+    Returns
+    -------
+    _ChordShape
+        The chord.
+
+    Raises
+    ------
+    ValueError
+        If no arrangement of the notes is a chord of `CHORDS`.
+
+    Examples
+    --------
+    >>> shape = _keys_shape(
+    ...     [Note.parse(n) for n in ("G4", "C5", "E5")]
+    ... )
+    >>> str(shape.root), shape.kind, shape.inversion
+    ('C5', 'major', 2)
+    """
+    for lowest in range(len(notes)):
+        stacked = [
+            *notes[lowest:],
+            *(
+                replace(note, octave=note.octave + 1)
+                for note in notes[:lowest]
+            ),
+        ]
+        try:
+            kind = chord_type_of(stacked)
+        except ValueError:
+            continue
+        return _ChordShape(
+            stacked[0],
+            kind=kind,
+            inversion=(len(notes) - lowest) % len(notes),
+            notes=notes,
+        )
+    raise ValueError("the notes are not a chord")
+
+
+@register
+class KeyboardChordConstruction(Exercise):
+    """
+    Play a triad or seventh chord, named by its symbol, on the piano
+    keys.
+
+    Examples
+    --------
+    >>> q = KeyboardChordConstruction().generate(random.Random(3))
+    >>> chord = [note.midi for note in q.construct_keys]
+    >>> len(chord) in (3, 4), q.check_keys([key + 12 for key in chord])
+    (True, True)
+    """
+
+    name = "Keyboard Chord Construction"
+    category = "Chords"
+    description = "Play a named chord on the piano keys."
+    par_seconds = 10.0
+
+    def settings_signature(self) -> str:
+        """
+        Return what identifies the settings that shape these questions.
+
+        Returns
+        -------
+        str
+            The range, keys, chord types and inversions in force.
+
+        Examples
+        --------
+        >>> "major" in KeyboardChordConstruction().settings_signature()
+        True
+        """
+        # How chords are written does not change which chords are asked.
+        parts = vars(settings.keyboard_chord_construction).copy()
+        del parts["symbols"]
+        return signature(parts)
+
+    def refresh(self, question: Question) -> Question:
+        """
+        Write a stored chord in the chord symbols chosen now.
+
+        Parameters
+        ----------
+        question : Question
+            The question as it was stored.
+
+        Returns
+        -------
+        Question
+            The same chord, captioned in the current style.
+
+        Examples
+        --------
+        >>> chord = _ChordShape(
+        ...     Note.parse("C4"),
+        ...     kind="diminished",
+        ...     inversion=0,
+        ...     notes=[Note.parse(n) for n in ("C4", "Eb4", "Gb4")],
+        ... )
+        >>> q = keyboard_chord_question(chord, bounds=(48, 72))
+        >>> cfg = settings.keyboard_chord_construction
+        >>> cfg.symbols = "symbols"
+        >>> again = KeyboardChordConstruction().refresh(q)
+        >>> cfg.symbols = "letters"
+        >>> again.caption, again.item_key() == q.item_key()
+        ('C°', True)
+        >>> plain = Question("?", choices=["A"], answer="A")
+        >>> KeyboardChordConstruction().refresh(plain) is plain
+        True
+        """
+        if not question.construct_keys:
+            return question
+        assert question.keyboard_range is not None
+        return keyboard_chord_question(
+            _keys_shape(question.construct_keys),
+            bounds=question.keyboard_range,
+            style=settings.keyboard_chord_construction.symbols,
+        )
+
+    def card_prompt(self, question: Question) -> str:
+        """
+        Say which chord to play, on the screen and on a flashcard.
+
+        Parameters
+        ----------
+        question : Question
+            The question on the card.
+
+        Returns
+        -------
+        str
+            The instruction, naming the chord by its symbol.
+
+        Examples
+        --------
+        >>> KeyboardChordConstruction().card_prompt(
+        ...     Question("", choices=[], answer="", caption="Am/C")
+        ... )
+        'Play Am/C on the keyboard.'
+        """
+        if not question.caption:
+            return question.prompt
+        return f"Play {question.caption} on the keyboard."
+
+    def instructions(self) -> str:
+        """
+        Return the help text for the exercise.
+
+        Returns
+        -------
+        str
+            Simple HTML.
+
+        Examples
+        --------
+        >>> "C/E" in KeyboardChordConstruction().instructions()
+        True
+        """
+        style = settings.keyboard_chord_construction.symbols
+        suffixes = ", ".join(
+            f"{CHORD_SYMBOLS[style][kind] or 'nothing'} for {kind}"
+            for kind in CHORDS
+        )
+        return (
+            "<b>Keyboard Chord Construction</b><br>Play the named chord: "
+            "click each of its keys, then press Answer (or Return). Click "
+            "a key again to let go of it, or press Undo to let go of the "
+            "last one. Any octave will do."
+            "<br><br>Play the chord in close position: its lowest note "
+            "first, then each of its other notes on the nearest key above. "
+            "A slash names the lowest note of an inverted chord, so C/E is "
+            "a C major chord with E lowest: E, G, C. Without a slash the "
+            "root is lowest."
+            f"<br><br>What follows the root gives the chord type: {suffixes}."
+            " A wrong chord is cleared so that you can try again."
+            "<br><br>Use Settings to choose Range, Scale Key, Chords, "
+            "Inversions and Chord Symbols."
+        )
+
+    def generate(self, rng: random.Random) -> Question:
+        """
+        Name a chord built on the tonic of a chosen key, to be played on
+        the keyboard.
+
+        Parameters
+        ----------
+        rng : random.Random
+            The random number generator.
+
+        Returns
+        -------
+        Question
+            A keyboard captioned with the chord symbol, such as "E♭m7",
+            with the chord's keys in `construct_keys`; or a request to
+            change the settings when no chord fits the range.
+
+        Examples
+        --------
+        >>> q = KeyboardChordConstruction().generate(random.Random(4))
+        >>> q.caption in q.explanation, q.keyboard_range
+        (True, (48, 72))
+        """
+        cfg = settings.keyboard_chord_construction
+        bounds = cfg.bounds()
+        chord = _keyboard_chord(cfg, bounds=bounds, rng=rng)
+        if chord is None:
+            return _NO_KEYBOARD_CHORD
+        return keyboard_chord_question(
+            chord,
+            bounds=bounds,
+            style=cfg.symbols,
+        )
 
 
 @register

@@ -155,6 +155,13 @@ def test_every_exercise_generates_valid_questions() -> None:
                     q,
                 )
                 continue
+            if q.construct_keys:  # answered by pressing piano keys
+                keys = [note.midi for note in q.construct_keys]
+                assert not q.choices and q.check_keys(keys) and q.caption, (
+                    cls.name,
+                    q,
+                )
+                continue
             if (
                 q.construct_scale is not None
             ):  # answered by placing a row of notes, so there are no buttons

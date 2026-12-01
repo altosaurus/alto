@@ -245,7 +245,9 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` **`settings/`** | The exercises' settings panels: the panel factory, the shared rows and pages, one module per built-in family, plugin panels, and saved settings. | Planned |
 | `   │  │  ├─` [`__init__.py`]({{ source }}/alto/ui/practice/settings/__init__.py) | Describes the settings panel modules and where each part lives. | Planned |
 | `   │  │  ├─` [`arpeggio.py`]({{ source }}/alto/ui/practice/settings/arpeggio.py) | Builds Arpeggio Names’ settings panel: clefs, arpeggio types, inversions, and key signatures. | Planned |
+| `   │  │  ├─` [`chord_choice.py`]({{ source }}/alto/ui/practice/settings/chord_choice.py) | Holds the settings pages the chord panels share: scale key, chords, inversions, question type, and chord symbols. | Planned |
 | `   │  │  ├─` [`chord_construction.py`]({{ source }}/alto/ui/practice/settings/chord_construction.py) | Builds Chord Construction’s settings panel: clefs, chord qualities, inversions, symbols, and starting notes. | Planned |
+| `   │  │  ├─` [`chord_identification.py`]({{ source }}/alto/ui/practice/settings/chord_identification.py) | Builds Chord Identification’s settings panel: clefs, range, staff and scale keys, chord types, and inversions. | Planned |
 | `   │  │  ├─` [`circle_colors.py`]({{ source }}/alto/ui/practice/settings/circle_colors.py) | Lets learners select or edit a color scheme for the circle of fifths. | Planned |
 | `   │  │  ├─` [`circle_of_fifths.py`]({{ source }}/alto/ui/practice/settings/circle_of_fifths.py) | Builds the Circle of Fifths’ settings panel: the questions asked and the color scheme. | Planned |
 | `   │  │  ├─` [`clef_basics.py`]({{ source }}/alto/ui/practice/settings/clef_basics.py) | Builds Clef Basics’ settings panel: the kind of question and the clefs asked about. | Planned |
@@ -253,6 +255,7 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  │  ├─` [`interval_range.py`]({{ source }}/alto/ui/practice/settings/interval_range.py) | Provides a two-handle slider for choosing the smallest and largest interval. | Planned |
 | `   │  │  ├─` [`intervals.py`]({{ source }}/alto/ui/practice/settings/intervals.py) | Builds the settings panel shared by Interval Identification and Interval Construction. | Planned |
 | `   │  │  ├─` [`key_signatures.py`]({{ source }}/alto/ui/practice/settings/key_signatures.py) | Builds the settings panel shared by the key signature and scale exercises: clefs, scales, and key signatures. | Planned |
+| `   │  │  ├─` [`keyboard_chords.py`]({{ source }}/alto/ui/practice/settings/keyboard_chords.py) | Builds the keyboard chord exercises’ settings panels: range, scale key, chords, inversions, and question type or chord symbols. | Planned |
 | `   │  │  ├─` [`keyboard_intervals.py`]({{ source }}/alto/ui/practice/settings/keyboard_intervals.py) | Builds Keyboard Intervals’ settings panel: range, intervals, and buttons. | Planned |
 | `   │  │  ├─` [`keyboard_notes.py`]({{ source }}/alto/ui/practice/settings/keyboard_notes.py) | Builds Keyboard Notes’ settings panel: range, black keys, octave numbers, key signatures, and note names. | Planned |
 | `   │  │  ├─` [`notation.py`]({{ source }}/alto/ui/practice/settings/notation.py) | Builds Notation Identification’s settings panel: the kind of question and the terms asked about. | Planned |

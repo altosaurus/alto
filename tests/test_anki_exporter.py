@@ -198,7 +198,7 @@ def test_all_exercise_types_package_their_music(
         KeyboardNotes: "Identify the note by letter.",
         IntervalNames: "Identify the interval and quality.",
         KeyboardIntervals: "Identify the interval.",
-        ChordQualities: "Identify the Chord Quality.",
+        ChordQualities: "Identify the chord.",
     }
     for cls in REGISTRY:
         exercise = cls()

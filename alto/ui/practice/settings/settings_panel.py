@@ -47,10 +47,13 @@ from alto.exercises.library import (
     BeatConstruction,
     BeatIdentification,
     ChordConstruction,
+    ChordQualities,
     CircleOfFifths,
     ClefBasics,
     IntervalConstruction,
     IntervalNames,
+    KeyboardChordConstruction,
+    KeyboardChords,
     KeyboardIntervals,
     KeyboardNotes,
     KeySignatureConstruction,
@@ -77,10 +80,17 @@ from alto.ui.practice.settings.arpeggio import ArpeggioSettingsPanel
 from alto.ui.practice.settings.chord_construction import (
     ChordConstructionSettingsPanel,
 )
+from alto.ui.practice.settings.chord_identification import (
+    ChordIdentificationSettingsPanel,
+)
 from alto.ui.practice.settings.circle_of_fifths import CircleSettingsPanel
 from alto.ui.practice.settings.clef_basics import ClefBasicsSettingsPanel
 from alto.ui.practice.settings.intervals import IntervalSettingsPanel
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
+from alto.ui.practice.settings.keyboard_chords import (
+    KeyboardChordConstructionSettingsPanel,
+    KeyboardChordSettingsPanel,
+)
 from alto.ui.practice.settings.keyboard_intervals import (
     KeyboardIntervalSettingsPanel,
 )
@@ -685,7 +695,7 @@ def _add_choice_buttons(
 
     Examples
     --------
-    Chord Quality uses this row to limit the number of answers.
+    Chord Identification uses this row to limit the number of answers.
     """
     stack = panel.stack
     cfg = exercise.button_settings()
@@ -737,6 +747,15 @@ PANELS: dict[type[Exercise], Callable[[], ExerciseSettingsPanel]] = {
     ChordConstruction: lambda: ChordConstructionSettingsPanel(
         settings.chord_construction,
     ),
+    ChordQualities: lambda: ChordIdentificationSettingsPanel(
+        settings.chord_identification,
+    ),
+    KeyboardChords: lambda: KeyboardChordSettingsPanel(
+        settings.keyboard_chords,
+    ),
+    KeyboardChordConstruction: lambda: KeyboardChordConstructionSettingsPanel(
+        settings.keyboard_chord_construction,
+    ),
     KeySignatures: lambda: KeySignatureSettingsPanel(settings.key_signatures),
     OrderOfKeys: lambda: KeySignatureSettingsPanel(
         settings.order_of_keys,
@@ -787,10 +806,10 @@ def _exercise_panel(exercise: Exercise) -> ExerciseSettingsPanel | None:
     >>> type(_exercise_panel(Drill())).__name__
     'KeyboardSettingsPanel'
     >>> from alto.exercises.library import (
-    ...     ChordQualities,
+    ...     CircleOfFifths,
     ... )
-    >>> _exercise_panel(ChordQualities()) is None
-    True
+    >>> type(_exercise_panel(CircleOfFifths())).__name__
+    'CircleSettingsPanel'
     """
     if isinstance(exercise, PackExercise) and exercise.controls:
         return (

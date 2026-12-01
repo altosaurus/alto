@@ -27,12 +27,12 @@ from PySide6.QtWidgets import (
 from alto import settings
 from alto.exercises.library import CHORD_SYMBOLS
 from alto.settings import CLEFS
+from alto.ui.practice.settings.chord_choice import add_symbols_option
 from alto.ui.practice.settings.exercise_settings import save_chord_construction
 from alto.ui.practice.settings.settings_menu import (
     ChoiceChecklist,
     ClefsPanel,
     MenuRow,
-    add_radio_option,
     chord_type_checklist,
 )
 
@@ -234,25 +234,12 @@ class ChordConstructionSettingsPanel(ClefsPanel):
         starts_layout.addWidget(starts_note)
         starts_page = self._menu_page("Starting notes", body=starts_body)
         self._add_pages(menu, clefs_page, types_page, starts_page)
-        self.symbols_row, self.symbols = add_radio_option(
+        self.symbols_row, self.symbols = add_symbols_option(
             self,
             layout=mlay,
-            title="Chord symbols",
-            choices=tuple(
-                style.capitalize() for style in settings.CHORD_SYMBOL_STYLES
-            ),
-            selected=cfg.symbols.capitalize(),
+            selected=cfg.symbols,
             changed=self._symbols_edited,
         )
-        examples = QLabel(
-            "Letters: C, Cm, Cdim, Caug, Cmaj7, C7, Cm7, Cm7♭5, Cdim7"
-            "<br><br>Symbols: C, C−, C°, C+, CΔ7, C7, C−7, Cø7, C°7",
-        )
-        examples.setWordWrap(True)
-        examples.setStyleSheet("color: gray;")
-        layout = self.symbols.layout()
-        if layout is not None:
-            layout.addWidget(examples)
         self._refresh_summaries()
 
     def _symbols_edited(self, label: str) -> None:

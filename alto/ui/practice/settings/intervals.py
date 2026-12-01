@@ -26,17 +26,10 @@ from PySide6.QtWidgets import (
 
 from alto import settings
 from alto.theory.pitch import ACCIDENTAL_SYMBOLS
-from alto.ui.appearance.zoom import (
-    css,
-    px,
-)
-from alto.ui.diagrams.pictures import (
-    RangePictures,
-    ValuePictures,
-)
+from alto.ui.appearance.zoom import css
+from alto.ui.diagrams.pictures import ValuePictures
 from alto.ui.practice.settings.interval_range import IntervalRangeSlider
 from alto.ui.practice.settings.settings_menu import (
-    ROW_PICTURE_WIDTH,
     ChoiceChecklist,
     KeyChecklist,
     KeyDiagram,
@@ -92,9 +85,7 @@ class IntervalSettingsPanel(StaffRangePanel):
         menu, layout = self._build_menu()
         self.stack.addWidget(menu)
         self._add_clefs_row()
-        self.range_row = MenuRow("Range", tall=True)
-        self.range_pictures = RangePictures(max_width=px(ROW_PICTURE_WIDTH))
-        self.range_row.attach(self.range_pictures)
+        self._add_range_row()
         self.staff_key_row = MenuRow("Staff Key")
         self.key_diagram = KeyDiagram()
         self.staff_key_row.attach(self.key_diagram)

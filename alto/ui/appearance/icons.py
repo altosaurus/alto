@@ -661,13 +661,17 @@ PLAY = '<path d="M8 5.5v13l11-6.5z" fill="COLOR" stroke="COLOR" stroke-width="1.
 # bracket.
 # Keep the key fills and dividers fixed so they read as piano keys in
 # every theme.
-_WHITE_KEY = 'y="5.56" width="2.7" height="16.74" rx="0.35" fill="#ffffff" stroke="#202020" stroke-width="0.65"'
-EXERCISE_KEYBOARD = "".join(
-    f'<rect x="{x:.2f}" {_WHITE_KEY}/>'
-    for x in (2.55, 5.25, 7.95, 10.65, 13.35, 16.05, 18.75)
-) + "".join(
+_WHITE_KEY = 'y="5.56" width="2.7" height="16.74" rx="0.35" stroke="#202020" stroke-width="0.65"'
+_WHITE_KEYS = (2.55, 5.25, 7.95, 10.65, 13.35, 16.05, 18.75)
+_BLACK_KEYS = "".join(
     f'<rect x="{x:.3f}" y="5.56" width="1.566" height="10.5462" rx="0.2" fill="#202020"/>'
     for x in (4.278, 7.356, 12.189, 15.267, 18.345)
+)
+EXERCISE_KEYBOARD = (
+    "".join(
+        f'<rect x="{x:.2f}" {_WHITE_KEY} fill="#ffffff"/>' for x in _WHITE_KEYS
+    )
+    + _BLACK_KEYS
 )
 
 # Help: a question mark in a circle.
@@ -755,6 +759,21 @@ COLLAPSE_MONTHS = (
 EXERCISE_KEYBOARD_INTERVALS = (
     EXERCISE_KEYBOARD
     + '<path d="M3.9 3.6V1.5H20.1V3.6" fill="none" stroke="COLOR" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>'
+)
+
+# Keyboard chords: the shared keyboard with a three-pronged bracket
+# over C, E and G, the chord version of the interval icon's bracket.
+EXERCISE_KEYBOARD_CHORDS = (
+    EXERCISE_KEYBOARD
+    + '<path d="M3.90 3.6V1.5H14.70V3.6M9.30 1.5V3.6" fill="none" stroke="COLOR" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>'
+)
+
+# Keyboard chord construction: the shared keyboard with arrows pressing
+# C, E and G, as the other construction icons carry an arrow.
+EXERCISE_KEYBOARD_CHORD_CONSTRUCTION = EXERCISE_KEYBOARD + "".join(
+    f'<path d="M{x:.2f} 0.6V4.1M{x - 1.05:.2f} 3.0L{x:.2f} 4.2L{x + 1.05:.2f} 3.0" '
+    'fill="none" stroke="COLOR" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>'
+    for x in (3.9, 9.3, 14.7)
 )
 
 # Exercises: Iconoir music-double-note with filled note heads (MIT; see

@@ -191,7 +191,8 @@ def test_chord_quality_has_buttons_and_next_question_settings(
     app: QApplication,
 ) -> None:
     """
-    Check that chord quality offers its answer-button setting.
+    Check that Chord Identification offers its own settings pages as
+    well as its answer-button setting.
 
     Parameters
     ----------
@@ -203,7 +204,9 @@ def test_chord_quality_has_buttons_and_next_question_settings(
         view.settings_panel is not None
         and view.settings_panel.choice_buttons_row is not None
     )
-    assert view.settings_panel.stack.count() == 3
+    # the menu, Clefs, Range, Staff Key, Scale Key, Chords, Question
+    # Type, Buttons and Next Question
+    assert view.settings_panel.stack.count() == 9
 
 
 @pytest.mark.parametrize("mode", ["Immediately", "Wait", "After Animation"])
