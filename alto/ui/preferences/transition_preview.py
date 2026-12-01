@@ -34,7 +34,7 @@ from alto.exercises import REGISTRY
 from alto.lessons import LESSONS
 from alto.ui.appearance import icons
 from alto.ui.appearance.zoom import px
-from alto.ui.home import (
+from alto.ui.shell.home import (
     CARD_H,
     CARD_W,
     EXERCISE_ICONS,
@@ -43,7 +43,7 @@ from alto.ui.home import (
     TileCard,
     lesson_card,
 )
-from alto.ui.transitions import (
+from alto.ui.shell.transitions import (
     DEFAULT_TRANSITION,
     Sprite,
     TransitionCanvas,

@@ -81,16 +81,16 @@ from alto.ui.appearance.zoom import (
     px,
 )
 from alto.ui.lessons.lesson import saved_step
-from alto.ui.store import (
-    store,
-    text_value,
-)
-from alto.ui.transitions import (
+from alto.ui.shell.transitions import (
     SIDEBAR_SLIDE_MS,
     Sprite,
     TransitionCanvas,
     saved_transition,
     transition_named,
+)
+from alto.ui.store import (
+    store,
+    text_value,
 )
 from alto.ui.widgets import (
     PracticeCounts,

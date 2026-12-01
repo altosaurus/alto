@@ -32,7 +32,6 @@ from alto.theory.pitch import (
 )
 from alto.ui.appearance.style import app_style
 from alto.ui.diagrams.keyboard import KeyboardWidget
-from alto.ui.home import EXERCISE_ICONS
 from alto.ui.practice import exercise_feedback as exercise_view
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.practice.settings.exercise_settings import (
@@ -43,6 +42,7 @@ from alto.ui.practice.settings.keyboard_intervals import (
     KeyboardIntervalSettingsPanel,
 )
 from alto.ui.question_preview import QuestionPreview
+from alto.ui.shell.home import EXERCISE_ICONS
 from alto.ui.store import store
 
 

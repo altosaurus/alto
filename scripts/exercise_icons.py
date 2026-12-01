@@ -30,7 +30,7 @@ os.environ.setdefault(
 )  # importing the app's screens needs no display, but Qt wants to be told
 
 from alto.exercises import REGISTRY  # noqa: E402
-from alto.ui.home import EXERCISE_ICONS  # noqa: E402
+from alto.ui.shell.home import EXERCISE_ICONS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "_includes" / "exercise-icons.html"

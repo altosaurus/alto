@@ -57,7 +57,7 @@ DOCUMENTED = [
     "alto/ui/notation/style.py",
     "alto/ui/diagrams/keyboard_styles.py",
     "alto/ui/stats_dialog.py",
-    "alto/ui/home.py",
+    "alto/ui/shell/home.py",
     "alto/ui/appearance/icons.py",
     "alto/ui/profile_dialog.py",
     "alto/ui/question_preview.py",

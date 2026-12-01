@@ -48,10 +48,6 @@ from alto.theory.scales import (
     build,
 )
 from alto.ui import motion
-from alto.ui.home import (
-    EXERCISE_ICONS,
-    ExerciseCard,
-)
 from alto.ui.notation.staff_input import (
     BOTTOM_LINE,
     FLASH,
@@ -65,6 +61,10 @@ from alto.ui.practice.settings.chord_construction import (
     ChordConstructionSettingsPanel,
 )
 from alto.ui.question_preview import QuestionPreview
+from alto.ui.shell.home import (
+    EXERCISE_ICONS,
+    ExerciseCard,
+)
 from alto.ui.store import store
 from test_scale_construction import click
 

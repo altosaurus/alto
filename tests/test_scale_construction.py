@@ -49,10 +49,6 @@ from alto.theory.pitch import (
     key_accidental,
 )
 from alto.ui import motion
-from alto.ui.home import (
-    EXERCISE_ICONS,
-    ExerciseCard,
-)
 from alto.ui.notation.staff import (
     BOTTOM_LINE,
     StaffWidget,
@@ -63,6 +59,10 @@ from alto.ui.practice.key_fork import KeyFork
 from alto.ui.practice.settings import exercise_settings as es
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.question_preview import QuestionPreview
+from alto.ui.shell.home import (
+    EXERCISE_ICONS,
+    ExerciseCard,
+)
 from alto.ui.store import store
 
 if TYPE_CHECKING:

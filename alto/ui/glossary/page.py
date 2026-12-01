@@ -47,10 +47,13 @@ from alto.ui.appearance.zoom import px
 from alto.ui.diagrams.fingerboard import FingerboardWidget
 from alto.ui.diagrams.keyboard import KeyboardWidget
 from alto.ui.diagrams.reference import ExplorableCircle
-from alto.ui.home import ExerciseCard, lesson_card
 from alto.ui.notation.meter_staff import MeterStaff
 from alto.ui.notation.staff import StaffWidget
 from alto.ui.notation.staff_playback import StaffPlayback
+from alto.ui.shell.home import (
+    ExerciseCard,
+    lesson_card,
+)
 from alto.ui.widgets import SegmentedControl
 
 _STEP_LABELS = {1: "H", 2: "W", 3: "3H"}

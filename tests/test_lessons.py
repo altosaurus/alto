@@ -47,7 +47,6 @@ from alto.theory.fifths import (
 from alto.theory.pitch import Note
 from alto.ui import motion
 from alto.ui.diagrams.keyboard import KeyboardWidget
-from alto.ui.home import HomePage
 from alto.ui.lessons.lesson import (
     GIVE_UP_AFTER,
     LessonsPage,
@@ -62,12 +61,13 @@ from alto.ui.preferences.transition_preview import (
     PAUSE_MS,
     TransitionPreview,
 )
-from alto.ui.store import store
-from alto.ui.transitions import (
+from alto.ui.shell.home import HomePage
+from alto.ui.shell.transitions import (
     TRANSITIONS,
     save_transition,
     saved_transition,
 )
+from alto.ui.store import store
 
 if TYPE_CHECKING:
     from collections.abc import Iterator

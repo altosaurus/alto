@@ -24,7 +24,6 @@ from alto.theory.scales import (
     mode_tonic,
 )
 from alto.ui.appearance import icons
-from alto.ui.home import EXERCISE_ICONS
 from alto.ui.main_window import MainWindow
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.practice.settings.exercise_settings import (
@@ -32,6 +31,7 @@ from alto.ui.practice.settings.exercise_settings import (
 )
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.practice.settings.settings_panel import settings_panel_for
+from alto.ui.shell.home import EXERCISE_ICONS
 from alto.ui.store import store
 from alto.ui.widgets.dropdown import FieldComboBox
 

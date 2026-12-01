@@ -100,7 +100,6 @@ from alto.ui.diagrams.pictures import (
     RHYTHM_SYMBOL_NAMES,
     rhythm_picture,
 )
-from alto.ui.home import category_tree, exercise_icon
 from alto.ui.notation import load_style as load_notation_style
 from alto.ui.notation.meter_staff import (
     BeatPlacementStaff,
@@ -114,6 +113,10 @@ from alto.ui.notation.staff_input import SignatureInput
 from alto.ui.practice.settings.exercise_settings import load_exercise_settings
 from alto.ui.practice.settings.settings_menu import ExerciseSettingsPanel
 from alto.ui.practice.settings.settings_panel import settings_panel_for
+from alto.ui.shell.home import (
+    category_tree,
+    exercise_icon,
+)
 from alto.ui.store import export_settings, import_settings, store, text_value
 from alto.ui.widgets import SegmentedControl
 from alto.ui.widgets.dropdown import style_combo_popup

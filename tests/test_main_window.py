@@ -77,12 +77,6 @@ from alto.ui.appearance.theme import (
     theme_palette,
 )
 from alto.ui.diagrams.pictures import ClefPictures
-from alto.ui.home import (
-    CARD_W,
-    EXERCISE_ICONS,
-    ExerciseCard,
-    HomePage,
-)
 from alto.ui.lessons.lesson import LessonsPage
 from alto.ui.main_window import MainWindow
 from alto.ui.practice.exercise_page import ExercisePage
@@ -91,6 +85,12 @@ from alto.ui.practice.settings.keyboard_intervals import (
     KeyboardIntervalSettingsPanel,
 )
 from alto.ui.shell import app_menu
+from alto.ui.shell.home import (
+    CARD_W,
+    EXERCISE_ICONS,
+    ExerciseCard,
+    HomePage,
+)
 from alto.ui.store import store
 
 if TYPE_CHECKING:
