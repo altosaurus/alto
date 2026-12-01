@@ -140,7 +140,7 @@ holds **both stores**: the whole database and every saved preference. The code i
 - **`export_settings()` and `import_settings()`** in `alto/ui/store.py`. Export reads every key in `QSettings`; import clears the
   settings and sets the backup's, so a key the backup lacks does not survive. Both keep the marker `migratedFromMtheory`: without it
   `store()` would bring old "mtheory" preferences back in on the next call.
-- **`alto/ui/backup_flow.py`** asks the questions: the file dialogs, a description of the backup before it is applied, and a
+- **`alto/ui/tools/backup_flow.py`** asks the questions: the file dialogs, a description of the backup before it is applied, and a
   **safety copy** of the current data saved beside `alto.db` before anything is replaced. `MainWindow.import_backup()` then selects the
   restored profile, applies the saved theme, and rebuilds the workspace with the imported preferences.
 

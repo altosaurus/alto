@@ -26,7 +26,7 @@ from alto import (
     updates,
 )
 from alto.selfupdate import Target
-from alto.ui.package_update import (
+from alto.ui.tools.package_update import (
     READY,
     PackageUpdateDialog,
     UpdatePreparer,

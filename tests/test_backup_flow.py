@@ -27,20 +27,18 @@ from alto.learning.backup import (
     write_backup,
 )
 from alto.ui import (
-    backup_flow,
-)
-from alto.ui import (
     main_window as mw,
 )
 from alto.ui.appearance.theme import save_theme
 from alto.ui.main_window import MainWindow
 from alto.ui.practice.settings.exercise_settings import save_note_names
 from alto.ui.preferences.instrument_picker import save_instrument
-from alto.ui.profile_dialog import remember_profile
 from alto.ui.store import (
     export_settings,
     store,
 )
+from alto.ui.tools import backup_flow
+from alto.ui.tools.profile_dialog import remember_profile
 
 if TYPE_CHECKING:
     from collections.abc import Callable

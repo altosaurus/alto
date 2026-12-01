@@ -58,7 +58,7 @@ if profile is None:
     return 0
 ```
 
-For this run, `database_path()` resolves to `data/alto.db` inside the temporary directory. `Database` opens SQLite and creates the tables for a new database. `startup_profile(db)` looks up the available profiles. An empty table leads to the welcome dialog you left open. [Database API]({{ '/api/alto.learning.database/class-database/' | relative_url }}) · [Profile selection code]({{ '/api/alto.ui.profile_dialog/function-startup_profile/' | relative_url }})
+For this run, `database_path()` resolves to `data/alto.db` inside the temporary directory. `Database` opens SQLite and creates the tables for a new database. `startup_profile(db)` looks up the available profiles. An empty table leads to the welcome dialog you left open. [Database API]({{ '/api/alto.learning.database/class-database/' | relative_url }}) · [Profile selection code]({{ '/api/alto.ui.tools.profile_dialog/function-startup_profile/' | relative_url }})
 
 {% include component-shot.html screen="profile-create" width=380 height=234 alt="The welcome dialog is waiting for a name while main is inside startup_profile." %}
 

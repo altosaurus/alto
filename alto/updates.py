@@ -8,8 +8,8 @@ address and the commit it was built from, so it can follow the newest
 release (a tag) or the newest commit on the main branch.
 A packaged copy (a PyInstaller build) cannot replace itself, so it can
 only be told that a newer release exists. This module
-decides and describes; `alto.ui.update_flow` runs the commands and asks
-the questions.
+decides and describes; `alto.ui.tools.update_flow` runs the commands
+and asks the questions.
 
 A packaged copy replaces itself with a downloaded release. What makes
 that safe is here: a release carries `SHA256SUMS` and a

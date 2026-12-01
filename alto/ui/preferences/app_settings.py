@@ -116,7 +116,7 @@ from alto.ui.store import (
     store,
     text_value,
 )
-from alto.ui.update_flow import (
+from alto.ui.tools.update_flow import (
     save_channel,
     saved_channel,
 )

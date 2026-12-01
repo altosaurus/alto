@@ -50,7 +50,7 @@ from alto.ui.preferences.app_settings import AppSettingsDialog
 from alto.ui.preferences.theme_cards import ThemeCard
 from alto.ui.preferences.theme_editor import ThemeEditor
 from alto.ui.store import store
-from alto.ui.update_flow import (
+from alto.ui.tools.update_flow import (
     save_channel,
     saved_channel,
 )

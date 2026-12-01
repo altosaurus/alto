@@ -40,12 +40,6 @@ from alto.exercises.packs import (
     InstalledPlugin,
 )
 from alto.learning import Learner
-from alto.ui import (
-    backup_flow,
-    plugin_flow,
-    update_flow,
-)
-from alto.ui.anki_exporter import ExporterSession
 from alto.ui.appearance import zoom
 from alto.ui.appearance.theme import (
     apply_theme,
@@ -55,11 +49,6 @@ from alto.ui.midi_input import MidiInput
 from alto.ui.preferences.settings_flow import (
     SettingsSession,
     load_preferences,
-)
-from alto.ui.profile_dialog import (
-    choose_new_profile,
-    remember_profile,
-    remembered_profile,
 )
 from alto.ui.records.database_page import DatabasePage
 from alto.ui.shell.app_menu import AppMenuButton, show_about
@@ -72,6 +61,17 @@ from alto.ui.shell.workspace_navigation import WorkspaceNavigation
 from alto.ui.shell.workspace_snapshot import WorkspaceSnapshot
 from alto.ui.store import (
     store,
+)
+from alto.ui.tools import (
+    backup_flow,
+    plugin_flow,
+    update_flow,
+)
+from alto.ui.tools.anki_exporter import ExporterSession
+from alto.ui.tools.profile_dialog import (
+    choose_new_profile,
+    remember_profile,
+    remembered_profile,
 )
 
 DEFAULT_WIDTH, DEFAULT_HEIGHT = (

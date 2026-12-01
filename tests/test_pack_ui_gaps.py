@@ -25,11 +25,7 @@ from alto.exercises.base import REGISTRY, FingerboardPosition, PicturePosition
 from alto.exercises.packs import InstalledPlugin, installed_plugins, load_packs
 from alto.instrument_packs import INSTALLED, PackKeyboard, PackString
 from alto.lessons import LESSONS
-from alto.ui import (
-    main_window,
-    plugin_flow,
-    plugins_dialog,
-)
+from alto.ui import main_window
 from alto.ui.diagrams.fingerboard import (
     FingerboardWidget,
     ruler_base,
@@ -37,13 +33,17 @@ from alto.ui.diagrams.fingerboard import (
 from alto.ui.glossary import GlossaryPage
 from alto.ui.glossary import page as glossary_page
 from alto.ui.lessons.lesson import LessonsPage
-from alto.ui.plugins_dialog import PluginsDialog
 from alto.ui.practice.settings.exercise_settings import load_pack_options
 from alto.ui.practice.settings.pack_settings_panel import (
     PackKeyboardSettingsPanel,
 )
 from alto.ui.preferences.instrument_picker import InstrumentPicker
 from alto.ui.store import store
+from alto.ui.tools import (
+    plugin_flow,
+    plugins_dialog,
+)
+from alto.ui.tools.plugins_dialog import PluginsDialog
 from test_harpsichord_pack import _install as install_harpsichord
 from test_harpsichord_pack import _intervals
 from test_instrument_packs import isolated_packs  # noqa: F401  # the autouse fixture that keeps registrations local

@@ -33,8 +33,8 @@ from alto.ui.appearance.theme import (
     saved_theme,
 )
 from alto.ui.main_window import MainWindow
-from alto.ui.profile_dialog import startup_profile
-from alto.ui.update_flow import DailyReleaseCheck
+from alto.ui.tools.profile_dialog import startup_profile
+from alto.ui.tools.update_flow import DailyReleaseCheck
 from alto.updates import self_check
 
 
