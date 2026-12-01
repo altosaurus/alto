@@ -15,6 +15,7 @@ from pathlib import Path
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QMessageBox
 
+from alto.application import AppSession
 from alto.exercises.packs import load_packs
 from alto.learning import (
     Database,
@@ -103,15 +104,15 @@ def main() -> int:
         profile=profile,
     )
     problems = load_packs(folder=database_path().parent / "plugins")
-    midi_input = MidiInput(app) if sys.platform.startswith("linux") else None
-    window = MainWindow(learner, midi_input=midi_input)
-    if midi_input is not None:
-        window.settings_restored.connect(midi_input.restore)
-        app.aboutToQuit.connect(midi_input.disconnect_port)
-    # noinspection PyUnresolvedReferences
-    app.learner = learner  # pyright: ignore[reportAttributeAccessIssue]  (kept on the app so a theme change can swap in a fresh window)
-    # noinspection PyUnresolvedReferences
-    app.main_window = window  # pyright: ignore[reportAttributeAccessIssue]
+    session = AppSession(
+        learner,
+        midi_input=MidiInput(app)
+        if sys.platform.startswith("linux")
+        else None,
+        parent=app,
+    )
+    app.aboutToQuit.connect(session.shutdown)
+    window = MainWindow(session)
     window.show()
     warmup.start(
         window,

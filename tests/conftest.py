@@ -210,29 +210,6 @@ def _instant_motion(request: pytest.FixtureRequest) -> Iterator[None]:
     motion.set_instant(False)
 
 
-SHARED_SETTINGS = (
-    "note_names",
-    "intervals",
-    "interval_construction",
-    "keyboard",
-    "keyboard_intervals",
-    "construction",
-    "arpeggio",
-    "chord_construction",
-    "chord_identification",
-    "keyboard_chords",
-    "keyboard_chord_construction",
-    "key_signatures",
-    "key_construction",
-    "order_of_keys",
-    "scale_construction",
-    "scale_identification",
-    "clef_basics",
-    "notation",
-    "circle",
-)
-
-
 def _default_settings() -> None:
     """
     Put every shared settings object back to its defaults, forget plugin
@@ -241,10 +218,7 @@ def _default_settings() -> None:
     Each object is reset in place, because screens and panels keep
     references to it.
     """
-    for name in SHARED_SETTINGS:
-        chosen = getattr(settings, name)
-        chosen.__dict__.clear()
-        chosen.__dict__.update(type(chosen)().__dict__)
+    settings.reset_exercise_settings()
     settings.beat_rhythm_component = "Time signature"
     for prefix, default in settings.DEFAULT_BEAT_NOTE_TYPES.items():
         settings.beat_tuplets[prefix] = False

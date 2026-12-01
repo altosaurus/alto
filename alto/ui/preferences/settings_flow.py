@@ -3,11 +3,7 @@
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import QWidget
 
-from alto import settings
-from alto.audio import sounds
-from alto.learning import Learner
-from alto.learning.calendar import DEFAULT_SCHEDULER
-from alto.midi import MidiInput
+from alto.application import AppSession
 from alto.ui.appearance.theme import apply_theme
 from alto.ui.diagrams.keyboard_styles import load_style as load_keyboard_style
 from alto.ui.notation import load_style as load_notation_style
@@ -17,7 +13,6 @@ from alto.ui.preferences.app_settings import (
     load_metronome_click,
 )
 from alto.ui.preferences.instrument_picker import load_instrument
-from alto.ui.store import import_settings, store
 
 
 def load_preferences() -> None:
@@ -41,14 +36,29 @@ class SettingsSession(QObject):
         self,
         window: QWidget,
         *,
-        learner: Learner | None,
-        midi_input: MidiInput | None,
+        session: AppSession,
     ) -> None:
-        """Keep the window, learner, and MIDI input for this session."""
+        """
+        Keep the window and the application session the settings edit.
+
+        Parameters
+        ----------
+        window : QWidget
+            The window that owns the dialog.
+        session : AppSession
+            The learner and MIDI keyboard the settings change, and what
+            restores their defaults. Keyword-only.
+
+        Examples
+        --------
+        >>> from PySide6.QtWidgets import QWidget
+        >>> flow = SettingsSession(QWidget(), session=AppSession())
+        >>> flow.dialog is None
+        True
+        """
         super().__init__(window)
         self.window = window
-        self.learner = learner
-        self.midi_input = midi_input
+        self.session = session
         self.dialog: AppSettingsDialog | None = None
 
     def open(self) -> None:
@@ -59,8 +69,8 @@ class SettingsSession(QObject):
             return
         dialog = AppSettingsDialog(
             self.window,
-            learner=self.learner,
-            midi_input=self.midi_input,
+            learner=self.session.learner,
+            midi_input=self.session.midi_input,
         )
         dialog.theme_selected.connect(self.theme_selected.emit)
         dialog.scheduler_changed.connect(self.scheduler_changed.emit)
@@ -77,44 +87,18 @@ class SettingsSession(QObject):
             self.rebuild_requested.emit()
 
     def restore_defaults(self) -> None:
-        """Restore preferences and preserve practice history."""
-        if self.learner:
-            self.learner.set_mode(DEFAULT_SCHEDULER)
-            self.learner.set_self_grading(False)
-            self.learner.set_speed_thresholds(easy=15, hard=15)
-            self.learner.calendar.reset_limits(self.learner.profile.id)
-        saved = store()
-        retained = {
-            key: saved.value(key)
-            for key in saved.allKeys()
-            if key.startswith(("profile/", "lessons/"))
-        }
-        import_settings(retained)
-        for cfg in (
-            settings.note_names,
-            settings.intervals,
-            settings.interval_construction,
-            settings.keyboard,
-            settings.keyboard_intervals,
-            settings.construction,
-            settings.arpeggio,
-            settings.chord_construction,
-            settings.chord_identification,
-            settings.keyboard_chords,
-            settings.keyboard_chord_construction,
-            settings.key_signatures,
-            settings.key_construction,
-            settings.order_of_keys,
-            settings.scale_identification,
-            settings.scale_construction,
-            settings.clef_basics,
-            settings.notation,
-            settings.circle,
-        ):
-            cfg.__dict__.clear()
-            cfg.__dict__.update(type(cfg)().__dict__)
-        sounds.stop_all()
-        sounds.enabled = True
+        """
+        Restore the defaults through the application session, then show
+        them: the system theme, and a fresh layout.
+
+        Examples
+        --------
+        >>> from PySide6.QtWidgets import QWidget
+        >>> SettingsSession(
+        ...     QWidget(), session=AppSession()
+        ... ).restore_defaults()  # doctest: +SKIP
+        """
+        self.session.restore_defaults()
         apply_theme("system")
         self.theme_selected.emit("system")
         self.defaults_restored.emit()

@@ -485,7 +485,7 @@ class WorkspaceNavigation(QObject):
         ...     db, profile=db.add_profile("Ada")
         ... )
         >>> from alto.ui.main_window import MainWindow
-        >>> window = MainWindow(learner)
+        >>> window = MainWindow()
         >>> window.navigation._open_overlay(
         ...     StatsPage(learner), title="Statistics"
         ... )

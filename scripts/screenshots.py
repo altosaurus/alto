@@ -54,6 +54,7 @@ from PySide6.QtWidgets import (
 
 import alto.ui.practice.exercise_page as ev
 from alto import settings
+from alto.application import AppSession
 from alto.audio import sounds
 from alto.exercises import REGISTRY
 from alto.exercises.base import Question
@@ -508,7 +509,7 @@ def capture(
         # in a picture
     )
     store().setValue("updates/lastReleaseCheck", int(now))
-    window = MainWindow(learner)
+    window = MainWindow(AppSession(learner))
     window.resize(1100, 720)
     window.show()
     wait()

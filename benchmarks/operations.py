@@ -38,6 +38,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
+from alto.application import AppSession
 from alto.audio import sounds  # noqa: E402
 from alto.exercises import REGISTRY  # noqa: E402
 from alto.exercises.base import Exercise  # noqa: E402
@@ -159,7 +160,7 @@ class Workbench:
         Open the main window, the way starting the app does, and let Qt
         finish drawing it.
         """
-        self.window = MainWindow(self.learner)
+        self.window = MainWindow(AppSession(self.learner))
         self.window.resize(1100, 820)
         self.window.show()
         self.settle()

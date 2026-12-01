@@ -137,11 +137,13 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `├─` [`__init__.py`]({{ source }}/alto/__init__.py) | Introduces the application and describes where its main features live. | Planned |
 | `├─` [`__main__.py`]({{ source }}/alto/__main__.py) | Starts the application and opens the main window for the active profile. | Planned |
 | `├─` [`anki_export.py`]({{ source }}/alto/anki_export.py) | Writes Anki decks from exercise questions and optional review schedules. | Planned |
+| `├─` [`application.py`]({{ source }}/alto/application.py) | Keeps the learner, profile switching, the MIDI listener and restarts for the life of the application. | Planned |
 | `├─` [`audio.py`]({{ source }}/alto/audio.py) | Plays pitches and rhythms using instrument recordings and synthesized sounds. | Planned |
 | `├─` [`circle_schemes.py`]({{ source }}/alto/circle_schemes.py) | Defines preset and custom colors for keys on the circle of fifths. | Planned |
 | `├─` [`instrument_info.py`]({{ source }}/alto/instrument_info.py) | Describes the source, range, and size of each instrument’s recordings. | Planned |
 | `├─` [`instrument_packs.py`]({{ source }}/alto/instrument_packs.py) | Reads the media and fingerboard geometry supplied by instrument packs. | Planned |
 | `├─` [`location.py`]({{ source }}/alto/location.py) | Resolves storage locations for settings and practice history, including an optional custom folder. | Planned |
+| `├─` [`midi.py`]({{ source }}/alto/midi.py) | Listens to the selected ALSA keyboard and passes its notes to the views. | Planned |
 | `├─` [`notation_excerpts.py`]({{ source }}/alto/notation_excerpts.py) | Supplies public-domain piano excerpts for offline notation practice. | Planned |
 | `├─` [`notation_terms.py`]({{ source }}/alto/notation_terms.py) | Maps notation terms to their symbols and positions in score excerpts. | Planned |
 | `├─` [`plugin_registry.py`]({{ source }}/alto/plugin_registry.py) | Finds and installs instrument packs from their registered GitHub repositories. | Planned |

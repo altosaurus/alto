@@ -44,6 +44,7 @@ from alto.anki_export import (
     profile_reviews,
     write_decks,
 )
+from alto.application import AppSession
 from alto.exercises import REGISTRY
 from alto.exercises.library import (
     ChordQualities,
@@ -1063,7 +1064,7 @@ def test_modeless_session_reuses_the_window_and_recovers_a_closed_pipe(
     )
     with closing(Database()) as db:
         learner = Learner(db, profile=db.add_profile("Ada"))
-        window = MainWindow(learner)
+        window = MainWindow(AppSession(learner))
         window.open_exercise(KeyboardNotes)
         tools = next(
             a.menu()
@@ -1099,9 +1100,10 @@ def test_modeless_session_reuses_the_window_and_recovers_a_closed_pipe(
         ctx.Process.return_value.start.side_effect = OSError("launch failed")
         action.trigger()
         assert "launch failed" in warning.call_args.args[-1]
-        window._exporter.commands = writer
-        window._exporter.sync_theme("studio")
-        assert window._exporter.commands is None
+        session = window.session
+        session.exporter.commands = writer
+        session.exporter.sync_theme("studio")
+        assert session.exporter.commands is None
         window.close()
 
 

@@ -144,20 +144,23 @@ and the page stack. `WorkspaceNavigation` retains an exercise and a lesson while
 a utility page. `WorkspaceSnapshot` records the return destinations and selections used to rebuild the layout.
 `__main__.main()` creates the
 `QApplication`, applies the saved theme, opens the database in the user's data folder, asks for a profile name the first time,
-and runs the event loop. On Linux it owns one [MIDI listener](alto/midi.py) and passes it to the window.
-Settings selects the keyboard, exercise pages consume note events, and application shutdown closes the connection.
+and runs the event loop. It makes one [AppSession](alto/application.py) for the learner and, on Linux, the
+[MIDI listener](alto/midi.py), and gives it to the window. The session switches profiles, reopens the remembered profile
+after a backup is imported, restarts Alto, and owns the Anki Exporter's process, which it closes when the profile or its
+history changes and on quit, along with the MIDI connection; the window redraws from its signals.
+Settings selects the keyboard and exercise pages consume note events.
 
 ### Window commands
 
-Start in [MainWindow._build](alto/ui/main_window.py) to find which command a menu action or toolbar control invokes.
+Start in [MainWindow._build_contents](alto/ui/main_window.py) to find which command a menu action or toolbar control invokes.
 
 | Interaction | Where to follow it |
 | --- | --- |
-| Open Settings or restore defaults | [SettingsSession](alto/ui/preferences/settings_flow.py) owns the modeless dialog and applies preferences. The window replaces its workspace when a theme change or reset requires it. |
+| Open Settings or restore defaults | [SettingsSession](alto/ui/preferences/settings_flow.py) owns the modeless dialog for the window. Restore defaults runs `AppSession.restore_defaults()`, which resets the learner's preferences, the saved settings and every object in `settings.EXERCISE_SETTINGS`, then emits `settings_restored`. The window replaces its workspace when a theme change or reset requires it. |
 | Shuffle exercises | [ExerciseShuffle](alto/ui/shell/exercise_shuffle.py) reads the visible exercise rows, checks the learner's schedule, and asks workspace navigation to open the next exercise. |
-| Switch profiles | [The profile picker](alto/ui/tools/profile_dialog.py) returns the selection. The window closes profile-specific tools and clears the previous learner's activities. |
+| Switch profiles | [The profile picker](alto/ui/tools/profile_dialog.py) returns the selection and [AppSession](alto/application.py) switches the learner and remembers it. On its `profile_changed` signal the window closes profile-specific tools and clears the previous learner's activities. |
 | Install or remove a plugin | [The plugin workflow](alto/ui/tools/plugin_flow.py) handles the file picker, confirmation, and restart request. |
-| Open Anki Exporter | [ExporterSession](alto/ui/tools/anki_exporter.py) opens or raises the exporter and forwards theme changes. |
+| Open Anki Exporter | [ExporterSession](alto/ui/tools/anki_exporter.py), held by [AppSession](alto/application.py), opens or raises the exporter and forwards theme changes. The session closes it when the profile or its history changes. |
 | Import or export a backup | [The backup workflow](alto/ui/tools/backup_flow.py) confirms the operation and reads or writes the file. |
 
 The menu’s **Check for updates…** runs the [update workflow](alto/ui/tools/update_flow.py).
@@ -166,7 +169,7 @@ from a source folder) from the git address and commit the installer recorded for
 the commands and reads the answers. What the check follows is a setting (`updates/channel`, in Settings → Updates). On the
 default **releases** channel the flow asks GitHub's `releases/latest` on a worker thread and compares versions; on **main** it
 asks `git ls-remote` for the newest commit. A script install can then run `uv tool install --force git+<url>@<tag>` (or without
-the tag, for main) with the output on screen, and restarts through `MainWindow.restart_app()` once OK is pressed.
+the tag, for main) with the output on screen, and restarts through `AppSession.restart()` once OK is pressed.
 
 A packaged copy replaces itself (`alto/selfupdate.py`, no Qt; `alto/ui/tools/package_update.py`, the window). `alto/updates.py` holds what
 makes that safe: the public keys, the check of the signature over `SHA256SUMS`, the parsing of the list, and the certifi-based
@@ -238,7 +241,7 @@ update check, work). The same spec is used for Linux and Windows. `scripts/build
 `packaging/linux/install.sh` is the script inside it; `scripts/build-windows.ps1` builds the Windows installer from
 `packaging/windows/alto.iss`. `.github/workflows/build-packages.yml` builds and tests both, and `release.yml` publishes them when a
 version is tagged, signing `SHA256SUMS` with `scripts/sign_release.py`. A frozen copy is told apart at run time by `sys.frozen`
-(`alto.updates.is_frozen`), which is why `restart_app()` starts it with no arguments and why it updates itself differently from a
+(`alto.updates.is_frozen`), which is why `AppSession.restart()` starts it with no arguments and why it updates itself differently from a
 script install.
 
 ## Tests

@@ -18,6 +18,10 @@ from PySide6.QtWidgets import (
 )
 
 from alto import settings
+from alto.application import (
+    AppSession,
+    remember_profile,
+)
 from alto.audio import sounds
 from alto.learning import (
     Database,
@@ -39,7 +43,6 @@ from alto.ui.store import (
     store,
 )
 from alto.ui.tools import backup_flow
-from alto.ui.tools.profile_dialog import remember_profile
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -414,7 +417,7 @@ def test_importing_backup_into_clean_install_leaves_as_if(
     save_instrument()
     save_theme("dark")
     dialogs.save_to = str(tmp_path / "backup.altobackup")
-    MainWindow(learner).export_backup()
+    MainWindow(AppSession(learner)).export_backup()
     original_rows, original_settings = rows(learner.db), export_settings()
 
     # a clean install on a new computer: an empty database but for the
@@ -424,13 +427,13 @@ def test_importing_backup_into_clean_install_leaves_as_if(
     sounds.instrument = "piano"
     clean = Database(tmp_path / "new" / "alto.db")
     fresh_start = Learner(clean, profile=clean.add_profile("Someone"))
-    window = MainWindow(fresh_start)
+    window = MainWindow(AppSession(fresh_start))
     assert (
         export_settings() != original_settings and rows(clean) != original_rows
     )
 
     dialogs.open_from, dialogs.answer = dialogs.save_to, YES
-    restored = QSignalSpy(window.settings_restored)
+    restored = QSignalSpy(window.session.settings_restored)
     window.import_backup()
 
     assert restored.count() == 1
@@ -473,7 +476,9 @@ def test_the_backup_actions_are_offered_only_when_there_is_a_profile(
     # nothing to back up or to restore into, so nothing happens
     bare.import_backup()
     db = Database()
-    with_profile = MainWindow(Learner(db, profile=db.add_profile("Ada")))
+    with_profile = MainWindow(
+        AppSession(Learner(db, profile=db.add_profile("Ada"))),
+    )
     assert with_profile.export_action.text().startswith(
         "Export",
     ) and with_profile.import_action.text().startswith("Import")

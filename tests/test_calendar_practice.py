@@ -21,6 +21,7 @@ from PySide6.QtTest import QSignalSpy, QTest
 from PySide6.QtWidgets import QApplication
 
 from alto import settings
+from alto.application import AppSession
 from alto.exercises.base import Exercise, Question
 from alto.exercises.library import (
     ChordQualities,
@@ -481,7 +482,7 @@ def test_grading_preference_follows_profile(app: QApplication) -> None:
     """
     db = Database()
     learner = Learner(db, profile=db.add_profile("Ada"))
-    window = MainWindow(learner)
+    window = MainWindow(AppSession(learner))
     window.open_settings()
     dialog = window.preferences.dialog
     dialog.categories.setCurrentRow(10)
@@ -960,7 +961,7 @@ def test_tile_tracks_missed_card_until_correct(
         new_cards=3,
         reviews=None,
     )
-    window = MainWindow(learner)
+    window = MainWindow(AppSession(learner))
     monkeypatch.setattr(
         settings,
         "note_names",
@@ -2128,7 +2129,7 @@ def test_scheduler_controls(
     """
     db = Database()
     learner = Learner(db, profile=db.add_profile("Ada"))
-    window = MainWindow(learner)
+    window = MainWindow(AppSession(learner))
     cfg = settings.NoteNameSettings(
         clefs={"treble"},
         ranges={"treble": (28, 28)},
@@ -2262,7 +2263,7 @@ def test_daily_limit_controls_follow_the_scheduler(app: QApplication) -> None:
     """
     db = Database()
     learner = Learner(db, profile=db.add_profile("Ada"))
-    window = MainWindow(learner)
+    window = MainWindow(AppSession(learner))
     window.show()
     window.home.set_mode("exercises", animate=False)
     window.open_settings()
@@ -2434,7 +2435,7 @@ def test_adding_a_key_after_finishing_a_note_exercise(
         new_cards=UNLIMITED,
         reviews=None,
     )
-    window = MainWindow(learner)
+    window = MainWindow(AppSession(learner))
     monkeypatch.setitem(settings.DEFAULT_RANGES, "treble", (28, 39))
     monkeypatch.setattr(
         settings,

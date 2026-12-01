@@ -72,13 +72,18 @@ With existing profiles, Alto first tries the remembered profile, then uses the s
 
 ```python
 learner = Learner(db, profile=profile)
-midi_input = MidiInput(app) if sys.platform.startswith("linux") else None
-window = MainWindow(learner, midi_input=midi_input)
+session = AppSession(
+    learner,
+    midi_input=MidiInput(app) if sys.platform.startswith("linux") else None,
+    parent=app,
+)
+app.aboutToQuit.connect(session.shutdown)
+window = MainWindow(session)
 ```
 
-The first line pairs Ada’s profile with the open database. An exercise can now ask the learner for a question or record an answer against that profile. On Linux, startup also opens the shared MIDI listener for the saved keyboard, if one is selected. It passes the learner and listener into the window. Settings lets the user change the device, and exercise pages receive its notes. The listener disconnects when the application quits. To find the code behind the screen you now see, step into `MainWindow.__init__()` in `alto/ui/main_window.py`. It stores the learner, sets the starting size, restores saved window geometry if available, and calls `_build()`. [Learner API]({{ '/api/alto.learning.learner/class-learner/' | relative_url }}) · [MainWindow API]({{ '/api/alto.ui.main_window/class-mainwindow/' | relative_url }})
+The first line pairs Ada’s profile with the open database. An exercise can now ask the learner for a question or record an answer against that profile. The `AppSession` in `alto/application.py` holds what outlives any window: the learner, the MIDI listener on Linux, the Anki Exporter's process, and the running process. It switches profiles, reopens the remembered profile after a backup is imported, and restarts Alto. Its `settings_restored` signal tells the listener to reread the saved keyboard, and `shutdown()` disconnects the listener and closes the exporter when the application quits. The window displays the session and redraws itself from the session's signals. To find the code behind the screen you now see, step into `MainWindow.__init__()` in `alto/ui/main_window.py`. It connects to the session, sets the starting size, restores saved window geometry if available, and calls `_build_contents()`. [Learner API]({{ '/api/alto.learning.learner/class-learner/' | relative_url }}) · [AppSession API]({{ '/api/alto.application/class-appsession/' | relative_url }}) · [MainWindow API]({{ '/api/alto.ui.main_window/class-mainwindow/' | relative_url }})
 
-Inside `_build()`, follow `WorkspaceBrowser` into `alto/ui/shell/workspace_browser.py`. It creates a `CurrentPageStack` and adds the catalog as its first page. In the screenshot, select the **Note Identification** tile to inspect `ExerciseCard`, or select the catalog to inspect `HomePage`, which arranges those cards. `TopBar` provides the toolbar and search field.
+Inside `_build_contents()`, follow `WorkspaceBrowser` into `alto/ui/shell/workspace_browser.py`. It creates a `CurrentPageStack` and adds the catalog as its first page. In the screenshot, select the **Note Identification** tile to inspect `ExerciseCard`, or select the catalog to inspect `HomePage`, which arranges those cards. `TopBar` provides the toolbar and search field.
 
 To trace a click, open `WorkspaceNavigation.__init__()` in `alto/ui/shell/workspace_navigation.py` and find these connections.
 
@@ -92,16 +97,15 @@ self.home.resume_button.clicked.connect(self._back_from_topbar)
 
 ## The event loop and the first click
 
-Back in `__main__.py`, the last four statements of `main()` are:
+Back in `__main__.py`, `main()` shows the window and then runs the event loop:
 
 ```python
-app.learner = learner
-app.main_window = window
 window.show()
+...
 return app.exec()
 ```
 
-The first two assignments keep references to the active learner and window on the application. `window.show()` makes the constructed window visible. `app.exec()` runs Qt’s main event loop, which delivers input and paint events. `main()` stays at that call while you use Alto.
+`window.show()` makes the constructed window visible. `app.exec()` runs Qt’s main event loop, which delivers input and paint events. `main()` stays at that call while you use Alto.
 
 In the running app, click **Note Identification**. The catalog emits `exercise_chosen` with the exercise class. The catalog connection sends it to `WorkspaceNavigation.open_exercise()`, which opens an `ExercisePage` in the stack. The page creates the controller for the active learner. The controller connects its question and grading updates to the display. The toolbar stays in place as the catalog gives way to the staff and answer buttons. [ExerciseView API]({{ '/api/alto.ui.practice.exercise_view/class-exerciseview/' | relative_url }})
 
