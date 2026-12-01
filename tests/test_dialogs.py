@@ -17,15 +17,15 @@ from alto.audio import sounds
 from alto.exercises.base import Question
 from alto.learning import Database
 from alto.theory.pitch import Note
-from alto.ui import profile_dialog
 from alto.ui.notation.staff import StaffWidget
-from alto.ui.profile_dialog import (
+from alto.ui.records.question_preview import QuestionPreview
+from alto.ui.store import store
+from alto.ui.tools import profile_dialog
+from alto.ui.tools.profile_dialog import (
     ProfileDialog,
     remember_profile,
     startup_profile,
 )
-from alto.ui.records.question_preview import QuestionPreview
-from alto.ui.store import store
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import (

@@ -1352,7 +1352,7 @@ def _run_exporter(
         app.setWindowIcon(
             QIcon(
                 str(
-                    Path(__file__).resolve().parents[1]
+                    Path(__file__).resolve().parents[2]
                     / "assets"
                     / "icon.svg",
                 ),

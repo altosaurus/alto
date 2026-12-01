@@ -29,13 +29,13 @@ from alto.theory.beat_placement import (
     toggle_beat,
 )
 from alto.theory.pitch import Note
-from alto.ui.anki_exporter import card_fields
 from alto.ui.notation.meter_staff import (
     BeatPlacementStaff,
     MeterStaff,
 )
 from alto.ui.notation.staff import StaffWidget
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.tools.anki_exporter import card_fields
 
 if TYPE_CHECKING:
     from pathlib import Path

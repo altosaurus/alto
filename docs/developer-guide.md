@@ -25,7 +25,7 @@ An empty database opens the welcome dialog. **Create profile** passes the name t
 
 ### Returning profiles
 
-`startup_profile()` first looks for the last-used profile. If it finds one, Alto opens it directly. If there is no remembered match, Alto uses the only profile in the database or, when there are several, opens the chooser shown below. Both the welcome screen and the chooser come from `ProfileDialog`. [Profile selection code]({{ '/api/alto.ui.profile_dialog/function-startup_profile/' | relative_url }})
+`startup_profile()` first looks for the last-used profile. If it finds one, Alto opens it directly. If there is no remembered match, Alto uses the only profile in the database or, when there are several, opens the chooser shown below. Both the welcome screen and the chooser come from `ProfileDialog`. [Profile selection code]({{ '/api/alto.ui.tools.profile_dialog/function-startup_profile/' | relative_url }})
 
 {% include component-shot.html screen="profile-picker" width=380 height=407 alt="The profile chooser lists Ada and Sam and offers a field for a new profile." %}
 

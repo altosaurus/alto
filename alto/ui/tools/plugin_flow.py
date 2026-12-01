@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QFileDialog, QMessageBox, QWidget
 
 from alto.exercises.packs import InstalledPlugin, install_pack
 from alto.location import database_path
-from alto.ui.plugins_dialog import PluginsDialog
+from alto.ui.tools.plugins_dialog import PluginsDialog
 
 
 def manage_plugins(

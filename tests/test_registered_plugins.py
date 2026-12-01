@@ -17,7 +17,7 @@ from scripts.check_plugin_registry import check_registry
 
 from alto import plugin_registry
 from alto.exercises.packs import InstalledPlugin, installed_plugins, read_pack
-from alto.ui.plugins_dialog import PluginsDialog
+from alto.ui.tools.plugins_dialog import PluginsDialog
 from viola_pack import ZIP
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
@@ -264,7 +264,7 @@ def test_code_dialog(
     """
     dialog = PluginsDialog(tmp_path / "plugins")
     monkeypatch.setattr(
-        "alto.ui.plugins_dialog.QInputDialog.getText",
+        "alto.ui.tools.plugins_dialog.QInputDialog.getText",
         lambda *_: ("0042", True),
     )
     monkeypatch.setattr(

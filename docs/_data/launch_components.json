@@ -1,9 +1,9 @@
 {
   "profile-create": [
-    {"label": "Name field and Create profile button", "type": "ProfileDialog", "href": "/api/alto.ui.profile_dialog/class-profiledialog/", "rect": [2,47,96,15]}
+    {"label": "Name field and Create profile button", "type": "ProfileDialog", "href": "/api/alto.ui.tools.profile_dialog/class-profiledialog/", "rect": [2,47,96,15]}
   ],
   "profile-picker": [
-    {"label": "Saved profile list", "type": "ProfileDialog", "href": "/api/alto.ui.profile_dialog/class-profiledialog/", "rect": [3,17,94,47]}
+    {"label": "Saved profile list", "type": "ProfileDialog", "href": "/api/alto.ui.tools.profile_dialog/class-profiledialog/", "rect": [3,17,94,47]}
   ],
   "home": [
     {"label": "Exercise and lesson switch", "type": "SegmentedControl", "href": "/api/alto.ui.widgets.controls/class-segmentedcontrol/", "rect": [5.5,1,9,5]},

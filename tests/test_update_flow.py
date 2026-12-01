@@ -33,9 +33,9 @@ from alto.selfupdate import (
     Prepared,
     Target,
 )
-from alto.ui import update_flow as flow
 from alto.ui.main_window import MainWindow
-from alto.ui.update_flow import (
+from alto.ui.tools import update_flow as flow
+from alto.ui.tools.update_flow import (
     CheckDialog,
     CommandRunner,
     ReleaseDialog,

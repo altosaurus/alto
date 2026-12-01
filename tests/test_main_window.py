@@ -65,10 +65,7 @@ from alto.report import (
     feature_request_url,
 )
 from alto.ui import main_window as mw
-from alto.ui import (
-    motion,
-    profile_dialog,
-)
+from alto.ui import motion
 from alto.ui.appearance import icons
 from alto.ui.appearance.colors import blend_name
 from alto.ui.appearance.theme import (
@@ -92,6 +89,7 @@ from alto.ui.shell.home import (
     HomePage,
 )
 from alto.ui.store import store
+from alto.ui.tools import profile_dialog
 
 if TYPE_CHECKING:
     from collections.abc import (

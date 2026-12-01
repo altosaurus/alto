@@ -187,7 +187,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `│  └─` [`scales.py`]({{ source }}/alto/theory/scales.py) | Builds scales, modes, chords, and arpeggios from interval patterns. | Planned |
 | `└─` **`ui/`** | Qt windows, controls, and drawing code for Alto’s desktop interface. | Planned |
 | `   ├─` [`__init__.py`]({{ source }}/alto/ui/__init__.py) | Describes the modules that display and draw the application’s screens. | Planned |
-| `   ├─` [`anki_exporter.py`]({{ source }}/alto/ui/anki_exporter.py) | Provides the dialog for choosing exercises and exporting an Anki deck. | Planned |
 | `   ├─` **`appearance/`** | How Alto looks: the color theme, stylesheet, color mixing, icons, zoom, and music size. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/appearance/__init__.py) | Describes the appearance modules. | Planned |
 | `   │  ├─` [`colors.py`]({{ source }}/alto/ui/appearance/colors.py) | Defines shared feedback colors and blends palette colors for highlights. | Planned |
@@ -197,7 +196,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` [`theme.py`]({{ source }}/alto/ui/appearance/theme.py) | Defines and applies system, light, dark, and custom color palettes. | Planned |
 | `   │  └─` [`zoom.py`]({{ source }}/alto/ui/appearance/zoom.py) | Scales fonts, widget dimensions, and notation to the chosen zoom level. | Planned |
 | `   ├─` [`background.py`]({{ source }}/alto/ui/background.py) | Runs slow tasks on a worker thread and reports results to the interface. | Planned |
-| `   ├─` [`backup_flow.py`]({{ source }}/alto/ui/backup_flow.py) | Guides backup export and restore, including saving a safety copy before replacement. | Planned |
 | `   ├─` **`diagrams/`** | Interactive diagrams other than notation: the piano, fingerboard, circle of fifths, scale explorer, and settings pictures. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/diagrams/__init__.py) | Describes the diagram modules. | Planned |
 | `   │  ├─` [`circle.py`]({{ source }}/alto/ui/diagrams/circle.py) | Draws an interactive circle of fifths with major keys, relative minors, and key signatures. | Planned |
@@ -228,9 +226,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` [`staff_input.py`]({{ source }}/alto/ui/notation/staff_input.py) | Provides interactive staves for placing notes, scales, and clefs. | Planned |
 | `   │  ├─` [`staff_playback.py`]({{ source }}/alto/ui/notation/staff_playback.py) | Synchronizes playback with highlights on the displayed music. | Planned |
 | `   │  └─` [`style.py`]({{ source }}/alto/ui/notation/style.py) | Manages notation font choices and how Alto writes the baritone clef. | Planned |
-| `   ├─` [`package_update.py`]({{ source }}/alto/ui/package_update.py) | Shows download and verification progress when updating a packaged installation. | Planned |
-| `   ├─` [`plugin_flow.py`]({{ source }}/alto/ui/plugin_flow.py) | Installs and removes local plugins and asks to restart afterward. | Planned |
-| `   ├─` [`plugins_dialog.py`]({{ source }}/alto/ui/plugins_dialog.py) | Lists installed plugins and provides controls to add or remove them. | Planned |
 | `   ├─` **`practice/`** | The exercise screen: its page, view, controller, and feedback playback. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/practice/__init__.py) | Describes the modules that make up the exercise screen. | Planned |
 | `   │  ├─` [`answer_bank.py`]({{ source }}/alto/ui/practice/answer_bank.py) | Lays out large sets of answer buttons in a scrollable grid. | Planned |
@@ -278,7 +273,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` [`theme_cards.py`]({{ source }}/alto/ui/preferences/theme_cards.py) | Displays selectable theme cards with previews and color swatches. | Planned |
 | `   │  ├─` [`theme_editor.py`]({{ source }}/alto/ui/preferences/theme_editor.py) | Lets users edit the light and dark palettes of a custom theme. | Planned |
 | `   │  └─` [`transition_preview.py`]({{ source }}/alto/ui/preferences/transition_preview.py) | Demonstrates a home-screen transition in the settings dialog. | Planned |
-| `   ├─` [`profile_dialog.py`]({{ source }}/alto/ui/profile_dialog.py) | Lets learners choose the profile that holds their practice history. | Planned |
 | `   ├─` **`records/`** | The learner's records: the statistics screen and its charts, the database browser, and stored-question previews. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/records/__init__.py) | Describes the record modules. | Planned |
 | `   │  ├─` [`charts.py`]({{ source }}/alto/ui/records/charts.py) | Draws practice charts and calendar heatmaps with tooltips. | Planned |
@@ -298,7 +292,15 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` [`workspace_navigation.py`]({{ source }}/alto/ui/shell/workspace_navigation.py) | Opens activities and keeps the return paths between workspace pages. | Planned |
 | `   │  └─` [`workspace_snapshot.py`]({{ source }}/alto/ui/shell/workspace_snapshot.py) | Records workspace state so a window rebuild can restore it. | Planned |
 | `   ├─` [`store.py`]({{ source }}/alto/ui/store.py) | Reads and writes application preferences through Qt’s settings store. | Planned |
-| `   ├─` [`update_flow.py`]({{ source }}/alto/ui/update_flow.py) | Coordinates update checks, installation prompts, and application restarts. | Planned |
+| `   ├─` **`tools/`** | The application menu's tools: profiles, backups, the Anki exporter, plugins, and updates. | Planned |
+| `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/tools/__init__.py) | Describes the tool modules. | Planned |
+| `   │  ├─` [`anki_exporter.py`]({{ source }}/alto/ui/tools/anki_exporter.py) | Provides the dialog for choosing exercises and exporting an Anki deck. | Planned |
+| `   │  ├─` [`backup_flow.py`]({{ source }}/alto/ui/tools/backup_flow.py) | Guides backup export and restore, including saving a safety copy before replacement. | Planned |
+| `   │  ├─` [`package_update.py`]({{ source }}/alto/ui/tools/package_update.py) | Shows download and verification progress when updating a packaged installation. | Planned |
+| `   │  ├─` [`plugin_flow.py`]({{ source }}/alto/ui/tools/plugin_flow.py) | Installs and removes local plugins and asks to restart afterward. | Planned |
+| `   │  ├─` [`plugins_dialog.py`]({{ source }}/alto/ui/tools/plugins_dialog.py) | Lists installed plugins and provides controls to add or remove them. | Planned |
+| `   │  ├─` [`profile_dialog.py`]({{ source }}/alto/ui/tools/profile_dialog.py) | Lets learners choose the profile that holds their practice history. | Planned |
+| `   │  └─` [`update_flow.py`]({{ source }}/alto/ui/tools/update_flow.py) | Coordinates update checks, installation prompts, and application restarts. | Planned |
 | `   ├─` [`warmup.py`]({{ source }}/alto/ui/warmup.py) | Preloads fonts and rendering resources during idle time after startup. | Planned |
 | `   └─` **`widgets/`** | Reusable controls shared across screens, including dropdowns, segmented switches, and help panes. | Planned |
 | `      ├─` [`__init__.py`]({{ source }}/alto/ui/widgets/__init__.py) | Re-exports the shared controls for the screens that use them. | Planned |
