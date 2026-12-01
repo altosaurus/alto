@@ -1737,7 +1737,7 @@ A different sample question, chart value, or row of practice data can cross the 
 For a small important detail, such as the version in Settings, use <code class="docutils literal notranslate"><span class="pre">--only</span> <span class="pre">settings-updates</span> <span class="pre">--force</span></code> to capture it regardless
 of the percentage. An empty <code class="docutils literal notranslate"><span class="pre">--out</span></code> folder gives you every capture for inspection.</p>
 <p>The sample profile uses fixed random seeds, a fixed date, and UTC. Each theme gets its own temporary settings folder. The script
-needs a display or <code class="docutils literal notranslate"><span class="pre">QT_QPA_PLATFORM=offscreen</span></code>. Fonts render slightly differently on each machine, so regenerate on the
+renders with Qt’s offscreen platform, so a high-density display doesn’t double the pictures; set <code class="docutils literal notranslate"><span class="pre">QT_QPA_PLATFORM</span></code> to use another. Fonts render slightly differently on each machine, so regenerate on the
 machine you normally use and look at the pictures before committing them. To add a picture, include it in a docs page
 with <code class="docutils literal notranslate"><span class="pre">shot.html</span></code>, and add its name to <code class="docutils literal notranslate"><span class="pre">SHOTS</span></code> in the script. <code class="docutils literal notranslate"><span class="pre">tests/test_docs.py</span></code> checks that both match and that both themes
 exist.</p>
