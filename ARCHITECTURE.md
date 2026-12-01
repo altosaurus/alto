@@ -144,7 +144,8 @@ and the page stack. `WorkspaceNavigation` retains an exercise and a lesson while
 a utility page. `WorkspaceSnapshot` records the return destinations and selections used to rebuild the layout.
 `__main__.main()` creates the
 `QApplication`, applies the saved theme, opens the database in the user's data folder, asks for a profile name the first time,
-and runs the event loop.
+and runs the event loop. On Linux it owns one [MIDI listener](alto/midi.py) and passes it to the window.
+Settings selects the keyboard, exercise pages consume note events, and application shutdown closes the connection.
 
 ### Window commands
 
