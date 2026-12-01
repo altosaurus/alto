@@ -26,6 +26,10 @@ from PySide6.QtWidgets import (
 
 from alto import settings
 from alto.theory.pitch import ACCIDENTAL_SYMBOLS
+from alto.ui.appearance.zoom import (
+    css,
+    px,
+)
 from alto.ui.diagrams.pictures import (
     RangePictures,
     ValuePictures,
@@ -44,10 +48,6 @@ from alto.ui.practice.settings.settings_menu import (
     show_keys,
 )
 from alto.ui.store import store
-from alto.ui.zoom import (
-    css,
-    px,
-)
 
 
 class IntervalSettingsPanel(StaffRangePanel):

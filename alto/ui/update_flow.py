@@ -57,6 +57,7 @@ from alto import (
     selfupdate,
     updates,
 )
+from alto.ui.appearance.zoom import px
 from alto.ui.background import run_in_background
 from alto.ui.package_update import PackageUpdateDialog
 from alto.ui.store import (
@@ -65,7 +66,6 @@ from alto.ui.store import (
     text_value,
 )
 from alto.ui.widgets import busy_progress_bar
-from alto.ui.zoom import px
 from alto.updates import (
     InstallKind,
     Release,

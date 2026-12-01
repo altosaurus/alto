@@ -25,6 +25,7 @@ from alto.exercises.library import (
 from alto.settings import RHYTHM_DURATIONS
 from alto.ui import motion
 from alto.ui.anki_exporter import card_fields
+from alto.ui.appearance.style import app_style
 from alto.ui.notation import engraving
 from alto.ui.notation.meter_staff import (
     MeterButton,
@@ -37,7 +38,6 @@ from alto.ui.practice.settings.settings_menu import (
     ToggleRow,
 )
 from alto.ui.practice.settings.settings_panel import settings_panel_for
-from alto.ui.style import app_style
 
 if TYPE_CHECKING:
     from pathlib import Path

@@ -7,6 +7,7 @@ from alto import settings
 from alto.audio import sounds
 from alto.learning import Learner
 from alto.learning.calendar import DEFAULT_SCHEDULER
+from alto.ui.appearance.theme import apply_theme
 from alto.ui.diagrams.keyboard_styles import load_style as load_keyboard_style
 from alto.ui.instrument_picker import load_instrument
 from alto.ui.midi_input import MidiInput
@@ -17,7 +18,6 @@ from alto.ui.preferences.app_settings import (
     load_metronome_click,
 )
 from alto.ui.store import import_settings, store
-from alto.ui.theme import apply_theme
 
 
 def load_preferences() -> None:

@@ -24,10 +24,8 @@ from alto.exercises.library import NotationIdentification
 from alto.learning.stats import describe
 from alto.notation_excerpts import excerpts
 from alto.notation_terms import CATALOG, MARKS, SIMILAR_MARKS
-from alto.ui import (
-    motion,
-    music_size,
-)
+from alto.ui import motion
+from alto.ui.appearance import music_size
 from alto.ui.notation import BY_KEY, STYLES
 from alto.ui.notation.engraving import notation_glyph
 from alto.ui.notation.score_excerpt import score_artwork

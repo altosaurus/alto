@@ -41,8 +41,8 @@ from alto import audio, updates
 from alto.ui import (
     metronome_spectrum,
     notation,
-    theme,
 )
+from alto.ui.appearance import theme
 from alto.ui.diagrams import keyboard_styles
 from alto.ui.preferences import (
     app_settings,

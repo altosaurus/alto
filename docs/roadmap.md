@@ -188,10 +188,17 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `└─` **`ui/`** | Qt windows, controls, and drawing code for Alto’s desktop interface. | Planned |
 | `   ├─` [`__init__.py`]({{ source }}/alto/ui/__init__.py) | Describes the modules that display and draw the application’s screens. | Planned |
 | `   ├─` [`anki_exporter.py`]({{ source }}/alto/ui/anki_exporter.py) | Provides the dialog for choosing exercises and exporting an Anki deck. | Planned |
+| `   ├─` **`appearance/`** | How Alto looks: the color theme, stylesheet, color mixing, icons, zoom, and music size. | Planned |
+| `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/appearance/__init__.py) | Describes the appearance modules. | Planned |
+| `   │  ├─` [`colors.py`]({{ source }}/alto/ui/appearance/colors.py) | Defines shared feedback colors and blends palette colors for highlights. | Planned |
+| `   │  ├─` [`icons.py`]({{ source }}/alto/ui/appearance/icons.py) | Converts SVG artwork into icons tinted for the current theme. | Planned |
+| `   │  ├─` [`music_size.py`]({{ source }}/alto/ui/appearance/music_size.py) | Sets how large the music of a question is drawn. | Planned |
+| `   │  ├─` [`style.py`]({{ source }}/alto/ui/appearance/style.py) | Defines the shared stylesheet for application controls using the current palette. | Planned |
+| `   │  ├─` [`theme.py`]({{ source }}/alto/ui/appearance/theme.py) | Defines and applies system, light, dark, and custom color palettes. | Planned |
+| `   │  └─` [`zoom.py`]({{ source }}/alto/ui/appearance/zoom.py) | Scales fonts, widget dimensions, and notation to the chosen zoom level. | Planned |
 | `   ├─` [`background.py`]({{ source }}/alto/ui/background.py) | Runs slow tasks on a worker thread and reports results to the interface. | Planned |
 | `   ├─` [`backup_flow.py`]({{ source }}/alto/ui/backup_flow.py) | Guides backup export and restore, including saving a safety copy before replacement. | Planned |
 | `   ├─` [`charts.py`]({{ source }}/alto/ui/charts.py) | Draws practice charts and calendar heatmaps with tooltips. | Planned |
-| `   ├─` [`colors.py`]({{ source }}/alto/ui/colors.py) | Defines shared feedback colors and blends palette colors for highlights. | Planned |
 | `   ├─` [`database_page.py`]({{ source }}/alto/ui/database_page.py) | Displays stored profiles, answers, and question records for inspection. | Planned |
 | `   ├─` **`diagrams/`** | Interactive diagrams other than notation: the piano, fingerboard, circle of fifths, scale explorer, and settings pictures. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/diagrams/__init__.py) | Describes the diagram modules. | Planned |
@@ -207,7 +214,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/glossary/__init__.py) | Re-exports the glossary page for the window and tests. | Planned |
 | `   │  └─` [`page.py`]({{ source }}/alto/ui/glossary/page.py) | Displays searchable musical terms with definitions and examples. | Planned |
 | `   ├─` [`home.py`]({{ source }}/alto/ui/home.py) | Displays the exercise and lesson tiles on the start screen. | Planned |
-| `   ├─` [`icons.py`]({{ source }}/alto/ui/icons.py) | Converts SVG artwork into icons tinted for the current theme. | Planned |
 | `   ├─` [`instrument_picker.py`]({{ source }}/alto/ui/instrument_picker.py) | Presents playback instruments and describes the recordings behind each choice. | Planned |
 | `   ├─` **`lessons/`** | Lesson pages, step presentation, and lesson navigation. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/lessons/__init__.py) | Describes the lesson screen modules. | Planned |
@@ -217,7 +223,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`metronome_spectrum.py`]({{ source }}/alto/ui/metronome_spectrum.py) | Animates the spectrum display for a metronome sound preview. | Planned |
 | `   ├─` [`midi_input.py`]({{ source }}/alto/ui/midi_input.py) | Reads notes from an ALSA MIDI device for use as exercise input. | Planned |
 | `   ├─` [`motion.py`]({{ source }}/alto/ui/motion.py) | Runs interface animations, timers, and delayed feedback. | Planned |
-| `   ├─` [`music_size.py`]({{ source }}/alto/ui/music_size.py) | Sets how large the music of a question is drawn. | Planned |
 | `   ├─` **`notation/`** | Music-font notation shared by exercises, lessons, the glossary, and previews. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/notation/__init__.py) | Re-exports the notation style so the rest of Alto reads it from one place. | Planned |
 | `   │  ├─` [`degree_text.py`]({{ source }}/alto/ui/notation/degree_text.py) | Draws the scale-degree hat directly above its number. | Planned |
@@ -290,13 +295,10 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  └─` [`workspace_snapshot.py`]({{ source }}/alto/ui/shell/workspace_snapshot.py) | Records workspace state so a window rebuild can restore it. | Planned |
 | `   ├─` [`stats_dialog.py`]({{ source }}/alto/ui/stats_dialog.py) | Displays practice statistics filtered by profile, exercise, and time period. | Planned |
 | `   ├─` [`store.py`]({{ source }}/alto/ui/store.py) | Reads and writes application preferences through Qt’s settings store. | Planned |
-| `   ├─` [`style.py`]({{ source }}/alto/ui/style.py) | Defines the shared stylesheet for application controls using the current palette. | Planned |
-| `   ├─` [`theme.py`]({{ source }}/alto/ui/theme.py) | Defines and applies system, light, dark, and custom color palettes. | Planned |
 | `   ├─` [`transitions.py`]({{ source }}/alto/ui/transitions.py) | Animates the switch between exercise tiles and lesson tiles. | Planned |
 | `   ├─` [`update_flow.py`]({{ source }}/alto/ui/update_flow.py) | Coordinates update checks, installation prompts, and application restarts. | Planned |
 | `   ├─` [`warmup.py`]({{ source }}/alto/ui/warmup.py) | Preloads fonts and rendering resources during idle time after startup. | Planned |
-| `   ├─` **`widgets/`** | Reusable controls shared across screens, including dropdowns, segmented switches, and help panes. | Planned |
-| `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/widgets/__init__.py) | Re-exports the shared controls for the screens that use them. | Planned |
-| `   │  ├─` [`controls.py`]({{ source }}/alto/ui/widgets/controls.py) | Provides shared controls such as help buttons, sidebar toggles, and segmented selectors. | Planned |
-| `   │  └─` [`dropdown.py`]({{ source }}/alto/ui/widgets/dropdown.py) | Provides dropdown fields with rounded selection menus. | Planned |
-| `   └─` [`zoom.py`]({{ source }}/alto/ui/zoom.py) | Scales fonts, widget dimensions, and notation to the chosen zoom level. | Planned |
+| `   └─` **`widgets/`** | Reusable controls shared across screens, including dropdowns, segmented switches, and help panes. | Planned |
+| `      ├─` [`__init__.py`]({{ source }}/alto/ui/widgets/__init__.py) | Re-exports the shared controls for the screens that use them. | Planned |
+| `      ├─` [`controls.py`]({{ source }}/alto/ui/widgets/controls.py) | Provides shared controls such as help buttons, sidebar toggles, and segmented selectors. | Planned |
+| `      └─` [`dropdown.py`]({{ source }}/alto/ui/widgets/dropdown.py) | Provides dropdown fields with rounded selection menus. | Planned |

@@ -24,7 +24,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import QWidget
 
 from alto.audio import METRONOME_CLICKS, metronome_preview_pcm
-from alto.ui.zoom import px
+from alto.ui.appearance.zoom import px
 
 BANDS = 24
 FPS = 60

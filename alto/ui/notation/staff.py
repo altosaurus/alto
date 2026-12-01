@@ -68,7 +68,8 @@ from alto.theory.pitch import (
     Note,
     key_accidental,
 )
-from alto.ui import zoom
+from alto.ui.appearance import zoom
+from alto.ui.appearance.zoom import px
 from alto.ui.notation import (
     NotationStyle,
     clef_shape,
@@ -82,7 +83,6 @@ from alto.ui.notation.score_excerpt import (
     ScoreExcerpt,
     score_artwork,
 )
-from alto.ui.zoom import px
 
 # Chord noteheads also carry their pitch so each head can be pointed to
 # separately.

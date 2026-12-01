@@ -46,8 +46,8 @@ from alto.selfupdate import (
     UpdateCanceled,
     UpdateError,
 )
+from alto.ui.appearance.zoom import px
 from alto.ui.widgets import busy_progress_bar
-from alto.ui.zoom import px
 from alto.updates import Release
 
 TITLE = "Update Alto"

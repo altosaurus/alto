@@ -1043,7 +1043,7 @@ def read_icon(files: PackFiles, *, name: object) -> str:
     -------
     str
         The shapes, with COLOR wherever the theme's ink goes, ready for
-        `alto.ui.icons.svg_icon`.
+        `alto.ui.appearance.icons.svg_icon`.
 
     Raises
     ------

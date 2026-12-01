@@ -60,10 +60,15 @@ from alto.exercises.library import (
 from alto.learning import Database, Learner
 from alto.ui import anki_exporter as exporter
 from alto.ui.anki_exporter import AnkiExporter, card_fields
+from alto.ui.appearance.theme import (
+    PARTS,
+    STUDIO,
+    apply_theme,
+    saved_theme,
+)
 from alto.ui.main_window import MainWindow
 from alto.ui.practice.settings.notation import NotationSettingsPanel
 from alto.ui.store import export_settings, store
-from alto.ui.theme import PARTS, STUDIO, apply_theme, saved_theme
 
 
 def wait_for_export(window: exporter._ExportDialog) -> None:

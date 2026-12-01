@@ -86,11 +86,13 @@ from alto.theory.scales import (
     MINOR_KEYS,
     format_key_signature,
 )
-from alto.ui import (
-    motion,
-    zoom,
+from alto.ui import motion
+from alto.ui.appearance import zoom
+from alto.ui.appearance.colors import blend
+from alto.ui.appearance.zoom import (
+    css,
+    px,
 )
-from alto.ui.colors import blend
 from alto.ui.diagrams.keyboard import KeyboardSpan
 from alto.ui.diagrams.pictures import (
     CLEF_NAMES,
@@ -106,10 +108,6 @@ from alto.ui.notation.staff import StaffWidget
 from alto.ui.practice.settings.practice_limits import DailyLimitsEditor
 from alto.ui.widgets import vertical_scroll_area
 from alto.ui.widgets.dropdown import FieldComboBox
-from alto.ui.zoom import (
-    css,
-    px,
-)
 
 
 def guard_last(

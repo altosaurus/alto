@@ -157,7 +157,7 @@ stored questions still load), teach `ExerciseView` to draw it, and add it to `to
 ## The icon
 
 The home screen shows an icon per exercise. `alto/ui/home.py` has `EXERCISE_ICONS`, a dictionary from the exercise's *class name* to
-an SVG snippet in `alto/ui/icons.py` (a 24-by-24 drawing whose fill is the word `COLOR`). An exercise with no entry gets a default,
+an SVG snippet in `alto/ui/appearance/icons.py` (a 24-by-24 drawing whose fill is the word `COLOR`). An exercise with no entry gets a default,
 which `tests/test_main_window.py` checks. Make a simple monochrome icon in an SVG editor such as Inkscape, copy the path data into
 a new constant, and add the dictionary entry.
 

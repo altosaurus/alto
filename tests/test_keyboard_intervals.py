@@ -30,6 +30,7 @@ from alto.theory.pitch import (
     Interval,
     Note,
 )
+from alto.ui.appearance.style import app_style
 from alto.ui.diagrams.keyboard import KeyboardWidget
 from alto.ui.home import EXERCISE_ICONS
 from alto.ui.practice import exercise_feedback as exercise_view
@@ -43,7 +44,6 @@ from alto.ui.practice.settings.keyboard_intervals import (
 )
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.store import store
-from alto.ui.style import app_style
 
 
 def test_keyboard_intervals_cover_distances_with_one_unambiguous_answer() -> (

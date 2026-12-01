@@ -44,9 +44,13 @@ from alto.ui import (
     backup_flow,
     plugin_flow,
     update_flow,
-    zoom,
 )
 from alto.ui.anki_exporter import ExporterSession
+from alto.ui.appearance import zoom
+from alto.ui.appearance.theme import (
+    apply_theme,
+    saved_theme,
+)
 from alto.ui.database_page import DatabasePage
 from alto.ui.exercise_shuffle import ExerciseShuffle
 from alto.ui.midi_input import MidiInput
@@ -68,10 +72,6 @@ from alto.ui.shell.workspace_navigation import WorkspaceNavigation
 from alto.ui.shell.workspace_snapshot import WorkspaceSnapshot
 from alto.ui.store import (
     store,
-)
-from alto.ui.theme import (
-    apply_theme,
-    saved_theme,
 )
 
 DEFAULT_WIDTH, DEFAULT_HEIGHT = (

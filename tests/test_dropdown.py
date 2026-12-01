@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from alto.ui.style import app_style
+from alto.ui.appearance.style import app_style
 from alto.ui.widgets.dropdown import FieldComboBox
 
 

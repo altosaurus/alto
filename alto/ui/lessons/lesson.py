@@ -53,7 +53,11 @@ from alto.lessons import (
 from alto.lessons.circle_of_fifths import summary
 from alto.settings import COMPOUND_METERS
 from alto.theory.pitch import Note
-from alto.ui.colors import blend
+from alto.ui.appearance.colors import blend
+from alto.ui.appearance.zoom import (
+    css,
+    px,
+)
 from alto.ui.diagrams.fingerboard import FingerboardWidget
 from alto.ui.diagrams.keyboard import KeyboardWidget
 from alto.ui.diagrams.reference import ExplorableCircle
@@ -66,7 +70,6 @@ from alto.ui.store import (
     store,
 )
 from alto.ui.widgets import vertical_scroll_area
-from alto.ui.zoom import css, px
 
 # the widest a paragraph is set, in pixels, so lines stay short enough
 # to read comfortably

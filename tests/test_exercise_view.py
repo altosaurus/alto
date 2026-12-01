@@ -38,7 +38,7 @@ from alto.exercises.library import (
 from alto.learning import Database, Learner
 from alto.theory.pitch import Note
 from alto.ui import motion
-from alto.ui.colors import CORRECT_ANSWER_COLOR
+from alto.ui.appearance.colors import CORRECT_ANSWER_COLOR
 from alto.ui.diagrams.pictures import ValuePictures
 from alto.ui.notation.staff_input import (
     ScaleInput,

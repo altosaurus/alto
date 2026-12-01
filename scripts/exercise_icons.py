@@ -9,10 +9,10 @@ draws on its home screen.
     date, changing nothing
 
 The app draws each exercise's icon from a few lines of SVG in
-`alto/ui/icons.py`, tinted with the theme's text color. The home
-page of the docs shows the same icons beside the names of the exercises,
-so this writes them as an SVG sprite that the page
-includes, with `currentColor` where the app has its tint, so that they
+`alto/ui/appearance/icons.py`, tinted with the theme's text color. The
+home page of the docs shows the same icons beside the names of the
+exercises, so this writes them as an SVG sprite that the page includes,
+with `currentColor` where the app has its tint, so that they
 follow the docs' light and dark themes by themselves.
 `tests/test_docs.py` fails when the file is out of date.
 """
@@ -38,7 +38,7 @@ HEADER = (
     "{% comment %}\n"
     "  The icons of the exercises, as the app draws them. Written by "
     "scripts/exercise_icons.py: change the icons in\n"
-    "  alto/ui/icons.py and run the script, not this file.\n"
+    "  alto/ui/appearance/icons.py and run the script, not this file.\n"
     "{% endcomment %}\n"
 )
 

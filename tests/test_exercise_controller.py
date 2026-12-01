@@ -10,7 +10,7 @@ from alto.exercises.base import Question
 from alto.exercises.library import BeatIdentification, NoteNames
 from alto.theory.pitch import Note
 from alto.ui import motion
-from alto.ui.colors import CORRECT_ANSWER_COLOR
+from alto.ui.appearance.colors import CORRECT_ANSWER_COLOR
 from alto.ui.practice.exercise_controller import (
     AnswerResult,
     ExerciseController,

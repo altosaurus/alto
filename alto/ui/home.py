@@ -70,18 +70,20 @@ from alto.lessons import (
     LESSONS,
     Lesson,
 )
-from alto.ui import (
-    icons,
-    motion,
+from alto.ui import motion
+from alto.ui.appearance import icons
+from alto.ui.appearance.style import (
+    RADIUS,
+    navigation_heading_style,
+)
+from alto.ui.appearance.zoom import (
+    css,
+    px,
 )
 from alto.ui.lessons.lesson import saved_step
 from alto.ui.store import (
     store,
     text_value,
-)
-from alto.ui.style import (
-    RADIUS,
-    navigation_heading_style,
 )
 from alto.ui.transitions import (
     SIDEBAR_SLIDE_MS,
@@ -95,7 +97,6 @@ from alto.ui.widgets import (
     SegmentedControl,
     vertical_scroll_area,
 )
-from alto.ui.zoom import css, px
 
 # Icon for each exercise, keyed by class name.
 EXERCISE_ICONS = {

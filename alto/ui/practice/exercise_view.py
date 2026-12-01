@@ -55,7 +55,7 @@ from alto.exercises.base import (
 from alto.exercises.library import OrderOfKeys
 from alto.learning.calendar import DEFAULT_SCHEDULER
 from alto.learning.practice_session import PracticeSession
-from alto.ui.colors import (
+from alto.ui.appearance.colors import (
     CORRECT_ANSWER_COLOR,
 )
 from alto.ui.diagrams.reference import (

@@ -55,6 +55,10 @@ from alto.learning import (
     Learner,
     stats,
 )
+from alto.ui.appearance.zoom import (
+    css,
+    px,
+)
 from alto.ui.charts import (
     HBarChart,
     HeatmapChart,
@@ -64,7 +68,6 @@ from alto.ui.charts import (
 from alto.ui.database_page import ROW_ROLE, AnswerList, open_preview
 from alto.ui.response_times import ResponseTimeDialog
 from alto.ui.widgets.dropdown import FieldComboBox
-from alto.ui.zoom import css, px
 
 DAY = 86400.0
 # the most answers the drilldown lists; the note above it says when

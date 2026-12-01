@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
 from alto.ui import motion
-from alto.ui.zoom import px
+from alto.ui.appearance.zoom import px
 
 if TYPE_CHECKING:
     from alto.exercises.base import Question

@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from alto.ui.style import RADIUS
+from alto.ui.appearance.style import RADIUS
 
 
 class FieldComboBox(QComboBox):

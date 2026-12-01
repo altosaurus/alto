@@ -21,7 +21,7 @@ from alto.exercises.base import REGISTRY, PicturePosition, Question
 from alto.exercises.packs import PackExercise, load_packs, read_pack
 from alto.instrument_packs import PackKeyboard, read_keyboard_style
 from alto.theory.pitch import Note
-from alto.ui.colors import CORRECT_ANSWER_COLOR
+from alto.ui.appearance.colors import CORRECT_ANSWER_COLOR
 from alto.ui.diagrams.fingerboard import FingerboardWidget
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.practice.settings.exercise_settings import (

@@ -64,9 +64,18 @@ from alto.report import (
     bug_report_url,
     feature_request_url,
 )
-from alto.ui import icons, motion, profile_dialog
 from alto.ui import main_window as mw
-from alto.ui.colors import blend_name
+from alto.ui import (
+    motion,
+    profile_dialog,
+)
+from alto.ui.appearance import icons
+from alto.ui.appearance.colors import blend_name
+from alto.ui.appearance.theme import (
+    apply_theme,
+    custom_theme,
+    theme_palette,
+)
 from alto.ui.diagrams.pictures import ClefPictures
 from alto.ui.home import (
     CARD_W,
@@ -83,7 +92,6 @@ from alto.ui.practice.settings.keyboard_intervals import (
 )
 from alto.ui.shell import app_menu
 from alto.ui.store import store
-from alto.ui.theme import apply_theme, custom_theme, theme_palette
 
 if TYPE_CHECKING:
     from collections.abc import (

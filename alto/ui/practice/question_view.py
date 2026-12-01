@@ -40,13 +40,16 @@ from alto.exercises.packs import PackExercise
 from alto.learning.practice_session import PracticeSession
 from alto.theory.note_naming import DEGREE_NAMINGS, note_name, note_words
 from alto.theory.pitch import ACCIDENTAL_SYMBOLS, Note
-from alto.ui import (
-    motion,
-    music_size,
-)
-from alto.ui.colors import (
+from alto.ui import motion
+from alto.ui.appearance import music_size
+from alto.ui.appearance.colors import (
     CORRECT_ANSWER_COLOR,
     blend,
+)
+from alto.ui.appearance.icons import set_palette_icon
+from alto.ui.appearance.zoom import (
+    css,
+    px,
 )
 from alto.ui.diagrams.circle import FifthsCircle
 from alto.ui.diagrams.fingerboard import FingerboardWidget
@@ -55,7 +58,6 @@ from alto.ui.diagrams.pictures import (
     rhythm_picture,
     symbol_icon,
 )
-from alto.ui.icons import set_palette_icon
 from alto.ui.notation.degree_text import DegreeLabel
 from alto.ui.notation.meter_staff import (
     BeatPlacementStaff,
@@ -77,7 +79,6 @@ from alto.ui.practice.key_fork import (
     MAX_ACCIDENTALS,
     KeyFork,
 )
-from alto.ui.zoom import css, px
 
 if TYPE_CHECKING:
     from alto.ui.practice.exercise_controller import AnswerResult

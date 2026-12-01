@@ -25,10 +25,10 @@ Alto uses all four, each where it fits:
 
 | Need | Layer | Where |
 |---|---|---|
-| Light, dark or follow-the-system | Palette (through the color scheme) | `alto/ui/theme.py` |
-| Rounded buttons, check boxes, lists, menus, scroll bars | Style sheet | `alto/ui/style.py` |
+| Light, dark or follow-the-system | Palette (through the color scheme) | `alto/ui/appearance/theme.py` |
+| Rounded buttons, check boxes, lists, menus, scroll bars | Style sheet | `alto/ui/appearance/style.py` |
 | Switches, theme cards, charts, the staff, the keyboard | Custom painting | `settings_menu.py`, `preferences/app_settings.py`, `charts.py`, `staff.py`, `keyboard.py` |
-| Monochrome icons that match the text color | SVG, tinted and rendered | `alto/ui/icons.py` |
+| Monochrome icons that match the text color | SVG, tinted and rendered | `alto/ui/appearance/icons.py` |
 
 ## Themes: the color scheme and the palette
 
@@ -82,7 +82,7 @@ QPushButton:focus { border: 2px solid palette(highlight); padding: 5px 11px; }
 - **What QSS cannot do.** It cannot animate (a `:hover` change is instant), cannot draw arbitrary shapes, and gradients are
   limited to `qlineargradient` and `qradialgradient`. For those, paint it yourself.
 
-Alto's sheet is one Python string template in `alto/ui/style.py`, filled with `str.format` using colors computed from the
+Alto's sheet is one Python string template in `alto/ui/appearance/style.py`, filled with `str.format` using colors computed from the
 current palette:
 
 ```python
@@ -117,7 +117,7 @@ Patterns to copy:
 
 - **State in numbers, drawing from numbers.** The widget holds `_pos`, a float. Animation changes the number and calls
   `update()`. Painting reads the number. There is no separate "off look" and "on look".
-- **`blend(a, b=, t=)`** in `alto/ui/colors.py` mixes two colors linearly. It is the workhorse: hover tints, disabled states,
+- **`blend(a, b=, t=)`** in `alto/ui/appearance/colors.py` mixes two colors linearly. It is the workhorse: hover tints, disabled states,
   the fade on a right or wrong answer.
 - **Read the palette inside `paintEvent`,** not in `__init__`, so a theme change shows up on the next repaint.
 - **`sizeHint()`** must be right, or layouts will squash the widget.
@@ -141,7 +141,7 @@ Patterns to copy:
 
 ## Icons
 
-`alto/ui/icons.py` holds icons as snippets of SVG with the word `COLOR` where the fill goes. `svg_icon(inner, color=...)`
+`alto/ui/appearance/icons.py` holds icons as snippets of SVG with the word `COLOR` where the fill goes. `svg_icon(inner, color=...)`
 replaces it, renders the SVG with `QSvgRenderer` into a pixmap twice the size, sets the **device pixel ratio** to 2 so it is
 sharp on a high-resolution screen, and returns a `QIcon`. Pass the text color from the palette and the icon matches the theme.
 

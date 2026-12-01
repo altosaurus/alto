@@ -10,10 +10,13 @@ from PySide6.QtCore import QObject
 from PySide6.QtGui import QColor
 
 from alto.learning.calendar import CALENDAR_SCHEDULERS, DEFAULT_SCHEDULER
-from alto.ui import icons
-from alto.ui.icons import set_svg_icon, svg_icon
+from alto.ui.appearance import icons
+from alto.ui.appearance.icons import (
+    set_svg_icon,
+    svg_icon,
+)
+from alto.ui.appearance.theme import STUDIO
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.theme import STUDIO
 
 if TYPE_CHECKING:
     from alto.exercises.base import Exercise
