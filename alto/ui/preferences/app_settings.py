@@ -84,9 +84,7 @@ from alto.ui.appearance.zoom import (
 from alto.ui.diagrams import keyboard_styles
 from alto.ui.diagrams.keyboard import KeyboardWidget
 from alto.ui.diagrams.pictures import ClefPictures
-from alto.ui.instrument_picker import InstrumentPicker, sound_picker_layout
 from alto.ui.lessons.lesson_nav import section_item
-from alto.ui.metronome_spectrum import MetronomeSpectrum
 from alto.ui.midi_input import (
     MidiInput,
     MidiSourcePicker,
@@ -96,13 +94,18 @@ from alto.ui.notation.staff import (
     StaffWidget,
 )
 from alto.ui.practice.settings.practice_limits import DailyLimitsEditor
+from alto.ui.preferences.instrument_picker import (
+    InstrumentPicker,
+    sound_picker_layout,
+)
+from alto.ui.preferences.metronome_spectrum import MetronomeSpectrum
+from alto.ui.preferences.response_times import ResponseTimeDialog
 from alto.ui.preferences.theme_cards import (
     ThemeCard,
     ThemeThumb,
 )
 from alto.ui.preferences.theme_editor import ThemeEditor
 from alto.ui.preferences.transition_preview import TransitionPreview
-from alto.ui.response_times import ResponseTimeDialog
 from alto.ui.shell.transitions import (
     TRANSITIONS,
     save_transition,

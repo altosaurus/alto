@@ -20,8 +20,8 @@ from PySide6.QtCore import (
 from PySide6.QtWidgets import QApplication
 
 from alto.audio import sounds
-from alto.ui import instrument_picker
-from alto.ui.instrument_picker import (
+from alto.ui.preferences import instrument_picker
+from alto.ui.preferences.instrument_picker import (
     InstrumentPicker,
     load_instrument,
     save_instrument,

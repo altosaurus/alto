@@ -31,9 +31,9 @@ from alto.ui.appearance.icons import (
 )
 from alto.ui.appearance.theme import apply_theme
 from alto.ui.diagrams.keyboard import KeyboardWidget
-from alto.ui.instrument_picker import InstrumentPicker
 from alto.ui.notation.staff import StaffWidget
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.preferences.instrument_picker import InstrumentPicker
 from alto.ui.shell.window_zoom import ZOOM_SETTLE_MS
 from alto.ui.store import store
 

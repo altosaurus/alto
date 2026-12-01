@@ -38,14 +38,12 @@ from PySide6.QtWidgets import (
 )
 
 from alto import audio, updates
-from alto.ui import (
-    metronome_spectrum,
-    notation,
-)
+from alto.ui import notation
 from alto.ui.appearance import theme
 from alto.ui.diagrams import keyboard_styles
 from alto.ui.preferences import (
     app_settings,
+    metronome_spectrum,
     theme_editor,
 )
 from alto.ui.preferences.app_settings import AppSettingsDialog

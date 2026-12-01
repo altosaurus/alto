@@ -66,7 +66,7 @@ from alto.ui.charts import (
     StackedBarChart,
 )
 from alto.ui.database_page import ROW_ROLE, AnswerList, open_preview
-from alto.ui.response_times import ResponseTimeDialog
+from alto.ui.preferences.response_times import ResponseTimeDialog
 from alto.ui.widgets.dropdown import FieldComboBox
 
 DAY = 86400.0

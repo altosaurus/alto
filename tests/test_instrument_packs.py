@@ -43,7 +43,11 @@ from alto.learning import Database, Learner
 from alto.lessons import LESSONS
 from alto.terms import PLUGIN_TERMS
 from alto.theory.pitch import Note
-from alto.ui import database_page, instrument_picker, main_window, plugin_flow
+from alto.ui import (
+    database_page,
+    main_window,
+    plugin_flow,
+)
 from alto.ui.anki_exporter import card_fields
 from alto.ui.diagrams.fingerboard import (
     FingerboardWidget,
@@ -59,6 +63,7 @@ from alto.ui.practice.settings.exercise_settings import (
 )
 from alto.ui.practice.settings.pack_settings_panel import PackSettingsPanel
 from alto.ui.practice.settings.settings_panel import settings_panel_for
+from alto.ui.preferences import instrument_picker
 from alto.ui.question_preview import QuestionPreview
 from viola_pack import (
     MANIFEST,

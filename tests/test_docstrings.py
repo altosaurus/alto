@@ -40,7 +40,7 @@ DOCUMENTED = [
     "alto/ui/practice/exercise_view.py",
     "alto/ui/practice/settings",
     "alto/ui/practice/rating_controls.py",
-    "alto/ui/instrument_picker.py",
+    "alto/ui/preferences/instrument_picker.py",
     "alto/ui/diagrams/keyboard.py",
     "alto/ui/main_window.py",
     "alto/ui/notation/staff.py",
