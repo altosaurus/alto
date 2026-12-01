@@ -465,12 +465,12 @@ class QuestionView(QWidget):
         >>> view = QuestionView(chords)
         >>> q = chords.generate(random.Random(1))
         >>> _ = view.show_question(q, interval_voices=False)
-        >>> gap = view.scale_input.GAP
+        >>> gap, before = view.scale_input.GAP, music_size.factor()
         >>> music_size.set_percent(150)
         True
-        >>> view.scale_input.GAP == gap / 1.4 * 1.5
+        >>> view.scale_input.GAP == gap / before * 1.5
         True
-        >>> music_size.set_percent(music_size.DEFAULT)
+        >>> music_size.set_automatic()
         True
         """
         scale = music_size.factor()

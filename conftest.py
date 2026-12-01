@@ -24,6 +24,7 @@ from PySide6.QtCore import QEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from alto.audio import sounds  # noqa: E402
+from alto.ui.appearance import music_size  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -70,6 +71,22 @@ def _qt_application_for_doctests(
     finally:
         sounds.enabled = was_enabled
         _delete_every_widget()
+
+
+@pytest.fixture(autouse=True)
+def _music_fits_no_window() -> Iterator[None]:
+    """
+    Every test and doctest starts with the automatic music size of no
+    window, whatever size an earlier test's window fitted it to.
+
+    Yields
+    ------
+    None
+        Control, while the test runs.
+    """
+    music_size.signals.fitted = music_size.FIT_MAXIMUM
+    yield
+    music_size.signals.fitted = music_size.FIT_MAXIMUM
 
 
 def _delete_every_widget() -> None:
