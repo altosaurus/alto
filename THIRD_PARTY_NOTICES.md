@@ -5,6 +5,7 @@ The entries for bundled material identify its sources and license terms.
 
 ## Music theory references
 
+- Robert Hutchinson, [*Music Theory for the 21st-Century Classroom*](https://musictheory.pugetsound.edu/mt21c/).
 - Nick Schumacher and James Sullivan, [*Ear Training and Sight Singing I and II*](https://openbooks.lib.msu.edu/ear-training/). [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) except where otherwise noted.
 - Stefan Kostka, Dorothy Payne, and Byron Almén, *Tonal Harmony with an Introduction to Twentieth-Century Music*, 7th ed. (McGraw-Hill, 2013).
 - Edward Aldwell, Carl Schachter, and Allen Cadwallader, *Harmony and Voice Leading*, 4th ed. (Schirmer, 2011).

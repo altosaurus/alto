@@ -402,6 +402,7 @@ class _LessonSystem:
     bottoms: dict[str, float] = field(default_factory=dict)
     height: float = 0
     caption_rect: QRectF = field(default_factory=QRectF)
+    figures_rect: QRectF = field(default_factory=QRectF)
 
 
 @lru_cache(maxsize=256)
@@ -728,6 +729,7 @@ class StaffWidget(QWidget):
         self.key_room = 0
         self.value = "whole"
         self.caption = ""  # text written under the staff, inside the paper
+        self.bass_figures: tuple[str, ...] = ()  # single-note lesson diagrams
         self.subcaption = ""  # a smaller line under the caption
         self.notation_target: tuple[str, int] | None = None
         self.excerpt: ScoreExcerpt | None = None
@@ -1175,6 +1177,8 @@ class StaffWidget(QWidget):
             for peer in self.lesson_peers:
                 other = peer.lesson_systems(width, align=False)[0]
                 first_center = max(first_center, other.centers[0])
+                # Paired staves share the taller chord's headroom.
+                above = max(above, min(other.bottoms.values()) - gap)
         for index, (start, end, offsets) in enumerate(column_metrics):
             center = opening + _FIRST_NOTE_GAP * gap - start
             if row.centers:
@@ -1205,6 +1209,21 @@ class StaffWidget(QWidget):
                 for clef in clefs
             }
             y = bottom + bass_offset + below + gap
+            if self.bass_figures and row.first == 0 and row.centers:
+                figure_font = QFont(self.font())
+                figure_font.setPixelSize(max(int(gap * 1.8), 12))
+                metrics = QFontMetricsF(figure_font)
+                half_width = (
+                    max(map(metrics.horizontalAdvance, self.bass_figures)) / 2
+                    + 1
+                )
+                row.figures_rect = QRectF(
+                    row.centers[0] - half_width,
+                    y,
+                    2 * half_width,
+                    metrics.lineSpacing() * len(self.bass_figures) + 2,
+                )
+                y = row.figures_rect.bottom() + gap
             row.height = y
         if self.caption:
             caption_font = QFont(self.font())
@@ -1850,6 +1869,19 @@ class StaffWidget(QWidget):
                 color=fg,
                 font=font,
             )
+
+        if row and not row.figures_rect.isEmpty():
+            p.save()
+            figure_font = QFont(self.font())
+            figure_font.setPixelSize(max(int(gap * 1.8), 12))
+            p.setFont(figure_font)
+            p.setPen(fg)
+            p.drawText(
+                row.figures_rect,
+                Qt.AlignmentFlag.AlignCenter,
+                "\n".join(self.bass_figures),
+            )
+            p.restore()
 
         if caption and self.caption:
             caption_font = QFont(self.font())

@@ -12,7 +12,7 @@ opens hints for that exercise and a link back to the lesson. **Clef Basics** the
 **Duration** counts note lengths, and **Time Signatures** reads the numbers that group them into measures.
 **Intervals** builds on staff reading to name the distance between two pitches.
 **Scale Identification** uses that notation to explore patterns of notes. **Key Signatures** teaches how to read and write their sharps and flats. **The Circle of Fifths** shows how keys and
-their signatures relate.
+their signatures relate. **Figured Bass** combines interval counting and key signatures to build chords above a written bass.
 
 When you open an exercise from a lesson, **Back to lesson** at the upper left of the exercise returns you to the step you left.
 
@@ -124,3 +124,11 @@ Ten steps for a beginner:
 8. **The clef’s line.** A named clef: which line of a blank staff is it written on?
 9. **The clef’s name.** The two halves together, as in Clef Identification.
 10. **Clef reading and placement.** A summary, and a button to practice in the Clef Basics exercise.
+
+## Figured Bass
+
+Allow about 10–15 minutes. Read the numbers under a bass note, then compare them with the written-out chord and
+play it. Follow a D minor triad through its three bass positions, hear how a sharp changes its third, and read the
+short forms for seventh chords. Each example includes a question with a hint.
+
+The last step opens **Chord Identification** for recognizing written chords or **Chord Construction** for spelling a named chord.
