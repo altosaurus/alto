@@ -23,7 +23,7 @@
     <link rel="icon" href="../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../about/" />
     <link rel="search" title="Search" href="../../search/" />
-    <link rel="next" title="percent" href="function-percent/" />
+    <link rel="next" title="fitted_percent" href="function-fitted_percent/" />
     <link rel="prev" title="svg_icon" href="../alto.ui.appearance.icons/function-svg_icon/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
@@ -342,7 +342,7 @@
       <button type="button" class="nav-toggle" data-category="music_size" aria-controls="nav-api/alto.ui.appearance.music_size" aria-expanded="true" aria-label="Collapse music_size" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.appearance.music_size"><li><a class="row" href="function-percent/">percent</a></li><li><a class="row" href="function-factor/">factor</a></li><li><a class="row" href="function-set_percent/">set_percent</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.appearance.music_size"><li><a class="row" href="function-fitted_percent/">fitted_percent</a></li><li><a class="row" href="function-automatic/">automatic</a></li><li><a class="row" href="function-percent/">percent</a></li><li><a class="row" href="function-factor/">factor</a></li><li><a class="row" href="function-set_percent/">set_percent</a></li><li><a class="row" href="function-set_automatic/">set_automatic</a></li><li><a class="row" href="function-fit_window/">fit_window</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.appearance.style/">style</a>
       <button type="button" class="nav-toggle" data-category="style" aria-controls="nav-api/alto.ui.appearance.style" aria-expanded="true" aria-label="Collapse style" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -985,23 +985,31 @@
 <section id="functions">
 <h2>Functions</h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="function-percent/"><span class="doc">percent</span></a> — Give the saved size of a question’s music.</p></li>
+<li><p><a class="reference internal" href="function-fitted_percent/"><span class="doc">fitted_percent</span></a> — Give the largest music size that fits a window of this height.</p></li>
+<li><p><a class="reference internal" href="function-automatic/"><span class="doc">automatic</span></a> — Tell whether the music size follows the window.</p></li>
+<li><p><a class="reference internal" href="function-percent/"><span class="doc">percent</span></a> — Give the size of a question’s music.</p></li>
 <li><p><a class="reference internal" href="function-factor/"><span class="doc">factor</span></a> — Give the music size as a multiplier.</p></li>
-<li><p><a class="reference internal" href="function-set_percent/"><span class="doc">set_percent</span></a> — Save a new size for a question’s music and tell the questions.</p></li>
+<li><p><a class="reference internal" href="function-set_percent/"><span class="doc">set_percent</span></a> — Choose a fixed size for a question’s music and tell the questions.</p></li>
+<li><p><a class="reference internal" href="function-set_automatic/"><span class="doc">set_automatic</span></a> — Let the music size follow the window again.</p></li>
+<li><p><a class="reference internal" href="function-fit_window/"><span class="doc">fit_window</span></a> — Fit the automatic size to the main window’s height.</p></li>
 </ul>
-<details><summary>Module notes and examples</summary><p>The size is a percentage of the size a staff is built at, 140 by
-default, and applies on top of the zoom. It scales the staves of a
-question: the space between the staff lines, and with it the clefs,
-notes and signs, and the room around them. The choice is saved, and
-every question on screen follows a change at once.</p>
+<details><summary>Module notes and examples</summary><p>The size is a percentage of the size a staff is built at, and applies
+on top of the zoom. It scales the staves of a question: the space
+between the staff lines, and with it the clefs, notes and signs, and
+the room around them.</p>
+<p>By default it is automatic: the main window reports its height, and
+the music is drawn as large as fits it, so that every exercise, with
+its answer and self-grading buttons, shows without scrolling. A size
+chosen in Settings is saved and used instead. Every question on screen
+follows a change at once.</p>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">percent</span><span class="p">()</span>
-<span class="go">140</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">factor</span><span class="p">()</span>
-<span class="go">1.4</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">automatic</span><span class="p">()</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fitted_percent</span><span class="p">(</span><span class="mi">960</span><span class="p">),</span> <span class="n">fitted_percent</span><span class="p">(</span><span class="mi">820</span><span class="p">),</span> <span class="n">fitted_percent</span><span class="p">(</span><span class="mi">500</span><span class="p">)</span>
+<span class="go">(140, 100, 80)</span>
 </pre></div>
 </div>
-</details><script type="application/json" id="api-fragments">{"percent": "function-percent/", "factor": "function-factor/", "set_percent": "function-set_percent/"}</script><script>
+</details><script type="application/json" id="api-fragments">{"fitted_percent": "function-fitted_percent/", "automatic": "function-automatic/", "percent": "function-percent/", "factor": "function-factor/", "set_percent": "function-set_percent/", "set_automatic": "function-set_automatic/", "fit_window": "function-fit_window/"}</script><script>
   // Follow bookmarks to the class, function or method on its component page.
   function followApiFragment() {
     const key = location.hash.slice(1);
@@ -1030,11 +1038,11 @@ every question on screen follows a change at once.</p>
               </span>
             </a>
             
-            <a class="next" rel="next" href="function-percent/">
+            <a class="next" rel="next" href="function-fitted_percent/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                percent
+                fitted_percent
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>

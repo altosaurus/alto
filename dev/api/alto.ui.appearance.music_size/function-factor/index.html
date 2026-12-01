@@ -342,7 +342,7 @@
       <button type="button" class="nav-toggle" data-category="music_size" aria-controls="nav-api/alto.ui.appearance.music_size" aria-expanded="true" aria-label="Collapse music_size" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.appearance.music_size"><li><a class="row" href="../function-percent/">percent</a></li><li><a class="row" href="#" aria-current="page">factor</a></li><li><a class="row" href="../function-set_percent/">set_percent</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.appearance.music_size"><li><a class="row" href="../function-fitted_percent/">fitted_percent</a></li><li><a class="row" href="../function-automatic/">automatic</a></li><li><a class="row" href="../function-percent/">percent</a></li><li><a class="row" href="#" aria-current="page">factor</a></li><li><a class="row" href="../function-set_percent/">set_percent</a></li><li><a class="row" href="../function-set_automatic/">set_automatic</a></li><li><a class="row" href="../function-fit_window/">fit_window</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.appearance.style/">style</a>
       <button type="button" class="nav-toggle" data-category="style" aria-controls="nav-api/alto.ui.appearance.style" aria-expanded="true" aria-label="Collapse style" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -983,7 +983,7 @@
 <h1>factor</h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="alto.ui.appearance.music_size.factor">
-<span id="factor"></span><span class="sig-prename descclassname"><span class="pre">alto.ui.appearance.music_size.</span></span><span class="sig-name descname"><span class="pre">factor</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/f028edcc0860a8eb0fe28368d72bde3e3a79ccce/alto/ui/appearance/music_size.py#L76"><span class="pre">Source</span></a></dt>
+<span id="factor"></span><span class="sig-prename descclassname"><span class="pre">alto.ui.appearance.music_size.</span></span><span class="sig-name descname"><span class="pre">factor</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/a34f7594967a8841a166929e3cbbd40d7fd5eac7/alto/ui/appearance/music_size.py#L162"><span class="pre">Source</span></a></dt>
 <dd><p>Give the music size as a multiplier.</p>
 <table class="docutils align-default" id="id1">
 <caption><span class="caption-text">Returns</span></caption>
@@ -999,8 +999,8 @@
 </tbody>
 </table>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">factor</span><span class="p">()</span>
-<span class="go">1.4</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">factor</span><span class="p">()</span> <span class="o">==</span> <span class="n">percent</span><span class="p">()</span> <span class="o">/</span> <span class="mi">100</span>
+<span class="go">True</span>
 </pre></div>
 </div>
 </dd></dl>
