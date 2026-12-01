@@ -155,7 +155,7 @@ Compare the gap between cards, the center of a card, and the search field above 
 
 {% include reference-pair.html screen="home" title="Exercise catalog" alt="Search bar above a grid of exercise tiles with musical icons." %}
 
-{% include reference-pair.html screen="lesson-tiles" title="Lesson catalog" alt="Two rows of lesson tiles below the active Lessons toolbar icon." %}
+{% include reference-pair.html screen="lesson-tiles" title="Lesson catalog" alt="Three rows of lesson tiles below the active Lessons toolbar icon." %}
 
 The open filter pane shows all three checkbox states. Fully checked groups carry a tick, partially checked groups carry a dash, and empty boxes retain their outline. The filter icon uses the accent while a filter is active.
 

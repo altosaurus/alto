@@ -85,7 +85,7 @@ The [Database chapter]({{ '/developer-guide/database/' | relative_url }}) diagra
 
 Double-clicking an answer opens a separate `QuestionPreview` dialog. It recreates the question from the saved record. This chord example has a `StaffWidget` above the answer and timing details.
 
-{% include component-shot.html screen="question-preview" width=560 height=647 alt="A saved Chord Identification question with its staff, correct answer, and recorded response time." %}
+{% include component-shot.html screen="question-preview" width=560 height=504 alt="A saved Chord Construction question with its staff, correct answer, and recorded response time." %}
 
 ### Application settings
 

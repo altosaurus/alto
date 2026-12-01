@@ -653,7 +653,7 @@ For a small important detail, such as the version in Settings, use `--only setti
 of the percentage. An empty `--out` folder gives you every capture for inspection.
 
 The sample profile uses fixed random seeds, a fixed date, and UTC. Each theme gets its own temporary settings folder. The script
-needs a display or `QT_QPA_PLATFORM=offscreen`. Fonts render slightly differently on each machine, so regenerate on the
+renders with Qt's offscreen platform, so a high-density display doesn't double the pictures; set `QT_QPA_PLATFORM` to use another. Fonts render slightly differently on each machine, so regenerate on the
 machine you normally use and look at the pictures before committing them. To add a picture, include it in a docs page
 with `shot.html`, and add its name to `SHOTS` in the script. `tests/test_docs.py` checks that both match and that both themes
 exist.
