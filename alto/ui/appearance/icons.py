@@ -39,7 +39,7 @@ from PySide6.QtGui import (
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QAbstractButton, QAbstractItemView, QMenu
 
-from alto.ui import zoom
+from alto.ui.appearance import zoom
 
 ACTIVITY_ICON_SIZE = 20
 

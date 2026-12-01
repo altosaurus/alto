@@ -22,17 +22,15 @@ from alto.audio import sounds
 from alto.exercises.base import Question
 from alto.exercises.library import IntervalNames
 from alto.theory.pitch import QUALITY_NAMES, Interval, key_accidental
-from alto.ui import (
-    motion,
-    music_size,
-)
+from alto.ui import motion
+from alto.ui.appearance import music_size
+from alto.ui.appearance.style import app_style
 from alto.ui.notation.staff import StaffWidget
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.practice.settings.exercise_settings import load_intervals
 from alto.ui.practice.settings.intervals import IntervalSettingsPanel
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.store import store
-from alto.ui.style import app_style
 from alto.ui.widgets.dropdown import FieldComboBox
 
 

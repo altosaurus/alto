@@ -41,9 +41,13 @@ from alto.exercises import (
 from alto.exercises.library import RythmicEquations
 from alto.theory.note_naming import DEGREE_NAMINGS, spell
 from alto.theory.pitch import Note
-from alto.ui import (
+from alto.ui.appearance import (
     icons,
     music_size,
+)
+from alto.ui.appearance.zoom import (
+    css,
+    px,
 )
 from alto.ui.diagrams.circle import question_circle
 from alto.ui.diagrams.fingerboard import FingerboardWidget
@@ -54,7 +58,6 @@ from alto.ui.notation.staff import (
     keyboard_key_staff,
 )
 from alto.ui.notation.staff_playback import StaffPlayback
-from alto.ui.zoom import css, px
 
 
 class QuestionPreview(QDialog):

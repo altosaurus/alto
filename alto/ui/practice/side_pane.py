@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from alto.ui.zoom import px
+from alto.ui.appearance.zoom import px
 
 SLIDE_MS = 220
 INNER_MARGIN = 9

@@ -39,8 +39,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from alto.ui import zoom
-from alto.ui.theme import (
+from alto.ui.appearance import zoom
+from alto.ui.appearance.theme import (
     DEFAULT_LIGHT_WINDOW,
     USER_PREFIX,
     CustomTheme,
@@ -49,7 +49,10 @@ from alto.ui.theme import (
     preview_colors,
     variant_key,
 )
-from alto.ui.zoom import css, px
+from alto.ui.appearance.zoom import (
+    css,
+    px,
+)
 
 THUMB_W, THUMB_H = 116, 78  # the size of a clickable picture
 SLANT = 10  # how far the cut through the System picture leans, in pixels
@@ -513,7 +516,7 @@ class ThemeCard(QFrame):
 
         Examples
         --------
-        >>> from alto.ui.theme import CUSTOM_THEMES
+        >>> from alto.ui.appearance.theme import CUSTOM_THEMES
         >>> ThemeCard._chips(
         ...     CUSTOM_THEMES[0]
         ... ).count() > 7

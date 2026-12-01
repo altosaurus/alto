@@ -50,12 +50,15 @@ from alto.instrument_info import (
     coverage,
 )
 from alto.instrument_packs import INSTALLED
-from alto.ui.colors import blend_name
+from alto.ui.appearance.colors import blend_name
+from alto.ui.appearance.zoom import (
+    css,
+    px,
+)
 from alto.ui.store import (
     store,
     text_value,
 )
-from alto.ui.zoom import css, px
 
 PREVIEW = (
     74,

@@ -11,7 +11,7 @@ from PySide6.QtCore import (
 from PySide6.QtGui import QAction, QKeySequence, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QGraphicsEffect, QLabel, QWidget
 
-from alto.ui import zoom
+from alto.ui.appearance import zoom
 
 ZOOM_SETTLE_MS = 120
 ZOOM_INDICATOR_MS = 1200

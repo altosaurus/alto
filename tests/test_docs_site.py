@@ -1011,7 +1011,7 @@ def _icons_script() -> ModuleType:
 def test_the_exercise_icons_of_the_docs_are_the_ones_the_app_draws() -> None:
     """
     Check that the sprite in `docs/_includes` is up to date with
-    `alto/ui/icons.py`, and holds an icon for every exercise.
+    `alto/ui/appearance/icons.py`, and holds an icon for every exercise.
     """
     sprite = (DOCS / "_includes" / "exercise-icons.html").read_text(
         encoding="utf-8",

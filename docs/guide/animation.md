@@ -119,7 +119,7 @@ make every switch slide.
 ### The right/wrong flash: animate a color
 
 `AnswerControls.fade` fades an answer button from black to the correct-answer green in 180 ms. Calling it without a
-target uses `CORRECT_ANSWER_COLOR` from `alto/ui/colors.py`. The wrong-answer handler passes red explicitly.
+target uses `CORRECT_ANSWER_COLOR` from `alto/ui/appearance/colors.py`. The wrong-answer handler passes red explicitly.
 `QuestionView.answer_fade` and `QuestionView.music_fade` do the same for a placed answer and for the question's notes or keys.
 Each returns a step: a callback that computes `blend(start, b=end, t=t)` for a position from 0.0 to 1.0 and paints the result.
 The view passes the step to the practice controller, which drives it with a `QVariantAnimation` and cancels outstanding fades

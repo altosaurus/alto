@@ -53,12 +53,12 @@ from alto.theory.pitch import (
     NATURAL_SEMITONES,
     Note,
 )
+from alto.ui.appearance.zoom import px
 from alto.ui.diagrams import keyboard_styles
 from alto.ui.diagrams.keyboard_styles import (
     KeyboardStyle,
     on_redraw,
 )
-from alto.ui.zoom import px
 
 WHITE_PITCH_CLASSES = NATURAL_SEMITONES
 EDGE_REACH = 11.0  # px either side of a span's edge that grabs it

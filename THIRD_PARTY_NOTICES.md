@@ -113,7 +113,7 @@ Algorithm SM-2, © SuperMemo World, 1991. [SuperMemo](https://www.supermemo.com/
   compiler, including the Python and Qt in the Windows installer, contain small parts of Microsoft code; the terms that protect
   that code are shown by the installer and installed at `licenses/Microsoft/microsoft-components.txt`.
 
-## Iconoir icons (`alto/ui/icons.py`)
+## Iconoir icons (`alto/ui/appearance/icons.py`)
 
 The GitHub and music-double-note (Exercises) icons are from [Iconoir](https://github.com/iconoir-icons/iconoir), under the
 [MIT license](alto/assets/licenses/LICENSE-iconoir.txt).

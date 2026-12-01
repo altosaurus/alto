@@ -30,7 +30,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from alto.ui.zoom import px
+from alto.ui.appearance.zoom import px
 
 
 class IntervalRangeSlider(QWidget):

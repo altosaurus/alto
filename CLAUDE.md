@@ -36,7 +36,7 @@ enforce a rule, follow it anyway in every line you write or touch.
 ## UI consistency
 
 - Match dropdowns to Alto's existing controls. Use `FieldComboBox` from `alto/ui/widgets/dropdown.py`; it marks the field for the
-  shared theme-aware styles in `alto/ui/style.py` and rounds the popup's outer window as well as its item view.
+  shared theme-aware styles in `alto/ui/appearance/style.py` and rounds the popup's outer window as well as its item view.
 - Dropdown popup corners must be visibly rounded. Styling only the closed field or inner list is insufficient: retain
   the shared popup mask and verify the open menu, including after resizing and scrolling.
 - Preserve the shared rounded border, padding, chevron, focus highlight, and popup colors. Avoid borderless native controls
@@ -48,7 +48,7 @@ enforce a rule, follow it anyway in every line you write or touch.
   centered value, and stacked step arrows. Give the field a label and accessible name, and check that its widest
   value and both arrows fit in the settings pane. See the [numeric field guidelines](docs/guide/styling.md#numeric-fields).
 
-- Match arrow buttons to Alto's shared button styling in `alto/ui/style.py`. Reuse `_arrow()` in settings panels;
+- Match arrow buttons to Alto's shared button styling in `alto/ui/appearance/style.py`. Reuse `_arrow()` in settings panels;
   elsewhere, mark `QToolButton` controls with `setProperty("arrowButton", True)`.
 - Preserve the shared rounded border, heavier lower edge, palette colors, and hover, focus, pressed, and disabled states.
   Avoid local styling and hardcoded arrow colors unless the user explicitly requests a different appearance.
@@ -123,5 +123,5 @@ These choices were made with the user; preserve them when continuing work on the
   reached through Back. Bind deferred layout and scroll callbacks to their widgets' lifetimes.
 - Initial terms: pitch, octave, octave register, staff, ledger lines, clef, grand staff.
 - Implementation: `alto/ui/glossary/page.py` contains entries, examples, filtering, and activity tiles; `alto/ui/main_window.py`
-  owns the toolbar entry and navigation; `alto/ui/icons.py` contains the chosen icon. Related activities currently use
+  owns the toolbar entry and navigation; `alto/ui/appearance/icons.py` contains the chosen icon. Related activities currently use
   existing exercise cards and the Clef Basics lesson. The glossary itself is a reference page, not a lesson.

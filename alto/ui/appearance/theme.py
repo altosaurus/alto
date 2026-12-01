@@ -27,13 +27,13 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QApplication
 
-from alto.ui import zoom
-from alto.ui.colors import blend
+from alto.ui.appearance import zoom
+from alto.ui.appearance.colors import blend
+from alto.ui.appearance.style import app_style
 from alto.ui.store import (
     store,
     text_value,
 )
-from alto.ui.style import app_style
 
 
 @dataclass(frozen=True)

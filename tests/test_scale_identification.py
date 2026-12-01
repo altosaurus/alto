@@ -23,7 +23,7 @@ from alto.theory.scales import (
     build,
     mode_tonic,
 )
-from alto.ui import icons
+from alto.ui.appearance import icons
 from alto.ui.home import EXERCISE_ICONS
 from alto.ui.main_window import MainWindow
 from alto.ui.practice.exercise_page import ExercisePage

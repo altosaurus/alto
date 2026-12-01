@@ -34,11 +34,11 @@ from alto.learning import (
     Learner,
     Profile,
 )
+from alto.ui.appearance.zoom import px
 from alto.ui.store import (
     int_value,
     store,
 )
-from alto.ui.zoom import px
 
 
 class ProfileDialog(QDialog):

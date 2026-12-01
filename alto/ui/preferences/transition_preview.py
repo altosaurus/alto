@@ -32,7 +32,8 @@ from PySide6.QtWidgets import (
 
 from alto.exercises import REGISTRY
 from alto.lessons import LESSONS
-from alto.ui import icons
+from alto.ui.appearance import icons
+from alto.ui.appearance.zoom import px
 from alto.ui.home import (
     CARD_H,
     CARD_W,
@@ -50,7 +51,6 @@ from alto.ui.transitions import (
     transition_named,
 )
 from alto.ui.widgets import SegmentedControl
-from alto.ui.zoom import px
 
 # how long the exercises rest before the preview switches to the lessons
 PAUSE_MS = 600

@@ -14,7 +14,10 @@ from pathlib import Path
 
 from PySide6.QtGui import QColor, QFont, QPalette
 
-from alto.ui.colors import blend, blend_name
+from alto.ui.appearance.colors import (
+    blend,
+    blend_name,
+)
 
 RADIUS = 10
 
@@ -150,7 +153,7 @@ def app_style(
                 active=blend_name(border, b=text_c, t=0.36),
                 disabled=blend_name(window_c, b=border, t=0.40),
             )
-    ui_assets = Path(__file__).resolve().parent.parent / "assets" / "ui"
+    ui_assets = Path(__file__).resolve().parents[2] / "assets" / "ui"
     sheet = _TEMPLATE.format(
         RADIUS=RADIUS,
         r2=RADIUS - 2,

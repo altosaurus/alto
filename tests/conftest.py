@@ -68,10 +68,8 @@ from alto.learning import (  # noqa: E402
     Database,
     Learner,
 )
-from alto.ui import (  # noqa: E402
-    motion,
-    zoom,
-)
+from alto.ui import motion  # noqa: E402
+from alto.ui.appearance import zoom  # noqa: E402
 from alto.ui.diagrams import keyboard_styles  # noqa: E402
 from alto.ui.notation import style as notation_style  # noqa: E402
 

@@ -220,10 +220,10 @@ max-doc-length = 72  # W505 covers docstrings and standalone comments.
 
 [tool.ruff.lint.per-file-ignores]
 # Not documented yet. Remove a line when that package has its docstrings and annotations.
-"alto/ui/icons.py" = [
+"alto/ui/appearance/icons.py" = [
     "E501",  # E501: SVG path data
 ]
-"alto/ui/style.py" = [
+"alto/ui/appearance/style.py" = [
     "E501",  # E501: the stylesheet template
 ]
 "tests/**" = [

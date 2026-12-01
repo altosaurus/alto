@@ -119,7 +119,7 @@ Rules that explain most drawing bugs:
   the next.
 - **Pixels are not pixels.** On a high-resolution screen Qt works in *logical* pixels and multiplies by the **device pixel
   ratio** (often 2 or 3) at the end, so a 10-pixel line is crisp at any density. To make an image look sharp, render it at
-  twice the size and call `setDevicePixelRatio(2)`; `alto/ui/icons.py` does this.
+  twice the size and call `setDevicePixelRatio(2)`; `alto/ui/appearance/icons.py` does this.
 - Floats matter. Use `QPointF` and `QRectF`, not `QPoint` and `QRect`, when positions are fractional; integers round and
   make lines wobble.
 - `QPainterPath` describes a shape (lines and curves) that you can fill, stroke, transform, measure and hit-test. It is how

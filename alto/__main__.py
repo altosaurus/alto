@@ -26,16 +26,14 @@ from alto.location import (
     database_path,
     desktop_name,
 )
-from alto.ui import (
-    warmup,
-    zoom,
-)
-from alto.ui.main_window import MainWindow
-from alto.ui.profile_dialog import startup_profile
-from alto.ui.theme import (
+from alto.ui import warmup
+from alto.ui.appearance import zoom
+from alto.ui.appearance.theme import (
     apply_theme,
     saved_theme,
 )
+from alto.ui.main_window import MainWindow
+from alto.ui.profile_dialog import startup_profile
 from alto.ui.update_flow import DailyReleaseCheck
 from alto.updates import self_check
 

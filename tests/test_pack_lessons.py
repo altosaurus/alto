@@ -26,7 +26,7 @@ from alto.glossary import GLOSSARY_DIR
 from alto.instrument_packs import INSTALLED
 from alto.lessons import LESSONS, Lesson, register_lesson
 from alto.terms import PLUGIN_TERMS, PluginTerm, register_term
-from alto.ui import icons
+from alto.ui.appearance import icons
 from alto.ui.diagrams.reference import (
     PluginReferencePanel,
     reference_panel_for,

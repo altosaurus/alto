@@ -20,9 +20,12 @@ from PySide6.QtWidgets import (
 
 from alto import updates
 from alto.report import bug_report_url, feature_request_url
-from alto.ui import icons
-from alto.ui.icons import set_svg_icon, svg_icon
-from alto.ui.zoom import css
+from alto.ui.appearance import icons
+from alto.ui.appearance.icons import (
+    set_svg_icon,
+    svg_icon,
+)
+from alto.ui.appearance.zoom import css
 
 
 class _AdjacentSubmenu(QMenu):

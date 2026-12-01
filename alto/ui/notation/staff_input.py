@@ -45,7 +45,7 @@ from alto.theory.pitch import (
     key_accidental,
 )
 from alto.ui import motion
-from alto.ui.colors import blend
+from alto.ui.appearance.colors import blend
 from alto.ui.notation import current as current_style
 from alto.ui.notation import engraving
 from alto.ui.notation.staff import (

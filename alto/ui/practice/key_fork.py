@@ -49,8 +49,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from alto.ui.colors import CORRECT_ANSWER_COLOR, blend
-from alto.ui.zoom import px
+from alto.ui.appearance.colors import (
+    CORRECT_ANSWER_COLOR,
+    blend,
+)
+from alto.ui.appearance.zoom import px
 
 MAX_ACCIDENTALS = 7  # a signature has at most seven sharps or flats
 FORK_W, FORK_H = 440, 140

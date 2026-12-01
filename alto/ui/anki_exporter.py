@@ -84,8 +84,14 @@ from alto.learning import Database, Learner
 from alto.learning.calendar import CALENDAR_SCHEDULERS
 from alto.location import database_path, desktop_name
 from alto.notation_excerpts import excerpts
-from alto.ui import icons
-from alto.ui.colors import CORRECT_ANSWER_COLOR
+from alto.ui.appearance import icons
+from alto.ui.appearance.colors import CORRECT_ANSWER_COLOR
+from alto.ui.appearance.style import navigation_heading_style
+from alto.ui.appearance.theme import (
+    apply_theme,
+    saved_theme,
+)
+from alto.ui.appearance.zoom import px
 from alto.ui.diagrams.circle import question_circle
 from alto.ui.diagrams.fingerboard import FingerboardWidget
 from alto.ui.diagrams.keyboard import KeyboardWidget
@@ -109,11 +115,8 @@ from alto.ui.practice.settings.exercise_settings import load_exercise_settings
 from alto.ui.practice.settings.settings_menu import ExerciseSettingsPanel
 from alto.ui.practice.settings.settings_panel import settings_panel_for
 from alto.ui.store import export_settings, import_settings, store, text_value
-from alto.ui.style import navigation_heading_style
-from alto.ui.theme import apply_theme, saved_theme
 from alto.ui.widgets import SegmentedControl
 from alto.ui.widgets.dropdown import style_combo_popup
-from alto.ui.zoom import px
 
 
 def _picture(widget: QWidget, *, folder: Path, label: str) -> str:

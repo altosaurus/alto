@@ -28,11 +28,11 @@ from alto.audio import DEFAULT_NOTE_GAP_MS, sounds
 from alto.exercises.base import FingerboardPosition, PicturePosition
 from alto.instrument_packs import INSTALLED, PackInstrument
 from alto.theory.pitch import Note
-from alto.ui.colors import CORRECT_ANSWER_COLOR
+from alto.ui.appearance.colors import CORRECT_ANSWER_COLOR
+from alto.ui.appearance.zoom import px
 from alto.ui.diagrams import keyboard_styles
 from alto.ui.diagrams.keyboard import KeyboardWidget
 from alto.ui.diagrams.keyboard_styles import KeyboardStyle
-from alto.ui.zoom import px
 
 OCTAVE = 12  # half steps: the ruler always reaches at least this far
 # string spacings beyond the highest string: clear of the fingerboard's

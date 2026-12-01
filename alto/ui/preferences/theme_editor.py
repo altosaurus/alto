@@ -30,8 +30,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from alto.ui.preferences.theme_cards import ThemeThumb
-from alto.ui.theme import (
+from alto.ui.appearance.theme import (
     PART_NAMES,
     PARTS,
     ThemeRecord,
@@ -41,9 +40,13 @@ from alto.ui.theme import (
     preview_colors,
     theme_of,
 )
+from alto.ui.appearance.zoom import (
+    css,
+    px,
+)
+from alto.ui.preferences.theme_cards import ThemeThumb
 from alto.ui.widgets import vertical_scroll_area
 from alto.ui.widgets.dropdown import FieldComboBox
-from alto.ui.zoom import css, px
 
 # how the code beside a color looks
 QUIET = "color: gray; font-family: monospace; font-size: 9pt;"
@@ -370,7 +373,7 @@ class ThemeEditor(QWidget):
 
         Examples
         --------
-        >>> from alto.ui.theme import CUSTOM_THEMES
+        >>> from alto.ui.appearance.theme import CUSTOM_THEMES
         >>> editor = ThemeEditor()
         >>> editor._copy_start()
         >>> editor.colors["light"][

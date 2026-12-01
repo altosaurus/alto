@@ -62,9 +62,24 @@ from alto.audio import (
 from alto.learning import Learner
 from alto.learning.calendar import CALENDAR_SCHEDULERS, SCHEDULERS
 from alto.theory.pitch import Note
-from alto.ui import (
-    music_size,
-    notation,
+from alto.ui import notation
+from alto.ui.appearance import music_size
+from alto.ui.appearance.theme import (
+    FAMILIES,
+    USER_PREFIX,
+    apply_theme,
+    delete_user_theme,
+    families,
+    family_of,
+    save_theme,
+    saved_theme,
+    upsert_user_theme,
+    user_records,
+    variant_key,
+)
+from alto.ui.appearance.zoom import (
+    css,
+    px,
 )
 from alto.ui.diagrams import keyboard_styles
 from alto.ui.diagrams.keyboard import KeyboardWidget
@@ -89,19 +104,6 @@ from alto.ui.preferences.theme_editor import ThemeEditor
 from alto.ui.preferences.transition_preview import TransitionPreview
 from alto.ui.response_times import ResponseTimeDialog
 from alto.ui.store import store, text_value
-from alto.ui.theme import (
-    FAMILIES,
-    USER_PREFIX,
-    apply_theme,
-    delete_user_theme,
-    families,
-    family_of,
-    save_theme,
-    saved_theme,
-    upsert_user_theme,
-    user_records,
-    variant_key,
-)
 from alto.ui.transitions import (
     TRANSITIONS,
     save_transition,
@@ -112,7 +114,6 @@ from alto.ui.update_flow import (
     save_channel,
     saved_channel,
 )
-from alto.ui.zoom import css, px
 
 # what the row that makes a new theme holds in place of a theme's key
 NEW_THEME = "__new__"

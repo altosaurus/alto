@@ -63,9 +63,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from alto.ui import icons, motion
-from alto.ui.colors import CORRECT_ANSWER_COLOR, blend
-from alto.ui.zoom import px
+from alto.ui import motion
+from alto.ui.appearance import icons
+from alto.ui.appearance.colors import (
+    CORRECT_ANSWER_COLOR,
+    blend,
+)
+from alto.ui.appearance.zoom import px
 
 GOOD, BAD = (
     QColor(CORRECT_ANSWER_COLOR),

@@ -30,10 +30,9 @@ from PySide6.QtWidgets import (
 )
 
 from alto.theory.pitch import Note
-from alto.ui import (
-    notation,
-    theme,
-)
+from alto.ui import notation
+from alto.ui.appearance import theme
+from alto.ui.appearance.style import app_style
 from alto.ui.diagrams import (
     keyboard_styles,
     pictures,
@@ -55,7 +54,6 @@ from alto.ui.store import (
     int_value,
     store,
 )
-from alto.ui.style import app_style
 from alto.ui.widgets import (
     HelpButton,
     HelpPanel,

@@ -47,13 +47,13 @@ from alto.circle_schemes import (
     hsl_of,
     next_custom_key,
 )
+from alto.ui.appearance.zoom import px
 from alto.ui.diagrams.circle import (
     DISC,
     OUTER_FROM,
     wedge_color,
     wedge_path,
 )
-from alto.ui.zoom import px
 
 START_COLORS = [
     "#1fa7c9",

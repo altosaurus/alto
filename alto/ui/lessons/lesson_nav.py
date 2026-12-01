@@ -27,10 +27,10 @@ from PySide6.QtWidgets import (
 )
 
 from alto.lessons import LESSONS
-from alto.ui import icons
+from alto.ui.appearance import icons
+from alto.ui.appearance.style import navigation_heading_style
+from alto.ui.appearance.zoom import px
 from alto.ui.home import lesson_icon
-from alto.ui.style import navigation_heading_style
-from alto.ui.zoom import px
 
 LESSON_ROLE = (
     Qt.ItemDataRole.UserRole

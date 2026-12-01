@@ -40,7 +40,7 @@
   Put any accidental before the digit. In Qt, use the shared renderer in `alto/ui/notation/degree_text.py` for staff captions,
   labels, and buttons so the hat stays centered across fonts.
 
-- Use `CORRECT_ANSWER_COLOR` from `alto/ui/colors.py` for correct-answer feedback, including animations on sounding notes.
+- Use `CORRECT_ANSWER_COLOR` from `alto/ui/appearance/colors.py` for correct-answer feedback, including animations on sounding notes.
   Correct-answer animations default to green in every theme. Use another color only when explicitly requested.
 - When a correct answer plays notes, use the playback step callback to highlight exactly the pitches sounding at each onset.
   Highlight chord tones together, move the highlight for a melody, and clear it when playback ends or is interrupted.
@@ -63,7 +63,7 @@
   Follow the [exercise option procedure](docs/development.md#adding-an-exercise-option).
 
 - Match dropdowns to Alto's existing controls. Use `FieldComboBox` from `alto/ui/widgets/dropdown.py`; it marks the field for the
-  shared theme-aware styles in `alto/ui/style.py` and rounds the popup's outer window as well as its item view.
+  shared theme-aware styles in `alto/ui/appearance/style.py` and rounds the popup's outer window as well as its item view.
 - Dropdown popup corners must be visibly rounded. Styling only the closed field or inner list is insufficient: retain
   the shared popup mask and verify the open menu, including after resizing and scrolling.
 - Preserve the shared rounded border, padding, chevron, focus highlight, and popup colors. Avoid borderless native controls
@@ -75,7 +75,7 @@
   centered value, and stacked step arrows. Give the field a label and accessible name, and check that its widest
   value and both arrows fit in the settings pane. See the [numeric field guidelines](docs/guide/styling.md#numeric-fields).
 
-- Match arrow buttons to Alto's shared button styling in `alto/ui/style.py`. Reuse `arrow_button()` from `alto/ui/practice/settings/settings_menu.py` in settings panels;
+- Match arrow buttons to Alto's shared button styling in `alto/ui/appearance/style.py`. Reuse `arrow_button()` from `alto/ui/practice/settings/settings_menu.py` in settings panels;
   elsewhere, mark `QToolButton` controls with `setProperty("arrowButton", True)`.
 - Preserve the shared rounded border, heavier lower edge, palette colors, and hover, focus, pressed, and disabled states.
   Avoid local styling and hardcoded arrow colors unless the user explicitly requests a different appearance.

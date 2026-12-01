@@ -21,8 +21,8 @@ from PySide6.QtWidgets import (
 )
 
 from alto.ui import motion
-from alto.ui.colors import CORRECT_ANSWER_COLOR
-from alto.ui.icons import (
+from alto.ui.appearance.colors import CORRECT_ANSWER_COLOR
+from alto.ui.appearance.icons import (
     BOOK,
     CHECKED_BOX,
     COPY_DETAILS,
@@ -33,8 +33,8 @@ from alto.ui.icons import (
     set_svg_icon,
     svg_icon,
 )
+from alto.ui.appearance.zoom import px
 from alto.ui.widgets import HelpButton, PracticeCounts
-from alto.ui.zoom import px
 
 if TYPE_CHECKING:
     from alto.learning.practice_session import PracticeSession

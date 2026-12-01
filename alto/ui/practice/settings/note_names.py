@@ -34,6 +34,7 @@ from alto.settings import (
     NoteNameSettings,
 )
 from alto.theory.note_naming import DEGREE_NAMINGS
+from alto.ui.appearance.zoom import px
 from alto.ui.diagrams.pictures import (
     KeySignaturePicture,
     NamePicture,
@@ -55,7 +56,6 @@ from alto.ui.practice.settings.settings_menu import (
     show_keys,
     subpage,
 )
-from alto.ui.zoom import px
 
 
 def _note_naming_page(

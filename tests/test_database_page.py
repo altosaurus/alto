@@ -28,6 +28,7 @@ from alto.exercises.library import NoteNames
 from alto.learning import Database, Learner
 from alto.learning.database import ItemRecord
 from alto.ui import database_page
+from alto.ui.appearance.theme import apply_theme
 from alto.ui.charts import LineChart
 from alto.ui.database_page import (
     ROW_ROLE,
@@ -37,7 +38,6 @@ from alto.ui.database_page import (
 from alto.ui.main_window import MainWindow
 from alto.ui.question_preview import QuestionPreview
 from alto.ui.stats_dialog import StatsPage
-from alto.ui.theme import apply_theme
 
 if TYPE_CHECKING:
     from collections.abc import Callable

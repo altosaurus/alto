@@ -66,6 +66,9 @@ from alto.exercises.library import (
 from alto.exercises.packs import PackExercise
 from alto.learning import Learner
 from alto.learning.calendar import CALENDAR_SCHEDULERS
+from alto.ui.appearance.zoom import (
+    px,
+)
 from alto.ui.diagrams.pictures import (
     RHYTHM_SYMBOL_NAMES,
     ValuePictures,
@@ -107,9 +110,6 @@ from alto.ui.store import (
     save_bool,
     store,
     text_value,
-)
-from alto.ui.zoom import (
-    px,
 )
 
 

@@ -39,7 +39,7 @@ from alto.learning import (
 )
 from alto.theory.scales import format_key_signature
 from alto.ui import motion
-from alto.ui.colors import CORRECT_ANSWER_COLOR
+from alto.ui.appearance.colors import CORRECT_ANSWER_COLOR
 from alto.ui.home import (
     EXERCISE_ICONS,
     ExerciseCard,

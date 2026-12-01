@@ -61,7 +61,11 @@ from alto.theory.fifths import (
 )
 from alto.theory.scales import format_key_signature
 from alto.ui import motion
-from alto.ui.colors import CORRECT_ANSWER_COLOR, blend
+from alto.ui.appearance.colors import (
+    CORRECT_ANSWER_COLOR,
+    blend,
+)
+from alto.ui.appearance.zoom import px
 from alto.ui.notation import current as current_style
 from alto.ui.notation.engraving import (
     accidental_width,
@@ -71,7 +75,6 @@ from alto.ui.notation.staff import (
     StaffWidget,
     draw_key_signature,
 )
-from alto.ui.zoom import px
 
 OUTER_FROM = (
     0.746  # where the outer ring starts, as a fraction of the circle's radius

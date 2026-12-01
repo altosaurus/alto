@@ -40,8 +40,8 @@ from alto.exercises.packs import (
     installed_plugins,
 )
 from alto.plugin_registry import install_registered
+from alto.ui.appearance.zoom import px
 from alto.ui.background import run_in_background
-from alto.ui.zoom import px
 
 ROW_HEIGHT = 32  # pixels: one line of text with the list style's padding
 

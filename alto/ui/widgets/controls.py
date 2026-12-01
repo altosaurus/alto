@@ -37,15 +37,15 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from alto.ui.colors import blend
-from alto.ui.icons import (
+from alto.ui.appearance.colors import blend
+from alto.ui.appearance.icons import (
     HELP,
     SIDEBAR_CLOSED,
     SIDEBAR_OPEN,
     set_svg_icon,
 )
+from alto.ui.appearance.zoom import px
 from alto.ui.store import store
-from alto.ui.zoom import px
 
 
 def vertical_scroll_area(body: QWidget) -> QScrollArea:

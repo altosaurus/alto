@@ -8,9 +8,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
 from alto.ui import motion
+from alto.ui.appearance.zoom import px
 from alto.ui.practice.answer_controls import AnswerControls
 from alto.ui.practice.rating_controls import RatingControls
-from alto.ui.zoom import px
 
 if TYPE_CHECKING:
     from alto.exercises.base import Exercise, Question

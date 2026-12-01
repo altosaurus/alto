@@ -64,6 +64,7 @@ from alto.learning import (
 )
 from alto.learning.calendar import UNLIMITED
 from alto.ui.anki_exporter import AnkiExporter
+from alto.ui.appearance.theme import apply_theme
 from alto.ui.database_page import (
     ROW_ROLE,
     DatabasePage,
@@ -77,7 +78,6 @@ from alto.ui.question_preview import QuestionPreview
 from alto.ui.response_times import ResponseTimeDialog
 from alto.ui.stats_dialog import StatsPage
 from alto.ui.store import store
-from alto.ui.theme import apply_theme
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "assets" / "img"

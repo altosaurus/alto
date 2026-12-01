@@ -30,12 +30,12 @@ from PySide6.QtWidgets import (
 
 from alto.exercises.base import Exercise
 from alto.exercises.library import KeySignatureConstruction
-from alto.ui.icons import (
+from alto.ui.appearance.icons import (
     SLIDERS,
     svg_icon,
 )
+from alto.ui.appearance.zoom import px
 from alto.ui.widgets import vertical_scroll_area
-from alto.ui.zoom import px
 
 ICON_SIZE = 24  # the sliders button's picture, at 100% zoom
 

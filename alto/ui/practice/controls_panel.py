@@ -42,16 +42,16 @@ from alto.exercises.library import (
     KeySignatureConstruction,
 )
 from alto.theory.pitch import Note
-from alto.ui.icons import (
+from alto.ui.appearance.icons import (
     MOUSE_CLICK,
     MOUSE_RIGHT_CLICK,
     MOUSE_WHEEL,
     svg_icon,
 )
+from alto.ui.appearance.zoom import px
 from alto.ui.notation.staff_input import ScaleInput
 from alto.ui.practice.key_fork import KeyFork
 from alto.ui.widgets import vertical_scroll_area
-from alto.ui.zoom import px
 
 CONTROLS_WIDTH = 420  # width of the open help pane with a guide, at 100% zoom
 PICTURE_WIDTH = 190  # width of a staff picture at 100% zoom
@@ -82,7 +82,8 @@ class MouseStep:
     text : str
         What to do and what it does, as simple HTML.
     mouse : tuple of str
-        Mouse pictures from `alto.ui.icons`, one for each way to do it.
+        Mouse pictures from `alto.ui.appearance.icons`, one for each
+        way to do it.
     description : str
         The picture in words, for a screen reader.
     pointer : str or None, default None
@@ -142,7 +143,8 @@ class ForkStep:
     text : str
         What to do and what it does, as simple HTML.
     mouse : tuple of str
-        Mouse pictures from `alto.ui.icons`, one for each way to do it.
+        Mouse pictures from `alto.ui.appearance.icons`, one for each
+        way to do it.
     description : str
         The picture in words, for a screen reader.
     hover : int or None, default None
