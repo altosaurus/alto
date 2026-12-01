@@ -2443,3 +2443,48 @@ class CircleSettings:
 
 
 circle = CircleSettings()
+
+EXERCISE_SETTINGS = (
+    "note_names",
+    "intervals",
+    "interval_construction",
+    "keyboard",
+    "keyboard_intervals",
+    "construction",
+    "arpeggio",
+    "chord_construction",
+    "chord_identification",
+    "keyboard_chords",
+    "keyboard_chord_construction",
+    "key_signatures",
+    "key_construction",
+    "order_of_keys",
+    "scale_identification",
+    "scale_construction",
+    "clef_basics",
+    "notation",
+    "circle",
+)
+"""The names of every exercise's shared settings object in this module,
+which restoring the defaults puts back in place."""
+
+
+def reset_exercise_settings() -> None:
+    """
+    Put every exercise's settings back to its defaults.
+
+    Each object is reset in place, because screens and panels keep
+    references to it. It is looked up by name each time, so an object
+    put in its place is the one reset.
+
+    Examples
+    --------
+    >>> note_names.clefs = {"alto"}
+    >>> reset_exercise_settings()
+    >>> note_names == NoteNameSettings()
+    True
+    """
+    for name in EXERCISE_SETTINGS:
+        cfg = globals()[name]
+        cfg.__dict__.clear()
+        cfg.__dict__.update(type(cfg)().__dict__)

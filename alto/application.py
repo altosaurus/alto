@@ -1,0 +1,293 @@
+"""
+The application session: who is practicing, the MIDI keyboard, the
+Anki Exporter's process, and the running process, which outlive any
+window.
+
+`alto.__main__.main` makes one for the profile chosen at startup and
+gives it to the main window. The window asks it to switch profiles,
+reload after a backup and restart, and redraws itself from its
+signals.
+
+Examples
+--------
+>>> from alto.learning import Database
+>>> history = Database()
+>>> learner = Learner(history, profile=history.add_profile("Ada"))
+>>> AppSession(learner).switch_profile(history.add_profile("Ben"))
+>>> learner.profile.name
+'Ben'
+"""
+
+from __future__ import annotations
+
+import sys
+
+from PySide6.QtCore import (
+    QObject,
+    QProcess,
+    Signal,
+)
+from PySide6.QtWidgets import QApplication
+
+from alto import (
+    settings,
+    updates,
+)
+from alto.audio import sounds
+from alto.learning import (
+    Database,
+    Learner,
+    Profile,
+)
+from alto.learning.calendar import DEFAULT_SCHEDULER
+from alto.midi import MidiInput
+from alto.ui.store import (
+    import_settings,
+    int_value,
+    store,
+)
+from alto.ui.tools.anki_exporter import ExporterSession
+
+
+def remember_profile(profile: Profile) -> None:
+    """
+    Remember which profile was used, so the next launch can open with
+    it.
+
+    Parameters
+    ----------
+    profile : Profile
+        The profile in use.
+
+    Examples
+    --------
+    >>> remember_profile(Profile(7, name="Ada"))
+    >>> int_value(
+    ...     store(), key="profile/last", default=-1
+    ... )
+    7
+    """
+    store().setValue("profile/last", profile.id)
+
+
+def remembered_profile(db: Database) -> Profile | None:
+    """
+    Look up the saved profile in the current database.
+
+    Parameters
+    ----------
+    db : Database
+        Database containing the learner profiles.
+
+    Returns
+    -------
+    Profile or None
+        The saved profile when its ID exists in this database.
+
+    Examples
+    --------
+    >>> remembered_profile(Database()) is None
+    True
+    """
+    return db.profile(int_value(store(), key="profile/last", default=-1))
+
+
+class AppSession(QObject):
+    """
+    The state the application keeps while windows come and go.
+
+    Attributes
+    ----------
+    learner : Learner or None
+        Who is practicing, and their history; None practices without
+        recording.
+    midi_input : MidiInput or None
+        The keyboard connection shared by the views, on Linux.
+    exporter : ExporterSession
+        The Anki Exporter's process, closed when the profile or its
+        history changes and when Alto quits.
+    profile_changed : Signal
+        Emitted with the new `Profile` after a switch.
+    settings_restored : Signal
+        Emitted after the saved settings were replaced, by restoring
+        the defaults or importing a backup.
+    restart_failed : Signal
+        Emitted with a message when a new copy of Alto could not be
+        started.
+
+    Examples
+    --------
+    >>> session = AppSession()
+    >>> session.learner is None and session.midi_input is None
+    True
+    """
+
+    profile_changed = Signal(object)
+    settings_restored = Signal()
+    restart_failed = Signal(str)
+
+    def __init__(
+        self,
+        learner: Learner | None = None,
+        *,
+        midi_input: MidiInput | None = None,
+        parent: QObject | None = None,
+    ) -> None:
+        """
+        Start a session for a learner.
+
+        Parameters
+        ----------
+        learner : Learner or None, default None
+            Who is practicing. Without one, nothing is recorded.
+        midi_input : MidiInput or None, default None
+            The keyboard connection. It rereads the saved keyboard
+            whenever the settings are restored. Keyword-only.
+        parent : QObject or None, default None
+            The object that owns the session, usually the application.
+            Keyword-only.
+
+        Examples
+        --------
+        >>> AppSession(parent=None).parent() is None
+        True
+        """
+        super().__init__(parent)
+        self.learner = learner
+        self.midi_input = midi_input
+        self.exporter = ExporterSession()
+        if midi_input is not None:
+            self.settings_restored.connect(midi_input.restore)
+
+    def shutdown(self) -> None:
+        """
+        Release what the session holds outside Alto when the
+        application quits: the MIDI keyboard's listener and the Anki
+        Exporter.
+
+        Examples
+        --------
+        >>> AppSession().shutdown()
+        """
+        self.exporter.close()
+        if self.midi_input is not None:
+            self.midi_input.disconnect_port()
+
+    def switch_profile(self, profile: Profile) -> None:
+        """
+        Practice as another profile from now on, and open with it next
+        time.
+
+        Parameters
+        ----------
+        profile : Profile
+            The profile to switch to.
+
+        Examples
+        --------
+        >>> profiles = Database()
+        >>> session = AppSession(
+        ...     Learner(profiles, profile=profiles.add_profile("Ada"))
+        ... )
+        >>> ben = profiles.add_profile("Ben")
+        >>> session.switch_profile(ben)
+        >>> remembered_profile(profiles) == ben
+        True
+        """
+        if self.learner is None:
+            return
+        self.exporter.close()  # it shows the previous profile's reviews
+        self.learner.set_profile(profile)
+        remember_profile(profile)
+        self.profile_changed.emit(profile)
+
+    def backup_imported(self) -> None:
+        """
+        Reopen the remembered profile from the restored history, and
+        announce the restored settings.
+
+        Examples
+        --------
+        >>> restored = Database()
+        >>> learner = Learner(
+        ...     restored, profile=restored.add_profile("Ada")
+        ... )
+        >>> AppSession(learner).backup_imported()
+        >>> learner.profile.name
+        'Ada'
+        """
+        if self.learner is None:
+            return
+        self.exporter.close()  # it shows the replaced history
+        db = self.learner.db
+        self.learner.set_profile(remembered_profile(db) or db.profiles()[0])
+        self.settings_restored.emit()
+
+    def restore_defaults(self) -> None:
+        """
+        Put every preference back to its default and keep the practice
+        history: the learner's scheduler and limits, the saved settings
+        but for the profile and lessons, and every exercise's options.
+
+        Examples
+        --------
+        >>> from alto.learning import Database
+        >>> reset = Database()
+        >>> ada = Learner(reset, profile=reset.add_profile("Ada"))
+        >>> ada.set_self_grading(True)
+        >>> AppSession(ada).restore_defaults()
+        >>> ada.self_grading
+        False
+        """
+        learner = self.learner
+        if learner is not None:
+            learner.set_mode(DEFAULT_SCHEDULER)
+            learner.set_self_grading(False)
+            learner.set_speed_thresholds(easy=15, hard=15)
+            learner.calendar.reset_limits(learner.profile.id)
+        saved = store()
+        import_settings(
+            {
+                key: saved.value(key)
+                for key in saved.allKeys()
+                if key.startswith(("profile/", "lessons/"))
+            },
+        )
+        settings.reset_exercise_settings()
+        sounds.stop_all()
+        sounds.enabled = True
+        self.settings_restored.emit()
+
+    def restart(self, *, quit_on_failure: bool = False) -> bool:
+        """
+        Launch a fresh copy of Alto, then quit this one.
+
+        Parameters
+        ----------
+        quit_on_failure : bool, default False
+            Quit even if the new copy could not start, as when an
+            uninstalled pack's files are already gone. Keyword-only.
+
+        Returns
+        -------
+        bool
+            Whether the new copy started.
+
+        Examples
+        --------
+        >>> AppSession().restart()  # doctest: +SKIP
+        True
+        """
+        arguments = (
+            [] if updates.is_frozen() else ["-m", "alto"]
+        )  # a packaged build is Alto itself, not Python
+        started, _ = QProcess.startDetached(sys.executable, arguments)
+        if not started:
+            self.restart_failed.emit(
+                "Open Alto again to finish uninstalling the plugin."
+                if quit_on_failure
+                else "Please restart Alto manually.",
+            )
+        if started or quit_on_failure:
+            QApplication.quit()
+        return started

@@ -14,14 +14,11 @@ Examples
 
 from __future__ import annotations
 
-import sys
 from functools import partial
 
 from PySide6.QtCore import (
     QByteArray,
     QEvent,
-    QProcess,
-    Signal,
 )
 from PySide6.QtGui import (
     QCloseEvent,
@@ -35,13 +32,15 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from alto import updates
+from alto.application import AppSession
 from alto.exercises.base import Exercise
 from alto.exercises.packs import (
     InstalledPlugin,
 )
-from alto.learning import Learner
-from alto.midi import MidiInput
+from alto.learning import (
+    Learner,
+    Profile,
+)
 from alto.ui.appearance import zoom
 from alto.ui.appearance.theme import (
     apply_theme,
@@ -68,12 +67,7 @@ from alto.ui.tools import (
     plugin_flow,
     update_flow,
 )
-from alto.ui.tools.anki_exporter import ExporterSession
-from alto.ui.tools.profile_dialog import (
-    choose_new_profile,
-    remember_profile,
-    remembered_profile,
-)
+from alto.ui.tools.profile_dialog import choose_new_profile
 
 DEFAULT_WIDTH, DEFAULT_HEIGHT = (
     1100,
@@ -125,9 +119,9 @@ class MainWindow(QMainWindow):
         The list's width the first time.
     APP_TITLE : str
         The title shown on the start screen.
-    learner : Learner or None
-        Who is practicing, and their history; None practices without
-        recording.
+    session : AppSession
+        Who is practicing, the MIDI keyboard and the running process,
+        which the window shows but does not own.
     nav : QListWidget
         The exercise list.
     stack : QStackedWidget
@@ -162,32 +156,29 @@ class MainWindow(QMainWindow):
 
     SIDEBAR_MIN, SIDEBAR_DEFAULT = SidebarSplitter.MIN_WIDTH, 240
     APP_TITLE = "Alto - Music Theory"
-    settings_restored = Signal()
+    session: AppSession
 
     def __init__(
         self,
-        learner: Learner | None = None,
-        *,
-        midi_input: MidiInput | None = None,
+        session: AppSession | None = None,
     ) -> None:
         """
         Build the window and load every saved setting.
 
         Parameters
         ----------
-        learner : Learner or None, default None
-            Who is practicing. Without one, nothing is recorded and the
-            statistics buttons are hidden.
-        midi_input : MidiInput or None, default None
-            Application-owned keyboard connection shared by the views.
+        session : AppSession or None, default None
+            The application's session. Without a learner in it, nothing
+            is recorded and the statistics buttons are hidden. Without
+            one, the window makes an empty session of its own.
 
         Examples
         --------
         >>> from alto.learning import Database
         >>> db = Database()
         >>> window_ = MainWindow(
-        ...     Learner(
-        ...         db, profile=db.add_profile("Ada")
+        ...     AppSession(
+        ...         Learner(db, profile=db.add_profile("Ada"))
         ...     )
         ... )
         >>> window_.stats_button.isVisibleTo(window_)
@@ -198,30 +189,104 @@ class MainWindow(QMainWindow):
         False
         """
         super().__init__()
-        self._midi_input = midi_input
-        self._exporter = ExporterSession()
-        # who is practicing, and their history; None practices without
-        # recording
-        self.learner = learner
-        self.preferences = SettingsSession(
-            self,
-            learner=learner,
-            midi_input=self._midi_input,
+        self._set_up_session(session)
+        self._set_up_preferences()
+        self._set_up_zoom()
+        self.setWindowTitle(self.APP_TITLE)
+        self._restore_geometry()
+        self._build_contents()
+
+    @property
+    def learner(self) -> Learner | None:
+        """
+        Who is practicing, from the session.
+
+        Returns
+        -------
+        Learner or None
+            The learner, or None when nothing is recorded.
+
+        Examples
+        --------
+        >>> MainWindow().learner is None
+        True
+        """
+        return self.session.learner
+
+    def _set_up_session(self, session: AppSession | None) -> None:
+        """
+        Take the application's session, or make an empty one, and
+        redraw the window when it changes.
+
+        Parameters
+        ----------
+        session : AppSession or None
+            The application's session. Without one, the window owns an
+            empty session of its own.
+
+        Examples
+        --------
+        >>> window = MainWindow()
+        >>> window.session.parent() is window
+        True
+        """
+        self.session = (
+            session if session is not None else AppSession(parent=self)
         )
-        self.preferences.theme_selected.connect(self._exporter.sync_theme)
+        self.session.profile_changed.connect(self._profile_changed)
+        self.session.restart_failed.connect(self._restart_failed)
+
+    def _set_up_preferences(self) -> None:
+        """
+        Keep the Settings dialog for the window, and follow what it
+        changes: the exporter's theme, the scheduler, restored defaults
+        and theme changes that redraw the window.
+
+        Examples
+        --------
+        >>> window = MainWindow()
+        >>> window.preferences.session is window.session
+        True
+        """
+        self.preferences = SettingsSession(self, session=self.session)
+        self.preferences.theme_selected.connect(
+            self.session.exporter.sync_theme,
+        )
         self.preferences.scheduler_changed.connect(self._scheduler_changed)
         self.preferences.defaults_restored.connect(self._reset_layout)
-        self.preferences.defaults_restored.connect(self.settings_restored)
         self.preferences.rebuild_requested.connect(self.rebuild)
+
+    def _set_up_zoom(self) -> None:
+        """
+        Read the saved zoom, and keep the zoom shortcuts, preview and
+        indicator for the window, which is redrawn at a new zoom.
+
+        Examples
+        --------
+        >>> window = MainWindow()
+        >>> window.window_zoom.layout_percent == zoom.percent()
+        True
+        """
         zoom.load()
         self.window_zoom = WindowZoom(self)
         self.window_zoom.rebuild_requested.connect(self.rebuild)
-        self.setWindowTitle(self.APP_TITLE)
+
+    def _restore_geometry(self) -> None:
+        """
+        Open at the size and position saved when the window last
+        closed, or at the default size the first time.
+
+        Examples
+        --------
+        >>> store().remove("ui/windowGeometry")
+        >>> window = MainWindow()
+        >>> (window.width(), window.height()) == default_size()
+        True
+        """
         self.resize(*default_size())
         saved_geometry = store().value("ui/windowGeometry", QByteArray())
         if isinstance(saved_geometry, QByteArray):
             self.restoreGeometry(saved_geometry)
-        self._build()
 
     def closeEvent(self, event: QCloseEvent) -> None:
         """
@@ -237,11 +302,10 @@ class MainWindow(QMainWindow):
         --------
         >>> closeEvent()  # doctest: +SKIP
         """
-        self._exporter.close()
         store().setValue("ui/windowGeometry", self.saveGeometry())
         super().closeEvent(event)
 
-    def _build(self) -> None:
+    def _build_contents(self) -> None:
         """
         Make the window's contents: the lists, the pages, the menu and
         the top bar, drawn in the current theme.
@@ -252,7 +316,10 @@ class MainWindow(QMainWindow):
         >>> window.title_label.text()
         'Alto - Music Theory'
         """
-        self.browser = WorkspaceBrowser(self.learner, palette=self.palette())
+        self.browser = WorkspaceBrowser(
+            learner=self.learner,
+            palette=self.palette(),
+        )
         self.nav = self.browser.nav
         self.lesson_nav = self.browser.lesson_nav
         self.nav_stack = self.browser.nav_stack
@@ -279,8 +346,9 @@ class MainWindow(QMainWindow):
         )
         self.menu_button.about.triggered.connect(self.show_about)
         self.menu_button.restart.triggered.connect(self.restart_app)
+        learner = self.learner
         self.menu_button.set_profile(
-            self.learner.profile.name if self.learner else None,
+            learner.profile.name if learner is not None else None,
         )
         self.addActions(
             [
@@ -322,7 +390,7 @@ class MainWindow(QMainWindow):
             bar=bar,
             title=self.APP_TITLE,
             learner=self.learner,
-            midi_input=self._midi_input,
+            midi_input=self.session.midi_input,
         )
         self.navigation.changed.connect(self._show_mode_control)
         self.navigation.changed.connect(self._update_sidebar_button)
@@ -428,7 +496,7 @@ class MainWindow(QMainWindow):
         the exercise open.
         """
         page = self.navigation.exercise_page
-        self._exporter.show(
+        self.session.exporter.show(
             self,
             learner=self.learner,
             exercise=page.controller.exercise if page is not None else None,
@@ -530,7 +598,7 @@ class MainWindow(QMainWindow):
             apply_theme(saved_theme())
         else:
             old = self.takeCentralWidget()
-        self._build()
+        self._build_contents()
         if state is None:
             self.resize(*default_size())
         else:
@@ -559,8 +627,8 @@ class MainWindow(QMainWindow):
         >>> from alto.learning import Database
         >>> db = Database()
         >>> window = MainWindow(
-        ...     Learner(
-        ...         db, profile=db.add_profile("Ada")
+        ...     AppSession(
+        ...         Learner(db, profile=db.add_profile("Ada"))
         ...     )
         ... )
         >>> window.open_stats()
@@ -650,8 +718,8 @@ class MainWindow(QMainWindow):
         >>> from alto.learning import Database
         >>> db = Database()
         >>> window = MainWindow(
-        ...     Learner(
-        ...         db, profile=db.add_profile("Ada")
+        ...     AppSession(
+        ...         Learner(db, profile=db.add_profile("Ada"))
         ...     )
         ... )
         >>> window.open_database()
@@ -671,8 +739,8 @@ class MainWindow(QMainWindow):
         >>> from alto.learning import Database
         >>> db = Database()
         >>> window = MainWindow(
-        ...     Learner(
-        ...         db, profile=db.add_profile("Ada")
+        ...     AppSession(
+        ...         Learner(db, profile=db.add_profile("Ada"))
         ...     )
         ... )
         >>> window.open_stats()
@@ -695,18 +763,39 @@ class MainWindow(QMainWindow):
         >>> # without a profile there is nothing to switch
         >>> window.switch_profile()
         """
-        if not self.learner:
+        learner = self.learner
+        if learner is None:
             return
-        chosen = choose_new_profile(self, learner=self.learner)
-        if chosen is None:
-            return
+        chosen = choose_new_profile(self, learner=learner)
+        if chosen is not None:
+            self.session.switch_profile(chosen)
+
+    def _profile_changed(self, profile: Profile) -> None:
+        """
+        Show another profile's practice: close the tools that belong to
+        the previous one, and clear its activities.
+
+        Parameters
+        ----------
+        profile : Profile
+            The profile now practicing.
+
+        Examples
+        --------
+        >>> from alto.learning import Database
+        >>> db = Database()
+        >>> session = AppSession(
+        ...     Learner(db, profile=db.add_profile("Ada"))
+        ... )
+        >>> window = MainWindow(session)
+        >>> session.switch_profile(db.add_profile("Ben"))
+        >>> window.menu_button.profile_action.text()
+        'Profile: Ben…'
+        """
         if self.preferences.dialog is not None:
             self.preferences.dialog.close()
-        self._exporter.close()
-        self.learner.set_profile(chosen)
         self.home.refresh_counts()
-        remember_profile(chosen)
-        self.menu_button.set_profile(chosen.name)
+        self.menu_button.set_profile(profile.name)
         self.navigation.clear_activities()
 
     def export_backup(self) -> None:
@@ -719,8 +808,9 @@ class MainWindow(QMainWindow):
         >>> # does nothing without a profile
         >>> MainWindow().export_backup()
         """
-        if self.learner:
-            backup_flow.export_backup(self, db=self.learner.db)
+        learner = self.learner
+        if learner is not None:
+            backup_flow.export_backup(self, db=learner.db)
 
     def check_for_updates(self) -> None:
         """
@@ -743,17 +833,13 @@ class MainWindow(QMainWindow):
         >>> # does nothing without a profile
         >>> MainWindow().import_backup()
         """
-        if not self.learner or not backup_flow.import_backup(
+        learner = self.learner
+        if learner is None or not backup_flow.import_backup(
             self,
-            db=self.learner.db,
+            db=learner.db,
         ):
             return
-        self._exporter.close()
-        db = self.learner.db
-        self.learner.set_profile(
-            remembered_profile(db) or db.profiles()[0],
-        )
-        self.settings_restored.emit()
+        self.session.backup_imported()
         apply_theme(saved_theme())
         self.rebuild()
 
@@ -851,16 +937,19 @@ class MainWindow(QMainWindow):
         --------
         >>> MainWindow().restart_app()  # doctest: +SKIP
         """
-        arguments = (
-            [] if updates.is_frozen() else ["-m", "alto"]
-        )  # a packaged build is Alto itself, not Python
-        started, _ = QProcess.startDetached(sys.executable, arguments)
-        if not started:
-            message = (
-                "Open Alto again to finish uninstalling the plugin."
-                if quit_on_failure
-                else "Please restart Alto manually."
-            )
-            QMessageBox.warning(self, "Could not restart Alto", message)
-        if started or quit_on_failure:
-            QApplication.quit()
+        self.session.restart(quit_on_failure=quit_on_failure)
+
+    def _restart_failed(self, message: str) -> None:
+        """
+        Say that Alto could not start again, and what to do instead.
+
+        Parameters
+        ----------
+        message : str
+            What the person should do.
+
+        Examples
+        --------
+        A failed restart from the menu shows it.
+        """
+        QMessageBox.warning(self, "Could not restart Alto", message)

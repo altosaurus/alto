@@ -17,6 +17,7 @@ from PySide6.QtTest import QSignalSpy, QTest
 from PySide6.QtWidgets import QLabel, QToolButton
 
 from alto import settings
+from alto.application import AppSession
 from alto.exercises.library import (
     KeyboardChordConstruction,
     KeyboardChords,
@@ -61,7 +62,7 @@ def window(app: QApplication) -> Iterator[MainWindow]:
         The navigation window.
     """
     db = Database()
-    page = MainWindow(Learner(db, profile=db.add_profile("Ada")))
+    page = MainWindow(AppSession(Learner(db, profile=db.add_profile("Ada"))))
     page.resize(1100, 820)
     page.show()
     yield page

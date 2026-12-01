@@ -483,7 +483,7 @@ def check(fakes: Fakes) -> None:
         The stand-ins, which also say what a restart does.
     """
     flow.check_for_updates(
-        MainWindow(None),
+        MainWindow(),
         restart=fakes.restart,
         quit_app=fakes.quit,
     )
@@ -1547,7 +1547,7 @@ def test_menu_offers_check_with_or_without_profile_and_hands(
         "check_for_updates",
         lambda parent, *, restart: calls.append((parent, restart)),
     )
-    window = MainWindow(None)
+    window = MainWindow()
     assert (
         window.update_action.text() == "Check for updates…"
         and window.update_action.isVisible()

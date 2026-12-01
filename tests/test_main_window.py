@@ -47,7 +47,8 @@ from PySide6.QtWidgets import (
 )
 
 from alto import __main__ as entry
-from alto import settings, updates
+from alto import application, settings, updates
+from alto.application import AppSession
 from alto.exercises import REGISTRY
 from alto.exercises.base import (
     Exercise,
@@ -644,7 +645,7 @@ def window(
     MainWindow
         The window; it is closed afterwards.
     """
-    w = MainWindow(practiced_learner(10))
+    w = MainWindow(AppSession(practiced_learner(10)))
     w.show()
     yield w
     w.close()
@@ -780,7 +781,7 @@ def test_building_the_window_opens_no_other_window(
     app.installEventFilter(spy)
     try:
         for learner in (practiced_learner(3), None):
-            w = MainWindow(learner)
+            w = MainWindow(AppSession(learner))
             w.close()
             w.deleteLater()
     finally:
@@ -800,7 +801,7 @@ def test_without_profile_nothing_recorded_and_history_buttons(
     app : QApplication
         The shared Qt application.
     """
-    w = MainWindow(None)
+    w = MainWindow()
     w.show()
     assert not w.stats_button.isVisibleTo(
         w,
@@ -1286,7 +1287,7 @@ def test_a_rebuilt_window_stays_where_it_was(
     practiced_learner : Callable[..., Learner]
         Builds a learner with a history of answers.
     """
-    old = MainWindow(practiced_learner(5))
+    old = MainWindow(AppSession(practiced_learner(5)))
     old.setGeometry(
         120,
         80,
@@ -1320,7 +1321,7 @@ def test_a_rebuilt_window_shows_the_page_that_was_open(
         Builds a learner with a history of answers.
     """
     learner = practiced_learner(5)
-    old = MainWindow(learner)
+    old = MainWindow(AppSession(learner))
     old.open_exercise(REGISTRY[0])
     old.open_stats()
     old.rebuild()
@@ -1358,16 +1359,20 @@ def test_restarting_starts_a_new_copy_then_quits(
     """
     started, quit_calls = [], []
     monkeypatch.setattr(
-        mw.QProcess,
+        application.QProcess,
         "startDetached",
         lambda program, args: started.append((program, args)) or (True, 42),
     )
     # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(mw.QApplication, "quit", lambda: quit_calls.append(1))
+    monkeypatch.setattr(
+        application.QApplication,
+        "quit",
+        lambda: quit_calls.append(1),
+    )
     window.restart_app()
     assert started and started[0][1] == ["-m", "alto"] and quit_calls == [1]
     monkeypatch.setattr(
-        mw.QProcess,
+        application.QProcess,
         "startDetached",
         lambda program, args: (False, -1),
     )
@@ -1398,13 +1403,13 @@ def test_a_packaged_build_restarts_by_starting_itself_with_no_arguments(
     """
     started: list[tuple[str, list[str]]] = []
     monkeypatch.setattr(
-        mw.QProcess,
+        application.QProcess,
         "startDetached",
         lambda program, args: started.append((program, args)) or (True, 42),
     )
     # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(mw.QApplication, "quit", lambda: None)
-    monkeypatch.setattr(mw.updates, "is_frozen", lambda: True)
+    monkeypatch.setattr(application.QApplication, "quit", lambda: None)
+    monkeypatch.setattr(application.updates, "is_frozen", lambda: True)
     window.restart_app()
     assert started == [(sys.executable, [])]
 
@@ -1788,7 +1793,7 @@ def test_the_app_opens_a_window_for_the_chosen_profile(
         and shown[0].learner.profile == db_profile
     )
     window = shown[0]
-    midi = window.preferences.midi_input
+    midi = window.session.midi_input
     if sys.platform.startswith("linux"):
         assert midi is not None and midi.parent() is startup_app
         disconnect.reset_mock()

@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 )
 
 from alto import settings
+from alto.application import remember_profile
 from alto.audio import sounds
 from alto.exercises.base import Question
 from alto.learning import Database
@@ -23,7 +24,6 @@ from alto.ui.store import store
 from alto.ui.tools import profile_dialog
 from alto.ui.tools.profile_dialog import (
     ProfileDialog,
-    remember_profile,
     startup_profile,
 )
 

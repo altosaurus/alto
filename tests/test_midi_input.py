@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from alto import settings
+from alto.application import AppSession
 from alto.exercises.library import (
     ChordConstruction,
     IntervalConstruction,
@@ -62,7 +63,7 @@ def test_play_interval(
     program.chmod(0o755)
     monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
     midi = MidiInput(app)
-    window = MainWindow(midi_input=midi)
+    window = MainWindow(AppSession(midi_input=midi))
     window.show()
     window.open_exercise(IntervalConstruction)
     view = window.navigation.exercise_page

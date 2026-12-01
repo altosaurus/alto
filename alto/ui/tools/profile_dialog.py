@@ -29,16 +29,16 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from alto.application import (
+    remember_profile,
+    remembered_profile,
+)
 from alto.learning import (
     Database,
     Learner,
     Profile,
 )
 from alto.ui.appearance.zoom import px
-from alto.ui.store import (
-    int_value,
-    store,
-)
 
 
 class ProfileDialog(QDialog):
@@ -218,27 +218,6 @@ class ProfileDialog(QDialog):
             self.accept()
 
 
-def remember_profile(profile: Profile) -> None:
-    """
-    Remember which profile was used, so the next launch can open with
-    it.
-
-    Parameters
-    ----------
-    profile : Profile
-        The profile in use.
-
-    Examples
-    --------
-    >>> remember_profile(Profile(7, name="Ada"))
-    >>> int_value(
-    ...     store(), key="profile/last", default=-1
-    ... )
-    7
-    """
-    store().setValue("profile/last", profile.id)
-
-
 def choose_new_profile(parent: QWidget, *, learner: Learner) -> Profile | None:
     """
     Ask which profile to switch to.
@@ -266,28 +245,6 @@ def choose_new_profile(parent: QWidget, *, learner: Learner) -> Profile | None:
     ):
         return dialog.chosen
     return None
-
-
-def remembered_profile(db: Database) -> Profile | None:
-    """
-    Look up the saved profile in the current database.
-
-    Parameters
-    ----------
-    db : Database
-        Database containing the learner profiles.
-
-    Returns
-    -------
-    Profile or None
-        The saved profile when its ID exists in this database.
-
-    Examples
-    --------
-    >>> remembered_profile(Database()) is None
-    True
-    """
-    return db.profile(int_value(store(), key="profile/last", default=-1))
 
 
 def startup_profile(db: Database) -> Profile | None:

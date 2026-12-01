@@ -22,6 +22,7 @@ from PySide6.QtGui import (
 from PySide6.QtTest import QSignalSpy, QTest
 from PySide6.QtWidgets import QToolButton
 
+from alto.application import AppSession
 from alto.exercises import REGISTRY
 from alto.exercises.base import Question
 from alto.exercises.library import NoteNames
@@ -217,7 +218,7 @@ def test_answer_pages_follow_the_viewport_and_cover_global_search_and_sort(
     monkeypatch.setattr(database_page, "ROW_LIMIT", 500)
     monkeypatch.setattr(database_page, "ANSWER_PAGE_SIZE", 64)
     apply_theme("dark")
-    window = MainWindow(learner)
+    window = MainWindow(AppSession(learner))
     window.resize(900, 400)
     window.show()
     app.processEvents()
@@ -406,7 +407,7 @@ def test_browser_shows_due_for_the_selected_scheduler(
     )
     learner.set_mode("SM-2")
 
-    window = MainWindow(learner)
+    window = MainWindow(AppSession(learner))
     window.open_database()
     page = window.navigation.overlay
     assert isinstance(page, DatabasePage)
