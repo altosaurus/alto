@@ -165,7 +165,7 @@ then follow the [viola](https://altosaurus.github.io/alto/plugins/viola/) or [ha
 ```
 
 The theory, exercises and learning code have no Qt dependency, so they can be tested without a display. See
-[Resources](docs/guide/index.md) for how the program works, and [For developers](docs/development.md) for commands and
+[Architecture](ARCHITECTURE.md) for how the program works, and [For developers](docs/development.md) for commands and
 recipes such as adding an exercise or a notation font.
 
 ## License

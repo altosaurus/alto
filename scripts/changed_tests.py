@@ -48,7 +48,6 @@ DOCS_TESTS = (
     "tests/test_changelog.py",
     "tests/test_docs.py",
     "tests/test_docs_site.py",
-    "tests/test_guide_docs.py",
 )
 WHOLE_CODE_TESTS = (
     *DOCS_TESTS,

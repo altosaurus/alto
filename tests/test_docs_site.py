@@ -777,9 +777,7 @@ def _nav_pages() -> list[dict[str, str]]:
         (empty if it has none), by `nav_order`.
     """
     pages = []
-    for path in sorted(DOCS.glob("*.md")) + sorted(
-        (DOCS / "guide").glob("index.md"),
-    ):
+    for path in sorted(DOCS.glob("*.md")):
         text = path.read_text(encoding="utf-8")
         found = re.match(r"---\n(.*?)\n---\n", text, re.DOTALL)
         if not found:
@@ -824,10 +822,7 @@ def test_no_page_listed_twice_and_heading_page_pages_link() -> None:
     and a heading named like a page stands for that page.
 
     Each category heading links to its overview. The layout leaves
-    that page out of the
-    list under it, so it appears once. Resources and the API reference
-    are single rows that link to their page and
-    open their chapters, so they appear once as well.
+    that page out of the list under it, so it appears once.
     """
     pages = _nav_pages()
     titles = [page["title"] for page in pages]

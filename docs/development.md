@@ -6,8 +6,7 @@ permalink: /development/
 ---
 Alto is a Python application using PySide6. The source is at [github.com/altosaurus/alto](https://github.com/altosaurus/alto).
 
-This page is the quick reference: commands, tooling and the short recipes. [Resources]({{ '/guide/' | relative_url }}) explains how
-the program works and the ideas underneath it (audio, notation, spaced repetition, styling, animation), with reading lists.
+For a walkthrough of the code behind Alto’s screens, see the [Developer guide]({{ '/developer-guide/' | relative_url }}).
 
 ## Layout
 
@@ -39,8 +38,7 @@ to use a different number of processes.
 Two checks keep the suite fast as it grows. A test that takes longer than 8 seconds fails (`TEST_TIME_LIMIT` in
 `tests/conftest.py`) unless it is marked `@pytest.mark.slow`, for a thorough check that is worth the time. And
 `tests/test_test_speed.py` fails when a test file gains a fixed wait (`QTest.qWait` or `time.sleep`) outside tests marked
-`motion` or `slow`: let animations and feedback finish with `motion.settle()` instead, which takes no time (see the
-[Animation]({{ '/guide/animation/' | relative_url }}#testing-animations) guide). When a file loses a wait, lower its number in
+`motion` or `slow`: let animations and feedback finish with `motion.settle()` instead, which takes no time. When a file loses a wait, lower its number in
 that test's `BASELINE`.
 
 The tests that touch widgets run with Qt's offscreen platform, so no display is needed.
@@ -695,7 +693,7 @@ fixed bug) adds a line under **Unreleased** in the same pull request. Internal t
    Exclude the [UI style guide]({{ '/developer-guide/ui-style-guide/' | relative_url }}) and its versioned screenshots in
    `docs/assets/ui-reference/` from this check. Update that baseline only for an explicitly requested visual change.
    For screenshots using `component-shot.html`, check that the image dimensions match the captures and each clickable region covers its component.
-   Run `sh scripts/run-tests.sh tests/test_docs.py tests/test_docs_site.py tests/test_guide_docs.py` and include the
+   Run `sh scripts/run-tests.sh tests/test_docs.py tests/test_docs_site.py` and include the
    updated images and any caption or region corrections in the release PR.
    Confirm that the [upgrade fixture](https://github.com/altosaurus/alto/tree/main/tests/fixtures)
    comes from the previous stable desktop release. The Linux package job opens it, answers its due card, and reopens it.
