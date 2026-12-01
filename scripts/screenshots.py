@@ -16,10 +16,10 @@ with made-up answers, and a temporary
 settings and data folder, so it never reads or changes your own profile,
 history or settings.
 
-It needs a display or Qt's offscreen platform
-(QT_QPA_PLATFORM=offscreen). Fonts are rendered a little differently
-on each machine, so regenerate on the machine you normally use and check
-the pictures before committing them.
+It renders with Qt's offscreen platform, so the pictures come out the
+same size on any display; set QT_QPA_PLATFORM to use another. Fonts are
+rendered a little differently on each machine, so regenerate on the
+machine you normally use and check the pictures before committing them.
 
 The exercise-view anatomy capture opens the settings pane so developers
 can see how it fits beside the staff and controls.
@@ -64,6 +64,7 @@ from alto.learning import (
     Learner,
 )
 from alto.learning.calendar import UNLIMITED
+from alto.ui.appearance import music_size
 from alto.ui.appearance.theme import apply_theme
 from alto.ui.glossary import GlossaryPage
 from alto.ui.main_window import MainWindow
@@ -285,10 +286,10 @@ def main() -> int:
                 XDG_CONFIG_HOME=f"{tmp}/config",
                 XDG_DATA_HOME=f"{tmp}/data",
             )
-            env.setdefault(
-                "QT_QPA_PLATFORM",
-                "xcb" if os.environ.get("DISPLAY") else "offscreen",
-            )
+            # Offscreen renders at one device pixel per point on any
+            # display, which is how the checked-in pictures are made;
+            # a high-density screen would double them.
+            env.setdefault("QT_QPA_PLATFORM", "offscreen")
             cmd = [
                 sys.executable,
                 str(Path(__file__).resolve()),
@@ -548,6 +549,9 @@ def capture(
         # in a picture
     )
     store().setValue("updates/lastReleaseCheck", int(now))
+    # music at its made size, so the controls below a question fit
+    # the window; the larger default would push some below the edge
+    store().setValue(music_size.SETTING, 100)
     window = MainWindow(AppSession(learner))
     window.resize(1100, 720)
     window.show()
