@@ -518,7 +518,7 @@ def capture(
     if "main-window-anatomy" in names:
         # the workspace with the exercise list open and no activity
         # chosen, which shows what MainWindow._build_contents() makes
-        window.view_button.click()
+        window.top_bar.view_button.click()
         wait(800)
         save(window, name="main-window-anatomy")
         window.show_home()
@@ -657,20 +657,20 @@ def capture(
         "self-grading",
         "waiting-for-review",
     }.intersection(names):
-        window.home.restore_tile_filters(
+        window.browser.home.restore_tile_filters(
             {"exercises": frozenset({NoteNames.name, KeyboardNotes.name})},
             expanded=True,
         )
-        window.shuffle_button.setChecked(True)
-        window.home.refresh_counts()
+        window.top_bar.shuffle_button.setChecked(True)
+        window.browser.home.refresh_counts()
         wait(1200)
         save(window, name="filtered-practice")
-        window.home.category_filter.click()
+        window.browser.home.category_filter.click()
         window.open_exercise(NoteNames)
         wait(500)
         save(window, name="filtered-exercise")
-        window.shuffle_button.setChecked(False)
-        window.home.restore_tile_filters({}, expanded=False)
+        window.top_bar.shuffle_button.setChecked(False)
+        window.browser.home.restore_tile_filters({}, expanded=False)
 
         window.open_exercise(KeyboardNotes)
         save(window, name="keyboard-review")
@@ -761,7 +761,7 @@ def capture(
 
     if {"lesson-tiles", "lesson-workspace", "glossary"}.intersection(names):
         window.show_home()
-        window.home.mode_control.buttons[1].click()
+        window.browser.home.mode_control.buttons[1].click()
         wait(
             1200,
         )  # let the tile transition finish before capturing the catalog

@@ -368,7 +368,7 @@ def test_settings_filter_and_restore_questions(
         )
         window = MainWindow()
         window.open_exercise(OrderOfKeys)
-        reopened = window.stack.currentWidget()
+        reopened = window.browser.stack.currentWidget()
         assert (
             isinstance(reopened, ExercisePage)
             and reopened.question == view.question

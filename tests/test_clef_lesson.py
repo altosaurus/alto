@@ -316,7 +316,7 @@ def test_the_exercise_has_a_reference_pane_that_opens_the_lesson(
     window = MainWindow()
     window.show()
     window.open_exercise(ClefBasics)
-    view = window.stack.currentWidget()
+    view = window.browser.stack.currentWidget()
     assert isinstance(view, ExercisePage) and view.toolbar.book_btn is not None
     view.toolbar.book_btn.setChecked(True)
     assert (
@@ -324,7 +324,7 @@ def test_the_exercise_has_a_reference_pane_that_opens_the_lesson(
         and not view.reference_panel.lesson_button.isHidden()
     )
     view.reference_panel.lesson_button.click()
-    opened = window.stack.currentWidget()
+    opened = window.browser.stack.currentWidget()
     assert (
         isinstance(opened, LessonsPage)
         and opened.view.lesson.key == "clef-basics"

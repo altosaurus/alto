@@ -306,11 +306,11 @@ def test_default_light_grid_matches_the_release_screenshot(
             window = MainWindow()
             window.show()
             app.processEvents()
-            grid = window.home.grab().toImage()
+            grid = window.browser.home.grab().toImage()
             assert grid.pixelColor(2, grid.height() - 15).name() == "#efefef"
-            tile = window.home.cards[0].grab().toImage()
+            tile = window.browser.home.cards[0].grab().toImage()
             assert tile.pixelColor(5, tile.height() // 2).name() == "#ffffff"
-            search = window.search_row.grab().toImage()
+            search = window.top_bar.search_row.grab().toImage()
             assert (
                 search.pixelColor(search.width() - 18, 8).name() == "#e5e5e5"
             )
@@ -345,16 +345,18 @@ def test_tiles_and_search_follow_scheme_when_platform_keeps(
     assert colors is not None
     dark = theme_palette(colors)
     window = MainWindow()
-    window.home.mode_control.buttons[1].click()
+    window.browser.home.mode_control.buttons[1].click()
     window.show()
-    window.search_field.setText("clef")
-    window.search_field.setFocus()
+    window.top_bar.search_field.setText("clef")
+    window.top_bar.search_field.setFocus()
     app.processEvents()
-    tile = window.home.lesson_cards[1]
-    category_changes = QSignalSpy(window.home.category_tree.itemChanged)
+    tile = window.browser.home.lesson_cards[1]
+    category_changes = QSignalSpy(
+        window.browser.home.category_tree.itemChanged,
+    )
     search_action = next(
         action
-        for action in window.search_field.actions()
+        for action in window.top_bar.search_field.actions()
         if action.text() == "Search"
     )
     try:
@@ -384,7 +386,7 @@ def test_tiles_and_search_follow_scheme_when_platform_keeps(
                 ink = expected.text().color()
                 fill = blend_name(expected.window().color(), b=ink, t=0.04)
                 edge = blend_name(expected.window().color(), b=ink, t=0.22)
-                search = window.search_row.grab().toImage()
+                search = window.top_bar.search_row.grab().toImage()
                 assert (
                     search.pixelColor(
                         search.width() // 2,
@@ -394,8 +396,8 @@ def test_tiles_and_search_follow_scheme_when_platform_keeps(
                 )
                 assert search.pixelColor(20, 0) == expected.highlight().color()
                 assert (
-                    window.search_field.text() == "clef"
-                    and window.search_field.hasFocus()
+                    window.top_bar.search_field.text() == "clef"
+                    and window.top_bar.search_field.hasFocus()
                 )
                 assert (
                     search_action.icon().pixmap(16, 16).toImage()
@@ -405,25 +407,25 @@ def test_tiles_and_search_follow_scheme_when_platform_keeps(
                 )
                 for actual, glyph, role, size in (
                     (
-                        window.glossary_button.icon(),
+                        window.top_bar.glossary_button.icon(),
                         icons.GLOSSARY,
                         QPalette.ColorRole.WindowText,
                         24,
                     ),
                     (
-                        window.home.mode_control.buttons[1].icon(),
+                        window.browser.home.mode_control.buttons[1].icon(),
                         icons.LESSONS,
                         QPalette.ColorRole.Highlight,
                         18,
                     ),
                     (
-                        window.profile_action.icon(),
+                        window.menu_button.profile_action.icon(),
                         icons.PROFILE,
                         QPalette.ColorRole.WindowText,
                         18,
                     ),
                     (
-                        window.home.category_filter.icon(),
+                        window.browser.home.category_filter.icon(),
                         icons.FILTER,
                         QPalette.ColorRole.WindowText,
                         24,
@@ -438,8 +440,8 @@ def test_tiles_and_search_follow_scheme_when_platform_keeps(
                         actual.pixmap(size, size).toImage()
                         == reference.pixmap(size, size).toImage()
                     ), glyph
-                leaf = window.home._filter_leaves[tile.title]
-                size = window.home.category_tree.iconSize()
+                leaf = window.browser.home._filter_leaves[tile.title]
+                size = window.browser.home.category_tree.iconSize()
                 expected_icon = icons.svg_icon(
                     tile.icon_svg,
                     color=app.palette().text().color(),
@@ -450,12 +452,15 @@ def test_tiles_and_search_follow_scheme_when_platform_keeps(
                     == expected_icon.pixmap(size).toImage()
                 )
                 assert category_changes.count() == 0
-                window.view_button.setFocus()
+                window.top_bar.view_button.setFocus()
                 assert (
-                    window.search_row.grab().toImage().pixelColor(20, 0).name()
+                    window.top_bar.search_row.grab()
+                    .toImage()
+                    .pixelColor(20, 0)
+                    .name()
                     == edge
                 )
-                window.search_field.setFocus()
+                window.top_bar.search_field.setFocus()
     finally:
         apply_theme("system")
 
@@ -675,10 +680,12 @@ def test_the_window_starts_on_the_home_screen_with_a_list_of_exercises(
     """
     assert (
         window.windowTitle() == MainWindow.APP_TITLE
-        and window.stack.currentWidget() is window.home
+        and window.browser.stack.currentWidget() is window.browser.home
     )
     assert window.sidebar_width() == 0  # the start screen has no list
-    entries = [window.nav.item(i) for i in range(window.nav.count())]
+    entries = [
+        window.browser.nav.item(i) for i in range(window.browser.nav.count())
+    ]
     classes = [
         e.data(Qt.ItemDataRole.UserRole)
         for e in entries
@@ -694,10 +701,10 @@ def test_the_window_starts_on_the_home_screen_with_a_list_of_exercises(
         for e in entries
         if e.text() in headings
     )
-    assert window.stats_button.isVisibleTo(
+    assert window.top_bar.stats_button.isVisibleTo(
         window,
-    ) and window.database_button.isVisibleTo(window)
-    assert window.profile_action.text() == "Profile: Ada…"
+    ) and window.top_bar.database_button.isVisibleTo(window)
+    assert window.menu_button.profile_action.text() == "Profile: Ada…"
 
 
 def test_each_exercise_in_the_list_sits_under_its_own_category_heading(
@@ -714,8 +721,8 @@ def test_each_exercise_in_the_list_sits_under_its_own_category_heading(
     """
     heading = None
     shown = []
-    for i in range(window.nav.count()):
-        row = window.nav.item(i)
+    for i in range(window.browser.nav.count()):
+        row = window.browser.nav.item(i)
         cls = row.data(Qt.ItemDataRole.UserRole)
         if cls is None:
             heading = row.text()
@@ -803,16 +810,16 @@ def test_without_profile_nothing_recorded_and_history_buttons(
     """
     w = MainWindow()
     w.show()
-    assert not w.stats_button.isVisibleTo(
+    assert not w.top_bar.stats_button.isVisibleTo(
         w,
-    ) and not w.database_button.isVisibleTo(w)
-    assert not w.profile_action.isVisible()
+    ) and not w.top_bar.database_button.isVisibleTo(w)
+    assert not w.menu_button.profile_action.isVisible()
     w.open_stats()
     w.open_database()
     w.switch_profile()
     assert w.navigation.overlay is None  # all three need a profile
     w.open_exercise(REGISTRY[0])
-    current = w.stack.currentWidget()
+    current = w.browser.stack.currentWidget()
     assert (
         isinstance(current, ExercisePage)
         and current.controller.learner is None
@@ -834,22 +841,23 @@ def test_choosing_an_exercise_shows_it_opens_the_list_and_titles_the_window(
     """
     # noinspection PyTypeChecker
     window.open_exercise(None)  # pyright: ignore[reportArgumentType]  (a section heading has no exercise: nothing happens)
-    assert window.stack.currentWidget() is window.home
+    assert window.browser.stack.currentWidget() is window.browser.home
     for cls in REGISTRY[:3]:
         window.open_exercise(cls)
-        view = window.stack.currentWidget()
+        view = window.browser.stack.currentWidget()
         assert (
             isinstance(view, ExercisePage)
             and type(view.controller.exercise) is cls
         )
         assert (
-            window.title_label.text() == cls.name
-            and window.nav.currentItem().data(Qt.ItemDataRole.UserRole) is cls
+            window.top_bar.title_label.text() == cls.name
+            and window.browser.nav.currentItem().data(Qt.ItemDataRole.UserRole)
+            is cls
         )
         settle()
         assert window.sidebar_width() > 0
     assert (
-        window.stack.count() == 3
+        window.browser.stack.count() == 3
     )  # tiles, the empty workspace and one retained exercise
 
 
@@ -870,7 +878,10 @@ def test_the_exercise_list_can_be_collapsed_and_the_choice_is_remembered(
     open_width = window.sidebar_width()
     window.toggle_sidebar()
     settle()
-    assert window.sidebar_width() == 0 and not window.splitter.preferred_open
+    assert (
+        window.sidebar_width() == 0
+        and not window.browser.splitter.preferred_open
+    )
     window.open_exercise(
         REGISTRY[1],
     )  # the choice sticks while moving between exercises
@@ -878,26 +889,28 @@ def test_the_exercise_list_can_be_collapsed_and_the_choice_is_remembered(
     assert window.sidebar_width() == 0
     window.toggle_sidebar()
     settle()
-    assert window.sidebar_width() > 0 and window.splitter.preferred_open
+    assert (
+        window.sidebar_width() > 0 and window.browser.splitter.preferred_open
+    )
     assert abs(window.sidebar_width() - open_width) < 60
 
     assert str(store().value("ui/sidebarCollapsed")) == "false"
-    window.splitter.moveSplitter(0, 1)
-    assert not window.splitter.preferred_open
-    window.splitter.moveSplitter(250, 1)
+    window.browser.splitter.moveSplitter(0, 1)
+    assert not window.browser.splitter.preferred_open
+    window.browser.splitter.moveSplitter(250, 1)
     width = window.sidebar_width()
-    assert width > 0 and window.splitter.remembered_width == width
+    assert width > 0 and window.browser.splitter.remembered_width == width
     assert int(str(store().value("ui/sidebarWidth"))) == width
 
     window.show_home()
     assert window.sidebar_width() == 0
-    assert not window.splitter.handle(1).isEnabled()
+    assert not window.browser.splitter.handle(1).isEnabled()
     window.rebuild()
-    window.home.resume_button.click()
+    window.browser.home.resume_button.click()
     settle()
     assert window.sidebar_width() == width
-    assert window.splitter.handle(1).isEnabled()
-    assert window.title_label.text() == REGISTRY[1].name
+    assert window.browser.splitter.handle(1).isEnabled()
+    assert window.top_bar.title_label.text() == REGISTRY[1].name
 
 
 def test_reversing_a_pending_collapse_keeps_the_workspace_width(
@@ -913,13 +926,13 @@ def test_reversing_a_pending_collapse_keeps_the_workspace_width(
     """
     window.open_exercise(REGISTRY[0])
     settle()
-    window.splitter.moveSplitter(270, 1)
+    window.browser.splitter.moveSplitter(270, 1)
     width = window.sidebar_width()
-    window.pane_button.click()
-    window.pane_button.click()
+    window.top_bar.pane_button.click()
+    window.top_bar.pane_button.click()
     settle()
     assert window.sidebar_width() == width
-    assert window.pane_button.isChecked()
+    assert window.top_bar.pane_button.isChecked()
     assert str(store().value("ui/sidebarCollapsed")) == "false"
 
 
@@ -937,14 +950,14 @@ def test_going_home_closes_the_list(window: MainWindow) -> None:
     window.show_home()
     settle()
     assert (
-        window.stack.currentWidget() is window.home
+        window.browser.stack.currentWidget() is window.browser.home
         and window.sidebar_width() == 0
     )
-    assert window.title_label.text() == MainWindow.APP_TITLE
+    assert window.top_bar.title_label.text() == MainWindow.APP_TITLE
     assert (
-        window.nav.currentItem() is not None
+        window.browser.nav.currentItem() is not None
     )  # retain the active exercise's selection
-    assert window.stack.count() == 3
+    assert window.browser.stack.count() == 3
 
 
 def test_statistics_and_database_pages_replace_current_page_and(
@@ -960,31 +973,31 @@ def test_statistics_and_database_pages_replace_current_page_and(
         The main window under test.
     """
     window.open_exercise(REGISTRY[0])
-    exercise = window.stack.currentWidget()
-    window.stats_button.click()
+    exercise = window.browser.stack.currentWidget()
+    window.top_bar.stats_button.click()
     assert (
-        window.title_label.text() == "Statistics"
-        and window.stack.currentWidget() is window.navigation.overlay
+        window.top_bar.title_label.text() == "Statistics"
+        and window.browser.stack.currentWidget() is window.navigation.overlay
     )
     # noinspection PyUnresolvedReferences
     window.navigation.overlay.back.emit()
     assert (
-        window.stack.currentWidget() is exercise
-        and window.title_label.text() == REGISTRY[0].name
+        window.browser.stack.currentWidget() is exercise
+        and window.top_bar.title_label.text() == REGISTRY[0].name
     )
-    window.database_button.click()
+    window.top_bar.database_button.click()
     first = window.navigation.overlay
-    assert window.title_label.text() == "Database"
+    assert window.top_bar.title_label.text() == "Database"
     window.open_stats()  # opening another replaces the first
     assert (
         window.navigation.overlay is not first
-        and window.title_label.text() == "Statistics"
+        and window.top_bar.title_label.text() == "Statistics"
     )
     window.close_overlay()
     window.close_overlay()  # closing with nothing open is harmless
     assert (
         window.navigation.overlay is None
-        and window.stack.currentWidget() is exercise
+        and window.browser.stack.currentWidget() is exercise
     )
 
 
@@ -1061,9 +1074,9 @@ def test_switching_profile_changes_who_is_practicing_and_goes_home(
     # noinspection PyUnresolvedReferences
     assert (
         window.learner.profile == ben
-        and window.profile_action.text() == "Profile: Ben…"
+        and window.menu_button.profile_action.text() == "Profile: Ben…"
     )
-    assert window.stack.currentWidget() is window.home
+    assert window.browser.stack.currentWidget() is window.browser.home
 
     assert int(store().value("profile/last")) == ben.id
 
@@ -1127,7 +1140,7 @@ def test_switching_profile_changes_who_is_practicing_and_goes_home(
     window.open_exercise(REGISTRY[1])
     window.switch_profile()
     assert isinstance(
-        window.stack.currentWidget(),
+        window.browser.stack.currentWidget(),
         ExercisePage,
     )  # the same profile again: stay where you are
 
@@ -1196,7 +1209,7 @@ def test_restoring_defaults_replaces_the_workspace_with_the_catalog(
     ).click()
     assert window.preferences.dialog is None
     assert window.centralWidget() is not old
-    assert window.stack.currentWidget() is window.home
+    assert window.browser.stack.currentWidget() is window.browser.home
     assert window.navigation.exercise_page is None
     assert window.sidebar_width() == 0
     assert window.size() == QSize(*mw.default_size())
@@ -1216,14 +1229,14 @@ def test_open_settings_updates_the_rebuilt_catalog(window: MainWindow) -> None:
     assert dialog is not None
     window.rebuild()
     assert window.preferences.dialog is dialog
-    assert window.home.queue_totals.isHidden()
+    assert window.browser.home.queue_totals.isHidden()
     dialog.categories.setCurrentRow(10)
     scheduler = dialog.scheduler_list.findItems(
         "FSRS",
         Qt.MatchFlag.MatchExactly,
     )[0]
     dialog.scheduler_list.setCurrentItem(scheduler)
-    assert window.home.queue_totals.isVisible()
+    assert window.browser.home.queue_totals.isVisible()
     dialog.close()
 
 
@@ -1269,7 +1282,7 @@ def test_the_settings_do_not_block_the_window(
     window.open_exercise(
         REGISTRY[0],
     )  # the window can be used while the settings are open
-    assert window.title_label.text() == REGISTRY[0].name
+    assert window.top_bar.title_label.text() == REGISTRY[0].name
     dialog.close()
 
 
@@ -1326,12 +1339,12 @@ def test_a_rebuilt_window_shows_the_page_that_was_open(
     old.open_stats()
     old.rebuild()
     fresh = old
-    assert fresh.title_label.text() == "Statistics"
+    assert fresh.top_bar.title_label.text() == "Statistics"
     assert (
         fresh.sidebar_width() > 0
     )  # the list is in place at once, not sliding open
     fresh.close_overlay()
-    assert fresh.title_label.text() == REGISTRY[0].name
+    assert fresh.top_bar.title_label.text() == REGISTRY[0].name
     fresh.open_lessons("circle-of-fifths")
     page = fresh.navigation.overlay
     assert isinstance(page, LessonsPage)
@@ -1658,10 +1671,10 @@ def test_the_menu_has_the_shortcuts(window: MainWindow) -> None:
     assert {
         "Quit",
     } <= set(actions)
-    window.stats_button.click()
+    window.top_bar.stats_button.click()
     assert window.navigation.overlay is not None
     window.close_overlay()
-    window.database_button.click()
+    window.top_bar.database_button.click()
     assert window.navigation.overlay is not None
     window.close_overlay()
 
@@ -1678,16 +1691,16 @@ def test_the_exercise_list_item_is_a_list_widget_entry(
         The main window under test.
     """
     assert (
-        isinstance(window.nav, QListWidget)
-        and QSignalSpy(window.nav.itemClicked).isValid()
+        isinstance(window.browser.nav, QListWidget)
+        and QSignalSpy(window.browser.nav.itemClicked).isValid()
     )
     row = next(
-        window.nav.item(i)
-        for i in range(window.nav.count())
-        if window.nav.item(i).data(Qt.ItemDataRole.UserRole)
+        window.browser.nav.item(i)
+        for i in range(window.browser.nav.count())
+        if window.browser.nav.item(i).data(Qt.ItemDataRole.UserRole)
     )
-    window.nav.itemClicked.emit(row)
-    assert isinstance(window.stack.currentWidget(), ExercisePage)
+    window.browser.nav.itemClicked.emit(row)
+    assert isinstance(window.browser.stack.currentWidget(), ExercisePage)
 
 
 # -- starting the app
@@ -2027,9 +2040,9 @@ def test_the_tiles_keep_their_scroll_position_after_an_exercise(
     """
     window.resize(1200, 520)
     window.show_home()
-    window.home.set_mode("exercises", animate=False)
+    window.browser.home.set_mode("exercises", animate=False)
     settle()
-    home = window.home
+    home = window.browser.home
     bar = home.scroll_area.verticalScrollBar()
     assert bar.maximum() > 40
     height = home.height()
@@ -2037,7 +2050,7 @@ def test_the_tiles_keep_their_scroll_position_after_an_exercise(
     where = bar.value()
     window.open_exercise(KeySignatureConstruction)
     settle()
-    page = window.stack.currentWidget()
+    page = window.browser.stack.currentWidget()
     assert isinstance(page, ExercisePage)
     assert page.minimumSizeHint().height() > height  # taller than the tiles
     window.show_home()

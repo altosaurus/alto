@@ -25,7 +25,7 @@ class _ZoomPreview(QGraphicsEffect):
     Examples
     --------
     >>> preview = _ZoomPreview(
-    ...     window.splitter
+    ...     window.browser.splitter
     ... )  # doctest: +SKIP
     >>> preview.move_to(1.25)  # doctest: +SKIP
     """
@@ -44,7 +44,7 @@ class _ZoomPreview(QGraphicsEffect):
         Examples
         --------
         >>> preview = _ZoomPreview(
-        ...     window.splitter
+        ...     window.browser.splitter
         ... )  # doctest: +SKIP
         """
         super().__init__(workspace)

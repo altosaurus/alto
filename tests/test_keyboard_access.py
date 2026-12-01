@@ -1089,7 +1089,7 @@ def test_opening_an_exercise_gives_it_the_keyboard(app: QApplication) -> None:
     window.activateWindow()
     QTest.qWaitForWindowActive(window, 2000)
     window.open_exercise(NoteConstruction)
-    view = window.stack.currentWidget()
+    view = window.browser.stack.currentWidget()
     assert isinstance(view, ExercisePage)
     QTest.qWait(50)
     assert QApplication.focusWidget() is view
@@ -1123,10 +1123,10 @@ def test_buttons_with_no_text_have_a_name_for_a_screen_reader(
     window = MainWindow()
     for button in (
         window.menu_button,
-        window.pane_button,
-        window.view_button,
-        window.stats_button,
-        window.database_button,
+        window.top_bar.pane_button,
+        window.top_bar.view_button,
+        window.top_bar.stats_button,
+        window.top_bar.database_button,
     ):
         assert button.accessibleName(), button
     card = ExerciseCard(NoteConstruction)

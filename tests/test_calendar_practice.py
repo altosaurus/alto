@@ -972,10 +972,10 @@ def test_tile_tracks_missed_card_until_correct(
         ),
     )
     window.show()
-    window.home.set_mode("exercises", animate=False)
-    totals = window.home.queue_totals
+    window.browser.home.set_mode("exercises", animate=False)
+    totals = window.browser.home.queue_totals
     assert totals.isVisible()
-    first_tile = window.home.cards[0]
+    first_tile = window.browser.home.cards[0]
     for width in (680, 1200):
         window.resize(width, 600)
         app.processEvents()
@@ -990,7 +990,7 @@ def test_tile_tracks_missed_card_until_correct(
     assert QTextDocumentFragment.fromHtml(
         totals.text(),
     ).toPlainText().splitlines() == ["4 New", "0 Learn", "0 Due"]
-    window.home.set_search("Note Identification")
+    window.browser.home.set_search("Note Identification")
     assert (
         totals.isVisible()
         and "1 new card available" in totals.accessibleName()
@@ -1016,7 +1016,9 @@ def test_tile_tracks_missed_card_until_correct(
         totals.text(),
     ).toPlainText().splitlines() == ["0 New", "1 Learn", "0 Due"]
     tile = next(
-        card for card in window.home.cards if card.exercise_class is NoteNames
+        card
+        for card in window.browser.home.cards
+        if card.exercise_class is NoteNames
     )
     assert tile.counts.isVisible() and tile.counts.text().split(" &nbsp; ")[
         1
@@ -1026,24 +1028,28 @@ def test_tile_tracks_missed_card_until_correct(
         in tile.accessibleDescription()
     )
     monkeypatch.setattr(time, "time", lambda: NOW + 60)
-    window.home.refresh_counts()
+    window.browser.home.refresh_counts()
     assert QTextDocumentFragment.fromHtml(
         totals.text(),
     ).toPlainText().splitlines() == ["0 New", "1 Learn", "1 Due"]
-    window.home.set_category("chords")
-    assert totals.values == (0, 0, 0) and window.home.no_results.isVisible()
-    window.home.set_search("")
+    window.browser.home.set_category("chords")
     assert (
-        totals.values == (0, 0, 0) and not window.home.no_results.isVisible()
+        totals.values == (0, 0, 0)
+        and window.browser.home.no_results.isVisible()
     )
-    window.home.set_category("notation")
+    window.browser.home.set_search("")
+    assert (
+        totals.values == (0, 0, 0)
+        and not window.browser.home.no_results.isVisible()
+    )
+    window.browser.home.set_category("notation")
     assert totals.values == (1, 3, 1)
-    note_tile = window.home._filter_leaves["Note Identification"]
+    note_tile = window.browser.home._filter_leaves["Note Identification"]
     note_tile.setCheckState(0, Qt.CheckState.Unchecked)
     assert totals.values == (0, 3, 0)
     note_tile.setCheckState(0, Qt.CheckState.Checked)
     assert totals.values == (1, 3, 1)
-    window.home.set_search("Note Identification")
+    window.browser.home.set_search("Note Identification")
     window.open_exercise(NoteNames)
     view.next_question()
     assert view.question is not None
@@ -1064,7 +1070,7 @@ def test_tile_tracks_missed_card_until_correct(
     assert QTextDocumentFragment.fromHtml(
         totals.text(),
     ).toPlainText().splitlines() == ["0 New", "0 Learn", "0 Due"]
-    window.home.set_mode("lessons", animate=False)
+    window.browser.home.set_mode("lessons", animate=False)
     assert totals.isHidden()
     due_at = db.conn.execute("SELECT due FROM review_schedules").fetchone()[0]
     monkeypatch.setattr(time, "time", lambda: due_at)
@@ -2137,9 +2143,13 @@ def test_scheduler_controls(
     )
     monkeypatch.setattr(settings, "note_names", cfg)
     window.show()
-    window.home.set_mode("exercises", animate=False)
-    card = next(c for c in window.home.cards if c.exercise_class is NoteNames)
-    assert card.counts.isHidden() and window.home.queue_totals.isHidden()
+    window.browser.home.set_mode("exercises", animate=False)
+    card = next(
+        c for c in window.browser.home.cards if c.exercise_class is NoteNames
+    )
+    assert (
+        card.counts.isHidden() and window.browser.home.queue_totals.isHidden()
+    )
     window.open_settings()
     dialog = window.preferences.dialog
     changes = QSignalSpy(dialog.scheduler_changed)
@@ -2265,7 +2275,7 @@ def test_daily_limit_controls_follow_the_scheduler(app: QApplication) -> None:
     learner = Learner(db, profile=db.add_profile("Ada"))
     window = MainWindow(AppSession(learner))
     window.show()
-    window.home.set_mode("exercises", animate=False)
+    window.browser.home.set_mode("exercises", animate=False)
     window.open_settings()
     dialog = window.preferences.dialog
     dialog.categories.setCurrentRow(10)
@@ -2276,7 +2286,9 @@ def test_daily_limit_controls_follow_the_scheduler(app: QApplication) -> None:
     dialog.daily_limits.fields[1].setValue(8)
     dialog.close()
     tile = next(
-        card for card in window.home.cards if card.exercise_class is NoteNames
+        card
+        for card in window.browser.home.cards
+        if card.exercise_class is NoteNames
     )
     assert "3 new cards available" in tile.accessibleDescription()
     tile.click()
@@ -2452,10 +2464,10 @@ def test_adding_a_key_after_finishing_a_note_exercise(
         ),
     )
     window.show()
-    window.home.set_mode("exercises", animate=False)
+    window.browser.home.set_mode("exercises", animate=False)
     tile = next(
         card
-        for card in window.home.cards
+        for card in window.browser.home.cards
         if card.exercise_class is exercise_class
     )
     assert "12 new cards available" in tile.accessibleDescription()

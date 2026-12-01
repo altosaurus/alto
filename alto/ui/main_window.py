@@ -8,7 +8,7 @@ right. Browsing tiles retains the active activity.
 Examples
 --------
 >>> window = MainWindow()
->>> window.title_label.text()
+>>> window.top_bar.title_label.text()
 'Alto - Music Theory'
 """
 
@@ -53,7 +53,6 @@ from alto.ui.preferences.settings_flow import (
 from alto.ui.records.database_page import DatabasePage
 from alto.ui.shell.app_menu import AppMenuButton, show_about
 from alto.ui.shell.exercise_shuffle import ExerciseShuffle
-from alto.ui.shell.sidebar import SidebarSplitter
 from alto.ui.shell.top_bar import TopBar
 from alto.ui.shell.window_zoom import WindowZoom
 from alto.ui.shell.workspace_browser import WorkspaceBrowser
@@ -112,49 +111,33 @@ class MainWindow(QMainWindow):
 
     Attributes
     ----------
-    SIDEBAR_MIN : int
-        The narrowest the exercise list can be before it collapses, in
-        pixels.
-    SIDEBAR_DEFAULT : int
-        The list's width the first time.
     APP_TITLE : str
         The title shown on the start screen.
     session : AppSession
         Who is practicing, the MIDI keyboard and the running process,
         which the window shows but does not own.
-    nav : QListWidget
-        The exercise list.
-    stack : QStackedWidget
-        The pages: the start screen, then exercises and the statistics
-        or database while they are open.
-    home : HomePage
-        The start screen.
-    splitter : QSplitter
-        Holds the list and the pages, so the list can be dragged
-        narrower or wider.
-    title_label : QLabel
-        The title in the top bar.
-    view_button : QToolButton
-        Returns to the tiles without discarding the current activity.
-    pane_button : SidebarToggle
-        Opens or closes the navigation pane beside the current activity.
-    empty_page : QLabel
-        The selected section's prompt before an activity starts.
-    search_field : QLineEdit
-        Filters tiles and navigation lists without leaving the current
-        activity.
+    browser : WorkspaceBrowser
+        The exercise and lesson lists, the catalog and the page stack,
+        side by side in a splitter.
+    menu_button : AppMenuButton
+        The application menu and its actions.
+    top_bar : TopBar
+        The title, the search field and the toolbar buttons.
+    navigation : WorkspaceNavigation
+        Opens activities and moves between the catalog and the pages.
+    shuffle : ExerciseShuffle
+        Moves from one exercise to the next in shuffle mode.
 
     Examples
     --------
     >>> from alto.exercises.library import NoteNames
     >>> window = MainWindow()
     >>> window.open_exercise(NoteNames)
-    >>> window.title_label.text()
+    >>> window.top_bar.title_label.text()
     'Note Identification'
     >>> window.show_home()
     """
 
-    SIDEBAR_MIN, SIDEBAR_DEFAULT = SidebarSplitter.MIN_WIDTH, 240
     APP_TITLE = "Alto - Music Theory"
     session: AppSession
 
@@ -181,9 +164,9 @@ class MainWindow(QMainWindow):
         ...         Learner(db, profile=db.add_profile("Ada"))
         ...     )
         ... )
-        >>> window_.stats_button.isVisibleTo(window_)
+        >>> window_.top_bar.stats_button.isVisibleTo(window_)
         True
-        >>> MainWindow().stats_button.isVisibleTo(
+        >>> MainWindow().top_bar.stats_button.isVisibleTo(
         ...     window_
         ... )  # no profile, no statistics
         False
@@ -313,27 +296,15 @@ class MainWindow(QMainWindow):
         Examples
         --------
         >>> window = MainWindow()
-        >>> window.title_label.text()
+        >>> window.top_bar.title_label.text()
         'Alto - Music Theory'
         """
-        self.browser = WorkspaceBrowser(
+        self.browser = browser = WorkspaceBrowser(
             learner=self.learner,
             palette=self.palette(),
         )
-        self.nav = self.browser.nav
-        self.lesson_nav = self.browser.lesson_nav
-        self.nav_stack = self.browser.nav_stack
-        self.home = self.browser.home
-        self.stack = self.browser.stack
-        self.empty_page = self.browser.empty_page
-        self.splitter = self.browser.splitter
-        self.SIDEBAR_DEFAULT = self.browser.default_width
 
         self.menu_button = menu = AppMenuButton()
-        self.profile_action = menu.profile_action
-        self.import_action = menu.import_action
-        self.export_action = menu.export_action
-        self.update_action = menu.update_action
         for action, command in (
             (menu.profile_action, self.switch_profile),
             (menu.settings_action, self.open_settings),
@@ -346,15 +317,12 @@ class MainWindow(QMainWindow):
             (menu.restart, self.restart_app),
         ):
             action.triggered.connect(command)
-        learner = self.learner
-        self.menu_button.set_profile(
-            learner.profile.name if learner is not None else None,
-        )
+        menu.set_profile(self.session.profile_name)
         self.addActions(
             [
-                self.menu_button.settings_action,
-                self.menu_button.restart,
-                self.menu_button.quit_action,
+                menu.settings_action,
+                menu.restart,
+                menu.quit_action,
             ],
         )
         self.addActions(self.window_zoom.shortcuts)
@@ -365,29 +333,16 @@ class MainWindow(QMainWindow):
         lay = QVBoxLayout(root)
         self.top_bar = bar = TopBar(
             title=self.APP_TITLE,
-            menu_button=self.menu_button,
-            mode_control=self.home.mode_control,
-            resume_button=self.home.resume_button,
-            category_filter=self.home.category_filter,
-            search_width=self.splitter.remembered_width,
+            menu_button=menu,
+            mode_control=browser.home.mode_control,
+            resume_button=browser.home.resume_button,
+            category_filter=browser.home.category_filter,
+            search_width=browser.splitter.remembered_width,
             has_profile=self.learner is not None,
         )
-        self.title_label = bar.title_label
-        self.view_button = bar.view_button
-        self.pane_button = bar.pane_button
-        self.search_field = bar.search_field
-        self.search_action = bar.search_action
-        self.search_row = bar.search_row
-        self.navigation_group = bar.navigation_group
-        self.navigation_divider = bar.navigation_divider
-        self.zoom_indicator = bar.zoom_indicator
-        self.glossary_button = bar.glossary_button
-        self.stats_button = bar.stats_button
-        self.database_button = bar.database_button
-        self.shuffle_button = bar.shuffle_button
 
         self.navigation = WorkspaceNavigation(
-            self.browser,
+            browser,
             bar=bar,
             title=self.APP_TITLE,
             learner=self.learner,
@@ -395,15 +350,17 @@ class MainWindow(QMainWindow):
         )
         self.navigation.changed.connect(self._show_mode_control)
         self.navigation.changed.connect(self._update_sidebar_button)
-        self.splitter.layout_changed.connect(self._update_sidebar_button)
+        browser.splitter.layout_changed.connect(
+            self._update_sidebar_button,
+        )
         self.shuffle = ExerciseShuffle(self.navigation)
-        self.stack.currentChanged.connect(self._show_mode_control)
+        browser.stack.currentChanged.connect(self._show_mode_control)
         lay.addLayout(bar)
         self._show_mode_control()
-        lay.addWidget(self.splitter, 1)
+        lay.addWidget(browser.splitter, 1)
         self.window_zoom.attach(
-            self.splitter,
-            indicator=self.zoom_indicator,
+            browser.splitter,
+            indicator=bar.zoom_indicator,
         )
         self.setCentralWidget(root)
         if self.isVisible():
@@ -426,7 +383,7 @@ class MainWindow(QMainWindow):
         >>> MainWindow().sidebar_width()
         0
         """
-        return self.splitter.sizes()[0]
+        return self.browser.splitter.sizes()[0]
 
     def _update_sidebar_button(self) -> None:
         """
@@ -447,10 +404,10 @@ class MainWindow(QMainWindow):
         --------
         >>> window = MainWindow()
         >>> window.toggle_sidebar()
-        >>> window.splitter.preferred_open
+        >>> window.browser.splitter.preferred_open
         True
         """
-        self.splitter.toggle()
+        self.browser.splitter.toggle()
 
     def open_exercise(self, cls: type[Exercise] | None) -> None:
         """
@@ -469,7 +426,7 @@ class MainWindow(QMainWindow):
         ... )
         >>> window = MainWindow()
         >>> window.open_exercise(KeySignatures)
-        >>> window.title_label.text()
+        >>> window.top_bar.title_label.text()
         'Key Signature Identification'
         """
         self.navigation.open_exercise(cls)
@@ -535,7 +492,7 @@ class MainWindow(QMainWindow):
         --------
         >>> MainWindow()._scheduler_changed()
         """
-        self.home.refresh_counts()
+        self.browser.home.refresh_counts()
         if self.navigation.exercise_page is not None:
             self.navigation.exercise_page.controller.scheduling_changed()
         if isinstance(self.navigation.overlay, DatabasePage):
@@ -583,7 +540,7 @@ class MainWindow(QMainWindow):
         --------
         Restoring defaults also restores the initial window size.
         """
-        self.splitter.stop_slide()
+        self.browser.splitter.stop_slide()
         for action in self.actions():
             self.removeAction(action)
         if (
@@ -603,7 +560,7 @@ class MainWindow(QMainWindow):
             self.resize(*default_size())
         else:
             state.restore(self.navigation)
-            self.splitter.finish_slide()
+            self.browser.splitter.finish_slide()
         if old is not None:
             old.deleteLater()
 
@@ -632,7 +589,7 @@ class MainWindow(QMainWindow):
         ...     )
         ... )
         >>> window.open_stats()
-        >>> window.title_label.text()
+        >>> window.top_bar.title_label.text()
         'Statistics'
         >>> window.close_overlay()
         """
@@ -646,7 +603,7 @@ class MainWindow(QMainWindow):
         Examples
         --------
         >>> window = MainWindow()
-        >>> window.view_button.accessibleName()
+        >>> window.top_bar.view_button.accessibleName()
         'Tiles'
         """
         self.top_bar.update_navigation(self.navigation)
@@ -662,9 +619,9 @@ class MainWindow(QMainWindow):
         >>> window = MainWindow()
         >>> window.toggle_navigation()
         >>> (
-        ...     window.stack.currentWidget()
-        ...     is window.empty_page,
-        ...     window.view_button.accessibleName(),
+        ...     window.browser.stack.currentWidget()
+        ...     is window.browser.empty_page,
+        ...     window.top_bar.view_button.accessibleName(),
         ... )
         (True, 'Tiles')
         """
@@ -678,9 +635,9 @@ class MainWindow(QMainWindow):
         --------
         >>> window = MainWindow()
         >>> window.show_lessons()
-        >>> window.home.mode
+        >>> window.browser.home.mode
         'lessons'
-        >>> window.home.set_mode("exercises")
+        >>> window.browser.home.set_mode("exercises")
         """
         self.navigation.show_lessons()
 
@@ -699,9 +656,9 @@ class MainWindow(QMainWindow):
         >>> window = MainWindow()
         >>> window.open_lessons("circle-of-fifths")
         >>> (
-        ...     window.title_label.text(),
-        ...     window.nav_stack.currentWidget()
-        ...     is window.lesson_nav,
+        ...     window.top_bar.title_label.text(),
+        ...     window.browser.nav_stack.currentWidget()
+        ...     is window.browser.lesson_nav,
         ... )
         ('The Circle of Fifths', True)
         >>> window.close_overlay()
@@ -723,7 +680,7 @@ class MainWindow(QMainWindow):
         ...     )
         ... )
         >>> window.open_database()
-        >>> window.title_label.text()
+        >>> window.top_bar.title_label.text()
         'Database'
         >>> window.close_overlay()
         """
@@ -745,7 +702,7 @@ class MainWindow(QMainWindow):
         ... )
         >>> window.open_stats()
         >>> window.close_overlay()
-        >>> window.title_label.text()
+        >>> window.top_bar.title_label.text()
         'Alto - Music Theory'
         """
         self.navigation.close_overlay()
@@ -794,7 +751,7 @@ class MainWindow(QMainWindow):
         """
         if self.preferences.dialog is not None:
             self.preferences.dialog.close()
-        self.home.refresh_counts()
+        self.browser.home.refresh_counts()
         self.menu_button.set_profile(profile.name)
         self.navigation.clear_activities()
 
@@ -854,7 +811,7 @@ class MainWindow(QMainWindow):
         >>> window = MainWindow()
         >>> window.open_exercise(NoteNames)
         >>> window.show_home()
-        >>> window.title_label.text()
+        >>> window.top_bar.title_label.text()
         'Alto - Music Theory'
         """
         self.navigation.show_home()

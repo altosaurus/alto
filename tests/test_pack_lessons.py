@@ -663,9 +663,9 @@ def test_tiles_and_navigation_use_the_plugin_icon(
     )
     assert shapes != icons.EXERCISE_NOTE_NAMES
     window = MainWindow()
-    size = window.nav.iconSize()
+    size = window.browser.nav.iconSize()
     for cls in REGISTRY[-2:]:
-        leaf = window.home._filter_leaves[cls.name]
+        leaf = window.browser.home._filter_leaves[cls.name]
         assert not leaf.icon(0).isNull()
         assert (
             window.browser.exercise_rows[cls].icon().pixmap(size).toImage()

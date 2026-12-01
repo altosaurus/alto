@@ -323,23 +323,24 @@ def test_the_switch_is_compact_in_the_workspace_and_changes_only_the_list(
     """
     window = MainWindow()
     window.show()
-    control = window.home.mode_control
+    control = window.browser.home.mode_control
     window.open_exercise(CircleOfFifths)
-    exercise = window.stack.currentWidget()
+    exercise = window.browser.stack.currentWidget()
     assert control.isVisible() and [
         button.text() for button in control.buttons
     ] == ["", ""]
     control.buttons[1].click()
     assert (
-        window.stack.currentWidget() is exercise
-        and window.nav_stack.currentWidget() is window.lesson_nav
+        window.browser.stack.currentWidget() is exercise
+        and window.browser.nav_stack.currentWidget()
+        is window.browser.lesson_nav
     )
     window.open_lessons("circle-of-fifths")
-    lesson = window.stack.currentWidget()
+    lesson = window.browser.stack.currentWidget()
     control.buttons[0].click()
     assert (
-        window.stack.currentWidget() is lesson
-        and window.nav_stack.currentWidget() is window.nav
+        window.browser.stack.currentWidget() is lesson
+        and window.browser.nav_stack.currentWidget() is window.browser.nav
     )
     assert [button.text() for button in control.buttons] == ["", ""]
     window.show_home()
@@ -364,18 +365,20 @@ def test_a_lesson_card_opens_its_lesson_and_leaving_returns_to_the_lessons(
     window = MainWindow()
     window.show()
     window.show_lessons()
-    assert window.home.mode == "lessons"
-    window.home.lesson_cards[0].click()
-    assert window.title_label.text() == LESSONS[0].title and isinstance(
-        window.stack.currentWidget(),
+    assert window.browser.home.mode == "lessons"
+    window.browser.home.lesson_cards[0].click()
+    assert window.top_bar.title_label.text() == LESSONS[
+        0
+    ].title and isinstance(
+        window.browser.stack.currentWidget(),
         LessonsPage,
     )
-    page = window.stack.currentWidget()
+    page = window.browser.stack.currentWidget()
     assert isinstance(page, LessonsPage)
     page.back_button.click()
     assert (
-        window.stack.currentWidget() is window.home
-        and window.home.mode == "lessons"
+        window.browser.stack.currentWidget() is window.browser.home
+        and window.browser.home.mode == "lessons"
     )
 
 
@@ -399,8 +402,8 @@ def test_the_lessons_menu_entry_goes_to_the_lessons(
     window.open_exercise(CircleOfFifths)
     window.show_lessons()
     assert (
-        window.stack.currentWidget() is window.home
-        and window.home.mode == "lessons"
+        window.browser.stack.currentWidget() is window.browser.home
+        and window.browser.home.mode == "lessons"
     )
 
 
@@ -422,7 +425,7 @@ def test_the_reference_pane_has_a_button_that_opens_the_lesson(
     window = MainWindow()
     window.show()
     window.open_exercise(CircleOfFifths)
-    view = window.stack.currentWidget()
+    view = window.browser.stack.currentWidget()
     assert isinstance(view, ExercisePage) and view.toolbar.book_btn is not None
     view.toolbar.book_btn.setChecked(True)
     assert (
@@ -430,13 +433,13 @@ def test_the_reference_pane_has_a_button_that_opens_the_lesson(
         and not view.reference_panel.lesson_button.isHidden()
     )
     view.reference_panel.lesson_button.click()
-    page = window.stack.currentWidget()
+    page = window.browser.stack.currentWidget()
     assert (
         isinstance(page, LessonsPage)
         and page.view.lesson.key == "circle-of-fifths"
     )
     page.back_button.click()
-    assert window.stack.currentWidget() is view
+    assert window.browser.stack.currentWidget() is view
 
 
 def test_the_note_references_connect_the_related_exercises(
@@ -463,7 +466,7 @@ def test_the_note_references_connect_the_related_exercises(
         (NotationIdentification, "vertical stroke", KeyboardNotes),
     ):
         window.open_exercise(source)
-        exercise = window.stack.currentWidget()
+        exercise = window.browser.stack.currentWidget()
         assert (
             isinstance(exercise, ExercisePage)
             and exercise.toolbar.book_btn is not None
@@ -475,7 +478,7 @@ def test_the_note_references_connect_the_related_exercises(
             clue in label.text() for label in reference.findChildren(QLabel)
         )
         reference.lesson_button.click()
-        page = window.stack.currentWidget()
+        page = window.browser.stack.currentWidget()
         assert (
             isinstance(page, LessonsPage)
             and page.view.lesson is PITCHES_AND_NOTES
@@ -489,7 +492,7 @@ def test_the_note_references_connect_the_related_exercises(
             if button.text() == destination.name
         )
         button.click()
-        practice = window.stack.currentWidget()
+        practice = window.browser.stack.currentWidget()
         assert isinstance(practice, ExercisePage) and isinstance(
             practice.controller.exercise,
             destination,
@@ -814,7 +817,7 @@ def test_lesson_and_both_practice_links(
     window.show()
     for source, destination in ((first, second), (second, first)):
         window.open_exercise(source)
-        exercise = window.stack.currentWidget()
+        exercise = window.browser.stack.currentWidget()
         assert (
             isinstance(exercise, ExercisePage)
             and exercise.toolbar.book_btn is not None
@@ -822,7 +825,7 @@ def test_lesson_and_both_practice_links(
         exercise.toolbar.book_btn.click()
         assert exercise.reference_panel is not None
         exercise.reference_panel.lesson_button.click()
-        page = window.stack.currentWidget()
+        page = window.browser.stack.currentWidget()
         assert isinstance(page, LessonsPage) and page.view.lesson is lesson
         last = len(lesson.steps) - 1
         page.view.go(to=last)
@@ -833,13 +836,13 @@ def test_lesson_and_both_practice_links(
             for button in closing.findChildren(QPushButton)
             if button.text() == destination.name
         ).click()
-        practice = window.stack.currentWidget()
+        practice = window.browser.stack.currentWidget()
         assert isinstance(practice, ExercisePage) and isinstance(
             practice.controller.exercise,
             destination,
         )
         practice.toolbar.lesson_back_button.click()
-        returned = window.stack.currentWidget()
+        returned = window.browser.stack.currentWidget()
         assert (
             isinstance(returned, LessonsPage)
             and returned.view.lesson is lesson
@@ -1188,8 +1191,8 @@ def test_the_last_step_offers_to_practice_the_exercise(
     window = MainWindow()
     window.show()
     window.show_lessons()
-    window.home.lesson_cards[0].click()
-    page = window.stack.currentWidget()
+    window.browser.home.lesson_cards[0].click()
+    page = window.browser.stack.currentWidget()
     assert (
         isinstance(page, LessonsPage) and page.view.lesson is PITCHES_AND_NOTES
     )
@@ -1202,8 +1205,8 @@ def test_the_last_step_offers_to_practice_the_exercise(
         for button in step_view.findChildren(QPushButton)
         if button.text() == NoteNames.name
     ).click()
-    assert window.title_label.text() == NoteNames.name
-    practice = window.stack.currentWidget()
+    assert window.top_bar.title_label.text() == NoteNames.name
+    practice = window.browser.stack.currentWidget()
     assert (
         isinstance(practice, ExercisePage)
         and practice.toolbar.lesson_back_button.isVisible()
@@ -1214,7 +1217,7 @@ def test_the_last_step_offers_to_practice_the_exercise(
         button.mapTo(practice, button.rect().center()),
     )
     QTest.mouseClick(button, Qt.MouseButton.LeftButton)
-    assert window.stack.currentWidget() is page
+    assert window.browser.stack.currentWidget() is page
     assert page.view.pages.currentWidget() is step_view
     assert practice.toolbar.lesson_back_button.isHidden()
     window.open_exercise(NoteNames)
@@ -1238,15 +1241,17 @@ def test_lesson_mode_has_a_list_on_the_left_that_follows_the_steps(
     """
     window = MainWindow()
     window.show()
-    assert window.nav_stack.currentWidget() is window.nav
+    assert window.browser.nav_stack.currentWidget() is window.browser.nav
     window.open_lessons("circle-of-fifths")
-    assert window.nav_stack.currentWidget() is window.lesson_nav
-    nav = window.lesson_nav
+    assert (
+        window.browser.nav_stack.currentWidget() is window.browser.lesson_nav
+    )
+    nav = window.browser.lesson_nav
     titles = [
         item.text().strip().split(".", 1)[1].strip() for item in nav.step_items
     ]
     assert titles == [step.title for step in CIRCLE_OF_FIFTHS.steps]
-    page = window.stack.currentWidget()
+    page = window.browser.stack.currentWidget()
     assert isinstance(page, LessonsPage)
     page.view.next_button.click()
     assert nav.currentItem() is nav.step_items[1]
@@ -1272,11 +1277,11 @@ def test_the_lesson_list_can_be_hidden_and_shown_with_its_button(
     window = MainWindow()
     window.show()
     window.open_lessons("circle-of-fifths")
-    page = window.stack.currentWidget()
+    page = window.browser.stack.currentWidget()
     assert isinstance(page, LessonsPage)
     motion.settle()
     assert window.sidebar_width() > 0
-    window.pane_button.click()
+    window.top_bar.pane_button.click()
     motion.settle()
     assert window.sidebar_width() == 0
     window.toggle_sidebar()  # leave it as it was found
@@ -1303,25 +1308,25 @@ def test_leaving_a_lesson_brings_back_the_right_list(
     window.open_exercise(CircleOfFifths)
     motion.settle()
     window.open_lessons("circle-of-fifths")
-    page = window.stack.currentWidget()
+    page = window.browser.stack.currentWidget()
     assert isinstance(page, LessonsPage)
     page.back_button.click()
     assert (
-        window.stack.currentWidget() is not window.home
-        and window.nav_stack.currentWidget() is window.nav
+        window.browser.stack.currentWidget() is not window.browser.home
+        and window.browser.nav_stack.currentWidget() is window.browser.nav
     )
     window.show_lessons()
-    window.home.lesson_cards[0].click()
+    window.browser.home.lesson_cards[0].click()
     motion.settle()
-    page = window.stack.currentWidget()
+    page = window.browser.stack.currentWidget()
     assert isinstance(page, LessonsPage)
     page.back_button.click()
     motion.settle()
     assert (
-        window.stack.currentWidget() is window.home
+        window.browser.stack.currentWidget() is window.browser.home
         and window.sidebar_width() == 0
     )
-    window.home.set_mode("exercises")
+    window.browser.home.set_mode("exercises")
 
 
 def test_the_circle_of_a_lesson_is_never_cut_off(
@@ -1344,7 +1349,7 @@ def test_the_circle_of_a_lesson_is_never_cut_off(
         window.resize(*size)
         window.show()
         window.open_lessons("circle-of-fifths")
-        page = window.stack.currentWidget()
+        page = window.browser.stack.currentWidget()
         assert isinstance(page, LessonsPage)
         for number in range(len(CIRCLE_OF_FIFTHS.steps)):
             page.view.go(to=number)

@@ -223,8 +223,8 @@ def test_answer_pages_follow_the_viewport_and_cover_global_search_and_sort(
     window.show()
     app.processEvents()
     with patch.object(db, "answer_page", wraps=db.answer_page) as read:
-        window.database_button.click()
-        page = window.stack.currentWidget()
+        window.top_bar.database_button.click()
+        page = window.browser.stack.currentWidget()
         assert isinstance(page, DatabasePage)
         app.processEvents()
         assert page.proxy.rowCount() == 500

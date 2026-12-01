@@ -165,7 +165,7 @@ class WorkspaceNavigation(QObject):
         >>> window = MainWindow()
         >>> window.open_lessons("circle-of-fifths")
         >>> window.navigation._leave_lesson()
-        >>> window.stack.currentWidget() is window.home
+        >>> window.browser.stack.currentWidget() is window.browser.home
         True
         """
         self.close_overlay()
@@ -219,8 +219,8 @@ class WorkspaceNavigation(QObject):
         >>> window = MainWindow()
         >>> window.open_lessons("circle-of-fifths")
         >>> window.navigation._step_picked(2)
-        >>> selected = window.lesson_nav.currentItem()
-        >>> selected is window.lesson_nav.step_items[2]
+        >>> selected = window.browser.lesson_nav.currentItem()
+        >>> selected is window.browser.lesson_nav.step_items[2]
         True
         >>> window.close_overlay()
         """
@@ -244,7 +244,7 @@ class WorkspaceNavigation(QObject):
         >>> from alto.ui.main_window import MainWindow
         >>> window = MainWindow()
         >>> window.navigation._practice("CircleOfFifths")
-        >>> window.title_label.text()
+        >>> window.top_bar.title_label.text()
         'Circle of Fifths'
         """
         from_lesson = isinstance(self.stack.currentWidget(), LessonsPage)
@@ -276,7 +276,7 @@ class WorkspaceNavigation(QObject):
         >>> window.open_lessons("circle-of-fifths")
         >>> window.navigation._practice("CircleOfFifths")
         >>> window.navigation._back_to_practice_lesson()
-        >>> window.title_label.text()
+        >>> window.top_bar.title_label.text()
         'The Circle of Fifths'
         """
         page = self.lesson_page
@@ -312,12 +312,13 @@ class WorkspaceNavigation(QObject):
         >>> from alto.exercises.library import NoteNames
         >>> from alto.ui.main_window import MainWindow
         >>> window = MainWindow()
+        >>> browser = window.browser
         >>> window.open_exercise(NoteNames)
-        >>> view = window.stack.currentWidget()
-        >>> window.home.mode_control.buttons[1].click()
-        >>> window.stack.currentWidget() is view
+        >>> view = browser.stack.currentWidget()
+        >>> browser.home.mode_control.buttons[1].click()
+        >>> browser.stack.currentWidget() is view
         True
-        >>> window.nav_stack.currentWidget() is window.lesson_nav
+        >>> browser.nav_stack.currentWidget() is browser.lesson_nav
         True
         """
         if isinstance(self.overlay, (StatsPage, DatabasePage, GlossaryPage)):
@@ -349,8 +350,9 @@ class WorkspaceNavigation(QObject):
         --------
         >>> from alto.ui.main_window import MainWindow
         >>> window = MainWindow()
+        >>> browser = window.browser
         >>> window.navigation.show_workspace()
-        >>> window.stack.currentWidget() is window.empty_page
+        >>> browser.stack.currentWidget() is browser.empty_page
         True
         """
         if isinstance(self.overlay, (StatsPage, DatabasePage, GlossaryPage)):
@@ -385,11 +387,12 @@ class WorkspaceNavigation(QObject):
         --------
         >>> from alto.ui.main_window import MainWindow
         >>> window = MainWindow()
+        >>> browser = window.browser
         >>> window.navigation._toggle_tiles_workspace()
-        >>> window.stack.currentWidget() is window.empty_page
+        >>> browser.stack.currentWidget() is browser.empty_page
         True
         >>> window.navigation._toggle_tiles_workspace()
-        >>> window.stack.currentWidget() is window.home
+        >>> browser.stack.currentWidget() is browser.home
         True
         """
         if self.stack.currentWidget() is not self.home:
@@ -487,10 +490,11 @@ class WorkspaceNavigation(QObject):
         ... )
         >>> from alto.ui.main_window import MainWindow
         >>> window = MainWindow()
+        >>> browser = window.browser
         >>> window.navigation._open_overlay(
         ...     StatsPage(learner), title="Statistics"
         ... )
-        >>> window.stack.currentWidget() is window.navigation.overlay
+        >>> browser.stack.currentWidget() is window.navigation.overlay
         True
         >>> window.close_overlay()
         """
@@ -530,7 +534,7 @@ class WorkspaceNavigation(QObject):
         >>> window.show()
         >>> window.open_glossary()
         >>> isinstance(
-        ...     window.stack.currentWidget(),
+        ...     window.browser.stack.currentWidget(),
         ...     GlossaryPage,
         ... )
         True
@@ -593,9 +597,9 @@ class WorkspaceNavigation(QObject):
         >>> window = MainWindow()
         >>> window.navigation._drop(None)
         >>> window.navigation._drop(
-        ...     window.home
+        ...     window.browser.home
         ... )  # the start screen is kept
-        >>> window.stack.indexOf(window.home)
+        >>> window.browser.stack.indexOf(window.browser.home)
         0
         """
         if old is None:
