@@ -46,10 +46,10 @@ from alto.learning import (  # noqa: E402
     Learner,
 )
 from alto.learning.database import ItemRecord  # noqa: E402
+from alto.ui.diagrams.reference import ExplorableCircle  # noqa: E402
 from alto.ui.lessons.lesson import LessonsPage  # noqa: E402
 from alto.ui.main_window import MainWindow  # noqa: E402
 from alto.ui.practice.exercise_page import ExercisePage  # noqa: E402
-from alto.ui.reference import ExplorableCircle  # noqa: E402
 
 DAY = 86_400.0
 ATTEMPTS = 20_000  # about a year of daily practice

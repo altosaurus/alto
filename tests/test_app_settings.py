@@ -39,11 +39,11 @@ from PySide6.QtWidgets import (
 
 from alto import audio, updates
 from alto.ui import (
-    keyboard_styles,
     metronome_spectrum,
     notation,
     theme,
 )
+from alto.ui.diagrams import keyboard_styles
 from alto.ui.preferences import (
     app_settings,
     theme_editor,

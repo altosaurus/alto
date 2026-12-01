@@ -47,7 +47,7 @@ from alto.circle_schemes import (
     hsl_of,
     next_custom_key,
 )
-from alto.ui.circle import (
+from alto.ui.diagrams.circle import (
     DISC,
     OUTER_FROM,
     wedge_color,

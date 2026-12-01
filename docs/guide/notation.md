@@ -168,7 +168,7 @@ system and not bundled. Because that font has only stem-up notes, a stem-down no
 5. For each note: its `y` from the formula above, ledger lines if needed, accidental signs, then the note itself.
 6. Draw the caption under the staff if there is one.
 
-The same functions are reused for the small pictures in the settings panes (`alto/ui/pictures.py`), so a clef drawn in a
+The same functions are reused for the small pictures in the settings panes (`alto/ui/diagrams/pictures.py`), so a clef drawn in a
 setting looks the same as in a question.
 
 ### A script you can run
@@ -229,7 +229,7 @@ slightly off.
 ## Where else notation appears
 
 - **`StaffInput`** (`alto/ui/notation/staff_input.py`) is a staff you click to place a note; `note_at` converts a mouse position to a note.
-- **`KeyboardWidget`** (`alto/ui/keyboard.py`) draws a piano keyboard to real proportions and can highlight a key. Its geometry
+- **`KeyboardWidget`** (`alto/ui/diagrams/keyboard.py`) draws a piano keyboard to real proportions and can highlight a key. Its geometry
   has the same flavour: white keys have equal width, and black keys are narrower and shorter and sit between them.
 - **`QuestionPreview`**, which the database browser opens, redraws a stored question in the same widgets.
 

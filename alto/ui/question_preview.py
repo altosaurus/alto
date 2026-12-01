@@ -45,9 +45,9 @@ from alto.ui import (
     icons,
     music_size,
 )
-from alto.ui.circle import question_circle
-from alto.ui.fingerboard import FingerboardWidget
-from alto.ui.keyboard import KeyboardWidget
+from alto.ui.diagrams.circle import question_circle
+from alto.ui.diagrams.fingerboard import FingerboardWidget
+from alto.ui.diagrams.keyboard import KeyboardWidget
 from alto.ui.notation.staff import (
     MAX_STEP,
     StaffWidget,

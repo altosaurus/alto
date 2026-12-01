@@ -46,8 +46,8 @@ from alto.theory.fifths import (
 )
 from alto.theory.pitch import Note
 from alto.ui import motion
+from alto.ui.diagrams.keyboard import KeyboardWidget
 from alto.ui.home import HomePage
-from alto.ui.keyboard import KeyboardWidget
 from alto.ui.lessons.lesson import (
     GIVE_UP_AFTER,
     LessonsPage,

@@ -18,8 +18,8 @@ from PySide6.QtWidgets import QWidget
 
 from alto import settings
 from alto.settings import key_name
-from alto.ui.keyboard import KeyboardSpan
-from alto.ui.pictures import NamePicture
+from alto.ui.diagrams.keyboard import KeyboardSpan
+from alto.ui.diagrams.pictures import NamePicture
 from alto.ui.practice.settings.exercise_settings import save_keyboard
 from alto.ui.practice.settings.note_names import _note_naming_page
 from alto.ui.practice.settings.settings_menu import (

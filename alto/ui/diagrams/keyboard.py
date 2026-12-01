@@ -53,8 +53,8 @@ from alto.theory.pitch import (
     NATURAL_SEMITONES,
     Note,
 )
-from alto.ui import keyboard_styles
-from alto.ui.keyboard_styles import (
+from alto.ui.diagrams import keyboard_styles
+from alto.ui.diagrams.keyboard_styles import (
     KeyboardStyle,
     on_redraw,
 )

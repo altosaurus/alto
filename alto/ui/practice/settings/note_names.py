@@ -34,13 +34,13 @@ from alto.settings import (
     NoteNameSettings,
 )
 from alto.theory.note_naming import DEGREE_NAMINGS
-from alto.ui.notation.degree_text import degree_tooltip
-from alto.ui.pictures import (
+from alto.ui.diagrams.pictures import (
     KeySignaturePicture,
     NamePicture,
     RangePictures,
     ValuePictures,
 )
+from alto.ui.notation.degree_text import degree_tooltip
 from alto.ui.practice.settings.exercise_settings import save_note_names
 from alto.ui.practice.settings.settings_menu import (
     ROW_PICTURE_WIDTH,

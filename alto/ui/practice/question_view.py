@@ -44,14 +44,18 @@ from alto.ui import (
     motion,
     music_size,
 )
-from alto.ui.circle import FifthsCircle
 from alto.ui.colors import (
     CORRECT_ANSWER_COLOR,
     blend,
 )
-from alto.ui.fingerboard import FingerboardWidget
+from alto.ui.diagrams.circle import FifthsCircle
+from alto.ui.diagrams.fingerboard import FingerboardWidget
+from alto.ui.diagrams.keyboard import KeyboardWidget
+from alto.ui.diagrams.pictures import (
+    rhythm_picture,
+    symbol_icon,
+)
 from alto.ui.icons import set_palette_icon
-from alto.ui.keyboard import KeyboardWidget
 from alto.ui.notation.degree_text import DegreeLabel
 from alto.ui.notation.meter_staff import (
     BeatPlacementStaff,
@@ -68,10 +72,6 @@ from alto.ui.notation.staff_input import (
     ScaleInput,
     SignatureInput,
     StaffInput,
-)
-from alto.ui.pictures import (
-    rhythm_picture,
-    symbol_icon,
 )
 from alto.ui.practice.key_fork import (
     MAX_ACCIDENTALS,

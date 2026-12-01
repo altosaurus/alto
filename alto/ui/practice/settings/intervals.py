@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
 
 from alto import settings
 from alto.theory.pitch import ACCIDENTAL_SYMBOLS
-from alto.ui.pictures import (
+from alto.ui.diagrams.pictures import (
     RangePictures,
     ValuePictures,
 )

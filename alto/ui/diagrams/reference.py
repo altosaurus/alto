@@ -74,14 +74,14 @@ from alto.theory.fifths import (
     explain,
 )
 from alto.theory.scales import format_key_signature
-from alto.ui.circle import (
+from alto.ui.diagrams.circle import (
     DISC,
     OUTER_FROM,
     WEDGE,
     FifthsCircle,
 )
-from alto.ui.pictures import ClefPictures
-from alto.ui.scale_explorer import ScaleExplorer
+from alto.ui.diagrams.pictures import ClefPictures
+from alto.ui.diagrams.scale_explorer import ScaleExplorer
 from alto.ui.widgets import vertical_scroll_area
 from alto.ui.zoom import px
 

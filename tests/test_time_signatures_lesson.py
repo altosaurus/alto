@@ -34,9 +34,9 @@ from alto.settings import (
     beat_note,
     metric_levels,
 )
+from alto.ui.diagrams.reference import NoteReferencePanel
 from alto.ui.home import lesson_icon
 from alto.ui.lessons.lesson import StepView
-from alto.ui.reference import NoteReferencePanel
 
 
 def test_the_lesson_follows_duration_and_leads_to_the_beat_exercises(

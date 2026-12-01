@@ -39,14 +39,14 @@ from alto.terms import (
     GlossaryTerm,
 )
 from alto.theory.pitch import Note
-from alto.ui.fingerboard import FingerboardWidget
+from alto.ui.diagrams.fingerboard import FingerboardWidget
+from alto.ui.diagrams.keyboard import KeyboardWidget
+from alto.ui.diagrams.reference import ExplorableCircle
 from alto.ui.home import ExerciseCard, lesson_card
 from alto.ui.icons import SEARCH, set_svg_icon
-from alto.ui.keyboard import KeyboardWidget
 from alto.ui.notation.meter_staff import MeterStaff
 from alto.ui.notation.staff import StaffWidget
 from alto.ui.notation.staff_playback import StaffPlayback
-from alto.ui.reference import ExplorableCircle
 from alto.ui.widgets import SegmentedControl
 from alto.ui.zoom import px
 

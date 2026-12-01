@@ -63,12 +63,13 @@ from alto.learning import Learner
 from alto.learning.calendar import CALENDAR_SCHEDULERS, SCHEDULERS
 from alto.theory.pitch import Note
 from alto.ui import (
-    keyboard_styles,
     music_size,
     notation,
 )
+from alto.ui.diagrams import keyboard_styles
+from alto.ui.diagrams.keyboard import KeyboardWidget
+from alto.ui.diagrams.pictures import ClefPictures
 from alto.ui.instrument_picker import InstrumentPicker, sound_picker_layout
-from alto.ui.keyboard import KeyboardWidget
 from alto.ui.lessons.lesson_nav import section_item
 from alto.ui.metronome_spectrum import MetronomeSpectrum
 from alto.ui.midi_input import (
@@ -79,7 +80,6 @@ from alto.ui.notation.staff import (
     MAX_STEP,
     StaffWidget,
 )
-from alto.ui.pictures import ClefPictures
 from alto.ui.practice.settings.practice_limits import DailyLimitsEditor
 from alto.ui.preferences.theme_cards import (
     ThemeCard,

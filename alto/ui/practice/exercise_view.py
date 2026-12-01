@@ -58,6 +58,10 @@ from alto.learning.practice_session import PracticeSession
 from alto.ui.colors import (
     CORRECT_ANSWER_COLOR,
 )
+from alto.ui.diagrams.reference import (
+    REFERENCE_WIDTH,
+    reference_panel_for,
+)
 from alto.ui.notation.staff import (
     StaffWidget,
 )
@@ -80,10 +84,6 @@ from alto.ui.practice.settings.settings_panel import (
     settings_panel_for,
 )
 from alto.ui.practice.side_pane import SidePane
-from alto.ui.reference import (
-    REFERENCE_WIDTH,
-    reference_panel_for,
-)
 from alto.ui.widgets import (
     HELP_WIDTH,
     HelpPanel,

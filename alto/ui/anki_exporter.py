@@ -85,12 +85,16 @@ from alto.learning.calendar import CALENDAR_SCHEDULERS
 from alto.location import database_path, desktop_name
 from alto.notation_excerpts import excerpts
 from alto.ui import icons
-from alto.ui.circle import question_circle
 from alto.ui.colors import CORRECT_ANSWER_COLOR
-from alto.ui.fingerboard import FingerboardWidget
+from alto.ui.diagrams.circle import question_circle
+from alto.ui.diagrams.fingerboard import FingerboardWidget
+from alto.ui.diagrams.keyboard import KeyboardWidget
+from alto.ui.diagrams.keyboard_styles import load_style as load_keyboard_style
+from alto.ui.diagrams.pictures import (
+    RHYTHM_SYMBOL_NAMES,
+    rhythm_picture,
+)
 from alto.ui.home import category_tree, exercise_icon
-from alto.ui.keyboard import KeyboardWidget
-from alto.ui.keyboard_styles import load_style as load_keyboard_style
 from alto.ui.notation import load_style as load_notation_style
 from alto.ui.notation.meter_staff import (
     BeatPlacementStaff,
@@ -101,7 +105,6 @@ from alto.ui.notation.staff import (
     StaffWidget,
 )
 from alto.ui.notation.staff_input import SignatureInput
-from alto.ui.pictures import RHYTHM_SYMBOL_NAMES, rhythm_picture
 from alto.ui.practice.settings.exercise_settings import load_exercise_settings
 from alto.ui.practice.settings.settings_menu import ExerciseSettingsPanel
 from alto.ui.practice.settings.settings_panel import settings_panel_for

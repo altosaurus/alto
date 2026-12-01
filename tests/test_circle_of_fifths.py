@@ -64,9 +64,9 @@ from alto.theory.pitch import (
     Note,
 )
 from alto.theory.scales import mode_tonic
-from alto.ui import circle as circle_module
 from alto.ui import motion
-from alto.ui.circle import (
+from alto.ui.diagrams import circle as circle_module
+from alto.ui.diagrams.circle import (
     WRONG_COLOR,
     WRONG_MS,
     FifthsCircle,

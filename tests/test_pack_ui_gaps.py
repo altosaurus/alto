@@ -30,7 +30,10 @@ from alto.ui import (
     plugin_flow,
     plugins_dialog,
 )
-from alto.ui.fingerboard import FingerboardWidget, ruler_base
+from alto.ui.diagrams.fingerboard import (
+    FingerboardWidget,
+    ruler_base,
+)
 from alto.ui.glossary import GlossaryPage
 from alto.ui.glossary import page as glossary_page
 from alto.ui.instrument_picker import InstrumentPicker

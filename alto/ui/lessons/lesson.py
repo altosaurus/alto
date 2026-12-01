@@ -54,13 +54,13 @@ from alto.lessons.circle_of_fifths import summary
 from alto.settings import COMPOUND_METERS
 from alto.theory.pitch import Note
 from alto.ui.colors import blend
-from alto.ui.fingerboard import FingerboardWidget
-from alto.ui.keyboard import KeyboardWidget
+from alto.ui.diagrams.fingerboard import FingerboardWidget
+from alto.ui.diagrams.keyboard import KeyboardWidget
+from alto.ui.diagrams.reference import ExplorableCircle
+from alto.ui.diagrams.scale_explorer import ScaleExplorer
 from alto.ui.notation.meter_staff import MeterStaff
 from alto.ui.notation.staff import StaffWidget
 from alto.ui.notation.staff_playback import StaffPlayback
-from alto.ui.reference import ExplorableCircle
-from alto.ui.scale_explorer import ScaleExplorer
 from alto.ui.store import (
     int_value,
     store,
