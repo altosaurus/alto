@@ -108,6 +108,7 @@ class QuestionView(QWidget):
     fork_submitted = Signal(int)
     signature_submitted = Signal(object)
     beats_submitted = Signal(object)
+    keys_submitted = Signal(object)
     location_selected = Signal(bool)
 
     widget_created = Signal(QWidget)
@@ -192,6 +193,8 @@ class QuestionView(QWidget):
         self._keyboard_interval_row.installEventFilter(self)
         self.staff: StaffWidget | None = None
         self.keyboard: KeyboardWidget | None = None
+        # the keys pressed so far for a chord to play, in order pressed
+        self.pressed_keys: list[int] = []
         self.key_staff: StaffWidget | None = None
         self.circle: FifthsCircle | None = None
         self.fingerboard: FingerboardWidget | None = None
@@ -313,8 +316,12 @@ class QuestionView(QWidget):
             and settings.note_names.naming in DEGREE_NAMINGS
         ):
             prompt = self.exercise.card_prompt(q)
+        if q.construct_keys and self.exercise is not None:
+            prompt = self.exercise.card_prompt(q)
         self.prompt.setText(prompt)
-        self.prompt.setVisible(bool(prompt) and not q.caption)
+        self.prompt.setVisible(
+            bool(prompt) and (not q.caption or bool(q.construct_keys)),
+        )
 
     def show_question(
         self,
@@ -404,14 +411,19 @@ class QuestionView(QWidget):
             self.key_staff.show_notes([], clef="treble", key=q.key)
         self.keyboard = self._display(
             self.keyboard,
-            needed=q.keyboard is not None or bool(q.keyboard_notes),
-            create=KeyboardWidget,
+            needed=q.keyboard is not None
+            or bool(q.keyboard_notes or q.construct_keys),
+            create=self._make_keyboard,
             layout=self._pictures,
             row=0,
         )
         if self.keyboard is not None:
             self.keyboard.max_key_width = px(30.0 if q.key_staff else 38.0)
-            if q.keyboard_notes:
+            self.keyboard.set_playable(bool(q.construct_keys))
+            if q.construct_keys:
+                self.pressed_keys = []
+                self.keyboard.show_keys([], span=q.keyboard_range)
+            elif q.keyboard_notes:
                 self.keyboard.show_keys(
                     [note.midi for note in q.keyboard_notes],
                     span=q.keyboard_range,
@@ -1434,8 +1446,20 @@ class QuestionView(QWidget):
             button.setChecked(clef and symbol == self.clef_input.selected)
             button.setEnabled(live)
         self.place_status.setVisible(
-            note or sequence or beat_editor is not None,
+            note
+            or sequence
+            or beat_editor is not None
+            or bool(q.construct_keys),
         )
+        self.place_status.setAlignment(
+            Qt.AlignmentFlag.AlignCenter
+            if q.construct_keys
+            else Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+        )
+        if q.construct_keys:
+            status = self.keys_status()
+            self.place_status.setText(status)
+            self.place_status.setAccessibleDescription(status)
         self.pitch_row.setVisible(placing_notes and not q.place_signature)
         self.accidental_buttons[0].setVisible(not q.place_signature)
         self.accidental_row.setEnabled(
@@ -1459,6 +1483,40 @@ class QuestionView(QWidget):
             )
             self.update_placement_status()
         self.placement_changed.emit()
+
+    def keys_status(self) -> str:
+        """
+        Describe the keys pressed so far for a chord to play.
+
+        Returns
+        -------
+        str
+            What to do next, with the keys pressed, or the hint for a
+            wrong chord.
+
+        Examples
+        --------
+        >>> import random
+        >>> from alto.exercises.library import KeyboardChordConstruction
+        >>> from alto.ui.practice.exercise_page import ExercisePage
+        >>> view = ExercisePage(
+        ...     KeyboardChordConstruction(),
+        ...     rng=random.Random(2),
+        ... )
+        >>> view.question_view.press_key(60)
+        >>> view.question_view.keys_status()
+        'Keys: C4. Press Answer when the chord is complete.'
+        """
+        if self.busy and self.placement_hint:
+            return self.placement_hint
+        if self.progress.answered:
+            return ""
+        if not self.pressed_keys:
+            return "Click the keys of the chord, then press Answer."
+        names = ", ".join(
+            settings.key_name(key) for key in sorted(self.pressed_keys)
+        )
+        return f"Keys: {names}. Press Answer when the chord is complete."
 
     @staticmethod
     def _beat_status(editor: BeatPlacementStaff) -> str:
@@ -1975,15 +2033,76 @@ class QuestionView(QWidget):
         >>> view.question_view.scale_input.notes
         []
         """
-        if (
-            self.interactive_question
-            and not self.progress.answered
-            and not self.busy
-        ):
-            if isinstance(self.exercise, BeatConstruction):
+        q = self.interactive_question
+        if q and not self.progress.answered and not self.busy:
+            if q.construct_keys:
+                if self.pressed_keys:
+                    self.press_key(self.pressed_keys[-1])
+            elif isinstance(self.exercise, BeatConstruction):
                 self.beat_placement.undo()
             else:
                 self.scale_input.undo()
+
+    def _make_keyboard(self) -> KeyboardWidget:
+        """
+        Build the keyboard display, whose clicked keys play a chord.
+
+        Returns
+        -------
+        KeyboardWidget
+            The keyboard, connected to `press_key`.
+
+        Examples
+        --------
+        >>> from alto.exercises.library import NoteNames
+        >>> QuestionView(NoteNames())._make_keyboard().playable
+        False
+        """
+        keyboard = KeyboardWidget()
+        keyboard.key_pressed.connect(self.press_key)
+        return keyboard
+
+    def press_key(self, midi: int) -> None:
+        """
+        Press a key of a chord to play, or let go of it if it is
+        already pressed. Keys outside the keyboard shown are ignored.
+
+        Parameters
+        ----------
+        midi : int
+            The key, as a MIDI number.
+
+        Examples
+        --------
+        >>> import random
+        >>> from alto.exercises.library import KeyboardChordConstruction
+        >>> from alto.ui.practice.exercise_page import ExercisePage
+        >>> view = ExercisePage(
+        ...     KeyboardChordConstruction(),
+        ...     rng=random.Random(2),
+        ... )
+        >>> music = view.question_view
+        >>> music.press_key(60)
+        >>> music.press_key(64)
+        >>> music.press_key(60)
+        >>> music.pressed_keys
+        [64]
+        """
+        q = self.interactive_question
+        if (
+            q is None
+            or not q.construct_keys
+            or not self.accepts_input
+            or self.keyboard is None
+            or not self.keyboard.lo <= midi <= self.keyboard.hi
+        ):
+            return
+        if midi in self.pressed_keys:
+            self.pressed_keys.remove(midi)
+        else:
+            self.pressed_keys.append(midi)
+        self.keyboard.show_keys(sorted(self.pressed_keys))
+        self.update_placement()
 
     def fork_changed(self, count: int) -> None:
         """
@@ -2062,6 +2181,10 @@ class QuestionView(QWidget):
         if kind == "beats":
             self.beat_placement.feedback = result.correct
             self.beat_placement.update()
+        elif kind == "keys" and self.keyboard is not None:
+            if not result.correct and self.progress.answered:
+                # show the chord that was asked for
+                self.keyboard.show_keys([n.midi for n in q.construct_keys])
         elif (
             kind in ("note", "scale", "signature", "fork", "clef")
             and editor is not None
@@ -2099,7 +2222,10 @@ class QuestionView(QWidget):
         if q is None:
             return
         self.placement_hint = ""
-        if kind == "note":
+        if kind == "keys" and self.keyboard is not None:
+            self.pressed_keys = []
+            self.keyboard.show_keys([])
+        elif kind == "note":
             staff = self.note_input
             staff.locked = False
             staff.show_note(None)
@@ -2354,10 +2480,14 @@ class QuestionView(QWidget):
         A key fork submits its signed count. A completed scale
         submits its pitches and the steps marked between them.
         """
-        if self.interactive_question is None:
+        q = self.interactive_question
+        if q is None:
             return
         editor = self.editor
-        if isinstance(self.exercise, BeatConstruction):
+        if q.construct_keys:
+            if self.pressed_keys:
+                self.keys_submitted.emit(sorted(self.pressed_keys))
+        elif isinstance(self.exercise, BeatConstruction):
             self.beats_submitted.emit(list(self.beat_placement.marks))
         elif isinstance(editor, KeyFork):
             self.fork_submitted.emit(editor.value)
@@ -2382,7 +2512,11 @@ class QuestionView(QWidget):
         --------
         The last MIDI note submits a scale that needs no marked steps.
         """
-        if self.interactive_question is None:
+        q = self.interactive_question
+        if q is None:
+            return
+        if q.construct_keys:
+            self.press_key(note.midi)
             return
         editor = self.scale_input
         if not editor.complete:

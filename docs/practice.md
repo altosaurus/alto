@@ -75,10 +75,11 @@ For a correct first answer, ASRS compares the time you took with the exercise’
 | --- | --- |
 | Note Identification, Keyboard Note Identification | 3 s |
 | Key Signature Identification, Clef Basics, Notation Identification | 5 s |
-| Interval Identification, Keyboard Interval Identification, Chord Quality, Note Construction, Key Signature Construction | 6 s |
+| Interval Identification, Keyboard Interval Identification, Chord Identification, Keyboard Chord Identification, Note Construction, Key Signature Construction | 6 s |
 | Circle of Fifths | 7 s |
 | Scale Identification, Interval Construction | 8 s |
 | Arpeggio Identification | 9 s |
+| Keyboard Chord Construction | 10 s |
 | Order of Keys, Chord Construction | 12 s |
 | Scale Construction | 25 s |
 

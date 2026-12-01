@@ -2406,6 +2406,7 @@ def test_failed_migration_keeps_current_database() -> None:
 @pytest.mark.parametrize("exercise_class", [NoteNames, NoteConstruction])
 @pytest.mark.parametrize("mode", ["SM-2", "FSRS"])
 def test_adding_a_key_after_finishing_a_note_exercise(
+    app: QApplication,
     exercise_class: type[Exercise],
     mode: str,
     monkeypatch: pytest.MonkeyPatch,
@@ -2416,6 +2417,8 @@ def test_adding_a_key_after_finishing_a_note_exercise(
 
     Parameters
     ----------
+    app : QApplication
+        The shared Qt application, which the window needs.
     exercise_class : type of Exercise
         Identification or construction.
     mode : str

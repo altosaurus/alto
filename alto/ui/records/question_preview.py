@@ -153,7 +153,9 @@ class QuestionPreview(QDialog):
             header.addWidget(stats_button, alignment=Qt.AlignmentFlag.AlignTop)
         lay.addLayout(header)
         if question.prompt and (
-            not question.caption or exercise_name == RythmicEquations.name
+            not question.caption
+            or exercise_name == RythmicEquations.name
+            or question.construct_keys
         ):
             prompt = QLabel(
                 "\n".join(
@@ -166,6 +168,8 @@ class QuestionPreview(QDialog):
 
         q = question
         scale = q.construct_columns(q.construct_scale or [])
+        # the keys highlighted, or the chord that was to be played
+        keys = q.keyboard_notes or q.construct_keys
         staff = None
         if q.staff or q.show_staff or q.construct is not None or scale:
             staff = StaffWidget(max_step=MAX_STEP)
@@ -205,7 +209,7 @@ class QuestionPreview(QDialog):
         if board is not None:
             board.show_position(position)
             lay.addWidget(board)
-        if q.keyboard is not None or q.keyboard_notes:
+        if q.keyboard is not None or keys:
             if q.key_staff:
                 key_staff = keyboard_key_staff()
                 key_staff.show_notes([], clef="treble", key=q.key)
@@ -216,9 +220,9 @@ class QuestionPreview(QDialog):
                 )
             keyboard = KeyboardWidget()
             keyboard.max_key_width = px(30.0 if q.key_staff else 38.0)
-            if q.keyboard_notes:
+            if keys:
                 keyboard.show_keys(
-                    [note.midi for note in q.keyboard_notes],
+                    [note.midi for note in keys],
                     span=q.keyboard_range,
                 )
             elif q.keyboard is not None:
@@ -248,8 +252,8 @@ class QuestionPreview(QDialog):
 
         buttons = QDialogButtonBox()
         notes = q.staff or (
-            [q.keyboard_notes]
-            if q.keyboard_notes
+            [keys]
+            if keys
             else [[q.keyboard]]
             if q.keyboard
             else [[q.construct]]

@@ -18,6 +18,8 @@ from PySide6.QtWidgets import QLabel, QToolButton
 
 from alto import settings
 from alto.exercises.library import (
+    KeyboardChordConstruction,
+    KeyboardChords,
     KeyboardIntervals,
     KeyboardNotes,
     NoteNames,
@@ -815,12 +817,19 @@ def test_search_filters_tiles_and_navigation_and_clear_restores_them(
     ] == [
         "Keyboard Note Identification",
         "Keyboard Interval Identification",
+        "Keyboard Chord Identification",
+        "Keyboard Chord Construction",
     ]
     assert [
         name
         for name, item in window.browser.exercise_rows.items()
         if not item.isHidden()
-    ] == [KeyboardNotes, KeyboardIntervals]
+    ] == [
+        KeyboardNotes,
+        KeyboardIntervals,
+        KeyboardChords,
+        KeyboardChordConstruction,
+    ]
     headings = [
         window.nav.item(i)
         for i in range(window.nav.count())
@@ -828,7 +837,7 @@ def test_search_filters_tiles_and_navigation_and_clear_restores_them(
     ]
     assert [
         heading.text() for heading in headings if not heading.isHidden()
-    ] == ["NOTATION", "INTERVALS"]
+    ] == ["NOTATION", "INTERVALS", "CHORDS"]
     window.search_field.clear()
     assert all(not card.isHidden() for card in window.home.cards)
     assert all(
@@ -857,11 +866,17 @@ def test_shuffle_uses_matching_exercises_from_another_category(
         < home.category_filter.mapTo(window, QPoint()).x()
     )
     window.search_field.setText("keyboard")
-    assert set(window.shuffle.choices()) == {KeyboardNotes, KeyboardIntervals}
-    home._filter_leaves[KeyboardIntervals.name].setCheckState(
-        0,
-        Qt.CheckState.Unchecked,
-    )
+    assert set(window.shuffle.choices()) == {
+        KeyboardNotes,
+        KeyboardIntervals,
+        KeyboardChords,
+        KeyboardChordConstruction,
+    }
+    for cls in (KeyboardIntervals, KeyboardChords, KeyboardChordConstruction):
+        home._filter_leaves[cls.name].setCheckState(
+            0,
+            Qt.CheckState.Unchecked,
+        )
     shuffle.click()
     assert window.stack.currentWidget() is window.navigation.exercise_page
     assert (
@@ -1016,6 +1031,11 @@ def test_shuffle_after_correct_audio_answer(
         The automatic advancement mode for this answer.
     """
     window.search_field.setText("keyboard")
+    for cls in (KeyboardChords, KeyboardChordConstruction):
+        window.home._filter_leaves[cls.name].setCheckState(
+            0,
+            Qt.CheckState.Unchecked,
+        )  # leave Keyboard Interval Identification as the only other
     window.open_exercise(KeyboardNotes)
     window.shuffle_button.click()
     view = window.navigation.exercise_page
@@ -1575,6 +1595,8 @@ def test_standalone_search_keeps_its_focus_highlighting(
     ] == [
         "Keyboard Note Identification",
         "Keyboard Interval Identification",
+        "Keyboard Chord Identification",
+        "Keyboard Chord Construction",
     ]
 
 

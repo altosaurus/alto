@@ -77,6 +77,7 @@ from alto.settings import (
     NOTE_VALUES,
     RANGE_LIMITS,
     diatonic_name,
+    key_name,
 )
 from alto.theory.pitch import (
     MAJOR_KEYS,
@@ -2215,6 +2216,7 @@ class KeyboardRangePanel(ExerciseSettingsPanel):
         full: tuple[int, int] = settings.KEYBOARD_FULL,
         default: tuple[int, int] = settings.KEYBOARD_DEFAULT,
         single_note: bool = False,
+        hint: str = "Choose a range that fits both highlighted notes.",
     ) -> QWidget:
         """
         Build the range selector, endpoint arrows, and reset buttons.
@@ -2232,6 +2234,9 @@ class KeyboardRangePanel(ExerciseSettingsPanel):
         single_note : bool
             Use the instructions and spacing for single-note
             identification.
+        hint : str
+            The instructions above the keyboard, unless `single_note`
+            gives its own.
 
         Returns
         -------
@@ -2248,11 +2253,13 @@ class KeyboardRangePanel(ExerciseSettingsPanel):
         layout.setContentsMargins(0, 0, 0, 0)
         if single_note:
             layout.setSpacing(10)
-            hint = QLabel("Drag on the keyboard to choose the keys to ask.")
+            hint_label = QLabel(
+                "Drag on the keyboard to choose the keys to ask.",
+            )
         else:
-            hint = QLabel("Choose a range that fits both highlighted notes.")
-            hint.setWordWrap(True)
-        layout.addWidget(hint)
+            hint_label = QLabel(hint)
+            hint_label.setWordWrap(True)
+        layout.addWidget(hint_label)
         span.full = full
         span.dragged.connect(changed)
         layout.addWidget(span)
@@ -2290,6 +2297,43 @@ class KeyboardRangePanel(ExerciseSettingsPanel):
         layout.addWidget(self.entire)
         layout.addWidget(self.default)
         return body
+
+    def _show_range(self, low: int, *, high: int, span: KeyboardSpan) -> None:
+        """
+        Show a range of at least two keys: the names of its ends, its
+        keys lit on both pianos, and which arrows can still move it.
+
+        Parameters
+        ----------
+        low : int
+            The lowest key, as a MIDI number.
+        high : int
+            The highest key. Keyword-only.
+        span : KeyboardSpan
+            The Range page's piano. Keyword-only.
+
+        Examples
+        --------
+        >>> from alto.ui.practice.settings.keyboard_intervals import (
+        ...     KeyboardIntervalSettingsPanel,
+        ... )
+        >>> panel = KeyboardIntervalSettingsPanel(
+        ...     settings.KeyboardIntervalSettings()
+        ... )
+        >>> panel._show_range(60, high=61, span=panel.span)
+        >>> panel.low_label.text(), panel.arrows["low"][1].isEnabled()
+        ('C4', False)
+        """
+        self.low_label.setText(key_name(low))
+        self.high_label.setText(key_name(high))
+        span.set_span(low, hi=high)
+        self.range_keyboard.set_span(low, hi=high)
+        self.range_keyboard.setToolTip(f"{key_name(low)} to {key_name(high)}")
+        first, last = settings.KEYBOARD_FULL
+        self.arrows["low"][0].setEnabled(low > first)
+        self.arrows["low"][1].setEnabled(low + 1 < high)
+        self.arrows["high"][0].setEnabled(high - 1 > low)
+        self.arrows["high"][1].setEnabled(high < last)
 
 
 class ClefsPanel(ExerciseSettingsPanel):
@@ -2453,6 +2497,34 @@ class StaffRangePanel(ClefsPanel):
     range_pictures: RangePictures
     range_row: MenuRow
     range_index = 2  # where the Range page sits in the stack
+
+    def _add_range_row(self) -> MenuRow:
+        """
+        Make the menu's Range row, which pictures each clef's range.
+
+        Returns
+        -------
+        MenuRow
+            The row, also kept as `range_row`, with its pictures kept as
+            `range_pictures`. It is not yet in the menu.
+
+        Examples
+        --------
+        >>> from alto.settings import NoteNameSettings
+        >>> from alto.ui.practice.settings.note_names import (
+        ...     NoteNameSettingsPanel,
+        ... )
+        >>> panel = NoteNameSettingsPanel(
+        ...     NoteNameSettings()
+        ... )
+        >>> row = panel._add_range_row()
+        >>> row is panel.range_row, row.title.text()
+        (True, '<b>Range</b>')
+        """
+        self.range_row = MenuRow("Range", tall=True)
+        self.range_pictures = RangePictures(max_width=px(ROW_PICTURE_WIDTH))
+        self.range_row.attach(self.range_pictures)
+        return self.range_row
 
     def _limits(self, key: str) -> tuple[int, int] | None:
         """

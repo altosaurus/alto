@@ -257,6 +257,7 @@ class ExerciseController(QObject):
             self.submit_signature,
         )
         view.question_view.beats_submitted.connect(self.submit_beats)
+        view.question_view.keys_submitted.connect(self.submit_keys)
         view.question_view.location_selected.connect(self.locate)
         self.progress_changed.connect(view.show_progress)
         self.question_started.connect(view.show_question)
@@ -678,6 +679,7 @@ class ExerciseController(QObject):
             "scale",
             "clef",
             "fork",
+            "keys",
         )
         self.busy = retry
         self.progress_changed.emit(self.session, self.busy)
@@ -769,7 +771,10 @@ class ExerciseController(QObject):
         if "name" in self.pending and "octave" in self.pending:
             selected = (self.pending["name"], self.pending["octave"])
             self.submit_choice(
-                self.question.joiner.join(selected),
+                self.question.join_parts(
+                    selected[0],
+                    second=selected[1],
+                ),
                 kind="pair",
                 selected=selected,
             )
@@ -1050,6 +1055,39 @@ class ExerciseController(QObject):
             )
             self._finish(AnswerResult("beats", ok, choice))
 
+    def submit_keys(self, keys: list[int]) -> None:
+        """
+        Grade the keys pressed for a chord to play on the keyboard.
+
+        Parameters
+        ----------
+        keys : list[int]
+            The keys pressed, as MIDI numbers, lowest first.
+
+        Examples
+        --------
+        Keyboard Chord Construction takes the chord's keys in any
+        octave, with the right note lowest.
+        """
+        q = self.question
+        if not keys or not q or not q.construct_keys or self.session.answered:
+            return
+        ok = q.check_keys(keys)
+        shift = keys[0] - q.construct_keys[0].midi
+        played = [
+            replace(note, octave=note.octave + shift // 12)
+            for note in q.construct_keys
+        ]
+        self._finish(
+            AnswerResult(
+                "keys",
+                ok,
+                " ".join(settings.key_name(key) for key in keys),
+                notes=[played] if ok else None,
+                hint="" if ok else "Not that chord. Try again.",
+            ),
+        )
+
     def played_pitch(self, pitch: int) -> None:
         """
         Interpret a MIDI note using the active question's pitch
@@ -1097,6 +1135,8 @@ class ExerciseController(QObject):
                     self.select_part("octave", octave)
                 else:
                     self.submit_choice(q.answer)
+        elif q.construct_keys:
+            self.midi_note.emit(Note.parse(settings.key_name(pitch)))
         elif q.construct_scale:
             spelling = next(
                 (n for n in q.construct_scale if n.pitch_class == pitch % 12),

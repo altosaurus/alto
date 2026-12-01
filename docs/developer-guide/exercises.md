@@ -14,9 +14,10 @@ Each line connects a subclass to its immediate parent. The links open the class 
   - [`ChoiceExercise`]({{ '/api/alto.exercises.base/class-choiceexercise/' | relative_url }})
     - [`ArpeggioNames`]({{ '/api/alto.exercises.library/class-arpeggionames/' | relative_url }}) · Arpeggio Identification
     - [`BeatIdentification`]({{ '/api/alto.exercises.library/class-beatidentification/' | relative_url }}) · Beat Identification
-    - [`ChordQualities`]({{ '/api/alto.exercises.library/class-chordqualities/' | relative_url }}) · Chord Quality
+    - [`ChordQualities`]({{ '/api/alto.exercises.library/class-chordqualities/' | relative_url }}) · Chord Identification
     - [`CircleOfFifths`]({{ '/api/alto.exercises.library/class-circleoffifths/' | relative_url }}) · Circle of Fifths
     - [`ClefBasics`]({{ '/api/alto.exercises.library/class-clefbasics/' | relative_url }}) · Clef Basics
+    - [`KeyboardChords`]({{ '/api/alto.exercises.library/class-keyboardchords/' | relative_url }}) · Keyboard Chord Identification
     - [`KeyboardNotes`]({{ '/api/alto.exercises.library/class-keyboardnotes/' | relative_url }}) · Keyboard Note Identification
     - [`KeySignatures`]({{ '/api/alto.exercises.library/class-keysignatures/' | relative_url }}) · Key Signature Identification
     - [`NotationIdentification`]({{ '/api/alto.exercises.library/class-notationidentification/' | relative_url }}) · Notation Identification
@@ -28,6 +29,7 @@ Each line connects a subclass to its immediate parent. The links open the class 
   - [`ChordConstruction`]({{ '/api/alto.exercises.library/class-chordconstruction/' | relative_url }}) · Chord Construction
   - [`IntervalConstruction`]({{ '/api/alto.exercises.library/class-intervalconstruction/' | relative_url }}) · Interval Construction
   - [`IntervalNames`]({{ '/api/alto.exercises.library/class-intervalnames/' | relative_url }}) · Interval Identification
+  - [`KeyboardChordConstruction`]({{ '/api/alto.exercises.library/class-keyboardchordconstruction/' | relative_url }}) · Keyboard Chord Construction
   - [`KeyboardIntervals`]({{ '/api/alto.exercises.library/class-keyboardintervals/' | relative_url }}) · Keyboard Interval Identification
   - [`KeySignatureConstruction`]({{ '/api/alto.exercises.library/class-keysignatureconstruction/' | relative_url }}) · Key Signature Construction
   - [`NoteConstruction`]({{ '/api/alto.exercises.library/class-noteconstruction/' | relative_url }}) · Note Construction
@@ -42,7 +44,7 @@ Each line connects a subclass to its immediate parent. The links open the class 
 
 **Answer choices.** In Beat Identification, `make_question()` writes two measures, sets the correct meter, and supplies the eligible answer labels. The inherited `ChoiceExercise.generate()` then calls `limit_buttons()`. With **Limited** selected, it samples distractors while keeping the choices needed for a correct answer. Each exercise class has its own button settings. [ChoiceExercise.generate]({{ '/api/alto.exercises.base/class-choiceexercise/#choiceexercisegenerate' | relative_url }})
 
-**Constructed answers.** In Beat Construction, `generate()` supplies the rhythm and the meter. The learner marks beat positions in both measures. Note, Interval, Scale, and Chord Construction likewise ask the learner to place notes. Chord Construction reuses the Scale Construction staff with `Question.stacked` set, so the notes share one column and count in any order. Key Signature Construction uses the sharp/flat fork, while Order of Keys asks for the position of each accidental. These exercises inherit directly from `Exercise`. Their editing and submission buttons operate on the answer the learner is building.
+**Constructed answers.** In Beat Construction, `generate()` supplies the rhythm and the meter. The learner marks beat positions in both measures. Note, Interval, Scale, and Chord Construction likewise ask the learner to place notes. Chord Construction reuses the Scale Construction staff with `Question.stacked` set, so the notes share one column and count in any order. Keyboard Chord Construction sets `Question.construct_keys` instead: the question view makes its keyboard playable, a click presses or releases a key, and `Question.check_keys` accepts the chord's keys moved by whole octaves. Key Signature Construction uses the sharp/flat fork, while Order of Keys asks for the position of each accidental. These exercises inherit directly from `Exercise`. Their editing and submission buttons operate on the answer the learner is building.
 
 ## Exceptions to the button pattern
 
@@ -53,6 +55,13 @@ Three built-ins accept button answers and implement their own choice layouts dir
 | Interval Identification (`IntervalNames`) | The written-interval generator builds the answer pool for the active question, such as interval number, quality, or consonance. Interval Construction shares this generator for its staff material. |
 | Keyboard Interval Identification (`KeyboardIntervals`) | The generator finds intervals that fit the keyboard range. Its compact layout splits quality and number into separate groups and accepts alternative spellings. |
 | Scale Identification (`ScaleIdentification`) | The generator can ask for the tonic, the mode, or both. For a combined question, **All** offers separate tonic and mode groups, while **Limited** offers complete scale names. |
+
+**Chord Identification** and **Keyboard Chord Identification** share their answers and settings. The chords they ask come
+from `ChordChoice` in `alto/settings.py`, with the question type from `ChordNaming`, and `_chord_answer` in `alto/exercises/library.py` builds the answer and buttons for
+each **Question Type**. With **All** buttons and a root to name, the question has a root row and a type row: `first_label`
+names the first row, and `second_values` lets the major triad's **major** button add nothing to a chord symbol. The keyboard
+names a black key's root both ways, such as **C♯ / D♭**, and accepts either spelling. **Keyboard Chord Construction** asks the same chords from
+`ChordChoice`, inside the keyboard range of `KeyboardChordChoice` that it shares with Keyboard Chord Identification.
 
 Two `ChoiceExercise` subclasses also accept input on the staff. **Clef Basics** offers answer buttons for identification and asks the learner to place a clef in construction mode. **Notation Identification** can ask the learner to name a highlighted marking or click a named feature in the music. In their staff-input modes, both classes return a question with an empty `choices` list.
 

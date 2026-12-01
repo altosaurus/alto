@@ -260,6 +260,15 @@ def card_fields(
         front.append(
             _picture(keyboard, folder=folder, label="Highlighted piano keys"),
         )
+    if q.construct_keys:
+        keyboard = KeyboardWidget()
+        keyboard.resize(720, keyboard.height())
+        keyboard.show_keys([], span=q.keyboard_range)
+        front.append(_picture(keyboard, folder=folder, label="Piano keys"))
+        keyboard.show_keys([note.midi for note in q.construct_keys])
+        back.append(
+            _picture(keyboard, folder=folder, label="The chord's piano keys"),
+        )
     if q.circle is not None:
         circle = question_circle(q)
         front.append(_picture(circle, folder=folder, label="Circle of fifths"))

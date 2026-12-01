@@ -348,8 +348,11 @@ class AnswerControls(QWidget):
             self.exercise,
             KeyboardIntervals,
         ) and bool(q.octaves)
-        scale_buttons = bool(q.octaves) and q.second_label == "Mode"
-        self.quality_label.setText("Tonic" if scale_buttons else "Quality")
+        first_label = q.first_label or (
+            "Tonic" if q.second_label == "Mode" else ""
+        )  # questions stored before first_label existed
+        scale_buttons = bool(q.octaves) and bool(first_label)
+        self.quality_label.setText(first_label or "Quality")
         self.quality_label.setVisible(compact_intervals or scale_buttons)
         self.interval_label.setText(
             "Interval" if compact_intervals else q.second_label,
@@ -530,7 +533,8 @@ class AnswerControls(QWidget):
         keys : list of str
             Shortcuts already assigned to the first row.
         scale_buttons : bool
-            Wrap the scale modes in a bank of buttons.
+            Wrap the second row in a bank of buttons, as for a scale's
+            modes or a chord's types.
 
         Examples
         --------
@@ -569,7 +573,9 @@ class AnswerControls(QWidget):
             self.buttons.append(b)
         if number_bank is not None:
             number_bank.setAccessibleName(
-                "Mode buttons" if scale_buttons else "Interval number buttons",
+                f"{q.second_label} buttons"
+                if scale_buttons
+                else "Interval number buttons",
             )
             number_bank.set_buttons(number_buttons)
             self.octave_box.addWidget(number_bank, 1)

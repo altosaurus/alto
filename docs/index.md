@@ -18,7 +18,7 @@ topics:
     icon: ChordQualities
     image: chords.png
     description: Tell triads and seventh chords apart and recognize inversions in arpeggios.
-    alt: Chord Quality showing notes stacked on a staff and a choice of chord qualities
+    alt: Chord Identification showing notes stacked on a staff and a choice of chord qualities
   - title: Intervals
     icon: IntervalNames
     image: intervals.png

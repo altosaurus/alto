@@ -769,6 +769,7 @@ class ExerciseView(QWidget):
             live=music.accepts_input,
             sequence=music.scale_input if q.places_sequence else None,
             beats=music.active_beat_editor,
+            keys=music.pressed_keys if q.construct_keys else None,
         )
         for key in self._arrow_keys:
             key.setEnabled(music.editor is not None)

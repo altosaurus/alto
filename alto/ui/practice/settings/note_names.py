@@ -34,17 +34,14 @@ from alto.settings import (
     NoteNameSettings,
 )
 from alto.theory.note_naming import DEGREE_NAMINGS
-from alto.ui.appearance.zoom import px
 from alto.ui.diagrams.pictures import (
     KeySignaturePicture,
     NamePicture,
-    RangePictures,
     ValuePictures,
 )
 from alto.ui.notation.degree_text import degree_tooltip
 from alto.ui.practice.settings.exercise_settings import save_note_names
 from alto.ui.practice.settings.settings_menu import (
-    ROW_PICTURE_WIDTH,
     KeyChecklist,
     KeyDiagram,
     MenuRow,
@@ -229,7 +226,7 @@ class NoteNameSettingsPanel(NoteAnswerSettingsPanel):
         self.cfg: NoteNameSettings = cfg
         menu, mlay = self._build_menu()
         self._add_clefs_row()
-        self.range_row = MenuRow("Range", tall=True)
+        self._add_range_row()
         self.keys_row, self.values_row, self.names_row = (
             MenuRow("Scale Key"),
             MenuRow("Note values"),
@@ -244,8 +241,6 @@ class NoteNameSettingsPanel(NoteAnswerSettingsPanel):
         )
         self.staff_keys_diagram = KeyDiagram()
         self.staff_key_row.attach(self.staff_keys_diagram)
-        self.range_pictures = RangePictures(max_width=px(ROW_PICTURE_WIDTH))
-        self.range_row.attach(self.range_pictures)
         self.value_pictures = ValuePictures()
         self.values_row.attach(self.value_pictures)
         self.name_picture = NamePicture()

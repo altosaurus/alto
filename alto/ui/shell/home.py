@@ -117,6 +117,8 @@ EXERCISE_ICONS = {
     "ScaleConstruction": icons.EXERCISE_SCALE_CONSTRUCTION,
     "CircleOfFifths": icons.EXERCISE_CIRCLE,
     "ChordQualities": icons.EXERCISE_CHORDS,
+    "KeyboardChords": icons.EXERCISE_KEYBOARD_CHORDS,
+    "KeyboardChordConstruction": icons.EXERCISE_KEYBOARD_CHORD_CONSTRUCTION,
     "ChordConstruction": icons.EXERCISE_CHORD_CONSTRUCTION,
     "ArpeggioNames": icons.EXERCISE_ARPEGGIOS,
     "ClefBasics": icons.EXERCISE_CLEFS,

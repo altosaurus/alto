@@ -66,6 +66,7 @@ class PlacementControls(QWidget):
         live: bool,
         sequence: ScaleInput | None,
         beats: BeatPlacementStaff | None,
+        keys: list[int] | None = None,
     ) -> None:
         """
         Update each action for the question and the learner's progress.
@@ -80,6 +81,9 @@ class PlacementControls(QWidget):
             Active scale or signature editor.
         beats : BeatPlacementStaff or None
             Active beat editor with the learner's marks and feedback.
+        keys : list of int or None, default None
+            The keys pressed so far for a chord to play on the
+            keyboard; None when no chord is being played. Keyword-only.
 
         Examples
         --------
@@ -92,11 +96,14 @@ class PlacementControls(QWidget):
             or bool(question.place_clef)
             or sequence is not None
             or beats is not None
+            or keys is not None
         )
         self.setVisible(place or answer)
         self.place_button.setVisible(place)
         self.answer_button.setVisible(answer)
-        self.undo_button.setVisible(sequence is not None or beats is not None)
+        self.undo_button.setVisible(
+            sequence is not None or beats is not None or keys is not None,
+        )
 
         label = "Place note"
         if question.place_signature:
@@ -115,6 +122,8 @@ class PlacementControls(QWidget):
         if beats is not None:
             can_undo = bool(beats.marks)
             can_answer = can_undo and beats.feedback is not False
+        elif keys is not None:
+            can_undo = can_answer = bool(keys)
         else:
             can_undo = sequence is not None and sequence.can_undo
             can_answer = (

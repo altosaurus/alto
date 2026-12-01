@@ -685,6 +685,406 @@ def save_chord_construction(
     saved_settings.setValue("chordConstruction/startMode", cfg.start_mode)
 
 
+def _load_chord_choice(
+    cfg: settings.ChordChoice,
+    *,
+    prefix: str,
+) -> None:
+    """
+    Load the chords a chord exercise asks: its keys, chord types and
+    inversions.
+
+    Anything in the saved data that is not valid is ignored. A key list
+    saved empty stays empty, so all the major or all the minor keys can
+    be left out.
+
+    Parameters
+    ----------
+    cfg : ChordChoice
+        The settings to load into.
+    prefix : str
+        What the exercise's settings are saved under. Keyword-only.
+
+    Examples
+    --------
+    >>> store().setValue("doctestChords/minorKeys", "")
+    >>> store().setValue("doctestChords/types", "minor,bogus")
+    >>> chosen = settings.ChordChoice()
+    >>> _load_chord_choice(chosen, prefix="doctestChords")
+    >>> chosen.minor_keys, chosen.types
+    (set(), {'minor'})
+    >>> store().remove("doctestChords")
+    """
+    saved = store()
+    defaults = settings.ChordChoice()
+    major_key, minor_key = f"{prefix}/keys", f"{prefix}/minorKeys"
+    cfg.keys = (
+        keys_value(saved, key=major_key)
+        if saved.contains(major_key)
+        else defaults.keys
+    )
+    cfg.minor_keys = (
+        keys_value(saved, key=minor_key)
+        if saved.contains(minor_key)
+        else defaults.minor_keys
+    )
+    cfg.types = (
+        choices_value(
+            saved,
+            key=f"{prefix}/types",
+            allowed=settings.ARPEGGIO_TYPES,
+        )
+        or defaults.types
+    )
+    cfg.inversions = bool_value(
+        saved,
+        key=f"{prefix}/inversions",
+        default=defaults.inversions,
+    )
+
+
+def _load_chord_naming(
+    cfg: settings.ChordNaming,
+    *,
+    prefix: str,
+) -> None:
+    """
+    Load the chords a chord identification exercise asks, and its
+    question type.
+
+    Parameters
+    ----------
+    cfg : ChordNaming
+        The settings to load into.
+    prefix : str
+        What the exercise's settings are saved under. Keyword-only.
+
+    Examples
+    --------
+    >>> store().setValue("doctestChords/questionType", "bogus")
+    >>> chosen = settings.ChordNaming(question_type="root_quality")
+    >>> _load_chord_naming(chosen, prefix="doctestChords")
+    >>> chosen.question_type
+    'quality'
+    >>> store().remove("doctestChords")
+    """
+    _load_chord_choice(cfg, prefix=prefix)
+    default = settings.ChordNaming().question_type
+    question_type = text_value(
+        store(),
+        key=f"{prefix}/questionType",
+        default=default,
+    )
+    cfg.question_type = (
+        question_type
+        if question_type in settings.CHORD_QUESTION_TYPES
+        else default
+    )
+
+
+def _save_chord_choice(cfg: settings.ChordChoice, *, prefix: str) -> None:
+    """
+    Save the chords a chord exercise asks, and its question type if it
+    has one.
+
+    Parameters
+    ----------
+    cfg : ChordChoice
+        The settings to save.
+    prefix : str
+        What the exercise's settings are saved under. Keyword-only.
+
+    Examples
+    --------
+    >>> _save_chord_choice(
+    ...     settings.ChordChoice(inversions=True),
+    ...     prefix="doctestChords",
+    ... )
+    >>> str(store().value("doctestChords/inversions"))
+    'true'
+    >>> store().remove("doctestChords")
+    """
+    saved = store()
+    saved.setValue(f"{prefix}/keys", joined(sorted(cfg.keys)))
+    saved.setValue(f"{prefix}/minorKeys", joined(sorted(cfg.minor_keys)))
+    saved.setValue(f"{prefix}/types", joined(cfg.active_types()))
+    save_bool(saved, key=f"{prefix}/inversions", value=cfg.inversions)
+    if isinstance(cfg, settings.ChordNaming):
+        saved.setValue(f"{prefix}/questionType", cfg.question_type)
+
+
+def load_chord_identification() -> None:
+    """
+    Load the saved chord identification settings into the shared
+    settings object.
+
+    Examples
+    --------
+    >>> store().setValue("chordIdentification/clefs", "alto,bogus")
+    >>> load_chord_identification()
+    >>> loaded = settings.chord_identification
+    >>> loaded.clefs
+    {'alto'}
+    >>> store().remove("chordIdentification")
+    >>> loaded.__dict__.update(
+    ...     vars(settings.ChordIdentificationSettings())
+    ... )
+    """
+    saved = store()
+    prefix = "chordIdentification"
+    cfg = settings.chord_identification
+    defaults = settings.ChordIdentificationSettings()
+    cfg.clefs = (
+        choices_value(
+            saved,
+            key=f"{prefix}/clefs",
+            allowed=settings.RANGE_KEYS,
+        )
+        or defaults.clefs
+    )
+    cfg.staff_keys = (
+        keys_value(saved, key=f"{prefix}/staffKeys") or defaults.staff_keys
+    )
+    _load_chord_naming(cfg, prefix=prefix)
+    cfg.ranges = _saved_ranges(prefix)
+
+
+def save_chord_identification(
+    cfg: settings.ChordIdentificationSettings,
+) -> None:
+    """
+    Save the chord identification settings.
+
+    Parameters
+    ----------
+    cfg : ChordIdentificationSettings
+        The settings to save.
+
+    Examples
+    --------
+    >>> wide = settings.ChordIdentificationSettings(
+    ...     ranges={"bass": (14, 30)}
+    ... )
+    >>> save_chord_identification(wide)
+    >>> str(store().value("chordIdentification/range/bass"))
+    '14,30'
+    >>> store().remove("chordIdentification")
+    """
+    saved = store()
+    prefix = "chordIdentification"
+    saved.setValue(f"{prefix}/clefs", joined(cfg.active_clefs()))
+    saved.setValue(f"{prefix}/staffKeys", joined(cfg.active_staff_keys()))
+    _save_chord_choice(cfg, prefix=prefix)
+    saved.remove(f"{prefix}/range")
+    for clef, (low, high) in cfg.ranges.items():
+        saved.setValue(f"{prefix}/range/{clef}", f"{low},{high}")
+
+
+def load_keyboard_chords() -> None:
+    """
+    Load the saved keyboard chord identification settings into the
+    shared settings object.
+
+    Examples
+    --------
+    >>> store().setValue("keyboardChords/low", "60")
+    >>> store().setValue("keyboardChords/high", "67")
+    >>> load_keyboard_chords()
+    >>> settings.keyboard_chords.bounds()
+    (60, 67)
+    >>> store().setValue("keyboardChords/high", "x")
+    >>> load_keyboard_chords()
+    >>> settings.keyboard_chords.bounds()
+    (48, 72)
+    >>> store().remove("keyboardChords")
+    >>> settings.keyboard_chords.__dict__.update(
+    ...     vars(settings.KeyboardChordSettings())
+    ... )
+    """
+    cfg = settings.keyboard_chords
+    _load_keyboard_range(cfg, prefix="keyboardChords")
+    _load_chord_naming(cfg, prefix="keyboardChords")
+
+
+def save_keyboard_chords(cfg: settings.KeyboardChordSettings) -> None:
+    """
+    Save the keyboard chord identification settings.
+
+    Parameters
+    ----------
+    cfg : KeyboardChordSettings
+        The settings to save.
+
+    Examples
+    --------
+    >>> save_keyboard_chords(settings.KeyboardChordSettings(low=55))
+    >>> str(store().value("keyboardChords/low"))
+    '55'
+    >>> store().remove("keyboardChords")
+    """
+    _save_keyboard_range(cfg, prefix="keyboardChords")
+    _save_chord_choice(cfg, prefix="keyboardChords")
+
+
+def _load_keyboard_range(cfg: settings.KeyboardRange, *, prefix: str) -> None:
+    """
+    Load the keys a keyboard chord exercise's chords may use.
+
+    A range that is not a valid stretch of the piano gives the default.
+
+    Parameters
+    ----------
+    cfg : KeyboardRange
+        The settings to load into.
+    prefix : str
+        What the exercise's settings are saved under. Keyword-only.
+
+    Examples
+    --------
+    >>> store().setValue("doctestKeys/low", "72")
+    >>> store().setValue("doctestKeys/high", "60")
+    >>> chosen = settings.KeyboardRange(low=50, high=70)
+    >>> _load_keyboard_range(chosen, prefix="doctestKeys")
+    >>> chosen.bounds()
+    (48, 72)
+    >>> store().remove("doctestKeys")
+    """
+    saved = store()
+    defaults = settings.KeyboardRange()
+    try:
+        low = int_value(saved, key=f"{prefix}/low", default=defaults.low)
+        high = int_value(saved, key=f"{prefix}/high", default=defaults.high)
+    except (TypeError, ValueError):
+        low, high = defaults.bounds()
+    first, last = settings.KEYBOARD_FULL
+    cfg.low, cfg.high = (
+        (low, high) if first <= low < high <= last else defaults.bounds()
+    )
+
+
+def _save_keyboard_range(cfg: settings.KeyboardRange, *, prefix: str) -> None:
+    """
+    Save the keys a keyboard chord exercise's chords may use.
+
+    Parameters
+    ----------
+    cfg : KeyboardRange
+        The settings to save.
+    prefix : str
+        What the exercise's settings are saved under. Keyword-only.
+
+    Examples
+    --------
+    >>> _save_keyboard_range(
+    ...     settings.KeyboardRange(low=72, high=60),
+    ...     prefix="doctestKeys",
+    ... )
+    >>> str(store().value("doctestKeys/low"))
+    '60'
+    >>> store().remove("doctestKeys")
+    """
+    saved = store()
+    low, high = cfg.bounds()
+    saved.setValue(f"{prefix}/low", low)
+    saved.setValue(f"{prefix}/high", high)
+
+
+def load_keyboard_chord_construction() -> None:
+    """
+    Load the saved keyboard chord construction settings into the shared
+    settings object.
+
+    Examples
+    --------
+    >>> saved_under = "keyboardChordConstruction"
+    >>> store().setValue(f"{saved_under}/symbols", "symbols")
+    >>> store().setValue(f"{saved_under}/low", "55")
+    >>> load_keyboard_chord_construction()
+    >>> loaded = settings.keyboard_chord_construction
+    >>> loaded.symbols, loaded.low
+    ('symbols', 55)
+    >>> store().setValue(f"{saved_under}/symbols", "x")
+    >>> load_keyboard_chord_construction()
+    >>> loaded.symbols
+    'letters'
+    >>> store().remove(saved_under)
+    >>> loaded.__dict__.update(
+    ...     vars(settings.KeyboardChordConstructionSettings())
+    ... )
+    """
+    prefix = "keyboardChordConstruction"
+    cfg = settings.keyboard_chord_construction
+    _load_keyboard_range(cfg, prefix=prefix)
+    _load_chord_choice(cfg, prefix=prefix)
+    default = settings.KeyboardChordConstructionSettings().symbols
+    symbols = text_value(store(), key=f"{prefix}/symbols", default=default)
+    cfg.symbols = (
+        symbols if symbols in settings.CHORD_SYMBOL_STYLES else default
+    )
+
+
+def save_keyboard_chord_construction(
+    cfg: settings.KeyboardChordConstructionSettings,
+) -> None:
+    """
+    Save the keyboard chord construction settings.
+
+    Parameters
+    ----------
+    cfg : KeyboardChordConstructionSettings
+        The settings to save.
+
+    Examples
+    --------
+    >>> chosen = settings.KeyboardChordConstructionSettings(
+    ...     symbols="symbols"
+    ... )
+    >>> save_keyboard_chord_construction(chosen)
+    >>> str(store().value("keyboardChordConstruction/symbols"))
+    'symbols'
+    >>> store().remove("keyboardChordConstruction")
+    """
+    prefix = "keyboardChordConstruction"
+    _save_keyboard_range(cfg, prefix=prefix)
+    _save_chord_choice(cfg, prefix=prefix)
+    store().setValue(f"{prefix}/symbols", cfg.symbols)
+
+
+def _saved_ranges(prefix: str) -> dict[str, tuple[int, int]]:
+    """
+    Read the per-clef ranges an exercise saved under its own name.
+
+    Parameters
+    ----------
+    prefix : str
+        What the exercise's settings are saved under; each range is at
+        `prefix/range/clef`, as "low,high".
+
+    Returns
+    -------
+    dict of str to tuple of (int, int)
+        The valid ranges, by clef; a range outside the clef's limits or
+        not written as two numbers is left out.
+
+    Examples
+    --------
+    >>> store().setValue("doctestRanges/range/treble", "30,40")
+    >>> store().setValue("doctestRanges/range/bass", "x,40")
+    >>> _saved_ranges("doctestRanges")
+    {'treble': (30, 40)}
+    >>> store().remove("doctestRanges")
+    """
+    saved = store()
+    ranges: dict[str, tuple[int, int]] = {}
+    for clef, (minimum, maximum) in RANGE_LIMITS.items():
+        bounds = list_value(saved, key=f"{prefix}/range/{clef}")
+        if len(bounds) == 2 and all(value.isdecimal() for value in bounds):
+            low, high = map(int, bounds)
+            if minimum <= low <= high <= maximum:
+                ranges[clef] = (low, high)
+    return ranges
+
+
 def load_intervals(
     cfg: settings.IntervalSettings | None = None,
     *,
@@ -788,13 +1188,7 @@ def load_intervals(
         default=joined(defaults.intervals),
     )
     cfg.intervals = set(names.split(",")) & settings.WRITTEN_INTERVALS.keys()
-    cfg.ranges = {}
-    for clef, (minimum, maximum) in RANGE_LIMITS.items():
-        bounds = list_value(saved, key=f"{prefix}/range/{clef}")
-        if len(bounds) == 2 and all(value.isdecimal() for value in bounds):
-            low, high = map(int, bounds)
-            if minimum <= low <= high <= maximum:
-                cfg.ranges[clef] = (low, high)
+    cfg.ranges = _saved_ranges(prefix)
 
 
 def _load_key_settings(
@@ -1594,6 +1988,9 @@ def load_exercise_settings() -> None:
     load_construction()
     load_arpeggio()
     load_chord_construction()
+    load_chord_identification()
+    load_keyboard_chords()
+    load_keyboard_chord_construction()
     load_key_signatures()
     load_key_construction()
     load_order_of_keys()

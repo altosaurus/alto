@@ -198,6 +198,13 @@ class Question:
     joiner : str, default ""
         Put between the two parts to make the answer ("" for a note and
         its octave: C + 4 gives C4). Keyword-only.
+    first_label : str, default ""
+        What the first row of buttons is called, shown above it when
+        the answer has two parts; empty for no heading. Keyword-only.
+    second_values : dict of str to str
+        The text a second-row button adds to the answer, where it is not
+        the button's own label: a major chord's "major" button adds
+        nothing to its symbol. Keyword-only.
     construct : Note or None
         The note to place on the staff: the answer is a position, not a
         button. Keyword-only.
@@ -237,6 +244,9 @@ class Question:
         The notes of `construct_scale` are a chord: they are placed in
         one column, in any order, rather than left to right.
         Keyword-only.
+    construct_keys : list of Note
+        A chord to play on the keyboard, lowest note first: the answer
+        is these keys, in any octave. Keyword-only.
     notes_only : bool, default False
         Show note names without a scale degree context. Keyword-only.
     any_octave : bool, default False
@@ -334,6 +344,8 @@ class Question:
     # put between the two parts to make the answer ("" for a note and
     # its octave: C + 4 -> C4)
     joiner: str = ""
+    first_label: str = ""
+    second_values: dict[str, str] = field(default_factory=dict)
     construct: Note | None = (
         # the note to place on the staff: the answer is a position, not
         # a button
@@ -369,6 +381,8 @@ class Question:
     )
     # the notes of `construct_scale` form a chord, placed in one column
     stacked: bool = False
+    # a chord to play on the keyboard, lowest note first
+    construct_keys: list[Note] = field(default_factory=list)
     notes_only: bool = False
     any_octave: bool = False
     # the scale must be in the octave of `construct_scale`, not in any
@@ -502,6 +516,46 @@ class Question:
         if note is None:
             return [[first]] if len(self.staff) == 1 else [[first], []]
         return [[first, note]] if len(self.staff) == 1 else [[first], [note]]
+
+    def check_keys(self, keys: list[int]) -> bool:
+        """
+        Report whether the keys pressed on the keyboard are the chord
+        asked for.
+
+        The keys must be those of `construct_keys`, all moved by the
+        same whole number of octaves: the lowest key is the chord's
+        lowest note and the spacing is the same.
+
+        Parameters
+        ----------
+        keys : list of int
+            The keys pressed, as MIDI numbers, in any order.
+
+        Returns
+        -------
+        bool
+            True if they are the chord's keys in some octave.
+
+        Examples
+        --------
+        >>> chord = [Note.parse(n) for n in ("E4", "G4", "C5")]
+        >>> q = Question(
+        ...     "Play it.",
+        ...     choices=[],
+        ...     answer="E G C",
+        ...     construct_keys=chord,
+        ... )
+        >>> q.check_keys([67, 72, 64]), q.check_keys([52, 55, 60])
+        (True, True)
+        >>> q.check_keys([60, 64, 67]), q.check_keys([64, 67])
+        (False, False)
+        """
+        asked = [note.midi for note in self.construct_keys]
+        pressed = sorted(set(keys))
+        if not asked or len(pressed) != len(asked):
+            return False
+        shifts = {key - want for key, want in zip(pressed, asked, strict=True)}
+        return len(shifts) == 1 and shifts.pop() % 12 == 0
 
     def check_scale(self, notes: list[Note]) -> bool:
         """
@@ -821,6 +875,39 @@ class Question:
             tonic = choice.partition(" ")[0]
             return tonic + MINOR_SCALE_SUFFIXES[self.minor_form]
         return choice
+
+    def join_parts(self, name: str, *, second: str) -> str:
+        """
+        Make the answer that a pair of buttons gives.
+
+        Parameters
+        ----------
+        name : str
+            The label of the first-row button.
+        second : str
+            The label of the second-row button. Keyword-only.
+
+        Returns
+        -------
+        str
+            The two parts with `joiner` between them, the second as
+            `second_values` gives it.
+
+        Examples
+        --------
+        >>> q = Question(
+        ...     "",
+        ...     choices=["C"],
+        ...     answer="C",
+        ...     octaves=["major", "m"],
+        ...     second_values={"major": ""},
+        ... )
+        >>> q.join_parts("C", second="major")
+        'C'
+        >>> q.join_parts("C", second="m")
+        'Cm'
+        """
+        return name + self.joiner + self.second_values.get(second, second)
 
     def check(self, choice: str) -> bool:
         """
@@ -1153,6 +1240,7 @@ class Question:
             note_from(d.get("keyboard")),
             note_from(d.get("construct")),
         )
+        d["construct_keys"] = [Note(**n) for n in d.get("construct_keys", [])]
         if d.get("construct_scale") is not None:
             d["construct_scale"] = [Note(**n) for n in d["construct_scale"]]
         if d.get("grid") is not None:
@@ -1802,7 +1890,7 @@ class ChoiceExercise(Exercise):
                 (a, b)
                 for a in question.choices
                 for b in question.octaves
-                if a + question.joiner + b in answers
+                if question.join_parts(a, second=b) in answers
             ]
             first = {a for a, _ in pairs}
             second = {b for _, b in pairs}
