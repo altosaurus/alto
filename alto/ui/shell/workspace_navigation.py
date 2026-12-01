@@ -21,6 +21,7 @@ from alto.ui.lessons.lesson import LessonsPage
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.records.database_page import DatabasePage
 from alto.ui.records.stats_dialog import StatsPage
+from alto.ui.shell.exercise_shuffle import ExerciseShuffle
 from alto.ui.shell.top_bar import TopBar
 from alto.ui.shell.transitions import saved_transition
 from alto.ui.shell.workspace_browser import WorkspaceBrowser
@@ -77,6 +78,7 @@ class WorkspaceNavigation(QObject):
         bar.view_button.clicked.connect(self._toggle_tiles_workspace)
         bar.search_field.textChanged.connect(self.home.set_search)
         self.home.mode_control.chosen.connect(self._mode_chosen)
+        self.shuffle = ExerciseShuffle(self)
 
     def open_exercise(self, cls: type[Exercise] | None) -> None:
         """Select an exercise and reuse its page when possible."""
