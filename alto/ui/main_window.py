@@ -23,6 +23,7 @@ from PySide6.QtCore import (
 from PySide6.QtGui import (
     QCloseEvent,
     QGuiApplication,
+    QResizeEvent,
 )
 from PySide6.QtWidgets import (
     QApplication,
@@ -41,7 +42,10 @@ from alto.learning import (
     Learner,
     Profile,
 )
-from alto.ui.appearance import zoom
+from alto.ui.appearance import (
+    music_size,
+    zoom,
+)
 from alto.ui.appearance.theme import (
     apply_theme,
     saved_theme,
@@ -70,10 +74,9 @@ from alto.ui.tools.profile_dialog import choose_new_profile
 
 DEFAULT_WIDTH, DEFAULT_HEIGHT = (
     1100,
-    820,
-    # big enough for a lesson step with its circle, and an exercise with
-    # its
-    # pane
+    960,
+    # big enough for a lesson step with its circle, and for every
+    # exercise with its music at the largest automatic size
 )
 # the most of the screen the window opens to, so that it never starts
 # bigger than the screen
@@ -85,7 +88,9 @@ def default_size() -> tuple[int, int]:
     Return the size a new window opens at.
 
     It is big enough for a lesson step, with its circle, to show without
-    scrolling, but never more than most of the screen.
+    scrolling, but never more than most of the screen. On a shorter
+    screen the automatic music size makes the exercises fit the smaller
+    window.
 
     Returns
     -------
@@ -287,6 +292,31 @@ class MainWindow(QMainWindow):
         """
         store().setValue("ui/windowGeometry", self.saveGeometry())
         super().closeEvent(event)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        """
+        Fit the automatic music size to the window's new height.
+
+        Parameters
+        ----------
+        event : QResizeEvent
+            The resize event.
+
+        Examples
+        --------
+        >>> window = MainWindow()
+        >>> window.resize(1100, 820)
+        >>> window.show()
+        >>> music_size.percent()
+        100
+        >>> window.resize(1100, 960)
+        >>> music_size.percent()
+        140
+        >>> window.close()
+        True
+        """
+        super().resizeEvent(event)
+        music_size.fit_window(self.height())
 
     def _build_contents(self) -> None:
         """
@@ -563,6 +593,7 @@ class MainWindow(QMainWindow):
             self.browser.splitter.finish_slide()
         if old is not None:
             old.deleteLater()
+        music_size.fit_window(self.height())  # the zoom may have changed
 
     def open_glossary(self) -> None:
         """

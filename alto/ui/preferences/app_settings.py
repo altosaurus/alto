@@ -2113,12 +2113,13 @@ class AppSettingsDialog(QDialog):
         --------
         >>> dialog = AppSettingsDialog()
         >>> dialog.categories.setCurrentRow(5)
-        >>> dialog.music_size.value()
-        140
+        >>> dialog.music_size.text()
+        'Automatic'
         >>> dialog.music_size.setValue(150)
         >>> music_size.percent(), dialog.music_sample.music_scale
         (150, 1.5)
-        >>> music_size.set_percent(music_size.DEFAULT)
+        >>> dialog.music_size.setValue(dialog.music_size.minimum())
+        >>> music_size.automatic()
         True
         """
         page, lay = self._page()
@@ -2126,9 +2127,10 @@ class AppSettingsDialog(QDialog):
             self._about(
                 (
                     "How large the staff, clefs, notes and signs of a "
-                    "question are drawn. It applies on top of the zoom "
-                    "(Ctrl and Plus or Minus), which sizes everything in "
-                    "Alto."
+                    "question are drawn. Automatic draws them as large as "
+                    "fits the window, so the answer buttons stay in view. "
+                    "It applies on top of the zoom (Ctrl and Plus or "
+                    "Minus), which sizes everything in Alto."
                 ),
             ),
         )
@@ -2136,15 +2138,22 @@ class AppSettingsDialog(QDialog):
         label = QLabel("Music size")
         lay.addWidget(label)
         self.music_size = QSpinBox()
+        # one step below the smallest size stands for Automatic
+        automatic = music_size.MINIMUM - music_size.STEP
         self.music_size.setRange(
-            music_size.MINIMUM,
+            automatic,
             music_size.MAXIMUM,
         )
+        self.music_size.setSpecialValueText("Automatic")
         self.music_size.setSingleStep(music_size.STEP)
         self.music_size.setSuffix("%")
-        self.music_size.setValue(music_size.percent())
+        self.music_size.setValue(
+            automatic if music_size.automatic() else music_size.percent(),
+        )
         self.music_size.setAccessibleName("Music size")
-        self.music_size.setToolTip(f"The default is {music_size.DEFAULT}%")
+        self.music_size.setToolTip(
+            "Automatic, the default, fits the music to the window",
+        )
         label.setBuddy(self.music_size)
         lay.addWidget(self.music_size, alignment=Qt.AlignmentFlag.AlignLeft)
         lay.addSpacing(8)
@@ -2176,8 +2185,11 @@ class AppSettingsDialog(QDialog):
             --------
             The user steps the field up to 120%.
             """
-            music_size.set_percent(value)
-            self.music_sample.set_music_scale(value / 100)
+            if value == automatic:
+                music_size.set_automatic()
+            else:
+                music_size.set_percent(value)
+            self.music_sample.set_music_scale(music_size.factor())
 
         show(self.music_size.value())
         self.music_size.valueChanged.connect(show)

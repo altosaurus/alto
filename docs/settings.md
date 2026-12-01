@@ -110,7 +110,7 @@ There are twenty-nine in all, and they fall into a few families:
 The choice applies the next time you flip the switch.
 
 **Music size.** How large the music of a question is drawn: the staff, and with it the clefs, notes and signs, on the
-staff you read and the one you place notes on. Set **Music size** from 50% to 200%, in steps of 10; the default is 140%, and 100% is the size the staff is built at.
+staff you read and the one you place notes on. **Music size** starts at **Automatic**: the music is drawn as large as fits the window, so the answer and grading buttons stay in view. It grows and shrinks as you resize the window, from 80% to 140%, and below 80% the page scrolls instead. You can also set a fixed size from 50% to 200%, in steps of 10; step below 50% to go back to Automatic. 100% is the size the staff is built at.
 A sample staff below the field is drawn at the size you choose, and the question on screen follows the change at once.
 The size applies on top of the zoom (Ctrl and Plus or Minus), which makes everything in Alto larger or smaller together.
 
