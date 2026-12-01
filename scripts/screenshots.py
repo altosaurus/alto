@@ -89,6 +89,7 @@ SHOTS = (
     "profile-create",
     "profile-picker",
     "home",
+    "main-window-anatomy",
     "lesson-tiles",
     "lesson-workspace",
     "glossary",
@@ -514,6 +515,14 @@ def capture(
     window.show()
     wait()
     save(window, name="home")
+    if "main-window-anatomy" in names:
+        # the workspace with the exercise list open and no activity
+        # chosen, which shows what MainWindow._build_contents() makes
+        window.view_button.click()
+        wait(800)
+        save(window, name="main-window-anatomy")
+        window.show_home()
+        wait()
     by_class = {c.__name__: c for c in REGISTRY}
     for cls, name in (
         ("NoteNames", "note-identification"),

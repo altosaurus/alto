@@ -103,6 +103,10 @@ class WorkspaceBrowser:
             workspace=workspace,
             default_width=self.default_width,
         )
+        # the lists follow the catalog's filters and the page showing
+        self.home.filters_changed.connect(self.filter_navigation)
+        self.stack.currentChanged.connect(self.show_nav)
+        self.stack.currentChanged.connect(self.home.page_changed)
 
     def update_empty_page(self) -> None:
         """Match the empty prompt to the selected section."""
