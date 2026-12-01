@@ -496,7 +496,7 @@ class StepView(QWidget):
             staff = StaffWidget(gap=8.0, side=8.0, lesson_layout=True)
             staff.show_notes(
                 [[Note.parse(name) for name in chord] for chord in step.hear],
-                clef="treble",
+                clef=step.hear_clef,
             )
             self.staves.append(staff)
         self.keyboard: KeyboardWidget | None = None
@@ -681,6 +681,10 @@ class StepView(QWidget):
         'Alto'
         """
         widget = StaffWidget(gap=8.0, side=8.0, lesson_layout=True)
+        widget.bass_figures = staff.figures
+        if staff.figures:
+            figures = " over ".join(staff.figures)
+            widget.setAccessibleName(f"Bass {staff.note} with {figures}")
         widget.show_notes(
             [[Note.parse(staff.note)]] if staff.note else [],
             clef=staff.clef,

@@ -11,7 +11,7 @@ Examples
 >>> [lesson.key for lesson in LESSONS]
 ['pitches-and-notes', 'clef-basics', 'duration', 'time-signatures',
 'intervals', 'scale-identification', 'key-signatures',
-'circle-of-fifths']
+'circle-of-fifths', 'figured-bass']
 """
 
 from alto.lessons.base import (
@@ -23,6 +23,7 @@ from alto.lessons.base import (
 from alto.lessons.circle_of_fifths import CIRCLE_OF_FIFTHS
 from alto.lessons.clef_basics import CLEF_BASICS
 from alto.lessons.duration import DURATION
+from alto.lessons.figured_bass import FIGURED_BASS
 from alto.lessons.intervals import INTERVALS
 from alto.lessons.key_signatures import KEY_SIGNATURES
 from alto.lessons.pitches_and_notes import PITCHES_AND_NOTES
@@ -38,6 +39,7 @@ LESSONS: list[Lesson] = [
     SCALE_IDENTIFICATION,
     KEY_SIGNATURES,
     CIRCLE_OF_FIFTHS,
+    FIGURED_BASS,
 ]
 (
     "Every lesson, in the order the lesson list shows them. Installed "

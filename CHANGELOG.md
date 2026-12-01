@@ -7,6 +7,8 @@ Alto uses [semantic versioning](https://semver.org/).
 
 ### Added
 
+- **Figured Bass** pairs a figured bass line with a playable realization and teaches how to read triad and seventh-chord figures.
+
 - A **Time Signatures** lesson, after Duration under Rhythm, reads the top and bottom numbers, names duple, triple and quadruple meter, fills a measure, and introduces compound meter with 6/8 and 9/8. Its examples click louder on the downbeat so the meter can be heard. It leads to **Beat Identification** and **Beat Construction**, whose help panes now link to it.
 
 - The **Pitches and Notes** lesson has a playable keyboard. Click a key to hear it, or use Tab, the arrow keys and Space. A new step, **Play the white keys**, asks for a white key by name and you answer by playing it. The octave step's keyboard can be played too.

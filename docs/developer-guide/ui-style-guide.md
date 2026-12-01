@@ -135,6 +135,12 @@ Both columns use **Settings → Appearance → Theme → Default**. The Light co
 | Checkbox and radio button | An empty indicator uses the panel color and a visible outline. Hover accents the outline. A checked box shows a white tick on accent, and a selected radio shows a white dot inside an accent ring. Disabled indicators use a muted outline or a faded accent. |
 | Menu and tab | The application menu blends 7% text color into the window color. Its highlighted row uses a solid accent with contrasting text. In a settings tab strip, the active tab uses accent text and a thin accent underline. |
 
+### Numeric fields
+
+Use a standard `QSpinBox` for an editable integer, as in **Settings → Practice** and the exercise’s **Daily Limits** submenu. The application stylesheet centers the value and gives the field the same rounded corners, heavier lower edge, and accent focus outline as Alto’s other fields. The two chevrons share a narrow column on the right. Qt handles stepping, typed input, and range limits.
+
+Place the label above the field, associate it with the field using `label.setBuddy(field)`, and give the field the same accessible name. Keep the control at its natural width. Check the widest allowed value, both step buttons, keyboard focus, and disabled text with the application stylesheet in light and dark themes.
+
 ## Profiles
 
 In **Welcome to Alto**, the name field and Create profile button sit on the window gray. In the Light capture, the focused field has a colored edge. In the returning-profile chooser, the list has its own panel surface, and the selected name has a tinted background. Check the empty list area as well as the selected row.
@@ -230,4 +236,4 @@ The exporter reuses the accent for selected checkboxes and the active export act
 3. With Alto set to **System**, switch the desktop from light to dark and back while a lesson tile and the search field are visible. Check the tile face, border, musical glyph, toolbar icons, and search outline after each switch. Repeat with search focused and text entered. Its accent outline, text, and focus should survive the switch.
 4. Keep release-candidate captures in a separate directory. On a GNOME Wayland session, run `QT_QPA_PLATFORM=wayland .venv/bin/python scripts/screenshots.py --require-native-theme --only home lesson-tiles stats --out /tmp/alto-candidate`. This option stops the capture if Qt cannot supply the requested mode. The reference PNGs live in `docs/assets/ui-reference/v0.0.2/`, outside the regular screenshot refresh. For an explicitly requested visual change, record the affected component and release, and keep the earlier reference available.
 
-The Light images come from the 0.0.2 release documentation, with the Theme chooser captured separately from the tag. All Dark images were captured from the same tagged source using a temporary profile, the native desktop palette, and one image pixel per logical pixel. The Theme chooser shows **Default → Dark** selected. For the palette and widget implementation, see [Styling beyond QtWidgets]({{ '/guide/styling/' | relative_url }}).
+The Light images come from the 0.0.2 release documentation, with the Theme chooser captured separately from the tag. All Dark images were captured from the same tagged source using a temporary profile, the native desktop palette, and one image pixel per logical pixel. The Theme chooser shows **Default → Dark** selected. See the [application stylesheet API]({{ '/api/alto.ui.appearance.style/' | relative_url }}) for the widget styling implementation.

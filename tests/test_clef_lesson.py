@@ -88,6 +88,7 @@ def test_the_lesson_is_listed_with_the_exercise_that_practices_it(
         "scale-identification",
         "key-signatures",
         "circle-of-fifths",
+        "figured-bass",
     ]
     assert (
         CLEF_BASICS.category == "Notation"

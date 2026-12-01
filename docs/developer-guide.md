@@ -97,6 +97,6 @@ Double-clicking an answer opens a separate `QuestionPreview` dialog. It recreate
 
 Compare the colors of these screens and their controls across releases using the paired light and dark screenshots in the [UI style guide]({{ '/developer-guide/ui-style-guide/' | relative_url }}).
 
-## Releases
+## DevOps
 
-Follow the Python code from Alto’s launcher through PyInstaller into the Linux archive, Windows installer, and macOS disk image. [Releases]({{ '/developer-guide/releases/' | relative_url }})
+For the workflows that build and publish Alto’s desktop packages, see [DevOps]({{ '/developer-guide/devops/' | relative_url }}).

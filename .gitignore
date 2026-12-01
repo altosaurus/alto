@@ -42,3 +42,6 @@ tests/packs/*/sounds/
 tests/packs/*/images/
 tests/packs/*/icons/
 tests/packs/.*.part/
+
+# Local working notes and one-off helper scripts, never committed
+/plans/

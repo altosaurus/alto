@@ -202,6 +202,8 @@ class Staff:
         The words under the staff.
     key : int
         Sharps (positive) or flats (negative) after the clef.
+    figures : tuple of str
+        Figured bass symbols under the note, from top to bottom.
 
     Examples
     --------
@@ -217,6 +219,7 @@ class Staff:
     note: str = ""
     caption: str = ""
     key: int = 0
+    figures: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -240,6 +243,8 @@ class Step:
         such as "C4"; empty for no button.
     hear_label : str
         What the Hear it button says.
+    hear_clef : str
+        Clef for the staff that displays the playback notes.
     make_task : callable or None
         Makes a fresh task from a random generator each time one is
         wanted; None for a step with no task.
@@ -325,6 +330,7 @@ class Step:
     rhythm: tuple[str, ...] = ()
     rhythm_meter: tuple[int, int] = (4, 4)
     accent_beats: bool = False
+    hear_clef: str = "treble"
 
 
 @dataclass(frozen=True)

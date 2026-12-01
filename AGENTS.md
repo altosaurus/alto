@@ -73,7 +73,7 @@
 
 - Use a standard `QSpinBox` for editable integer settings. Alto’s application stylesheet supplies the rounded field,
   centered value, and stacked step arrows. Give the field a label and accessible name, and check that its widest
-  value and both arrows fit in the settings pane. See the [numeric field guidelines](docs/guide/styling.md#numeric-fields).
+  value and both arrows fit in the settings pane. See the [numeric field guidelines](docs/developer-guide/ui-style-guide.md#numeric-fields).
 
 - Match arrow buttons to Alto's shared button styling in `alto/ui/appearance/style.py`. Reuse `arrow_button()` from `alto/ui/practice/settings/settings_menu.py` in settings panels;
   elsewhere, mark `QToolButton` controls with `setProperty("arrowButton", True)`.

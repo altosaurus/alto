@@ -1,12 +1,14 @@
 ---
 title: Releases
-parent: developer-guide
-order: 5
+parent: devops
+order: 2
 permalink: /developer-guide/releases/
 ---
 {% assign revision = site.source_revision | default: 'main' -%}
 {% assign source = 'https://github.com/altosaurus/alto/blob/' | append: revision -%}
 A maintainer starts the Release workflow on the versioned `main` commit to build a release candidate. GitHub Actions checks the changelog entry and the update signing key before starting the three native builds. Each runner then packages its own Python interpreter, Qt libraries, and executable for the operating system and processor that will run Alto. [Release workflow]({{ source }}/.github/workflows/release.yml)
+
+To trace which workflow builds each platform and how the tag selects the reviewed downloads, see [Package checks and release candidates]({{ '/developer-guide/ci-workflows/#package-checks-and-release-candidates' | relative_url }}).
 
 ## Shared PyInstaller build
 
