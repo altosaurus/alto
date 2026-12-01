@@ -40,19 +40,19 @@
     {"label": "Related exercise tiles", "type": "ExerciseCard", "href": "/api/alto.ui.shell.home/class-exercisecard/", "rect": [24,70,35.5,26]}
   ],
   "stats": [
-    {"label": "Profile and filters", "type": "StatsPage", "href": "/api/alto.ui.stats_dialog/class-statspage/", "rect": [2.5,13,34,5]},
-    {"label": "Summary tiles", "type": "Tile", "href": "/api/alto.ui.stats_dialog/class-tile/", "rect": [2.5,22.5,94,21]},
-    {"label": "Weekly question counts", "type": "StackedBarChart", "href": "/api/alto.ui.charts/class-stackedbarchart/", "rect": [2.5,46,45.5,23]},
-    {"label": "Daily accuracy", "type": "LineChart", "href": "/api/alto.ui.charts/class-linechart/", "rect": [50,46,46,23]},
-    {"label": "Accuracy by exercise", "type": "HBarChart", "href": "/api/alto.ui.charts/class-hbarchart/", "rect": [50,72,46,26]}
+    {"label": "Profile and filters", "type": "StatsPage", "href": "/api/alto.ui.records.stats_dialog/class-statspage/", "rect": [2.5,13,34,5]},
+    {"label": "Summary tiles", "type": "Tile", "href": "/api/alto.ui.records.stats_dialog/class-tile/", "rect": [2.5,22.5,94,21]},
+    {"label": "Weekly question counts", "type": "StackedBarChart", "href": "/api/alto.ui.records.charts/class-stackedbarchart/", "rect": [2.5,46,45.5,23]},
+    {"label": "Daily accuracy", "type": "LineChart", "href": "/api/alto.ui.records.charts/class-linechart/", "rect": [50,46,46,23]},
+    {"label": "Accuracy by exercise", "type": "HBarChart", "href": "/api/alto.ui.records.charts/class-hbarchart/", "rect": [50,72,46,26]}
   ],
   "database": [
-    {"label": "Table selection and search", "type": "DatabasePage", "href": "/api/alto.ui.database_page/class-databasepage/", "rect": [2.5,13,96,5.5]},
-    {"label": "Table data", "type": "RowsModel", "href": "/api/alto.ui.database_page/class-rowsmodel/", "rect": [2.5,21.5,95,76]}
+    {"label": "Table selection and search", "type": "DatabasePage", "href": "/api/alto.ui.records.database_page/class-databasepage/", "rect": [2.5,13,96,5.5]},
+    {"label": "Table data", "type": "RowsModel", "href": "/api/alto.ui.records.database_page/class-rowsmodel/", "rect": [2.5,21.5,95,76]}
   ],
   "question-preview": [
     {"label": "Saved notation", "type": "StaffWidget", "href": "/api/alto.ui.notation.staff/class-staffwidget/", "rect": [5.5,8,89,63.5]},
-    {"label": "Answer and timing details", "type": "QuestionPreview", "href": "/api/alto.ui.question_preview/class-questionpreview/", "rect": [2,73.5,94,17]}
+    {"label": "Answer and timing details", "type": "QuestionPreview", "href": "/api/alto.ui.records.question_preview/class-questionpreview/", "rect": [2,73.5,94,17]}
   ],
   "settings": [
     {"label": "Settings categories", "type": "AppSettingsDialog", "href": "/api/alto.ui.preferences.app_settings/class-appsettingsdialog/", "rect": [1,2,17,89]},

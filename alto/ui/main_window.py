@@ -51,7 +51,6 @@ from alto.ui.appearance.theme import (
     apply_theme,
     saved_theme,
 )
-from alto.ui.database_page import DatabasePage
 from alto.ui.midi_input import MidiInput
 from alto.ui.preferences.settings_flow import (
     SettingsSession,
@@ -62,6 +61,7 @@ from alto.ui.profile_dialog import (
     remember_profile,
     remembered_profile,
 )
+from alto.ui.records.database_page import DatabasePage
 from alto.ui.shell.app_menu import AppMenuButton, show_about
 from alto.ui.shell.exercise_shuffle import ExerciseShuffle
 from alto.ui.shell.sidebar import SidebarSplitter

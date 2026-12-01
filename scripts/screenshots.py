@@ -65,18 +65,18 @@ from alto.learning import (
 from alto.learning.calendar import UNLIMITED
 from alto.ui.anki_exporter import AnkiExporter
 from alto.ui.appearance.theme import apply_theme
-from alto.ui.database_page import (
-    ROW_ROLE,
-    DatabasePage,
-)
 from alto.ui.glossary import GlossaryPage
 from alto.ui.main_window import MainWindow
 from alto.ui.preferences.app_settings import AppSettingsDialog
 from alto.ui.preferences.metronome_spectrum import MetronomeSpectrum
 from alto.ui.preferences.response_times import ResponseTimeDialog
 from alto.ui.profile_dialog import ProfileDialog
-from alto.ui.question_preview import QuestionPreview
-from alto.ui.stats_dialog import StatsPage
+from alto.ui.records.database_page import (
+    ROW_ROLE,
+    DatabasePage,
+)
+from alto.ui.records.question_preview import QuestionPreview
+from alto.ui.records.stats_dialog import StatsPage
 from alto.ui.store import store
 
 ROOT = Path(__file__).resolve().parent.parent

@@ -15,15 +15,15 @@ from alto.exercises import REGISTRY
 from alto.exercises.base import Exercise
 from alto.learning import Learner
 from alto.ui import motion
-from alto.ui.database_page import DatabasePage
 from alto.ui.glossary import GlossaryPage
 from alto.ui.lessons.lesson import LessonsPage
 from alto.ui.midi_input import MidiInput
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.records.database_page import DatabasePage
+from alto.ui.records.stats_dialog import StatsPage
 from alto.ui.shell.top_bar import TopBar
 from alto.ui.shell.transitions import saved_transition
 from alto.ui.shell.workspace_browser import WorkspaceBrowser
-from alto.ui.stats_dialog import StatsPage
 
 
 class WorkspaceNavigation(QObject):

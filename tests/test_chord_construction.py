@@ -60,7 +60,7 @@ from alto.ui.practice.settings import exercise_settings as es
 from alto.ui.practice.settings.chord_construction import (
     ChordConstructionSettingsPanel,
 )
-from alto.ui.question_preview import QuestionPreview
+from alto.ui.records.question_preview import QuestionPreview
 from alto.ui.shell.home import (
     EXERCISE_ICONS,
     ExerciseCard,

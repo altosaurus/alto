@@ -33,7 +33,7 @@ from alto.ui.notation.staff import StaffWidget
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.practice.settings.exercise_settings import load_notation_terms
 from alto.ui.practice.settings.notation import NotationSettingsPanel
-from alto.ui.question_preview import QuestionPreview
+from alto.ui.records.question_preview import QuestionPreview
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QApplication

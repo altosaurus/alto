@@ -19,7 +19,7 @@ from alto.learning.response_times import ResponseTimes
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.preferences.app_settings import AppSettingsDialog
 from alto.ui.preferences.response_times import ResponseTimeDialog
-from alto.ui.stats_dialog import StatsPage
+from alto.ui.records.stats_dialog import StatsPage
 
 
 def seed_times(

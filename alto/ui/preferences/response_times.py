@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
 from alto.exercises import REGISTRY
 from alto.learning import Learner
 from alto.learning.response_times import MINIMUM, WINDOW
-from alto.ui.charts import HBarChart
+from alto.ui.records.charts import HBarChart
 from alto.ui.widgets.dropdown import FieldComboBox
 
 
