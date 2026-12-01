@@ -161,6 +161,44 @@ def changed_fraction(before: QImage, *, after: QImage) -> float:
     return float(np.any(delta > 16, axis=1).mean())
 
 
+def show_category(
+    dialog: AppSettingsDialog,
+    *,
+    title: str,
+) -> None:
+    """
+    Show a settings page by its title in the category list, so the
+    pictures do not depend on the order of the rows.
+
+    Parameters
+    ----------
+    dialog : AppSettingsDialog
+        The open settings.
+    title : str
+        The category's title, without the indent of a child page.
+        Keyword-only.
+
+    Raises
+    ------
+    LookupError
+        If no category has that title.
+
+    Examples
+    --------
+    >>> settings_dialog = AppSettingsDialog()
+    >>> show_category(settings_dialog, title="Instruments")
+    >>> settings_dialog.categories.currentItem().text().strip()
+    'Instruments'
+    """
+    categories = dialog.categories
+    for row in range(categories.count()):
+        item = categories.item(row)
+        if item.text().strip() == title:
+            categories.setCurrentItem(item)
+            return
+    raise LookupError(title)
+
+
 def main() -> int:
     """
     Parse the command line and make the pictures, one process for each
@@ -712,15 +750,15 @@ def capture(
     dialog = AppSettingsDialog(window, learner=learner)
     dialog.resize(1000, 640)
     dialog.show()
-    dialog.categories.setCurrentRow(2)
+    show_category(dialog, title="Notation style")
     wait(300)
     save(dialog, name="settings")
-    dialog.categories.setCurrentRow(6)
+    show_category(dialog, title="Instruments")
     dialog.instruments.select("viola_bowed")
     wait(200)
     save(dialog, name="settings-sound", width=1000)
     if "settings-metronome" in names:
-        dialog.categories.setCurrentRow(7)
+        show_category(dialog, title="Metronome")
         spectrum = dialog.findChild(MetronomeSpectrum)
         assert spectrum is not None
         spectrum.set_playing(True)
@@ -729,11 +767,7 @@ def capture(
         save(dialog, name="settings-metronome", width=1000)
         spectrum.set_playing(False)
     if "settings-updates" in names:
-        dialog.categories.setCurrentItem(
-            dialog.categories.findItems("Updates", Qt.MatchFlag.MatchExactly)[
-                0
-            ],
-        )
+        show_category(dialog, title="Updates")
         save(dialog, name="settings-updates")
     if "practice-settings" in names:
         learner.set_self_grading(True)
@@ -742,11 +776,7 @@ def capture(
             new_cards=10,
             reviews=UNLIMITED,
         )
-        dialog.categories.setCurrentItem(
-            dialog.categories.findItems("Practice", Qt.MatchFlag.MatchExactly)[
-                0
-            ],
-        )
+        show_category(dialog, title="Practice")
         save(dialog, name="practice-settings")
     if "response-times" in names:
         distribution = ResponseTimeDialog(
