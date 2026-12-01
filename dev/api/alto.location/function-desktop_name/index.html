@@ -23,7 +23,7 @@
     <link rel="icon" href="../../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../../about/" />
     <link rel="search" title="Search" href="../../../search/" />
-    <link rel="next" title="alto.notation_excerpts" href="../../alto.notation_excerpts/" />
+    <link rel="next" title="alto.midi" href="../../alto.midi/" />
     <link rel="prev" title="settings_folder" href="../function-settings_folder/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
@@ -857,7 +857,7 @@
       <button type="button" class="nav-toggle" data-category="midi_input" aria-controls="nav-api/alto.ui.midi_input" aria-expanded="true" aria-label="Collapse midi_input" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.midi_input"><li><a class="row" href="../../alto.ui.midi_input/function-input_sources/">input_sources</a></li><li><a class="row" href="../../alto.ui.midi_input/class-midiinput/">MidiInput</a></li><li><a class="row" href="../../alto.ui.midi_input/class-midisourcepicker/">MidiSourcePicker</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.midi_input"><li><a class="row" href="../../alto.ui.midi_input/class-midisourcepicker/">MidiSourcePicker</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.motion/">motion</a>
       <button type="button" class="nav-toggle" data-category="motion" aria-controls="nav-api/alto.ui.motion" aria-expanded="true" aria-label="Collapse motion" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -913,6 +913,11 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.location"><li><a class="row" href="../function-alto_home/">alto_home</a></li><li><a class="row" href="../function-database_path/">database_path</a></li><li><a class="row" href="../function-settings_folder/">settings_folder</a></li><li><a class="row" href="#" aria-current="page">desktop_name</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../../alto.midi/">midi</a>
+      <button type="button" class="nav-toggle" data-category="midi" aria-controls="nav-api/alto.midi" aria-expanded="true" aria-label="Collapse midi" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-api/alto.midi"><li><a class="row" href="../../alto.midi/function-input_sources/">input_sources</a></li><li><a class="row" href="../../alto.midi/class-midiinput/">MidiInput</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.notation_excerpts/">notation_excerpts</a>
       <button type="button" class="nav-toggle" data-category="notation_excerpts" aria-controls="nav-api/alto.notation_excerpts" aria-expanded="true" aria-label="Collapse notation_excerpts" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -973,7 +978,7 @@
 <h1>desktop_name</h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="alto.location.desktop_name">
-<span id="desktop_name"></span><span class="sig-prename descclassname"><span class="pre">alto.location.</span></span><span class="sig-name descname"><span class="pre">desktop_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">environ</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">os.environ</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/c865a2ad0461dda6e9c1cef9cb45238b1360b7f5/alto/location.py#L137"><span class="pre">Source</span></a></dt>
+<span id="desktop_name"></span><span class="sig-prename descclassname"><span class="pre">alto.location.</span></span><span class="sig-name descname"><span class="pre">desktop_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">environ</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">os.environ</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/c62c5f5c4afdd346a5cdc6ea64cf35a61d93fba3/alto/location.py#L137"><span class="pre">Source</span></a></dt>
 <dd><p>Give the name the desktop uses to match Alto’s window to its menu
 entry, and so to its icon in the dock.</p>
 <table class="docutils align-default" id="id1">
@@ -1033,11 +1038,11 @@ entry, and so to its icon in the dock.</p>
               </span>
             </a>
             
-            <a class="next" rel="next" href="../../alto.notation_excerpts/">
+            <a class="next" rel="next" href="../../alto.midi/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                alto.notation_excerpts
+                alto.midi
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>
