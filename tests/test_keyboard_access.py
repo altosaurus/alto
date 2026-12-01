@@ -1122,7 +1122,7 @@ def test_buttons_with_no_text_have_a_name_for_a_screen_reader(
     }
     window = MainWindow()
     for button in (
-        window.menu_button,
+        window.top_bar.menu_button,
         window.top_bar.pane_button,
         window.top_bar.view_button,
         window.top_bar.stats_button,

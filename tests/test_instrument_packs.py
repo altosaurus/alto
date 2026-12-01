@@ -775,7 +775,7 @@ def test_plugins_menu_item_runs_the_dialog(
     monkeypatch.setattr(PluginsDialog, "exec", run)
     tools = next(
         action
-        for action in window.menu_button.menu().actions()
+        for action in window.top_bar.menu_button.menu().actions()
         if action.text() == "Tools"
     ).menu()
     assert isinstance(tools, QMenu)

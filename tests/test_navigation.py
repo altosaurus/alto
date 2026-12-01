@@ -937,7 +937,7 @@ def test_shuffle_uses_matching_exercises_from_another_category(
         < home.category_filter.mapTo(window, QPoint()).x()
     )
     window.top_bar.search_field.setText("keyboard")
-    assert set(window.shuffle.choices()) == {
+    assert set(window.navigation.shuffle.choices()) == {
         KeyboardNotes,
         KeyboardIntervals,
         KeyboardChords,
@@ -1357,7 +1357,7 @@ def test_shuffle_after_filtering_out_the_current_exercise(
             for cls, row in window.browser.exercise_rows.items()
             if not row.isHidden()
         ]
-        == window.shuffle.choices()
+        == window.navigation.shuffle.choices()
         == [KeyboardNotes]
     )
     view.settings_panel.next_question_mode = "Wait"
