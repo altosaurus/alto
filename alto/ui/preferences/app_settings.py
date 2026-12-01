@@ -18,7 +18,6 @@ Examples
 
 from __future__ import annotations
 
-import sys
 from collections.abc import Callable
 
 from PySide6.QtCore import (
@@ -61,6 +60,7 @@ from alto.audio import (
 )
 from alto.learning import Learner
 from alto.learning.calendar import CALENDAR_SCHEDULERS, SCHEDULERS
+from alto.midi import MidiInput
 from alto.theory.pitch import Note
 from alto.ui import notation
 from alto.ui.appearance import music_size
@@ -85,10 +85,7 @@ from alto.ui.diagrams import keyboard_styles
 from alto.ui.diagrams.keyboard import KeyboardWidget
 from alto.ui.diagrams.pictures import ClefPictures
 from alto.ui.lessons.lesson_nav import section_item
-from alto.ui.midi_input import (
-    MidiInput,
-    MidiSourcePicker,
-)
+from alto.ui.midi_input import MidiSourcePicker
 from alto.ui.notation.staff import (
     MAX_STEP,
     StaffWidget,
@@ -1007,7 +1004,7 @@ class AppSettingsDialog(QDialog):
         learner : Learner or None
             Profile whose practice preferences can be edited.
         midi_input : MidiInput or None
-            The application window’s MIDI connection.
+            The shared keyboard connection, when available.
 
         Examples
         --------
@@ -1017,7 +1014,6 @@ class AppSettingsDialog(QDialog):
         """
         super().__init__(parent)
         self.learner = learner
-        self.midi_input = midi_input
         self.setWindowTitle("Settings")
         self.setModal(
             False,
@@ -1051,8 +1047,10 @@ class AppSettingsDialog(QDialog):
         sections = [("Updates", self._updates_page)]
         if learner is not None:
             sections.append(("Practice", self._practice_page))
-        if sys.platform.startswith("linux"):
-            sections.append(("MIDI input", self._midi_page))
+        if midi_input is not None:
+            sections.append(
+                ("MIDI input", lambda: self._midi_page(midi_input)),
+            )
         for name, factory in sections:
             index = self.pages.add_page(factory)
             item = QListWidgetItem(name)
@@ -2555,9 +2553,14 @@ class AppSettingsDialog(QDialog):
         lay.addWidget(self.instruments, 1)
         return page
 
-    def _midi_page(self) -> QWidget:
+    def _midi_page(self, midi_input: MidiInput) -> QWidget:
         """
         Build the global keyboard input selector.
+
+        Parameters
+        ----------
+        midi_input : MidiInput
+            The application's keyboard connection.
 
         Returns
         -------
@@ -2566,7 +2569,8 @@ class AppSettingsDialog(QDialog):
 
         Examples
         --------
-        >>> page = AppSettingsDialog()._midi_page()
+        >>> dialog = AppSettingsDialog()
+        >>> page = dialog._midi_page(MidiInput(dialog))
         >>> page.findChild(MidiSourcePicker).currentText()
         'Off'
         """
@@ -2579,12 +2583,9 @@ class AppSettingsDialog(QDialog):
                 "Interval Construction, and Scale Construction."
             ),
         )
-        if self.midi_input is None:
-            self.midi_input = MidiInput(self)
-            self.finished.connect(self.midi_input.disconnect_port)
         status = QLabel()
         status.setWordWrap(True)
-        layout.addWidget(MidiSourcePicker(self.midi_input, status=status))
+        layout.addWidget(MidiSourcePicker(midi_input, status=status))
         layout.addWidget(status)
         layout.addStretch()
         return page

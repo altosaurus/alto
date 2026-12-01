@@ -21,6 +21,7 @@ from PySide6.QtCore import (
     QByteArray,
     QEvent,
     QProcess,
+    Signal,
 )
 from PySide6.QtGui import (
     QCloseEvent,
@@ -40,12 +41,12 @@ from alto.exercises.packs import (
     InstalledPlugin,
 )
 from alto.learning import Learner
+from alto.midi import MidiInput
 from alto.ui.appearance import zoom
 from alto.ui.appearance.theme import (
     apply_theme,
     saved_theme,
 )
-from alto.ui.midi_input import MidiInput
 from alto.ui.preferences.settings_flow import (
     SettingsSession,
     load_preferences,
@@ -161,10 +162,13 @@ class MainWindow(QMainWindow):
 
     SIDEBAR_MIN, SIDEBAR_DEFAULT = SidebarSplitter.MIN_WIDTH, 240
     APP_TITLE = "Alto - Music Theory"
+    settings_restored = Signal()
 
     def __init__(
         self,
         learner: Learner | None = None,
+        *,
+        midi_input: MidiInput | None = None,
     ) -> None:
         """
         Build the window and load every saved setting.
@@ -174,6 +178,8 @@ class MainWindow(QMainWindow):
         learner : Learner or None, default None
             Who is practicing. Without one, nothing is recorded and the
             statistics buttons are hidden.
+        midi_input : MidiInput or None, default None
+            Application-owned keyboard connection shared by the views.
 
         Examples
         --------
@@ -192,9 +198,7 @@ class MainWindow(QMainWindow):
         False
         """
         super().__init__()
-        self._midi_input = (
-            MidiInput(self) if sys.platform.startswith("linux") else None
-        )
+        self._midi_input = midi_input
         self._exporter = ExporterSession()
         # who is practicing, and their history; None practices without
         # recording
@@ -207,6 +211,7 @@ class MainWindow(QMainWindow):
         self.preferences.theme_selected.connect(self._exporter.sync_theme)
         self.preferences.scheduler_changed.connect(self._scheduler_changed)
         self.preferences.defaults_restored.connect(self._reset_layout)
+        self.preferences.defaults_restored.connect(self.settings_restored)
         self.preferences.rebuild_requested.connect(self.rebuild)
         zoom.load()
         self.window_zoom = WindowZoom(self)
@@ -233,8 +238,6 @@ class MainWindow(QMainWindow):
         >>> closeEvent()  # doctest: +SKIP
         """
         self._exporter.close()
-        if self._midi_input is not None:
-            self._midi_input.disconnect_port()
         store().setValue("ui/windowGeometry", self.saveGeometry())
         super().closeEvent(event)
 
@@ -750,8 +753,7 @@ class MainWindow(QMainWindow):
         self.learner.set_profile(
             remembered_profile(db) or db.profiles()[0],
         )
-        if self._midi_input is not None:
-            self._midi_input.restore()
+        self.settings_restored.emit()
         apply_theme(saved_theme())
         self.rebuild()
 

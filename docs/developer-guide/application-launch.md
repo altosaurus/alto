@@ -72,10 +72,11 @@ With existing profiles, Alto first tries the remembered profile, then uses the s
 
 ```python
 learner = Learner(db, profile=profile)
-window = MainWindow(learner)
+midi_input = MidiInput(app) if sys.platform.startswith("linux") else None
+window = MainWindow(learner, midi_input=midi_input)
 ```
 
-The first line pairs Ada’s profile with the open database. An exercise can now ask the learner for a question or record an answer against that profile. The second line passes the same learner into the window. To find the code behind the screen you now see, step into `MainWindow.__init__()` in `alto/ui/main_window.py`. It stores the learner, sets the starting size, restores saved window geometry if available, and calls `_build()`. [Learner API]({{ '/api/alto.learning.learner/class-learner/' | relative_url }}) · [MainWindow API]({{ '/api/alto.ui.main_window/class-mainwindow/' | relative_url }})
+The first line pairs Ada’s profile with the open database. An exercise can now ask the learner for a question or record an answer against that profile. On Linux, startup also opens the shared MIDI listener for the saved keyboard, if one is selected. It passes the learner and listener into the window. Settings lets the user change the device, and exercise pages receive its notes. The listener disconnects when the application quits. To find the code behind the screen you now see, step into `MainWindow.__init__()` in `alto/ui/main_window.py`. It stores the learner, sets the starting size, restores saved window geometry if available, and calls `_build()`. [Learner API]({{ '/api/alto.learning.learner/class-learner/' | relative_url }}) · [MainWindow API]({{ '/api/alto.ui.main_window/class-mainwindow/' | relative_url }})
 
 Inside `_build()`, follow `WorkspaceBrowser` into `alto/ui/shell/workspace_browser.py`. It creates a `CurrentPageStack` and adds the catalog as its first page. In the screenshot, select the **Note Identification** tile to inspect `ExerciseCard`, or select the catalog to inspect `HomePage`, which arranges those cards. `TopBar` provides the toolbar and search field.
 

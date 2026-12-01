@@ -213,7 +213,7 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` [`lesson.py`]({{ source }}/alto/ui/lessons/lesson.py) | Presents a guided lesson one step at a time, with examples and practice tasks. | Planned |
 | `   │  └─` [`lesson_nav.py`]({{ source }}/alto/ui/lessons/lesson_nav.py) | Lists lessons and provides navigation among the current lesson’s steps. | Planned |
 | `   ├─` [`main_window.py`]({{ source }}/alto/ui/main_window.py) | Hosts the main application screens and handles navigation between them. | Planned |
-| `   ├─` [`midi_input.py`]({{ source }}/alto/ui/midi_input.py) | Reads notes from an ALSA MIDI device for use as exercise input. | Planned |
+| `   ├─` [`midi_input.py`]({{ source }}/alto/ui/midi_input.py) | Selects the keyboard used by the [application MIDI listener]({{ source }}/alto/midi.py). | Planned |
 | `   ├─` [`motion.py`]({{ source }}/alto/ui/motion.py) | Runs interface animations, timers, and delayed feedback. | Planned |
 | `   ├─` **`notation/`** | Music-font notation shared by exercises, lessons, the glossary, and previews. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/notation/__init__.py) | Re-exports the notation style so the rest of Alto reads it from one place. | Planned |
