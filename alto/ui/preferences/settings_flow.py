@@ -7,9 +7,9 @@ from alto import settings
 from alto.audio import sounds
 from alto.learning import Learner
 from alto.learning.calendar import DEFAULT_SCHEDULER
+from alto.midi import MidiInput
 from alto.ui.appearance.theme import apply_theme
 from alto.ui.diagrams.keyboard_styles import load_style as load_keyboard_style
-from alto.ui.midi_input import MidiInput
 from alto.ui.notation import load_style as load_notation_style
 from alto.ui.practice.settings.exercise_settings import load_exercise_settings
 from alto.ui.preferences.app_settings import (
@@ -90,8 +90,6 @@ class SettingsSession(QObject):
             if key.startswith(("profile/", "lessons/"))
         }
         import_settings(retained)
-        if self.midi_input is not None:
-            self.midi_input.restore()
         for cfg in (
             settings.note_names,
             settings.intervals,

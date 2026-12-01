@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import pytest
+from PySide6.QtTest import QSignalSpy
 from PySide6.QtWidgets import (
     QApplication,
     QFileDialog,
@@ -429,8 +430,10 @@ def test_importing_backup_into_clean_install_leaves_as_if(
     )
 
     dialogs.open_from, dialogs.answer = dialogs.save_to, YES
+    restored = QSignalSpy(window.settings_restored)
     window.import_backup()
 
+    assert restored.count() == 1
     assert rows(clean) == original_rows
     assert export_settings() == original_settings
     now_learner = window.learner  # the window is rebuilt in place

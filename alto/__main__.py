@@ -26,6 +26,7 @@ from alto.location import (
     database_path,
     desktop_name,
 )
+from alto.midi import MidiInput
 from alto.ui import warmup
 from alto.ui.appearance import zoom
 from alto.ui.appearance.theme import (
@@ -102,7 +103,11 @@ def main() -> int:
         profile=profile,
     )
     problems = load_packs(folder=database_path().parent / "plugins")
-    window = MainWindow(learner)
+    midi_input = MidiInput(app) if sys.platform.startswith("linux") else None
+    window = MainWindow(learner, midi_input=midi_input)
+    if midi_input is not None:
+        window.settings_restored.connect(midi_input.restore)
+        app.aboutToQuit.connect(midi_input.disconnect_port)
     # noinspection PyUnresolvedReferences
     app.learner = learner  # pyright: ignore[reportAttributeAccessIssue]  (kept on the app so a theme change can swap in a fresh window)
     # noinspection PyUnresolvedReferences

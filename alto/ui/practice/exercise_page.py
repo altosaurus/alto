@@ -20,8 +20,8 @@ from alto.exercises.library import (
     ScaleConstruction,
 )
 from alto.learning import Learner
+from alto.midi import MidiInput
 from alto.report import QuestionDetails
-from alto.ui.midi_input import MidiInput
 from alto.ui.practice.exercise_controller import (
     AnswerResult,
     ExerciseController,

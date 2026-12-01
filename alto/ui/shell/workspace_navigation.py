@@ -14,10 +14,10 @@ from PySide6.QtWidgets import QLabel, QWidget
 from alto.exercises import REGISTRY
 from alto.exercises.base import Exercise
 from alto.learning import Learner
+from alto.midi import MidiInput
 from alto.ui import motion
 from alto.ui.glossary import GlossaryPage
 from alto.ui.lessons.lesson import LessonsPage
-from alto.ui.midi_input import MidiInput
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.records.database_page import DatabasePage
 from alto.ui.records.stats_dialog import StatsPage

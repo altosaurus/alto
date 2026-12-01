@@ -10,6 +10,7 @@ import sys
 from typing import (
     TYPE_CHECKING,
 )
+from unittest.mock import Mock
 
 import pytest
 from PySide6.QtCore import (
@@ -20,6 +21,7 @@ from PySide6.QtCore import (
     QSize,
     Qt,
     QUrl,
+    Signal,
 )
 from PySide6.QtGui import (
     QColor,
@@ -1687,11 +1689,13 @@ def test_the_exercise_list_item_is_a_list_widget_entry(
 # ----------------------------------------------------------------------
 
 
-class FakeApp:
+class FakeApp(QObject):
     """
     Stands in for the QApplication that main() would create: the test
     run already has one.
     """
+
+    aboutToQuit = Signal()  # noqa: N815 -- QApplication signal name
 
     def __init__(self, argv: list[str]) -> None:
         """
@@ -1702,6 +1706,7 @@ class FakeApp:
         argv : list of str
             The command line, ignored.
         """
+        super().__init__()
         del argv  # accepted to match what it stands in for, but not needed
         self.calls = []
 
@@ -1758,7 +1763,10 @@ def test_the_app_opens_a_window_for_the_chosen_profile(
     db.close()
     monkeypatch.setattr(entry, "database_path", lambda: path)
     # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(entry, "QApplication", FakeApp)
+    startup_app = FakeApp([])
+    monkeypatch.setattr(entry, "QApplication", lambda _argv: startup_app)
+    disconnect = Mock()
+    monkeypatch.setattr(entry.MidiInput, "disconnect_port", disconnect)
     # noinspection PyUnresolvedReferences
     monkeypatch.setattr(
         entry,
@@ -1779,7 +1787,21 @@ def test_the_app_opens_a_window_for_the_chosen_profile(
         and isinstance(shown[0].learner, Learner)
         and shown[0].learner.profile == db_profile
     )
-    shown[0].close()
+    window = shown[0]
+    midi = window.preferences.midi_input
+    if sys.platform.startswith("linux"):
+        assert midi is not None and midi.parent() is startup_app
+        disconnect.reset_mock()
+        window.preferences.restore_defaults()
+        disconnect.assert_called_once_with()
+        disconnect.reset_mock()
+        window.close()
+        disconnect.assert_not_called()
+        startup_app.aboutToQuit.emit()
+        disconnect.assert_called_once_with()
+    else:
+        assert midi is None
+        window.close()
 
 
 def test_asking_for_the_version_prints_it_and_opens_nothing(

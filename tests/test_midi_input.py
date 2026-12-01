@@ -22,12 +22,10 @@ from alto.exercises.library import (
     NoteNames,
     ScaleConstruction,
 )
+from alto.midi import MidiInput
 from alto.theory.pitch import Note
 from alto.ui.main_window import MainWindow
-from alto.ui.midi_input import (
-    MidiInput,
-    MidiSourcePicker,
-)
+from alto.ui.midi_input import MidiSourcePicker
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.store import store
 
@@ -63,7 +61,8 @@ def test_play_interval(
     )
     program.chmod(0o755)
     monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
-    window = MainWindow()
+    midi = MidiInput(app)
+    window = MainWindow(midi_input=midi)
     window.show()
     window.open_exercise(IntervalConstruction)
     view = window.navigation.exercise_page
@@ -83,8 +82,7 @@ def test_play_interval(
     app.processEvents()
     q = view.question
     q.construct, q.accept = Note.parse("D4"), ("G♭4",)
-    midi = window._midi_input
-    assert midi is not None
+    assert picker.midi is midi
     view.hide()
     view._place_midi(66)
     assert view.session.total == 0
@@ -161,6 +159,8 @@ def test_play_interval(
     midi.note_pressed.emit(notes.question.staff[0][0].midi)
     assert notes.session.correct == 1
     window.close()
+    assert process.processId() != 0
+    midi.disconnect_port()
     assert process.processId() == 0
     store().setValue("midi/source", "VMPK Output (127:0)")
     restored = MidiInput(app)
@@ -190,11 +190,11 @@ def test_unavailable_sources(app: QApplication) -> None:
         (FileNotFoundError(), "Install alsa-utils"),
         (subprocess.TimeoutExpired("aseqdump", 1), "Could not list"),
     ):
-        with patch("alto.ui.midi_input.subprocess.run", side_effect=failure):
+        with patch("alto.midi.subprocess.run", side_effect=failure):
             picker._refresh()
             assert label in picker.status.text()
     with patch(
-        "alto.ui.midi_input.subprocess.run",
+        "alto.midi.subprocess.run",
         return_value=subprocess.CompletedProcess(
             [],
             0,
