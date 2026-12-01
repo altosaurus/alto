@@ -176,21 +176,21 @@ class KeyboardSettingsPanel(KeyboardRangePanel):
         >>> panel.low_label.text()
         'D3'
         """
-        cfg = self.cfg
-        self.low_label.setText(key_name(cfg.low))
-        self.high_label.setText(key_name(cfg.high))
-        self.span.set_span(cfg.low, hi=cfg.high)
-        first, last = settings.KEYBOARD_FULL
-        self.arrows["low"][0].setEnabled(cfg.low > first)
+        # the learner's choice may reach past the sounding instrument's
+        low, high = self.cfg.limited_range()
+        self.low_label.setText(key_name(low))
+        self.high_label.setText(key_name(high))
+        self.span.set_span(low, hi=high)
+        first, last = settings.keyboard_limits()
+        self.span.full = (first, last)  # it can change while it is open
+        self.arrows["low"][0].setEnabled(low > first)
         self.arrows["low"][1].setEnabled(
-            cfg.low < cfg.high,
+            low < high,
         )  # the lowest key can't pass the highest
-        self.arrows["high"][0].setEnabled(cfg.high > cfg.low)
-        self.arrows["high"][1].setEnabled(cfg.high < last)
-        self.range_keyboard.set_span(cfg.low, hi=cfg.high)
-        self.range_keyboard.setToolTip(
-            f"{key_name(cfg.low)} to {key_name(cfg.high)}",
-        )
+        self.arrows["high"][0].setEnabled(high > low)
+        self.arrows["high"][1].setEnabled(high < last)
+        self.range_keyboard.set_span(low, hi=high)
+        self.range_keyboard.setToolTip(f"{key_name(low)} to {key_name(high)}")
 
     def _step(
         self,
@@ -222,8 +222,8 @@ class KeyboardSettingsPanel(KeyboardRangePanel):
         >>> cfg.high
         50
         """
-        low, high = self.cfg.low, self.cfg.high
-        first, last = settings.KEYBOARD_FULL
+        low, high = self.cfg.limited_range()
+        first, last = settings.keyboard_limits()
         if which == "low":
             low = min(max(low + delta, first), high)
         else:

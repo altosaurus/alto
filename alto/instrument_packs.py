@@ -1450,6 +1450,69 @@ def read_positions(
     return tuple(found)
 
 
+def read_range(
+    value: object,
+    *,
+    where: str,
+    keyboards: tuple[PackKeyboard, ...] = (),
+) -> tuple[int, int] | None:
+    """
+    Read the lowest and highest pitch an instrument plays in practice.
+
+    Parameters
+    ----------
+    value : object
+        The instrument's ``range`` entry: a list of the lowest and the
+        highest pitch, or None to leave it out.
+    where : str
+        The instrument's id, for diagnostics. Keyword-only.
+    keyboards : tuple of PackKeyboard, default ()
+        The instrument's keyboards. Without a ``range``, the span of the
+        keyboards is used. Keyword-only.
+
+    Returns
+    -------
+    tuple of (int, int), or None
+        The two pitches as MIDI numbers. None when there is neither a
+        range nor a keyboard, so that the span of the recordings is
+        used.
+
+    Raises
+    ------
+    ValueError
+        If the entry is not two pitches with the lowest below the
+        highest.
+
+    Examples
+    --------
+    >>> read_range(["C3", "E6"], where="pack.v.va")
+    (48, 88)
+    >>> read_range(None, where="pack.v.va") is None
+    True
+    >>> read_range(["E6", "C3"], where="pack.v.va")
+    Traceback (most recent call last):
+    ...
+    ValueError: Give the range of pack.v.va ... with the lowest first.
+    """
+    problem = (
+        f"Give the range of {where} as its lowest pitch and its highest "
+        "pitch, with the lowest first."
+    )
+    if value is None:
+        if not keyboards:
+            return None
+        return (
+            min(pitch(board.lowest).midi for board in keyboards),
+            max(pitch(board.highest).midi for board in keyboards),
+        )
+    if not isinstance(value, list) or len(value) != 2:
+        raise ValueError(problem)
+    low, high = pitch(value[0]).midi, pitch(value[1]).midi
+    if low >= high:
+        raise ValueError(problem)
+    return low, high
+
+
 def read_instrument(
     row: object,
     *,
@@ -1562,6 +1625,7 @@ def read_instrument(
             f"{key}"
             " as plain text of at most 30 characters, such as harpsichord.",
         )
+    keyboards = read_keyboards(row.get("keyboards"), where=key)
     sound = (
         Instrument(
             key,
@@ -1572,6 +1636,11 @@ def read_instrument(
             samples=tuple(recordings.items()),
             pack_name=pack_name or pack,
             kind=kind.strip(),
+            natural_range=read_range(
+                row.get("range"),
+                where=key,
+                keyboards=keyboards,
+            ),
         )
         if recordings
         else None
@@ -1621,7 +1690,6 @@ def read_instrument(
     )
     positions = read_positions(row.get("positions"), where=key)
     views = read_views(row.get("views"), files=files, where=key)
-    keyboards = read_keyboards(row.get("keyboards"), where=key)
     keyboard_style = read_keyboard_style(row.get("keyboard_style"), where=key)
     if keyboard_style is not None and not keyboards:
         raise ValueError(

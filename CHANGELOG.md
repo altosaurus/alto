@@ -7,6 +7,8 @@ Alto uses [semantic versioning](https://semver.org/).
 
 ### Added
 
+- **Settings → Sound → Instruments** can keep exercises to the sounding instrument's natural range. With it on, exercises ask only what the instrument plays, and their range, interval and keyboard settings stop at its limits. Each instrument's page shows its range, and plugins can declare one with `range`.
+
 - **Figured Bass** pairs a figured bass line with a playable realization and teaches how to read triad and seventh-chord figures.
 
 - A **Time Signatures** lesson, after Duration under Rhythm, reads the top and bottom numbers, names duple, triple and quadruple meter, fills a measure, and introduces compound meter with 6/8 and 9/8. Its examples click louder on the downbeat so the meter can be heard. It leads to **Beat Identification** and **Beat Construction**, whose help panes now link to it.

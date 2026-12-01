@@ -140,7 +140,18 @@ The flute, French horn and arco viola, which are blown or bowed, end each note a
 whose recordings are not installed in your copy of Alto is shown in italics and cannot be chosen, because it would
 only play as the synthesized piano.
 
-{% include shot.html src="settings-sound.png" alt="The Instruments page under Sound with a list of instruments and a summary of the selected one" %}
+**Only ask questions within this instrument's natural range.** Below the instrument's summary, this check box keeps
+exercises to the notes the instrument plays. The summary's **Range** row gives them: the piano's whole keyboard, A0 to
+C8, the flute's C4 to C7, the French horn's B♭1 to F5 as it sounds, the viola's C3 to E6, the marimba's C2 to C7 and the
+vibraphone's F3 to F6. With the check box on, Alto asks only questions whose notes all fall inside that range, and each
+exercise's settings stop at it too: the note and keyboard ranges cannot be moved past it, and an interval or chord that
+cannot fit is not asked. Your own choices are kept, so turning the check box off, or choosing the piano, gives you back
+the range you set. A plugin exercise follows the instrument that sounds in it, which is the plugin's own unless you
+choose another in the exercise's settings. With SM-2 or FSRS, reviews of cards you learned outside the range can still
+come due. Without the check box, notes outside the instrument's range are made from the nearest recording and may sound
+unnatural, as the note under it says.
+
+{% include shot.html src="settings-sound.png" alt="The Instruments page under Sound with a list of instruments, a summary of the selected one with its range, and the check box that keeps exercises to that range" %}
 
 #### Metronome
 

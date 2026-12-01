@@ -55,6 +55,8 @@ from PySide6.QtMultimedia import (
     QSoundEffect,
 )
 
+from alto import settings
+from alto.settings import KEYBOARD_FULL
 from alto.theory.pitch import Note
 
 SAMPLE_RATE = 44100
@@ -203,6 +205,10 @@ class Instrument:
         What sort of instrument it is, such as "harpsichord", so that
         other sounds of the same sort can be offered together.
         Built-in instruments use their family or name. Keyword-only.
+    natural_range : tuple of (int, int) or None, default None
+        The lowest and highest sounding pitch the instrument plays in
+        practice, as MIDI numbers. None means the span of its
+        recordings. Keyword-only.
 
     Examples
     --------
@@ -245,6 +251,45 @@ class Instrument:
     # what sort of instrument it is, so sounds of the same sort can be
     # offered together
     kind: str = ""
+    # the lowest and highest sounding pitch it plays in practice
+    natural_range: tuple[int, int] | None = None
+
+    @property
+    def playable_range(self) -> tuple[int, int]:
+        """
+        Give the lowest and highest sounding pitch to ask when exercises
+        are limited to the instrument's range.
+
+        Returns
+        -------
+        tuple of (int, int)
+            The instrument's natural range, or the span of its
+            recordings if none is set.
+
+        Examples
+        --------
+        >>> INSTRUMENT_BY_KEY["flute"].playable_range
+        (60, 96)
+        >>> recordings = [(50, Path("a")), (70, Path("b"))]
+        >>> Instrument(
+        ...     "x",
+        ...     label="X",
+        ...     folder="x",
+        ...     samples=tuple(recordings),
+        ... ).playable_range
+        (50, 70)
+        """
+        if self.natural_range is not None:
+            return self.natural_range
+        if self.samples:
+            pitches = [midi for midi, _ in self.samples]
+            return min(pitches), max(pitches)
+        files = sorted(
+            int(path.stem)
+            for path in (ASSETS / self.folder).glob("*.wav")
+            if path.stem.isdecimal()
+        )
+        return (files[0], files[-1]) if files else KEYBOARD_FULL
 
     @property
     def kind_name(self) -> str:
@@ -320,6 +365,7 @@ INSTRUMENTS = (
         label="Piano",
         folder="piano",
         damped=True,
+        natural_range=(21, 108),  # A0 to C8
     ),
     Instrument(
         "flute",
@@ -327,6 +373,7 @@ INSTRUMENTS = (
         folder="samples/flute",
         gain=0.85,
         sustained=True,
+        natural_range=(60, 96),  # C4 to C7
     ),
     Instrument(
         "horn",
@@ -334,6 +381,7 @@ INSTRUMENTS = (
         folder="samples/horn",
         gain=0.85,
         sustained=True,
+        natural_range=(34, 77),  # B♭1 to F5, as it sounds
     ),
     Instrument(
         "viola_bowed",
@@ -343,6 +391,7 @@ INSTRUMENTS = (
         sustained=True,
         family="Viola",
         variant="Arco",
+        natural_range=(48, 88),  # C3 to E6
     ),
     Instrument(
         "viola_plucked",
@@ -351,18 +400,21 @@ INSTRUMENTS = (
         gain=0.85,
         family="Viola",
         variant="Pizzicato",
+        natural_range=(48, 88),  # C3 to E6
     ),
     Instrument(
         "marimba",
         label="Marimba",
         folder="samples/marimba",
         gain=0.85,
+        natural_range=(36, 96),  # C2 to C7, a five-octave marimba
     ),
     Instrument(
         "vibraphone",
         label="Vibraphone",
         folder="samples/vibraphone",
         gain=0.85,
+        natural_range=(53, 89),  # F3 to F6
     ),
 )
 INSTRUMENT_BY_KEY = {i.key: i for i in INSTRUMENTS}
@@ -791,6 +843,9 @@ class Sounds(QObject):
         False while the app is muted.
     instrument : str
         The key of the instrument in use, a key of `INSTRUMENT_BY_KEY`.
+    limit_to_range : bool
+        True when exercises ask only what the instrument plays, within
+        its natural range.
     FADE_MS : int
         How quickly a sustained note dies away when the next one begins,
         in milliseconds.
@@ -818,6 +873,7 @@ class Sounds(QObject):
         super().__init__()
         self.enabled = True
         self.instrument = "piano"  # key into INSTRUMENT_BY_KEY
+        self.limit_to_range = False
         self.metronome_click = DEFAULT_METRONOME_CLICK
         self._metronome_effect: QSoundEffect | None = None
         self._metronome_preview: QSoundEffect | None = None
@@ -1401,6 +1457,45 @@ class Sounds(QObject):
         """
         if self._metronome_preview is not None:
             self._metronome_preview.stop()
+
+    def natural_range(
+        self,
+        instrument: str | None = None,
+    ) -> tuple[int, int] | None:
+        """
+        Say which pitches exercises may ask, if they are limited to the
+        instrument's range.
+
+        Parameters
+        ----------
+        instrument : str or None, default None
+            The instrument that will sound, such as the one a plugin
+            exercise plays instead, or None for the learner's choice.
+
+        Returns
+        -------
+        tuple of (int, int), or None
+            The lowest and highest sounding pitch as MIDI numbers, or
+            None when exercises are not limited.
+
+        Examples
+        --------
+        >>> player = Sounds()
+        >>> player.natural_range() is None
+        True
+        >>> player.limit_to_range = True
+        >>> player.natural_range("flute")
+        (60, 96)
+        >>> player.natural_range()
+        (21, 108)
+        """
+        if not self.limit_to_range:
+            return None
+        chosen = INSTRUMENT_BY_KEY.get(
+            instrument or self.instrument,
+            INSTRUMENTS[0],
+        )
+        return chosen.playable_range
 
     def stop_all(self) -> None:
         """
@@ -2339,3 +2434,6 @@ class Sounds(QObject):
 
 
 sounds = Sounds()
+# exercises ask only what the instrument can play, when the learner
+# asks for it
+settings.natural_range_source = sounds.natural_range

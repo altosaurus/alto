@@ -290,7 +290,7 @@ class ExerciseController(QObject):
         A profile can schedule a previously missed card for review.
         """
         if self.learner is None:
-            return self.exercise.generate(self.rng)
+            return self.exercise.draw(self.rng)
         avoid = self.question.item_key() if self.question else None
         if (
             self._scheduler_mode in CALENDAR_SCHEDULERS
@@ -328,7 +328,7 @@ class ExerciseController(QObject):
         try:
             q = self._pick_question()
         except PracticeComplete as empty:
-            empty_sample = self.exercise.generate(self.rng)
+            empty_sample = self.exercise.draw(self.rng)
             message = "You’re caught up for now."
             if empty.retry_at is not None:
                 clock = time.strftime(

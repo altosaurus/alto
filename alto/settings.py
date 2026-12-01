@@ -15,6 +15,7 @@ Examples
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import (
     KW_ONLY,
     dataclass,
@@ -124,6 +125,244 @@ MIN_DIATONIC, MAX_DIATONIC = (
     Note(1, letter=0).diatonic,
     Note(7, letter=0).diatonic,
 )
+
+
+def _no_limit() -> tuple[int, int] | None:
+    """
+    Say that exercises are not limited to an instrument's range, until
+    the sound registers a source that says otherwise.
+
+    Returns
+    -------
+    None
+        Always.
+
+    Examples
+    --------
+    >>> _no_limit() is None
+    True
+    """
+    return None
+
+
+# alto.audio registers the player's own source, which knows the
+# instrument and whether the learner limited exercises to its range
+natural_range_source: Callable[[], tuple[int, int] | None] = _no_limit
+
+
+def natural_range() -> tuple[int, int] | None:
+    """
+    Give the pitches exercises may ask when they are limited to the
+    sounding instrument's range.
+
+    Returns
+    -------
+    tuple of (int, int), or None
+        The lowest and highest sounding pitch as MIDI numbers, or None
+        when exercises are not limited.
+
+    Examples
+    --------
+    >>> natural_range() is None
+    True
+    """
+    return natural_range_source()
+
+
+def keyboard_limits() -> tuple[int, int]:
+    """
+    Give the lowest and highest key a keyboard exercise may use.
+
+    Returns
+    -------
+    tuple of (int, int)
+        The sounding instrument's natural range if exercises are
+        limited to it, otherwise the whole piano.
+
+    Examples
+    --------
+    >>> keyboard_limits()
+    (21, 108)
+    >>> import sys
+    >>> here = sys.modules[__name__]  # the module the code reads
+    >>> here.natural_range_source = lambda: (60, 96)
+    >>> keyboard_limits()
+    (60, 96)
+    >>> here.natural_range_source = _no_limit
+    """
+    window = natural_range()
+    if window is None:
+        return KEYBOARD_FULL
+    return max(KEYBOARD_FULL[0], window[0]), min(KEYBOARD_FULL[1], window[1])
+
+
+def fit_keys(
+    low: int,
+    *,
+    high: int,
+    window: tuple[int, int],
+    spread: int = 1,
+) -> tuple[int, int]:
+    """
+    Move a range of keys into a window, keeping the highest key at
+    least `spread` keys above the lowest.
+
+    Parameters
+    ----------
+    low : int
+        The lowest key, as a MIDI number.
+    high : int
+        The highest key. Keyword-only.
+    window : tuple of (int, int)
+        The lowest and highest key allowed. Keyword-only.
+    spread : int, default 1
+        How many keys the highest must be above the lowest: 1 for a
+        range of at least two keys, 0 to allow a single key.
+        Keyword-only.
+
+    Returns
+    -------
+    tuple of (int, int)
+        The range inside the window. One that lies wholly outside
+        becomes the window's lowest or highest keys.
+
+    Examples
+    --------
+    >>> fit_keys(48, high=72, window=(60, 96))
+    (60, 72)
+    >>> fit_keys(100, high=108, window=(60, 96))
+    (95, 96)
+    >>> fit_keys(30, high=40, window=(60, 96))
+    (60, 61)
+    >>> fit_keys(100, high=108, window=(60, 96), spread=0)
+    (96, 96)
+    """
+    first, last = window
+    low, high = min(max(low, first), last), min(max(high, first), last)
+    if high - low < spread:
+        if high < last:
+            high = low + spread
+        else:
+            low = high - spread
+    return low, high
+
+
+def limit_keys(low: int, *, high: int, spread: int = 1) -> tuple[int, int]:
+    """
+    Narrow a range of keys to the sounding instrument's, if exercises
+    are limited to its range.
+
+    Parameters
+    ----------
+    low : int
+        The lowest key, as a MIDI number.
+    high : int
+        The highest key. Keyword-only.
+    spread : int, default 1
+        How many keys the highest must be above the lowest, as for
+        `fit_keys`. Keyword-only.
+
+    Returns
+    -------
+    tuple of (int, int)
+        The range moved into the instrument's. A range beyond the
+        instrument's becomes its lowest or highest keys, `spread` apart.
+
+    Examples
+    --------
+    >>> limit_keys(48, high=72)
+    (48, 72)
+    >>> import sys
+    >>> here = sys.modules[__name__]  # the module the code reads
+    >>> here.natural_range_source = lambda: (60, 96)
+    >>> limit_keys(48, high=72), limit_keys(100, high=108)
+    ((60, 72), (95, 96))
+    >>> here.natural_range_source = _no_limit
+    """
+    return fit_keys(low, high=high, window=keyboard_limits(), spread=spread)
+
+
+def fit_steps(
+    low: int,
+    *,
+    high: int,
+    window: tuple[int, int],
+) -> tuple[int, int]:
+    """
+    Narrow a range of staff steps to the notes inside a window of
+    pitches.
+
+    Parameters
+    ----------
+    low : int
+        The lowest staff step, as a diatonic number.
+    high : int
+        The highest staff step. Keyword-only.
+    window : tuple of (int, int)
+        The lowest and highest pitch allowed, as MIDI numbers.
+        Keyword-only.
+
+    Returns
+    -------
+    tuple of (int, int)
+        The part of the range inside the window. If none of it is, the
+        single step of the range nearest to the window, so that
+        something can still be asked.
+
+    Examples
+    --------
+    >>> fit_steps(22, high=52, window=(60, 72))
+    (28, 35)
+    >>> fit_steps(2, high=8, window=(60, 72))
+    (28, 28)
+    >>> fit_steps(60, high=70, window=(60, 72))
+    (35, 35)
+    """
+    steps = range(MIN_DIATONIC, MAX_DIATONIC + 1)
+    first = next(d for d in steps if Note.from_diatonic(d).midi >= window[0])
+    last = next(
+        d for d in reversed(steps) if Note.from_diatonic(d).midi <= window[1]
+    )
+    narrowed = (max(low, first), min(high, last))
+    if narrowed[0] <= narrowed[1]:
+        return narrowed
+    nearest = first if high < first else last
+    return nearest, nearest
+
+
+def limit_steps(low: int, *, high: int) -> tuple[int, int]:
+    """
+    Narrow a range of staff steps to the sounding instrument's notes, if
+    exercises are limited to its range.
+
+    Parameters
+    ----------
+    low : int
+        The lowest staff step, as a diatonic number.
+    high : int
+        The highest staff step. Keyword-only.
+
+    Returns
+    -------
+    tuple of (int, int)
+        The part of the range the instrument can play, or, if it can
+        play none of it, the single step nearest to the instrument.
+
+    Examples
+    --------
+    >>> limit_steps(22, high=52)
+    (22, 52)
+    >>> import sys
+    >>> here = sys.modules[__name__]  # the module the code reads
+    >>> here.natural_range_source = lambda: (60, 72)
+    >>> limit_steps(22, high=52), limit_steps(2, high=8)
+    ((28, 35), (28, 28))
+    >>> here.natural_range_source = _no_limit
+    """
+    window = natural_range()
+    if window is None:
+        return low, high
+    return fit_steps(low, high=high, window=window)
 
 
 NOTE_VALUES = (
@@ -356,6 +595,32 @@ class StaffRangeSettings(ClefChoice):
         ... ).range_for(
         ...     "treble"
         ... )  # given in the wrong order
+        (30, 40)
+        """
+        low, high = self.unlimited_range_for(clef)
+        return limit_steps(low, high=high)
+
+    def unlimited_range_for(self, clef: str) -> tuple[int, int]:
+        """
+        Return the learner's own range of notes on a clef, whatever the
+        sounding instrument plays.
+
+        Parameters
+        ----------
+        clef : str
+            A key of `DEFAULT_RANGES`.
+
+        Returns
+        -------
+        tuple of (int, int)
+            The lowest and highest staff step, in order; the override if
+            there is one, otherwise the default.
+
+        Examples
+        --------
+        >>> NoteNameSettings(
+        ...     ranges={"treble": (40, 30)}
+        ... ).unlimited_range_for("treble")
         (30, 40)
         """
         lo, hi = self.ranges.get(clef, DEFAULT_RANGES[clef])
@@ -948,6 +1213,24 @@ class KeyboardSettings(KeyChoice):
         },
     )  # sharps (+) / flats (-) to draw from
 
+    def limited_range(self) -> tuple[int, int]:
+        """
+        Return the keys that may be asked, kept within the sounding
+        instrument's range if exercises are limited to it.
+
+        Returns
+        -------
+        tuple of (int, int)
+            The lowest and highest key, as MIDI numbers.
+
+        Examples
+        --------
+        >>> KeyboardSettings(low=70, high=50).limited_range()
+        (50, 70)
+        """
+        low, high = sorted((self.low, self.high))
+        return limit_keys(low, high=high, spread=0)
+
 
 keyboard = KeyboardSettings()
 
@@ -1131,6 +1414,24 @@ class KeyboardIntervalSettings:
         """
         return two_key_bounds(self.low, high=self.high)
 
+    def limited_bounds(self) -> tuple[int, int]:
+        """
+        Return the keys questions may use: the range of `bounds`, kept
+        within the sounding instrument's if exercises are limited to it.
+
+        Returns
+        -------
+        tuple of (int, int)
+            The lowest and highest key, at least two keys wide.
+
+        Examples
+        --------
+        >>> KeyboardIntervalSettings(low=60, high=60).limited_bounds()
+        (60, 61)
+        """
+        low, high = self.bounds()
+        return limit_keys(low, high=high)
+
     def active_intervals(self) -> list[int]:
         """
         Return selected interval distances that fit the keyboard range.
@@ -1154,7 +1455,7 @@ class KeyboardIntervalSettings:
         """
         if not self.intervals:
             return []
-        low, high = self.bounds()
+        low, high = self.limited_bounds()
         return sorted(
             distance
             for distance in self.intervals
@@ -1758,6 +2059,24 @@ class KeyboardRange:
         (60, 72)
         """
         return two_key_bounds(self.low, high=self.high)
+
+    def limited_bounds(self) -> tuple[int, int]:
+        """
+        Return the keys questions may use: the range of `bounds`, kept
+        within the sounding instrument's if exercises are limited to it.
+
+        Returns
+        -------
+        tuple of (int, int)
+            The lowest and highest key, at least two keys wide.
+
+        Examples
+        --------
+        >>> KeyboardRange(low=60, high=60).limited_bounds()
+        (60, 61)
+        """
+        low, high = self.bounds()
+        return limit_keys(low, high=high)
 
 
 @dataclass

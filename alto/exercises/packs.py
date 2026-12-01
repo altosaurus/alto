@@ -8,7 +8,10 @@ from __future__ import annotations
 import hashlib
 import random
 import shutil
-from collections.abc import Iterator
+from collections.abc import (
+    Iterable,
+    Iterator,
+)
 from contextlib import nullcontext
 from copy import deepcopy
 from dataclasses import dataclass, replace
@@ -198,11 +201,123 @@ class PackExercise(ChoiceExercise):
         """
         keys = cls.options().keys if cls.controls.get("range") else None
         low, high = keys or cls.key_default
-        return (
+        low, high = (
             (low, high)
             if cls.key_span[0] <= low < high <= cls.key_span[1]
             else cls.key_default
         )
+        limits = cls.key_limits()
+        if limits[1] - limits[0] < 1:  # fewer than two of its keys sound
+            return limits[0], limits[0] + 1
+        return settings.fit_keys(low, high=high, window=limits)
+
+    @classmethod
+    def sounding_range(cls) -> tuple[int, int] | None:
+        """
+        Find the pitches this exercise may ask, if exercises are limited
+        to the sounding instrument's range.
+
+        Returns
+        -------
+        tuple of (int, int), or None
+            The lowest and highest sounding pitch of the instrument that
+            plays here, which is the pack's own unless the learner chose
+            another for this exercise, or None when exercises are not
+            limited.
+
+        Examples
+        --------
+        >>> class Demo(PackExercise):
+        ...     controls = {}
+        >>> Demo.sounding_range() is None
+        True
+        """
+        model = getattr(cls, "pack_instrument", None)
+        sound = model.sound if model is not None else None
+        own = sound.key if sound is not None else None
+        chosen = cls.options().sound if "sound" in cls.controls else None
+        return sounds.natural_range(
+            chosen if chosen in INSTRUMENT_BY_KEY else own,
+        )
+
+    @classmethod
+    def step_limits(cls) -> tuple[int, int]:
+        """
+        Find how far the range of a note exercise may be moved.
+
+        Returns
+        -------
+        tuple of (int, int)
+            The lowest and highest staff step among the plugin's notes,
+            narrowed to the sounding instrument's range if exercises are
+            limited to it.
+
+        Examples
+        --------
+        >>> class Demo(PackExercise):
+        ...     controls = {}
+        ...     span = (28, 35)
+        >>> Demo.step_limits()
+        (28, 35)
+        """
+        window = cls.sounding_range()
+        if window is None:
+            return cls.span
+        return settings.fit_steps(cls.span[0], high=cls.span[1], window=window)
+
+    @classmethod
+    def step_range(cls) -> tuple[int, int]:
+        """
+        Find the range of notes a note exercise asks.
+
+        Returns
+        -------
+        tuple of (int, int)
+            The learner's range on the exercise's clef, or the plugin's
+            own notes if it offers no range, narrowed to the sounding
+            instrument's range if exercises are limited to it.
+
+        Examples
+        --------
+        >>> class Demo(PackExercise):
+        ...     controls = {}
+        ...     span = (28, 35)
+        >>> Demo.step_range()
+        (28, 35)
+        """
+        low, high = (
+            cls.options().unlimited_range_for(cls.range_clef)
+            if cls.range_clef
+            else cls.span
+        )
+        window = cls.sounding_range()
+        if window is None:
+            return low, high
+        return settings.fit_steps(low, high=high, window=window)
+
+    @classmethod
+    def key_limits(cls) -> tuple[int, int]:
+        """
+        Find the lowest and highest key a keyboard exercise may use.
+
+        Returns
+        -------
+        tuple of (int, int)
+            The keys the exercise has cards for, narrowed to the
+            sounding instrument's range if exercises are limited to it.
+
+        Examples
+        --------
+        >>> class Demo(PackExercise):
+        ...     controls = {}
+        ...     key_span = (28, 89)
+        >>> Demo.key_limits()
+        (28, 89)
+        """
+        window = cls.sounding_range()
+        if window is None:
+            return cls.key_span
+        return max(cls.key_span[0], window[0]), min(cls.key_span[1], window[1])
 
     @classmethod
     def chosen_span(cls) -> tuple[str, str]:
@@ -344,8 +459,9 @@ class PackExercise(ChoiceExercise):
         """
         if self.is_keyboard:
             return self._keyboard_active()
+        window = self.sounding_range()
         if not self.controls:
-            return self.cards
+            return _inside(self.cards, window=window) or self.cards
         chosen = self.options()
         cards = _fingerboard_cards(
             self.spec,
@@ -356,14 +472,14 @@ class PackExercise(ChoiceExercise):
             octave=bool(self.controls.get("octave")) and chosen.require_octave,
         )
         if self.range_clef:
-            low, high = chosen.range_for(self.range_clef)
+            low, high = self.step_range()
             cards = [
                 c
                 for c in cards
                 if c.fingerboard
                 and low <= Note.parse(c.fingerboard.note).diatonic <= high
             ]
-        return tuple(cards) or self.cards
+        return _inside(cards, window=window) or tuple(cards) or self.cards
 
     def sound_instrument(self, key: str | None) -> str | None:
         """
@@ -515,9 +631,7 @@ class PackExercise(ChoiceExercise):
         if not self.controls:
             return self.catalog_signature
         chosen = self.options()
-        low_high = (
-            chosen.range_for(self.range_clef) if self.range_clef else self.span
-        )
+        low_high = self.step_range()
         if (
             not (chosen.accidentals or chosen.require_octave)
             and low_high == self.span
@@ -763,6 +877,46 @@ def _sharp(midi: int) -> Note:
         if semitones == below % 12
     )
     return Note(below // 12 - 1, letter=letter, accidental=1)
+
+
+def _inside(
+    cards: Iterable[Question],
+    *,
+    window: tuple[int, int] | None,
+) -> tuple[Question, ...]:
+    """
+    Keep the cards whose notes all lie inside a window of pitches.
+
+    Parameters
+    ----------
+    cards : iterable of Question
+        The cards.
+    window : tuple of (int, int), or None
+        The lowest and highest pitch, as MIDI numbers, or None to keep
+        every card. Keyword-only.
+
+    Returns
+    -------
+    tuple of Question
+        The cards that sound only pitches in the window. A card that
+        sounds nothing is kept.
+
+    Examples
+    --------
+    >>> low, high = (
+    ...     Question("?", choices=[], answer="", keyboard=Note.parse(n))
+    ...     for n in ("C3", "C6")
+    ... )
+    >>> silent = Question("?", choices=[], answer="")
+    >>> kept = _inside([low, high, silent], window=(60, 90))
+    >>> [str(card.keyboard) for card in kept]
+    ['C6', 'None']
+    >>> len(_inside([low, high, silent], window=None))
+    3
+    """
+    if window is None:
+        return tuple(cards)
+    return tuple(card for card in cards if card.fits(window))
 
 
 def _fingerboard_cards(

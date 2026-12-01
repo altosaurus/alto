@@ -250,8 +250,12 @@ def _isolated_state() -> Iterator[None]:
         Control, while the test runs with fresh settings.
     """
     _default_settings()
-    muted = sounds.enabled
-    sounds.enabled = False
+    muted, limited, instrument = (
+        sounds.enabled,
+        sounds.limit_to_range,
+        sounds.instrument,
+    )
+    sounds.enabled, sounds.limit_to_range = False, False
     app = QApplication.instance()
     look = (
         (app.styleSheet(), QPalette(app.palette()))
@@ -262,7 +266,8 @@ def _isolated_state() -> Iterator[None]:
     _close_every_window()
     if isinstance(app, QApplication):
         _let_go_of_the_mouse()
-    sounds.enabled = muted
+    sounds.enabled, sounds.limit_to_range = muted, limited
+    sounds.instrument = instrument
     if (
         isinstance(app, QApplication)
         and look is not None

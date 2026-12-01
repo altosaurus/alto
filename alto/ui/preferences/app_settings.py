@@ -930,6 +930,10 @@ class AppSettingsDialog(QDialog):
     theme_changed : bool
         True once the theme has been changed, so the window can be
         rebuilt in it.
+    range_changed : bool
+        True once exercises started or stopped keeping to the
+        instrument's range, or the instrument changed while they do, so
+        the exercises can be rebuilt within the new limits.
     categories : QListWidget
         The list of pages on the left: Appearance sections, Sound and
         Updates.
@@ -1020,6 +1024,7 @@ class AppSettingsDialog(QDialog):
         )  # the window stays usable while the settings are open
         self.resize(1000, 640)
         self.theme_changed = False
+        self.range_changed = False
         lay = QVBoxLayout(self)
         lay.setSpacing(10)
         # The categories sit in a list on the left; choosing one shows
@@ -2562,8 +2567,34 @@ class AppSettingsDialog(QDialog):
             "made from, and press Hear it to listen.",
         )
         self.instruments = InstrumentPicker()
+        self.instruments.range_limit_changed.connect(self._note_range)
+        self.instruments.chosen.connect(self._note_range)
         lay.addWidget(self.instruments, 1)
         return page
+
+    def _note_range(self, change: object) -> None:
+        """
+        Remember that the exercises' limits changed: the limit was
+        turned on or off, or another instrument now sounds while it is
+        on.
+
+        Parameters
+        ----------
+        change : object
+            The new limit or instrument key; either way the exercises
+            need new limits.
+
+        Examples
+        --------
+        >>> dialog = AppSettingsDialog()
+        >>> sounds.limit_to_range = True
+        >>> dialog._note_range("flute")
+        >>> dialog.range_changed
+        True
+        >>> sounds.limit_to_range = False
+        """
+        if sounds.limit_to_range or isinstance(change, bool):
+            self.range_changed = True
 
     def _midi_page(self, midi_input: MidiInput) -> QWidget:
         """

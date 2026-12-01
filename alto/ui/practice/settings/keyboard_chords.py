@@ -33,12 +33,12 @@ from alto.ui.practice.settings.exercise_settings import (
     save_keyboard_chords,
 )
 from alto.ui.practice.settings.settings_menu import (
-    KeyboardRangePanel,
     MenuRow,
+    TwoKeyRangePanel,
 )
 
 
-class KeyboardChordPanel(KeyboardRangePanel, ChordChoicePanel):
+class KeyboardChordPanel(TwoKeyRangePanel, ChordChoicePanel):
     """
     The settings both keyboard chord exercises share: the keys a chord
     may use, and the chords to ask.
@@ -121,64 +121,9 @@ class KeyboardChordPanel(KeyboardRangePanel, ChordChoicePanel):
         >>> panel.range_keyboard.toolTip()
         'C4 to C5'
         """
-        self._show_range(self.cfg.low, high=self.cfg.high, span=self.span)
+        low, high = self.cfg.limited_bounds()
+        self._show_range(low, high=high, span=self.span)
         self._refresh_chord_summaries()
-
-    def _step(self, which: str, *, delta: int) -> None:
-        """
-        Move one end of the range by some keys, keeping at least two
-        keys in it.
-
-        Parameters
-        ----------
-        which : str
-            The end to move, "low" or "high".
-        delta : int
-            How many keys to move it, up (positive) or down.
-            Keyword-only.
-
-        Examples
-        --------
-        >>> panel = KeyboardChordSettingsPanel(
-        ...     settings.KeyboardChordSettings()
-        ... )
-        >>> panel._step("low", delta=1)
-        >>> panel.cfg.low
-        49
-        """
-        low, high = self.cfg.bounds()
-        if which == "low":
-            low = min(low + delta, high - 1)
-        else:
-            high = max(high + delta, low + 1)
-        self._set_range(low, high)
-
-    def _set_range(  # noqa: PLR0917 (the Qt signal supplies two positional arguments)
-        self,
-        low: int,
-        high: int,
-    ) -> None:
-        """
-        Take a chosen range into the settings, save it and say so.
-
-        Parameters
-        ----------
-        low : int
-            The lowest key, as a MIDI number.
-        high : int
-            The highest key.
-
-        Examples
-        --------
-        >>> panel = KeyboardChordSettingsPanel(
-        ...     settings.KeyboardChordSettings()
-        ... )
-        >>> panel._set_range(64, 60)
-        >>> panel.cfg.bounds()
-        (60, 64)
-        """
-        self.cfg.low, self.cfg.high = settings.two_key_bounds(low, high=high)
-        self._save_and_emit()
 
 
 class KeyboardChordSettingsPanel(KeyboardChordPanel, ChordNamingPanel):
