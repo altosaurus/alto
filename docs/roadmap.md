@@ -212,13 +212,11 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` **`glossary/`** | The glossary page, with searchable terms, playable examples, and related activities. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/glossary/__init__.py) | Re-exports the glossary page for the window and tests. | Planned |
 | `   │  └─` [`page.py`]({{ source }}/alto/ui/glossary/page.py) | Displays searchable musical terms with definitions and examples. | Planned |
-| `   ├─` [`instrument_picker.py`]({{ source }}/alto/ui/instrument_picker.py) | Presents playback instruments and describes the recordings behind each choice. | Planned |
 | `   ├─` **`lessons/`** | Lesson pages, step presentation, and lesson navigation. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/lessons/__init__.py) | Describes the lesson screen modules. | Planned |
 | `   │  ├─` [`lesson.py`]({{ source }}/alto/ui/lessons/lesson.py) | Presents a guided lesson one step at a time, with examples and practice tasks. | Planned |
 | `   │  └─` [`lesson_nav.py`]({{ source }}/alto/ui/lessons/lesson_nav.py) | Lists lessons and provides navigation among the current lesson’s steps. | Planned |
 | `   ├─` [`main_window.py`]({{ source }}/alto/ui/main_window.py) | Hosts the main application screens and handles navigation between them. | Planned |
-| `   ├─` [`metronome_spectrum.py`]({{ source }}/alto/ui/metronome_spectrum.py) | Animates the spectrum display for a metronome sound preview. | Planned |
 | `   ├─` [`midi_input.py`]({{ source }}/alto/ui/midi_input.py) | Reads notes from an ALSA MIDI device for use as exercise input. | Planned |
 | `   ├─` [`motion.py`]({{ source }}/alto/ui/motion.py) | Runs interface animations, timers, and delayed feedback. | Planned |
 | `   ├─` **`notation/`** | Music-font notation shared by exercises, lessons, the glossary, and previews. | Planned |
@@ -272,16 +270,18 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  │  ├─` [`settings_menu.py`]({{ source }}/alto/ui/practice/settings/settings_menu.py) | Provides the rows, switches, and submenu navigation shared by exercise settings panels. | Planned |
 | `   │  │  └─` [`settings_panel.py`]({{ source }}/alto/ui/practice/settings/settings_panel.py) | Picks each exercise’s settings panel and adds the rows every exercise shares, such as Next Question and Daily Limits. | Planned |
 | `   │  └─` [`side_pane.py`]({{ source }}/alto/ui/practice/side_pane.py) | Slides a pane open beside an exercise from its toolbar. | Planned |
-| `   ├─` **`preferences/`** | The application Settings dialog, its theme and transition controls, and the session that opens it and applies its choices. | Planned |
+| `   ├─` **`preferences/`** | The Settings dialog and its pages: themes, instruments, the metronome, speed grading, and the session that applies them. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/preferences/__init__.py) | Describes the preference modules. | Planned |
 | `   │  ├─` [`app_settings.py`]({{ source }}/alto/ui/preferences/app_settings.py) | Presents application-wide options for appearance, instruments, metronome sounds, and updates. | Planned |
+| `   │  ├─` [`instrument_picker.py`]({{ source }}/alto/ui/preferences/instrument_picker.py) | Presents playback instruments and describes the recordings behind each choice. | Planned |
+| `   │  ├─` [`metronome_spectrum.py`]({{ source }}/alto/ui/preferences/metronome_spectrum.py) | Animates the spectrum display for a metronome sound preview. | Planned |
+| `   │  ├─` [`response_times.py`]({{ source }}/alto/ui/preferences/response_times.py) | Displays response-time distributions and settings for grading answers by speed. | Planned |
 | `   │  ├─` [`settings_flow.py`]({{ source }}/alto/ui/preferences/settings_flow.py) | Opens one Settings dialog per window, loads saved preferences at startup, and applies changes and defaults. | Planned |
 | `   │  ├─` [`theme_cards.py`]({{ source }}/alto/ui/preferences/theme_cards.py) | Displays selectable theme cards with previews and color swatches. | Planned |
 | `   │  ├─` [`theme_editor.py`]({{ source }}/alto/ui/preferences/theme_editor.py) | Lets users edit the light and dark palettes of a custom theme. | Planned |
 | `   │  └─` [`transition_preview.py`]({{ source }}/alto/ui/preferences/transition_preview.py) | Demonstrates a home-screen transition in the settings dialog. | Planned |
 | `   ├─` [`profile_dialog.py`]({{ source }}/alto/ui/profile_dialog.py) | Lets learners choose the profile that holds their practice history. | Planned |
 | `   ├─` [`question_preview.py`]({{ source }}/alto/ui/question_preview.py) | Recreates a stored question and its answer in a preview window. | Planned |
-| `   ├─` [`response_times.py`]({{ source }}/alto/ui/response_times.py) | Displays response-time distributions and settings for grading answers by speed. | Planned |
 | `   ├─` **`shell/`** | The main window's parts: the start screen, toolbar, sidebar, zoom, navigation, shuffle, and rebuild snapshots. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/shell/__init__.py) | Describes the components of the main window. | Planned |
 | `   │  ├─` [`app_menu.py`]({{ source }}/alto/ui/shell/app_menu.py) | Builds the application menu and places its popup. | Planned |

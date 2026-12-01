@@ -71,11 +71,11 @@ from alto.ui.database_page import (
 )
 from alto.ui.glossary import GlossaryPage
 from alto.ui.main_window import MainWindow
-from alto.ui.metronome_spectrum import MetronomeSpectrum
 from alto.ui.preferences.app_settings import AppSettingsDialog
+from alto.ui.preferences.metronome_spectrum import MetronomeSpectrum
+from alto.ui.preferences.response_times import ResponseTimeDialog
 from alto.ui.profile_dialog import ProfileDialog
 from alto.ui.question_preview import QuestionPreview
-from alto.ui.response_times import ResponseTimeDialog
 from alto.ui.stats_dialog import StatsPage
 from alto.ui.store import store
 

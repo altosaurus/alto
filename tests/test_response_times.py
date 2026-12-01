@@ -18,7 +18,7 @@ from alto.learning import Database, Learner
 from alto.learning.response_times import ResponseTimes
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.preferences.app_settings import AppSettingsDialog
-from alto.ui.response_times import ResponseTimeDialog
+from alto.ui.preferences.response_times import ResponseTimeDialog
 from alto.ui.stats_dialog import StatsPage
 
 
