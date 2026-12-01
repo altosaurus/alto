@@ -159,6 +159,29 @@ class AppSession(QObject):
         if midi_input is not None:
             self.settings_restored.connect(midi_input.restore)
 
+    @property
+    def profile_name(self) -> str | None:
+        """
+        The name of the profile practicing, for the application menu.
+
+        Returns
+        -------
+        str or None
+            The profile's name, or None when nothing is recorded.
+
+        Examples
+        --------
+        >>> named = Database()
+        >>> AppSession(
+        ...     Learner(named, profile=named.add_profile("Ada"))
+        ... ).profile_name
+        'Ada'
+        >>> AppSession().profile_name is None
+        True
+        """
+        learner = self.learner
+        return learner.profile.name if learner is not None else None
+
     def shutdown(self) -> None:
         """
         Release what the session holds outside Alto when the

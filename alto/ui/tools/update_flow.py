@@ -689,7 +689,8 @@ class DailyReleaseCheck(QTimer):
             self.start(remaining * 1000)
             return
         if (
-            self.window.stack.currentWidget() is not self.window.home
+            self.window.browser.stack.currentWidget()
+            is not self.window.browser.home
             or not self.window.isActiveWindow()
             or QApplication.activeModalWidget()
         ):

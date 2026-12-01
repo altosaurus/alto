@@ -43,7 +43,7 @@ def test_benchmark_settling_and_closing_release_widgets(
     bench.window.destroyed.connect(lambda: closed.append(True))
     try:
         bench.window.open_exercise(bench.exercises[0])
-        previous = bench.window.stack.currentWidget()
+        previous = bench.window.browser.stack.currentWidget()
         assert previous is not None
         previous.destroyed.connect(lambda: discarded.append(True))
         bench.window.open_exercise(bench.exercises[1])

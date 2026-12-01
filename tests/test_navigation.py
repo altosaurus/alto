@@ -82,17 +82,19 @@ def test_tiles_are_the_default_and_navigation_is_on_the_left(
     window : MainWindow
         The window under test.
     """
-    assert window.stack.currentWidget() is window.home
+    assert window.browser.stack.currentWidget() is window.browser.home
     assert window.sidebar_width() == 0
-    assert window.pane_button.accessibleName() == "Show navigation pane"
-    assert window.view_button.text() == ""
-    assert window.pane_button.toolTip() == "Show navigation pane"
-    assert window.home.resume_button.isHidden()
-    window.view_button.click()
-    assert window.stack.currentWidget() is window.empty_page
-    window.view_button.click()
     assert (
-        window.stack.currentWidget() is window.home
+        window.top_bar.pane_button.accessibleName() == "Show navigation pane"
+    )
+    assert window.top_bar.view_button.text() == ""
+    assert window.top_bar.pane_button.toolTip() == "Show navigation pane"
+    assert window.browser.home.resume_button.isHidden()
+    window.top_bar.view_button.click()
+    assert window.browser.stack.currentWidget() is window.browser.empty_page
+    window.top_bar.view_button.click()
+    assert (
+        window.browser.stack.currentWidget() is window.browser.home
         and window.sidebar_width() == 0
     )
 
@@ -110,28 +112,28 @@ def test_grid_button_returns_to_the_workspace_after_visiting_tiles(
         The window under test.
     """
     window.open_exercise(NoteNames)
-    activity = window.stack.currentWidget()
+    activity = window.browser.stack.currentWidget()
     assert isinstance(activity, ExercisePage)
     question = activity.question
     pane_width = window.sidebar_width()
-    window.view_button.click()
-    assert window.stack.currentWidget() is window.home
-    window.view_button.click()
-    assert window.stack.currentWidget() is activity
+    window.top_bar.view_button.click()
+    assert window.browser.stack.currentWidget() is window.browser.home
+    window.top_bar.view_button.click()
+    assert window.browser.stack.currentWidget() is activity
     assert (
-        not window.home.canvas.running
-        and not window.home._transition_start.isActive()
+        not window.browser.home.canvas.running
+        and not window.browser.home._transition_start.isActive()
     )
     assert (
         activity.question is question and window.sidebar_width() == pane_width
     )
-    control_x = window.home.mode_control.mapTo(window, QPoint()).x()
-    view_x = window.view_button.mapTo(window, QPoint()).x()
-    stats_x = window.stats_button.mapTo(window, QPoint()).x()
-    database_x = window.database_button.mapTo(window, QPoint()).x()
+    control_x = window.browser.home.mode_control.mapTo(window, QPoint()).x()
+    view_x = window.top_bar.view_button.mapTo(window, QPoint()).x()
+    stats_x = window.top_bar.stats_button.mapTo(window, QPoint()).x()
+    database_x = window.top_bar.database_button.mapTo(window, QPoint()).x()
     assert (
         control_x
-        < window.pane_button.mapTo(window, QPoint()).x()
+        < window.top_bar.pane_button.mapTo(window, QPoint()).x()
         < view_x
         < stats_x
         < database_x
@@ -157,27 +159,30 @@ def test_return_to_tiles_animates_from_a_blank_grid(
     source : str
         Navigation route back to the grid.
     """
-    home = window.home
+    home = window.browser.home
     save_transition("cascade")
     if source == "statistics":
         window.open_stats()
         window.close_overlay()
     elif source == "database":
         window.open_database()
-        window.view_button.click()
+        window.top_bar.view_button.click()
     elif source == "lesson":
         window.open_lessons("circle-of-fifths")
-        window.view_button.click()
+        window.top_bar.view_button.click()
     else:
         window.open_exercise(NoteNames)
-        window.splitter.set_open(True, animate=False)
+        window.browser.splitter.set_open(True, animate=False)
         if source == "lessons shortcut":
             window.show_lessons()
         else:
-            window.view_button.click()
+            window.top_bar.view_button.click()
 
     canvas = home.canvas
-    assert window.stack.currentWidget() is home and window.sidebar_width() == 0
+    assert (
+        window.browser.stack.currentWidget() is home
+        and window.sidebar_width() == 0
+    )
     assert canvas.running and not canvas.old and not canvas.new
     assert home._hidden.isEnabled() and home._hidden.opacity() == 0
     QTest.qWait(1)
@@ -217,9 +222,9 @@ def test_utility_page_slides_in_from_the_right(
         Toolbar button for the destination.
     """
     save_transition("cascade")
-    stack = window.stack
+    stack = window.browser.stack
     before = stack.grab().toImage()
-    getattr(window, button).click()
+    getattr(window.top_bar, button).click()
     slide = next(
         animation
         for animation in stack.findChildren(QPropertyAnimation)
@@ -250,8 +255,11 @@ def test_utility_page_slides_in_from_the_right(
         not incoming.isVisible()
         and stack.currentWidget().geometry() == stack.contentsRect()
     )
-    window.home.resume_button.click()
-    assert stack.currentWidget() is window.home and window.home.canvas.running
+    window.browser.home.resume_button.click()
+    assert (
+        stack.currentWidget() is window.browser.home
+        and window.browser.home.canvas.running
+    )
 
 
 def test_switching_utilities_mid_slide_keeps_the_original_back_destination(
@@ -267,17 +275,21 @@ def test_switching_utilities_mid_slide_keeps_the_original_back_destination(
         The visible navigation window.
     """
     window.open_exercise(NoteNames)
-    activity = window.stack.currentWidget()
-    window.glossary_button.click()
-    window.stats_button.click()
-    window.database_button.click()
+    activity = window.browser.stack.currentWidget()
+    window.top_bar.glossary_button.click()
+    window.top_bar.stats_button.click()
+    window.top_bar.database_button.click()
     window.resize(1300, 900)
     QTest.qWait(260)
-    page = window.stack.currentWidget()
-    assert page is not None and page.geometry() == window.stack.contentsRect()
-    window.home.resume_button.click()
+    page = window.browser.stack.currentWidget()
     assert (
-        window.stack.currentWidget() is activity and window.stack.count() == 3
+        page is not None
+        and page.geometry() == window.browser.stack.contentsRect()
+    )
+    window.browser.home.resume_button.click()
+    assert (
+        window.browser.stack.currentWidget() is activity
+        and window.browser.stack.count() == 3
     )
 
 
@@ -292,15 +304,15 @@ def test_grid_return_honors_disabled_transitions(window: MainWindow) -> None:
     """
     save_transition("none")
     window.open_glossary()
-    assert not window.stack.findChildren(QPropertyAnimation)
+    assert not window.browser.stack.findChildren(QPropertyAnimation)
     window.close_overlay()
     window.open_exercise(NoteNames)
-    window.view_button.click()
+    window.top_bar.view_button.click()
     assert (
-        window.home.cards[0].isVisible()
-        and not window.home._hidden.isEnabled()
+        window.browser.home.cards[0].isVisible()
+        and not window.browser.home._hidden.isEnabled()
     )
-    assert not window.home.canvas.running
+    assert not window.browser.home.canvas.running
 
 
 def test_empty_workspace_prompt_follows_the_selected_section(
@@ -315,42 +327,46 @@ def test_empty_workspace_prompt_follows_the_selected_section(
     window : MainWindow
         The window under test.
     """
-    window.home.mode_control.buttons[1].click()
+    window.browser.home.mode_control.buttons[1].click()
     assert (
-        window.stack.currentWidget() is window.home
-        and window.home.mode == "lessons"
+        window.browser.stack.currentWidget() is window.browser.home
+        and window.browser.home.mode == "lessons"
     )
     assert window.sidebar_width() == 0
-    window.pane_button.click()
+    window.top_bar.pane_button.click()
     motion.settle()
-    assert [button.text() for button in window.home.mode_control.buttons] == [
+    assert [
+        button.text() for button in window.browser.home.mode_control.buttons
+    ] == [
         "",
         "",
     ]
     assert [
-        button.toolTip() for button in window.home.mode_control.buttons
+        button.toolTip() for button in window.browser.home.mode_control.buttons
     ] == ["Exercises", "Lessons"]
-    assert window.view_button.accessibleName() == "Tiles"
-    assert window.view_button.text() == ""
-    assert window.view_button.toolTip() == "Return to tiles"
-    assert window.stack.currentWidget() is window.empty_page
-    assert window.empty_page.text() == "Select a lesson to begin."
+    assert window.top_bar.view_button.accessibleName() == "Tiles"
+    assert window.top_bar.view_button.text() == ""
+    assert window.top_bar.view_button.toolTip() == "Return to tiles"
+    assert window.browser.stack.currentWidget() is window.browser.empty_page
+    assert window.browser.empty_page.text() == "Select a lesson to begin."
     assert (
-        window.nav_stack.currentWidget() is window.lesson_nav
-        and window.lesson_nav.count() > 0
+        window.browser.nav_stack.currentWidget() is window.browser.lesson_nav
+        and window.browser.lesson_nav.count() > 0
     )
     assert window.sidebar_width() > 0
-    window.home.mode_control.buttons[0].click()
-    assert window.empty_page.text() == "Select an exercise to begin."
-    assert window.nav_stack.currentWidget() is window.nav
-    window.view_button.click()
+    window.browser.home.mode_control.buttons[0].click()
+    assert window.browser.empty_page.text() == "Select an exercise to begin."
+    assert window.browser.nav_stack.currentWidget() is window.browser.nav
+    window.top_bar.view_button.click()
     motion.settle()
-    assert window.stack.currentWidget() is window.home
+    assert window.browser.stack.currentWidget() is window.browser.home
     assert (
-        window.pane_button.accessibleName() == "Show navigation pane"
+        window.top_bar.pane_button.accessibleName() == "Show navigation pane"
         and window.sidebar_width() == 0
     )
-    assert [button.text() for button in window.home.mode_control.buttons] == [
+    assert [
+        button.text() for button in window.browser.home.mode_control.buttons
+    ] == [
         "",
         "",
     ]
@@ -386,21 +402,26 @@ def test_section_buttons_leave_utility_pages(
         window.open_exercise(NoteNames)
     elif origin == "lesson":
         window.open_lessons("circle-of-fifths")
-    previous = window.stack.currentWidget()
-    button = getattr(window, button_name)
+    previous = window.browser.stack.currentWidget()
+    button = getattr(window.top_bar, button_name)
     button.click()
-    assert button.isChecked() and window.stack.currentWidget() is not previous
-    window.home.mode_control.buttons[int(section == "lessons")].click()
-    assert window.stack.currentWidget() is window.home
-    assert window.home.mode == section
+    assert (
+        button.isChecked()
+        and window.browser.stack.currentWidget() is not previous
+    )
+    window.browser.home.mode_control.buttons[int(section == "lessons")].click()
+    assert window.browser.stack.currentWidget() is window.browser.home
+    assert window.browser.home.mode == section
     assert not button.isChecked()
     cards = (
-        window.home.lesson_cards if section == "lessons" else window.home.cards
+        window.browser.home.lesson_cards
+        if section == "lessons"
+        else window.browser.home.cards
     )
     assert any(card.isVisible() for card in cards)
     if origin != "tiles":
-        window.home.resume_button.click()
-        assert window.stack.currentWidget() is previous
+        window.browser.home.resume_button.click()
+        assert window.browser.stack.currentWidget() is previous
 
 
 def test_switching_lists_preserves_the_exercise(window: MainWindow) -> None:
@@ -415,25 +436,33 @@ def test_switching_lists_preserves_the_exercise(window: MainWindow) -> None:
     """
     settings.keyboard.require_octave = True
     window.open_exercise(KeyboardNotes)
-    view = window.stack.currentWidget()
+    view = window.browser.stack.currentWidget()
     assert isinstance(view, ExercisePage) and view.question is not None
     question = view.question
     view.control_area.answers.buttons[0].click()
     # noinspection PyProtectedMember
     selected = dict(view.controller.pending)
-    window.home.mode_control.buttons[1].click()
-    assert window.stack.currentWidget() is view and view.question is question
-    assert window.nav_stack.currentWidget() is window.lesson_nav
+    window.browser.home.mode_control.buttons[1].click()
+    assert (
+        window.browser.stack.currentWidget() is view
+        and view.question is question
+    )
+    assert (
+        window.browser.nav_stack.currentWidget() is window.browser.lesson_nav
+    )
     # noinspection PyProtectedMember
     assert view.controller.pending == selected
-    window.home.mode_control.buttons[0].click()
+    window.browser.home.mode_control.buttons[0].click()
     assert (
-        window.stack.currentWidget() is view
-        and window.nav_stack.currentWidget() is window.nav
+        window.browser.stack.currentWidget() is view
+        and window.browser.nav_stack.currentWidget() is window.browser.nav
     )
-    window.view_button.click()
-    window.pane_button.click()
-    assert window.stack.currentWidget() is view and view.question is question
+    window.top_bar.view_button.click()
+    window.top_bar.pane_button.click()
+    assert (
+        window.browser.stack.currentWidget() is view
+        and view.question is question
+    )
     # noinspection PyProtectedMember
     assert view.controller.pending == selected
 
@@ -451,7 +480,7 @@ def test_tiles_pause_question_advancement_and_answer_timing(
         The window under test.
     """
     window.open_exercise(NoteNames)
-    view = window.stack.currentWidget()
+    view = window.browser.stack.currentWidget()
     assert isinstance(view, ExercisePage) and view.question is not None
     question = view.question
     view.control_area.answers.buttons[
@@ -460,11 +489,14 @@ def test_tiles_pause_question_advancement_and_answer_timing(
     assert view.session.answered
     # noinspection PyProtectedMember
     clock = view.controller._clock
-    window.view_button.click()
+    window.top_bar.view_button.click()
     QTest.qWait(1400)
     assert view.question is question
-    window.pane_button.click()
-    assert window.stack.currentWidget() is view and view.question is question
+    window.top_bar.pane_button.click()
+    assert (
+        window.browser.stack.currentWidget() is view
+        and view.question is question
+    )
     # noinspection PyProtectedMember
     assert view.controller._clock - clock >= 1.0
     # noinspection PyProtectedMember
@@ -486,12 +518,15 @@ def test_reopening_the_active_exercise_tile_reuses_its_question(
         The window under test.
     """
     window.open_exercise(NoteNames)
-    view = window.stack.currentWidget()
+    view = window.browser.stack.currentWidget()
     assert isinstance(view, ExercisePage)
     question = view.question
     window.show_home()
     window.open_exercise(NoteNames)
-    assert window.stack.currentWidget() is view and view.question is question
+    assert (
+        window.browser.stack.currentWidget() is view
+        and view.question is question
+    )
 
 
 def test_lesson_progress_and_the_exercise_survive_tiles_and_statistics(
@@ -507,25 +542,31 @@ def test_lesson_progress_and_the_exercise_survive_tiles_and_statistics(
         The window under test.
     """
     window.open_exercise(NoteNames)
-    exercise = window.stack.currentWidget()
+    exercise = window.browser.stack.currentWidget()
     window.open_lessons("circle-of-fifths")
-    lesson = window.stack.currentWidget()
+    lesson = window.browser.stack.currentWidget()
     assert isinstance(lesson, LessonsPage)
     lesson.view.go(to=2)
-    window.home.mode_control.buttons[0].click()
+    window.browser.home.mode_control.buttons[0].click()
     assert (
-        window.stack.currentWidget() is lesson
-        and window.nav_stack.currentWidget() is window.nav
+        window.browser.stack.currentWidget() is lesson
+        and window.browser.nav_stack.currentWidget() is window.browser.nav
     )
-    window.view_button.click()
-    window.pane_button.click()
-    assert window.stack.currentWidget() is lesson and lesson.view.current == 2
-    window.stats_button.click()
-    assert window.title_label.text() == "Statistics"
+    window.top_bar.view_button.click()
+    window.top_bar.pane_button.click()
+    assert (
+        window.browser.stack.currentWidget() is lesson
+        and lesson.view.current == 2
+    )
+    window.top_bar.stats_button.click()
+    assert window.top_bar.title_label.text() == "Statistics"
     window.close_overlay()
-    assert window.stack.currentWidget() is lesson and lesson.view.current == 2
+    assert (
+        window.browser.stack.currentWidget() is lesson
+        and lesson.view.current == 2
+    )
     lesson.back_button.click()
-    assert window.stack.currentWidget() is exercise
+    assert window.browser.stack.currentWidget() is exercise
 
 
 def test_navigation_rebuild_preserves_tiles_and_the_selected_list(
@@ -541,17 +582,21 @@ def test_navigation_rebuild_preserves_tiles_and_the_selected_list(
         The window under test.
     """
     window.open_exercise(NoteNames)
-    window.home.mode_control.buttons[1].click()
-    window.view_button.click()
+    window.browser.home.mode_control.buttons[1].click()
+    window.top_bar.view_button.click()
     window.rebuild()
     assert (
-        window.stack.currentWidget() is window.home
-        and window.home.mode == "lessons"
+        window.browser.stack.currentWidget() is window.browser.home
+        and window.browser.home.mode == "lessons"
     )
-    assert window.pane_button.accessibleName() == "Show navigation pane"
-    window.pane_button.click()
-    assert isinstance(window.stack.currentWidget(), ExercisePage)
-    assert window.nav_stack.currentWidget() is window.lesson_nav
+    assert (
+        window.top_bar.pane_button.accessibleName() == "Show navigation pane"
+    )
+    window.top_bar.pane_button.click()
+    assert isinstance(window.browser.stack.currentWidget(), ExercisePage)
+    assert (
+        window.browser.nav_stack.currentWidget() is window.browser.lesson_nav
+    )
 
 
 def test_empty_lesson_pane_survives_rebuild(window: MainWindow) -> None:
@@ -564,12 +609,12 @@ def test_empty_lesson_pane_survives_rebuild(window: MainWindow) -> None:
     window : MainWindow
         The window under test.
     """
-    window.home.mode_control.buttons[1].click()
-    window.pane_button.click()
+    window.browser.home.mode_control.buttons[1].click()
+    window.top_bar.pane_button.click()
     window.rebuild()
-    assert window.stack.currentWidget() is window.empty_page
-    assert window.empty_page.text() == "Select a lesson to begin."
-    assert window.view_button.accessibleName() == "Tiles"
+    assert window.browser.stack.currentWidget() is window.browser.empty_page
+    assert window.browser.empty_page.text() == "Select a lesson to begin."
+    assert window.top_bar.view_button.accessibleName() == "Tiles"
 
 
 def test_statistics_over_a_lesson_survive_theme_rebuild(
@@ -586,17 +631,17 @@ def test_statistics_over_a_lesson_survive_theme_rebuild(
     """
     window.open_exercise(NoteNames)
     window.open_lessons("circle-of-fifths")
-    lesson = window.stack.currentWidget()
+    lesson = window.browser.stack.currentWidget()
     assert isinstance(lesson, LessonsPage)
     lesson.view.go(to=3)
     window.open_stats()
     window.rebuild()
-    assert window.title_label.text() == "Statistics"
+    assert window.top_bar.title_label.text() == "Statistics"
     window.close_overlay()
-    lesson = window.stack.currentWidget()
+    lesson = window.browser.stack.currentWidget()
     assert isinstance(lesson, LessonsPage) and lesson.view.current == 3
     lesson.back_button.click()
-    assert isinstance(window.stack.currentWidget(), ExercisePage)
+    assert isinstance(window.browser.stack.currentWidget(), ExercisePage)
 
 
 def test_retained_pages_do_not_accumulate_when_switching_activities(
@@ -618,11 +663,11 @@ def test_retained_pages_do_not_accumulate_when_switching_activities(
             window.show_home()
             window.toggle_navigation()
     assert (
-        window.stack.count() == 4
+        window.browser.stack.count() == 4
     )  # tiles, empty workspace, one exercise, one lesson
     window.open_database()
     window.close_overlay()
-    assert window.stack.count() == 4
+    assert window.browser.stack.count() == 4
 
 
 def test_opening_the_navigation_pane_dismisses_a_utility_page(
@@ -638,12 +683,12 @@ def test_opening_the_navigation_pane_dismisses_a_utility_page(
         The window under test.
     """
     window.open_stats()
-    window.pane_button.click()
-    assert window.stack.currentWidget() is window.empty_page
-    assert window.stack.count() == 2
-    window.view_button.click()
-    window.pane_button.click()
-    assert window.stack.currentWidget() is window.empty_page
+    window.top_bar.pane_button.click()
+    assert window.browser.stack.currentWidget() is window.browser.empty_page
+    assert window.browser.stack.count() == 2
+    window.top_bar.view_button.click()
+    window.top_bar.pane_button.click()
+    assert window.browser.stack.currentWidget() is window.browser.empty_page
 
 
 def test_sidebar_tooltip_describes_the_selected_list(
@@ -659,28 +704,34 @@ def test_sidebar_tooltip_describes_the_selected_list(
         The window under test.
     """
     window.open_exercise(NoteNames)
-    view = window.stack.currentWidget()
+    view = window.browser.stack.currentWidget()
     assert isinstance(view, ExercisePage)
     motion.settle()
-    window.home.mode_control.buttons[1].click()
+    window.browser.home.mode_control.buttons[1].click()
     assert not hasattr(view, "sidebar_button")
-    assert window.pane_button.toolTip() == "Hide navigation pane"
+    assert window.top_bar.pane_button.toolTip() == "Hide navigation pane"
     question = view.question
-    window.pane_button.click()
+    window.top_bar.pane_button.click()
     motion.settle()
     assert window.sidebar_width() == 0
-    assert window.stack.currentWidget() is view and view.question is question
-    assert window.pane_button.toolTip() == "Show navigation pane"
+    assert (
+        window.browser.stack.currentWidget() is view
+        and view.question is question
+    )
+    assert window.top_bar.pane_button.toolTip() == "Show navigation pane"
     window.rebuild()
-    view = window.stack.currentWidget()
+    view = window.browser.stack.currentWidget()
     assert isinstance(view, ExercisePage)
     question = view.question
     assert window.sidebar_width() == 0
-    assert window.pane_button.toolTip() == "Show navigation pane"
-    window.pane_button.click()
+    assert window.top_bar.pane_button.toolTip() == "Show navigation pane"
+    window.top_bar.pane_button.click()
     motion.settle()
     assert window.sidebar_width() > 0
-    assert window.stack.currentWidget() is view and view.question is question
+    assert (
+        window.browser.stack.currentWidget() is view
+        and view.question is question
+    )
 
 
 def test_tiles_have_a_back_button_for_the_current_exercise(
@@ -697,36 +748,41 @@ def test_tiles_have_a_back_button_for_the_current_exercise(
     """
     settings.keyboard.require_octave = True
     window.open_exercise(KeyboardNotes)
-    view = window.stack.currentWidget()
+    view = window.browser.stack.currentWidget()
     assert isinstance(view, ExercisePage)
     question = view.question
     view.control_area.answers.buttons[0].click()
     # noinspection PyProtectedMember
     selected = dict(view.controller.pending)
-    window.view_button.click()
-    back = window.home.resume_button
+    window.top_bar.view_button.click()
+    back = window.browser.home.resume_button
     assert back.isVisible() and back.text() == "←  Back"
     assert (
         abs(
             back.mapTo(window, QPoint()).y()
-            - window.search_field.mapTo(window, QPoint()).y(),
+            - window.top_bar.search_field.mapTo(window, QPoint()).y(),
         )
         < 10
     )
     assert (
         back.mapTo(window, QPoint()).x()
-        > window.search_row.mapTo(
+        > window.top_bar.search_row.mapTo(
             window,
-            window.search_row.rect().topRight(),
+            window.top_bar.search_row.rect().topRight(),
         ).x()
     )
-    window.home.mode_control.buttons[1].click()
+    window.browser.home.mode_control.buttons[1].click()
     assert back.isVisible() and back.text() == "←  Back"
     back.click()
-    assert window.stack.currentWidget() is view and view.question is question
+    assert (
+        window.browser.stack.currentWidget() is view
+        and view.question is question
+    )
     # noinspection PyProtectedMember
     assert view.controller.pending == selected
-    assert window.nav_stack.currentWidget() is window.lesson_nav
+    assert (
+        window.browser.nav_stack.currentWidget() is window.browser.lesson_nav
+    )
 
 
 def test_tiles_back_button_returns_to_the_lesson_step(
@@ -741,15 +797,17 @@ def test_tiles_back_button_returns_to_the_lesson_step(
         The window under test.
     """
     window.open_lessons("circle-of-fifths")
-    page = window.stack.currentWidget()
+    page = window.browser.stack.currentWidget()
     assert isinstance(page, LessonsPage)
     page.view.go(to=2)
-    window.view_button.click()
-    assert window.home.resume_button.text() == "←  Back"
-    window.home.mode_control.buttons[0].click()
-    assert window.home.resume_button.text() == "←  Back"
-    window.home.resume_button.click()
-    assert window.stack.currentWidget() is page and page.view.current == 2
+    window.top_bar.view_button.click()
+    assert window.browser.home.resume_button.text() == "←  Back"
+    window.browser.home.mode_control.buttons[0].click()
+    assert window.browser.home.resume_button.text() == "←  Back"
+    window.browser.home.resume_button.click()
+    assert (
+        window.browser.stack.currentWidget() is page and page.view.current == 2
+    )
 
 
 def test_search_is_below_the_quiet_icon_only_toolbar(
@@ -764,38 +822,50 @@ def test_search_is_below_the_quiet_icon_only_toolbar(
     window : MainWindow
         The window under test.
     """
-    control_bottom = window.home.mode_control.mapTo(
+    control_bottom = window.browser.home.mode_control.mapTo(
         window,
-        window.home.mode_control.rect().bottomLeft(),
+        window.browser.home.mode_control.rect().bottomLeft(),
     ).y()
-    search_top = window.search_field.mapTo(window, QPoint()).y()
-    view_bottom = window.view_button.mapTo(
+    search_top = window.top_bar.search_field.mapTo(window, QPoint()).y()
+    view_bottom = window.top_bar.view_button.mapTo(
         window,
-        window.view_button.rect().bottomLeft(),
+        window.top_bar.view_button.rect().bottomLeft(),
     ).y()
     assert search_top > control_bottom
     assert search_top > view_bottom
-    assert window.home.mode_control.parentWidget() is window.navigation_group
-    assert window.view_button.parentWidget() is window.navigation_group
-    assert window.navigation_group.layout().spacing() == 10
-    assert window.navigation_divider.isVisible()
-    assert window.navigation_divider.width() == 1
     assert (
-        window.navigation_divider.height() < window.home.mode_control.height()
+        window.browser.home.mode_control.parentWidget()
+        is window.top_bar.navigation_group
     )
-    pair_right = window.home.mode_control.mapTo(
+    assert (
+        window.top_bar.view_button.parentWidget()
+        is window.top_bar.navigation_group
+    )
+    assert window.top_bar.navigation_group.layout().spacing() == 10
+    assert window.top_bar.navigation_divider.isVisible()
+    assert window.top_bar.navigation_divider.width() == 1
+    assert (
+        window.top_bar.navigation_divider.height()
+        < window.browser.home.mode_control.height()
+    )
+    pair_right = window.browser.home.mode_control.mapTo(
         window,
-        window.home.mode_control.rect().topRight(),
+        window.browser.home.mode_control.rect().topRight(),
     ).x()
-    assert window.view_button.mapTo(window, QPoint()).x() - pair_right >= 20
-    assert [button.text() for button in window.home.mode_control.buttons] == [
+    assert (
+        window.top_bar.view_button.mapTo(window, QPoint()).x() - pair_right
+        >= 20
+    )
+    assert [
+        button.text() for button in window.browser.home.mode_control.buttons
+    ] == [
         "",
         "",
     ]
     assert [
-        button.toolTip() for button in window.home.mode_control.buttons
+        button.toolTip() for button in window.browser.home.mode_control.buttons
     ] == ["Exercises", "Lessons"]
-    assert window.view_button.text() == ""
+    assert window.top_bar.view_button.text() == ""
 
 
 def test_search_filters_tiles_and_navigation_and_clear_restores_them(
@@ -810,10 +880,10 @@ def test_search_filters_tiles_and_navigation_and_clear_restores_them(
     window : MainWindow
         The window under test.
     """
-    window.search_field.setText("  KEYBOARD  ")
+    window.top_bar.search_field.setText("  KEYBOARD  ")
     assert [
         card.accessibleName().split(",")[0]
-        for card in window.home.cards
+        for card in window.browser.home.cards
         if not card.isHidden()
     ] == [
         "Keyboard Note Identification",
@@ -832,15 +902,15 @@ def test_search_filters_tiles_and_navigation_and_clear_restores_them(
         KeyboardChordConstruction,
     ]
     headings = [
-        window.nav.item(i)
-        for i in range(window.nav.count())
-        if window.nav.item(i).flags() == Qt.ItemFlag.NoItemFlags
+        window.browser.nav.item(i)
+        for i in range(window.browser.nav.count())
+        if window.browser.nav.item(i).flags() == Qt.ItemFlag.NoItemFlags
     ]
     assert [
         heading.text() for heading in headings if not heading.isHidden()
     ] == ["NOTATION", "INTERVALS", "CHORDS"]
-    window.search_field.clear()
-    assert all(not card.isHidden() for card in window.home.cards)
+    window.top_bar.search_field.clear()
+    assert all(not card.isHidden() for card in window.browser.home.cards)
     assert all(
         not item.isHidden() for item in window.browser.exercise_rows.values()
     )
@@ -859,14 +929,14 @@ def test_shuffle_uses_matching_exercises_from_another_category(
     window : MainWindow
         The visible navigation window.
     """
-    home = window.home
-    shuffle = window.shuffle_button
+    home = window.browser.home
+    shuffle = window.top_bar.shuffle_button
     assert shuffle.isVisible() and not shuffle.icon().isNull()
     assert (
         shuffle.mapTo(window, shuffle.rect().topRight()).x()
         < home.category_filter.mapTo(window, QPoint()).x()
     )
-    window.search_field.setText("keyboard")
+    window.top_bar.search_field.setText("keyboard")
     assert set(window.shuffle.choices()) == {
         KeyboardNotes,
         KeyboardIntervals,
@@ -879,9 +949,12 @@ def test_shuffle_uses_matching_exercises_from_another_category(
             Qt.CheckState.Unchecked,
         )
     shuffle.click()
-    assert window.stack.currentWidget() is window.navigation.exercise_page
     assert (
-        window.nav.currentItem() is window.browser.exercise_rows[KeyboardNotes]
+        window.browser.stack.currentWidget() is window.navigation.exercise_page
+    )
+    assert (
+        window.browser.nav.currentItem()
+        is window.browser.exercise_rows[KeyboardNotes]
     )
     assert shuffle.isVisible() and shuffle.isChecked()
     first = window.navigation.exercise_page
@@ -889,7 +962,7 @@ def test_shuffle_uses_matching_exercises_from_another_category(
     home.category_filter.click()
     assert (
         home.filter_sidebar.isVisible()
-        and window.stack.currentWidget() is first
+        and window.browser.stack.currentWidget() is first
     )
     home._filter_leaves[KeyboardIntervals.name].setCheckState(
         0,
@@ -905,7 +978,7 @@ def test_shuffle_uses_matching_exercises_from_another_category(
     first.submit(first.question.answer, button=None)
     assert (
         first.control_area.next_button.isVisible()
-        and window.stack.currentWidget() is first
+        and window.browser.stack.currentWidget() is first
     )
     first.control_area.next_button.click()
     second = window.navigation.exercise_page
@@ -915,7 +988,7 @@ def test_shuffle_uses_matching_exercises_from_another_category(
         and second.controller.shuffle_answers
     )
     assert (
-        window.nav.currentItem()
+        window.browser.nav.currentItem()
         is window.browser.exercise_rows[KeyboardIntervals]
     )
     second.settings_panel.next_question_mode = "Immediately"
@@ -925,7 +998,8 @@ def test_shuffle_uses_matching_exercises_from_another_category(
     motion.settle()  # the next question comes, from the other exercise
     assert shuffled.count() == 1
     assert (
-        window.nav.currentItem() is window.browser.exercise_rows[KeyboardNotes]
+        window.browser.nav.currentItem()
+        is window.browser.exercise_rows[KeyboardNotes]
     )
     assert shuffle.isChecked()
     shuffle.click()
@@ -948,18 +1022,18 @@ def test_shuffle_uses_matching_exercises_from_another_category(
         and current.controller.shuffle_answers
     )
     window.rebuild()
-    shuffle = window.shuffle_button
+    shuffle = window.top_bar.shuffle_button
     assert (
         shuffle.isChecked()
-        and window.nav.currentItem()
+        and window.browser.nav.currentItem()
         is window.browser.exercise_rows[KeyboardNotes]
     )
-    window.search_field.setText("no matching exercise")
+    window.top_bar.search_field.setText("no matching exercise")
     assert shuffle.isEnabled()
     shuffle.click()
     assert not shuffle.isEnabled()
     window.show_home()
-    window.home.mode_control.buttons[1].click()
+    window.browser.home.mode_control.buttons[1].click()
     assert shuffle.isHidden()
 
 
@@ -973,13 +1047,13 @@ def test_shuffle_between_two_notation_exercises(window: MainWindow) -> None:
     window : MainWindow
         The visible practice window.
     """
-    home = window.home
+    home = window.browser.home
     home.category_filter.click()
     home._filter_root.setCheckState(0, Qt.CheckState.Unchecked)
     for cls in (NoteNames, KeyboardNotes):
         home._filter_leaves[cls.name].setCheckState(0, Qt.CheckState.Checked)
     window.open_exercise(NoteNames)
-    shuffle = window.shuffle_button
+    shuffle = window.top_bar.shuffle_button
     assert shuffle.isEnabled()
     shuffle.click()
     for expected in (KeyboardNotes, NoteNames):
@@ -993,7 +1067,8 @@ def test_shuffle_between_two_notation_exercises(window: MainWindow) -> None:
         view.submit(view.question.answer, button=None)
         view.control_area.next_button.click()
         assert (
-            window.nav.currentItem() is window.browser.exercise_rows[expected]
+            window.browser.nav.currentItem()
+            is window.browser.exercise_rows[expected]
         )
         shuffle.click()
         assert not shuffle.isChecked() and shuffle.isEnabled()
@@ -1008,9 +1083,13 @@ def test_shuffle_between_two_notation_exercises(window: MainWindow) -> None:
     shuffle.click()
     assert (
         shuffle.isChecked()
-        and window.stack.currentWidget() is window.navigation.exercise_page
+        and window.browser.stack.currentWidget()
+        is window.navigation.exercise_page
     )
-    assert window.nav.currentItem() is window.browser.exercise_rows[NoteNames]
+    assert (
+        window.browser.nav.currentItem()
+        is window.browser.exercise_rows[NoteNames]
+    )
 
 
 @pytest.mark.parametrize("pace", ["After Animation", "Immediately"])
@@ -1031,26 +1110,26 @@ def test_shuffle_after_correct_audio_answer(
     pace : str
         The automatic advancement mode for this answer.
     """
-    window.search_field.setText("keyboard")
+    window.top_bar.search_field.setText("keyboard")
     for cls in (KeyboardChords, KeyboardChordConstruction):
-        window.home._filter_leaves[cls.name].setCheckState(
+        window.browser.home._filter_leaves[cls.name].setCheckState(
             0,
             Qt.CheckState.Unchecked,
         )  # leave Keyboard Interval Identification as the only other
     window.open_exercise(KeyboardNotes)
-    window.shuffle_button.click()
+    window.top_bar.shuffle_button.click()
     view = window.navigation.exercise_page
     assert view is not None and view.question is not None
     view.settings_panel.next_question_mode = pace
     changes = QSignalSpy(view.controller.shuffle_requested)
     view.submit(view.question.answer, button=None)
-    assert window.stack.currentWidget() is view
+    assert window.browser.stack.currentWidget() is view
     assert changes.wait(3000)
     assert (
-        window.nav.currentItem()
+        window.browser.nav.currentItem()
         is window.browser.exercise_rows[KeyboardIntervals]
     )
-    assert window.shuffle_button.isChecked()
+    assert window.top_bar.shuffle_button.isChecked()
 
 
 def test_calendar_shuffle_with_no_other_cards_ready(
@@ -1070,8 +1149,8 @@ def test_calendar_shuffle_with_no_other_cards_ready(
     learner.set_mode("SM-2")
     profile = learner.profile.id
     learner.calendar.set_limits(profile, new_cards=0, reviews=0)
-    window.search_field.setText("keyboard")
-    window.shuffle_button.click()
+    window.top_bar.search_field.setText("keyboard")
+    window.top_bar.shuffle_button.click()
     view = window.navigation.exercise_page
     assert view is not None and view.question is None
     learner.calendar.set_limits(
@@ -1114,7 +1193,7 @@ def test_shuffle_prefers_another_category_with_cards_ready(
         new_cards=1,
         reviews=0,
     )
-    window.home.restore_tile_filters(
+    window.browser.home.restore_tile_filters(
         {
             "exercises": frozenset(
                 cls.name
@@ -1123,10 +1202,10 @@ def test_shuffle_prefers_another_category_with_cards_ready(
         },
     )
     window.open_exercise(NoteNames)
-    window.shuffle_button.click()
+    window.top_bar.shuffle_button.click()
     window.navigation.shuffle_requested.emit()
     assert (
-        window.nav.currentItem()
+        window.browser.nav.currentItem()
         is window.browser.exercise_rows[KeyboardIntervals]
     )
     view = window.navigation.exercise_page
@@ -1135,7 +1214,8 @@ def test_shuffle_prefers_another_category_with_cards_ready(
     window.open_exercise(NoteNames)
     window.navigation.shuffle_requested.emit()
     assert (
-        window.nav.currentItem() is window.browser.exercise_rows[KeyboardNotes]
+        window.browser.nav.currentItem()
+        is window.browser.exercise_rows[KeyboardNotes]
     )
 
 
@@ -1149,7 +1229,7 @@ def test_category_filter_on_the_search_row(window: MainWindow) -> None:
     window : MainWindow
         The visible navigation window.
     """
-    home = window.home
+    home = window.browser.home
     picker = home.category_filter
     assert (
         picker.isVisible() and not picker.icon().isNull() and not picker.text()
@@ -1160,17 +1240,17 @@ def test_category_filter_on_the_search_row(window: MainWindow) -> None:
     center = picker.mapTo(window, picker.rect().center())
     assert (
         center.x()
-        > window.search_row.mapTo(
+        > window.top_bar.search_row.mapTo(
             window,
-            window.search_row.rect().topRight(),
+            window.top_bar.search_row.rect().topRight(),
         ).x()
     )
     assert (
         abs(
             center.y()
-            - window.search_row.mapTo(
+            - window.top_bar.search_row.mapTo(
                 window,
-                window.search_row.rect().center(),
+                window.top_bar.search_row.rect().center(),
             ).y(),
         )
         <= 1
@@ -1196,11 +1276,11 @@ def test_category_filter_on_the_search_row(window: MainWindow) -> None:
         for i in range(intervals.childCount())
     )
     assert root.checkState(0) == partial
-    window.search_field.setText("keyboard")
+    window.top_bar.search_field.setText("keyboard")
     assert [
         card.exercise_class for card in home.cards if card.isVisible()
     ] == [KeyboardIntervals]
-    window.search_field.clear()
+    window.top_bar.search_field.clear()
     home.mode_control.buttons[1].click()
     assert {
         card.category for card in home.lesson_cards if card.isVisible()
@@ -1238,7 +1318,7 @@ def test_category_filter_on_the_search_row(window: MainWindow) -> None:
     assert picker.isVisible()
     window.rebuild()
     QTest.qWait(1)
-    home = window.home
+    home = window.browser.home
     assert home.filter_sidebar.isVisible() and home.category_filter.isChecked()
     assert {card.title for card in home.cards if card.isVisible()} == visible
     root = home.category_tree.topLevelItem(0)
@@ -1258,9 +1338,9 @@ def test_shuffle_after_filtering_out_the_current_exercise(
     window : MainWindow
         The visible practice window.
     """
-    home = window.home
+    home = window.browser.home
     window.open_exercise(NoteNames)
-    window.shuffle_button.click()
+    window.top_bar.shuffle_button.click()
     home.category_filter.click()
     view = window.navigation.exercise_page
     assert view is not None
@@ -1291,12 +1371,16 @@ def test_shuffle_after_filtering_out_the_current_exercise(
     )
     home._filter_root.setCheckState(0, Qt.CheckState.Unchecked)
     assert all(
-        window.nav.item(i).isHidden() for i in range(window.nav.count())
+        window.browser.nav.item(i).isHidden()
+        for i in range(window.browser.nav.count())
     )
     view.settings_panel.next_question_mode = "Wait"
     view.submit(view.question.answer, button=None)
     view.control_area.next_button.click()
-    assert window.stack.currentWidget() is home and home.no_results.isVisible()
+    assert (
+        window.browser.stack.currentWidget() is home
+        and home.no_results.isVisible()
+    )
 
 
 def test_filter_sidebar_reflows_the_grid_and_keeps_selections(
@@ -1311,7 +1395,7 @@ def test_filter_sidebar_reflows_the_grid_and_keeps_selections(
     window : MainWindow
         The visible navigation window.
     """
-    home = window.home
+    home = window.browser.home
     tree, sidebar = home.category_tree, home.filter_sidebar
     for mode in ("exercises", "lessons"):
         home.set_mode(mode, animate=False)
@@ -1428,11 +1512,11 @@ def test_filter_order_fonts_and_icons_match_navigation(
     window : MainWindow
         The navigation window with its exercise and lesson lists.
     """
-    home = window.home
+    home = window.browser.home
     tree = home.category_tree
     for mode, nav in (
-        ("exercises", window.nav),
-        ("lessons", window.lesson_nav),
+        ("exercises", window.browser.nav),
+        ("lessons", window.browser.lesson_nav),
     ):
         home.set_mode(mode, animate=False)
         rows = {nav.item(i).text(): nav.item(i) for i in range(nav.count())}
@@ -1474,29 +1558,31 @@ def test_lesson_search_keeps_matching_lesson_steps_visible(
     window : MainWindow
         The window under test.
     """
-    window.search_field.setText("clef")
-    window.home.mode_control.buttons[1].click()
-    assert window.search_field.placeholderText() == "Search lessons…"
+    window.top_bar.search_field.setText("clef")
+    window.browser.home.mode_control.buttons[1].click()
+    assert window.top_bar.search_field.placeholderText() == "Search lessons…"
     assert [
         card.accessibleName().split(",")[0]
-        for card in window.home.lesson_cards
+        for card in window.browser.home.lesson_cards
         if not card.isHidden()
     ] == ["Clef Basics"]
     window.open_lessons("clef-basics")
-    assert window.lesson_nav.step_items
-    assert all(not item.isHidden() for item in window.lesson_nav.step_items)
-    window.search_field.setText("does not exist")
+    assert window.browser.lesson_nav.step_items
     assert all(
-        window.lesson_nav.item(i).isHidden()
-        for i in range(window.lesson_nav.count())
+        not item.isHidden() for item in window.browser.lesson_nav.step_items
+    )
+    window.top_bar.search_field.setText("does not exist")
+    assert all(
+        window.browser.lesson_nav.item(i).isHidden()
+        for i in range(window.browser.lesson_nav.count())
     )
     window.show_home()
     assert (
-        window.home.no_results.isVisible()
-        and window.home.no_results.text() == "No lessons found."
+        window.browser.home.no_results.isVisible()
+        and window.browser.home.no_results.text() == "No lessons found."
     )
-    window.search_field.clear()
-    assert not window.home.no_results.isVisible()
+    window.top_bar.search_field.clear()
+    assert not window.browser.home.no_results.isVisible()
 
 
 def test_search_does_not_answer_or_replace_active_question_and(
@@ -1512,25 +1598,28 @@ def test_search_does_not_answer_or_replace_active_question_and(
         The window under test.
     """
     window.open_exercise(NoteNames)
-    view = window.stack.currentWidget()
+    view = window.browser.stack.currentWidget()
     assert isinstance(view, ExercisePage)
     question = view.question
-    window.search_field.setFocus()
-    QTest.keyClicks(window.search_field, "clef")
+    window.top_bar.search_field.setFocus()
+    QTest.keyClicks(window.top_bar.search_field, "clef")
     assert (
-        window.stack.currentWidget() is view
+        window.browser.stack.currentWidget() is view
         and view.question is question
         and not view.session.answered
     )
-    window.view_button.click()
-    assert window.search_field.text() == "clef"
-    window.home.resume_button.click()
-    assert window.stack.currentWidget() is view and view.question is question
+    window.top_bar.view_button.click()
+    assert window.top_bar.search_field.text() == "clef"
+    window.browser.home.resume_button.click()
+    assert (
+        window.browser.stack.currentWidget() is view
+        and view.question is question
+    )
     window.rebuild()
-    assert window.search_field.text() == "clef"
+    assert window.top_bar.search_field.text() == "clef"
     assert [
         card.accessibleName().split(",")[0]
-        for card in window.home.cards
+        for card in window.browser.home.cards
         if not card.isHidden()
     ] == ["Clef Basics"]
 
@@ -1547,17 +1636,22 @@ def test_search_row_is_no_wider_than_the_remembered_sidebar(
     window : MainWindow
         The window under test.
     """
-    assert window.search_row.width() == window.SIDEBAR_DEFAULT
-    window.pane_button.click()
+    assert window.top_bar.search_row.width() == window.browser.default_width
+    window.top_bar.pane_button.click()
     QTest.qWait(220)
-    window.splitter.moveSplitter(300, 1)
-    assert window.search_row.width() == window.sidebar_width()
-    assert window.search_field.width() < window.search_row.width()
-    assert window.search_field.geometry().right() < window.search_row.width()
+    window.browser.splitter.moveSplitter(300, 1)
+    assert window.top_bar.search_row.width() == window.sidebar_width()
+    assert (
+        window.top_bar.search_field.width() < window.top_bar.search_row.width()
+    )
+    assert (
+        window.top_bar.search_field.geometry().right()
+        < window.top_bar.search_row.width()
+    )
     width = window.sidebar_width()
-    window.view_button.click()
+    window.top_bar.view_button.click()
     QTest.qWait(220)
-    assert window.search_row.width() == width
+    assert window.top_bar.search_row.width() == width
 
 
 def test_standalone_search_keeps_its_focus_highlighting(
@@ -1572,26 +1666,32 @@ def test_standalone_search_keeps_its_focus_highlighting(
     window : MainWindow
         The window under test.
     """
-    assert window.search_row.layout().spacing() == 0
-    assert window.search_field.parentWidget() is window.search_row
-    assert window.view_button.parentWidget() is window.navigation_group
-    assert window.search_row.height() >= 34
-    assert any(
-        action.text() == "Search" for action in window.search_field.actions()
+    assert window.top_bar.search_row.layout().spacing() == 0
+    assert (
+        window.top_bar.search_field.parentWidget() is window.top_bar.search_row
     )
-    window.search_field.setFocus()
+    assert (
+        window.top_bar.view_button.parentWidget()
+        is window.top_bar.navigation_group
+    )
+    assert window.top_bar.search_row.height() >= 34
+    assert any(
+        action.text() == "Search"
+        for action in window.top_bar.search_field.actions()
+    )
+    window.top_bar.search_field.setFocus()
     QTest.qWait(10)
-    assert window.search_row.property("focusWithin") is True
-    window.view_button.setFocus()
+    assert window.top_bar.search_row.property("focusWithin") is True
+    window.top_bar.view_button.setFocus()
     QTest.qWait(10)
-    assert window.search_row.property("focusWithin") is False
-    window.home.mode_control.buttons[0].setFocus()
+    assert window.top_bar.search_row.property("focusWithin") is False
+    window.browser.home.mode_control.buttons[0].setFocus()
     QTest.qWait(10)
-    assert window.search_row.property("focusWithin") is False
-    window.search_field.setText("keyboard")
+    assert window.top_bar.search_row.property("focusWithin") is False
+    window.top_bar.search_field.setText("keyboard")
     assert [
         card.accessibleName().split(",")[0]
-        for card in window.home.cards
+        for card in window.browser.home.cards
         if not card.isHidden()
     ] == [
         "Keyboard Note Identification",
@@ -1612,7 +1712,7 @@ def test_glossary_location_survives_theme_rebuild(window: MainWindow) -> None:
     """
     window.open_exercise(NoteNames)
     window.open_glossary()
-    page = window.stack.currentWidget()
+    page = window.browser.stack.currentWidget()
     assert isinstance(page, GlossaryPage)
     page.search.setText("octave")
     for row in range(page.terms.count()):
@@ -1623,14 +1723,14 @@ def test_glossary_location_survives_theme_rebuild(window: MainWindow) -> None:
     page._show_activities(1)
     page._next_example()
     window.rebuild()
-    restored = window.stack.currentWidget()
+    restored = window.browser.stack.currentWidget()
     assert isinstance(restored, GlossaryPage)
     assert restored.search.text() == "octave"
     assert restored.terms.currentItem().text() == "octave register"
     assert restored.activity_switch.current() == 1
     assert restored._example_index == 1
     window.close_overlay()
-    assert isinstance(window.stack.currentWidget(), ExercisePage)
+    assert isinstance(window.browser.stack.currentWidget(), ExercisePage)
 
 
 def test_sidebar_toggle_follows_the_browsing_section(
@@ -1647,13 +1747,18 @@ def test_sidebar_toggle_follows_the_browsing_section(
     monkeypatch : pytest.MonkeyPatch
         Attaches a toggle to the page for this test.
     """
-    toggle = SidebarToggle(window.home)
-    monkeypatch.setattr(window.home, "sidebar_button", toggle, raising=False)
+    toggle = SidebarToggle(window.browser.home)
+    monkeypatch.setattr(
+        window.browser.home,
+        "sidebar_button",
+        toggle,
+        raising=False,
+    )
     for mode, noun in (
         ("lessons", "lesson list"),
         ("exercises", "exercise list"),
     ):
-        window.home.set_mode(mode, animate=False)
+        window.browser.home.set_mode(mode, animate=False)
         window._update_sidebar_button()
         assert toggle.noun == noun and noun in toggle.toolTip()
 
@@ -1670,21 +1775,21 @@ def test_rebuilt_tiles_resume_practice_and_return_to_the_lesson_step(
         The window under test.
     """
     window.open_lessons("circle-of-fifths")
-    lesson = window.stack.currentWidget()
+    lesson = window.browser.stack.currentWidget()
     assert isinstance(lesson, LessonsPage)
     lesson.view.go(to=2)
     lesson.practice_requested.emit("CircleOfFifths")
-    window.view_button.click()
+    window.top_bar.view_button.click()
     window.open_glossary()
     window.rebuild()
     window.close_overlay()
-    assert window.stack.currentWidget() is window.home
-    window.home.resume_button.click()
-    practice = window.stack.currentWidget()
+    assert window.browser.stack.currentWidget() is window.browser.home
+    window.browser.home.resume_button.click()
+    practice = window.browser.stack.currentWidget()
     assert isinstance(practice, ExercisePage)
     assert practice.toolbar.lesson_back_button.isVisible()
     practice.toolbar.lesson_back_button.click()
-    restored = window.stack.currentWidget()
+    restored = window.browser.stack.currentWidget()
     assert isinstance(restored, LessonsPage)
     assert (restored.view.lesson.key, restored.view.current) == (
         "circle-of-fifths",
@@ -1706,7 +1811,7 @@ def test_restored_lesson_returns_to_its_original_page(
     window.open_lessons("circle-of-fifths")
     window.rebuild()
     assert window.navigation.lesson_return is not None
-    assert window.navigation.lesson_return[0] is window.home
+    assert window.navigation.lesson_return[0] is window.browser.home
 
 
 @pytest.mark.parametrize(
@@ -1728,13 +1833,13 @@ def test_utility_toggle_returns_to_lesson_after_rebuild(
         The toolbar button for the utility page.
     """
     window.open_lessons("circle-of-fifths")
-    getattr(window, tool).click()
-    utility_title = window.title_label.text()
+    getattr(window.top_bar, tool).click()
+    utility_title = window.top_bar.title_label.text()
     window.rebuild()
-    assert window.title_label.text() == utility_title
-    getattr(window, tool).click()
-    assert isinstance(window.stack.currentWidget(), LessonsPage)
-    assert window.title_label.text() == "The Circle of Fifths"
+    assert window.top_bar.title_label.text() == utility_title
+    getattr(window.top_bar, tool).click()
+    assert isinstance(window.browser.stack.currentWidget(), LessonsPage)
+    assert window.top_bar.title_label.text() == "The Circle of Fifths"
 
 
 def test_glossary_lesson_link_keeps_the_original_empty_workspace(
@@ -1749,15 +1854,15 @@ def test_glossary_lesson_link_keeps_the_original_empty_workspace(
         The window under test.
     """
     window.show_lessons()
-    window.pane_button.click()
-    assert window.stack.currentWidget() is window.empty_page
-    window.lesson_nav.lesson_chosen.emit("circle-of-fifths")
+    window.top_bar.pane_button.click()
+    assert window.browser.stack.currentWidget() is window.browser.empty_page
+    window.browser.lesson_nav.lesson_chosen.emit("circle-of-fifths")
     window.open_glossary()
-    glossary = window.stack.currentWidget()
+    glossary = window.browser.stack.currentWidget()
     assert isinstance(glossary, GlossaryPage)
     glossary.lesson_requested.emit("pitches-and-notes")
-    lesson = window.stack.currentWidget()
+    lesson = window.browser.stack.currentWidget()
     assert isinstance(lesson, LessonsPage)
     assert lesson.view.lesson.key == "pitches-and-notes"
     lesson.back_button.click()
-    assert window.stack.currentWidget() is window.empty_page
+    assert window.browser.stack.currentWidget() is window.browser.empty_page

@@ -342,15 +342,18 @@ def test_zoom_feedback_and_settled_layout(app: QApplication) -> None:
     window.show()
     app.processEvents()
     root = window.centralWidget()
-    assert window.zoom_indicator.isHidden()
+    assert window.top_bar.zoom_indicator.isHidden()
     zoom.step(1)
     preview = window.window_zoom.preview
-    assert preview.isEnabled() and window.splitter.graphicsEffect() is preview
+    assert (
+        preview.isEnabled()
+        and window.browser.splitter.graphicsEffect() is preview
+    )
     app.processEvents()
     assert not preview.frame.isNull()
     assert (
-        window.zoom_indicator.text() == "110%"
-        and window.zoom_indicator.isVisible()
+        window.top_bar.zoom_indicator.text() == "110%"
+        and window.top_bar.zoom_indicator.isVisible()
     )
     zoom.step(1)
     assert (
@@ -363,7 +366,7 @@ def test_zoom_feedback_and_settled_layout(app: QApplication) -> None:
         window.centralWidget() is root
         and not window.window_zoom.preview.isEnabled()
     )
-    assert window.zoom_indicator.text() == "100%"
+    assert window.top_bar.zoom_indicator.text() == "100%"
 
     window.open_exercise(NoteNames)
     zoom.step(-1)
@@ -374,13 +377,13 @@ def test_zoom_feedback_and_settled_layout(app: QApplication) -> None:
         and window.window_zoom.layout_percent == 90
     )
     assert (
-        window.title_label.text() == NoteNames.name
-        and window.zoom_indicator.text() == "90%"
+        window.top_bar.title_label.text() == NoteNames.name
+        and window.top_bar.zoom_indicator.text() == "90%"
     )
-    assert window.zoom_indicator.isVisible()
+    assert window.top_bar.zoom_indicator.isVisible()
     assert (
-        window.zoom_indicator.geometry().right()
-        < window.glossary_button.geometry().left()
+        window.top_bar.zoom_indicator.geometry().right()
+        < window.top_bar.glossary_button.geometry().left()
     )
     reset = next(a for a in window.actions() if a.objectName() == "zoomReset")
     rebuilt = QSignalSpy(window.window_zoom.rebuild_requested)
@@ -389,11 +392,11 @@ def test_zoom_feedback_and_settled_layout(app: QApplication) -> None:
     window.window_zoom._indicator_timer.setInterval(20)
     reset.trigger()
     assert (
-        window.zoom_indicator.isVisible()
-        and window.zoom_indicator.text() == "100%"
+        window.top_bar.zoom_indicator.isVisible()
+        and window.top_bar.zoom_indicator.text() == "100%"
     )
     QTest.qWait(50)
-    assert window.zoom_indicator.isHidden()
+    assert window.top_bar.zoom_indicator.isHidden()
 
 
 def test_pending_zoom_across_rebuild_and_window_destruction(
@@ -415,8 +418,8 @@ def test_pending_zoom_across_rebuild_and_window_destruction(
     zoom.step(1)
     settled = QSignalSpy(control._settle_timer.timeout)
     window.rebuild()
-    assert control.preview is window.splitter.graphicsEffect()
-    assert control.indicator is window.zoom_indicator
+    assert control.preview is window.browser.splitter.graphicsEffect()
+    assert control.indicator is window.top_bar.zoom_indicator
     assert settled.count() or settled.wait(2000)
     assert requests.count() == 0
 

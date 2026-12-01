@@ -231,7 +231,7 @@ class Workbench:
         ExercisePage
             The current page, which must be an exercise.
         """
-        view = self.window.stack.currentWidget()
+        view = self.window.browser.stack.currentWidget()
         assert isinstance(view, ExercisePage)
         return view
 
@@ -419,7 +419,7 @@ class Workbench:
 
     def _next_step(self) -> None:
         """Go to the next step of the lesson that is open."""
-        page = self.window.stack.currentWidget()
+        page = self.window.browser.stack.currentWidget()
         assert isinstance(page, LessonsPage)
         page.view.next_button.click()
 
