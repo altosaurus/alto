@@ -23,7 +23,7 @@
     <link rel="icon" href="../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../about/" />
     <link rel="search" title="Search" href="../../search/" />
-    <link rel="next" title="Exercise view" href="../exercise-view/" />
+    <link rel="next" title="Main window" href="../main-window/" />
     <link rel="prev" title="Development environment" href="../environment-setup/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
@@ -157,7 +157,7 @@
       <button type="button" class="nav-toggle" data-category="Developer guide" aria-controls="nav-developer-guide" aria-expanded="true" aria-label="Collapse Developer guide" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide"><li><a class="row" href="../environment-setup/">Development environment</a></li><li><a class="row" href="#" aria-current="page">Application launch</a></li><li><a class="row" href="../exercise-view/">Exercise view</a></li><li><a class="row" href="../exercises/">Exercises</a></li><li><a class="row" href="../database/">Database</a></li><li><a class="row" href="../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide"><li><a class="row" href="../environment-setup/">Development environment</a></li><li><a class="row" href="#" aria-current="page">Application launch</a></li><li><a class="row" href="../main-window/">Main window</a></li><li><a class="row" href="../exercise-view/">Exercise view</a></li><li><a class="row" href="../exercises/">Exercises</a></li><li><a class="row" href="../database/">Database</a></li><li><a class="row" href="../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="../devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -981,7 +981,7 @@
           
   <section class="tex2jax_ignore mathjax_ignore" id="application-launch">
 <h1>Application launch</h1>
-<p>The first window you see depends on who has used Alto before. On a new installation, Alto asks for a name. On the next launch, it can open directly to the exercise catalog. To see where those paths diverge, open <code class="docutils literal notranslate"><span class="pre">alto/__main__.py</span></code> in your editor and follow one launch through <code class="docutils literal notranslate"><span class="pre">main()</span></code>. <a class="reference external" href="https://github.com/altosaurus/alto/blob/f56339150c955773b506483131058d452cb38c1b/alto/__main__.py">Module source on GitHub</a></p>
+<p>The first window you see depends on who has used Alto before. On a new installation, Alto asks for a name. On the next launch, it can open directly to the exercise catalog. To see where those paths diverge, open <code class="docutils literal notranslate"><span class="pre">alto/__main__.py</span></code> in your editor and follow one launch through <code class="docutils literal notranslate"><span class="pre">main()</span></code>. <a class="reference external" href="https://github.com/altosaurus/alto/blob/5c94eec2976ec1e1ce4a404b3d9fc43d2c27f857/alto/__main__.py">Module source on GitHub</a></p>
 <section id="a-first-run-from-the-terminal">
 <h2>A first run from the terminal</h2>
 <p>From the repository root, with Alto’s Python environment active, run these commands in a Linux shell. Keep the terminal open for the second launch later in the tutorial.</p>
@@ -1125,8 +1125,8 @@
     </ol>
   </figcaption>
 </figure></section>
-<section id="the-event-loop-and-the-first-click">
-<h2>The event loop and the first click</h2>
+<section id="the-event-loop">
+<h2>The event loop</h2>
 <p>Back in <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code>, <code class="docutils literal notranslate"><span class="pre">main()</span></code> shows the window and then runs the event loop:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">window</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 <span class="o">...</span>
@@ -1134,47 +1134,7 @@
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">window.show()</span></code> makes the constructed window visible. <code class="docutils literal notranslate"><span class="pre">app.exec()</span></code> runs Qt’s main event loop, which delivers input and paint events. <code class="docutils literal notranslate"><span class="pre">main()</span></code> stays at that call while you use Alto.</p>
-<p>In the running app, click <strong>Note Identification</strong>. The catalog emits <code class="docutils literal notranslate"><span class="pre">exercise_chosen</span></code> with the exercise class. The catalog connection sends it to <code class="docutils literal notranslate"><span class="pre">WorkspaceNavigation.open_exercise()</span></code>, which opens an <code class="docutils literal notranslate"><span class="pre">ExercisePage</span></code> in the stack. The page creates the controller for the active learner. The controller connects its question and grading updates to the display. The toolbar stays in place as the catalog gives way to the staff and answer buttons. <a class="reference external" href="../../api/alto.ui.practice.exercise_view/class-exerciseview/">ExerciseView API</a></p>
-<figure class="shot component-shot">
-  <div class="component-map">
-    <img class="for-light" src="../../assets/img/note-identification.png" alt="ExerciseView is outlined on the right below the toolbar. It contains the score counter, staff, and answer buttons. The exercise list is on the left." width="1100" height="720" loading="lazy">
-    <img class="for-dark" src="../../assets/img/note-identification-dark.png" alt="ExerciseView is outlined on the right below the toolbar. It contains the score counter, staff, and answer buttons. The exercise list is on the left." width="1100" height="720" loading="lazy">
-    
-    
-    
-    <a class="component-region" href="../../api/alto.ui.main_window/class-mainwindow/" aria-label="Exercise list (MainWindow)" title="Exercise list (MainWindow)"
-       style="left: 1%; top: 15%; width: 30%; height: 77%"><span aria-hidden="true">1</span></a>
-    
-    
-    
-    <a class="component-region" href="../../api/alto.ui.notation.staff/class-staffwidget/" aria-label="Notated question (StaffWidget)" title="Notated question (StaffWidget)"
-       style="left: 42.8%; top: 20.5%; width: 45.5%; height: 47%"><span aria-hidden="true">2</span></a>
-    
-    
-    
-    <a class="component-region" href="../../api/alto.ui.practice.exercise_view/class-exerciseview/" aria-label="Answer buttons (ExerciseView)" title="Answer buttons (ExerciseView)"
-       style="left: 34.5%; top: 68%; width: 62%; height: 7%"><span aria-hidden="true">3</span></a>
-    
-    
-    
-    <a class="component-region component-group component-callout" href="../../api/alto.ui.practice.exercise_view/class-exerciseview/" aria-label="Right-hand exercise pane (ExerciseView)" title="Right-hand exercise pane (ExerciseView)"
-       style="left: 31.5%; top: 14%; width: 67.7%; height: 85%"><span aria-hidden="true">4 · ExerciseView</span></a>
-    
-  </div>
-  <figcaption>
-    <ol class="component-key">
-      
-      <li><a href="../../api/alto.ui.main_window/class-mainwindow/">Exercise list</a> · <code>MainWindow</code></li>
-      
-      <li><a href="../../api/alto.ui.notation.staff/class-staffwidget/">Notated question</a> · <code>StaffWidget</code></li>
-      
-      <li><a href="../../api/alto.ui.practice.exercise_view/class-exerciseview/">Answer buttons</a> · <code>ExerciseView</code></li>
-      
-      <li><a href="../../api/alto.ui.practice.exercise_view/class-exerciseview/">Right-hand exercise pane</a> · <code>ExerciseView</code></li>
-      
-    </ol>
-  </figcaption>
-</figure><p>Close the window. Qt’s event loop returns, and its exit code travels back through <code class="docutils literal notranslate"><span class="pre">main()</span></code> to the terminal. In the same shell, run <code class="docutils literal notranslate"><span class="pre">ALTO_HOME=&quot;$practice_dir&quot;</span> <span class="pre">python</span> <span class="pre">-m</span> <span class="pre">alto</span></code> again. This time you should go straight to the catalog. To watch the difference in a debugger, set a breakpoint on <code class="docutils literal notranslate"><span class="pre">profile</span> <span class="pre">=</span> <span class="pre">startup_profile(db)</span></code> and step over it. On the second launch, the call returns Ada’s profile without waiting for a dialog.</p>
+<p>Continue with <a class="reference external" href="../main-window/">Main window</a> to see how the window is put together and what happens when you click a tile.</p>
 </section>
 </section>
 
@@ -1191,11 +1151,11 @@
               </span>
             </a>
             
-            <a class="next" rel="next" href="../exercise-view/">
+            <a class="next" rel="next" href="../main-window/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                Exercise view
+                Main window
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>

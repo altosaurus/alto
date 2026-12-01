@@ -157,7 +157,7 @@
       <button type="button" class="nav-toggle" data-category="Developer guide" aria-controls="nav-developer-guide" aria-expanded="true" aria-label="Collapse Developer guide" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide"><li><a class="row" href="environment-setup/">Development environment</a></li><li><a class="row" href="application-launch/">Application launch</a></li><li><a class="row" href="exercise-view/">Exercise view</a></li><li><a class="row" href="exercises/">Exercises</a></li><li><a class="row" href="database/">Database</a></li><li><a class="row" href="ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide"><li><a class="row" href="environment-setup/">Development environment</a></li><li><a class="row" href="application-launch/">Application launch</a></li><li><a class="row" href="main-window/">Main window</a></li><li><a class="row" href="exercise-view/">Exercise view</a></li><li><a class="row" href="exercises/">Exercises</a></li><li><a class="row" href="database/">Database</a></li><li><a class="row" href="ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -987,7 +987,7 @@
 </section>
 <section id="application-launch">
 <h2>Application launch</h2>
-<p>For a code walkthrough, start with <a class="reference external" href="application-launch/">Application launch</a>. It follows <code class="docutils literal notranslate"><span class="pre">alto/__main__.py</span></code> from the terminal command to the first click on an exercise tile.</p>
+<p>For a code walkthrough, start with <a class="reference external" href="application-launch/">Application launch</a>. It follows <code class="docutils literal notranslate"><span class="pre">alto/__main__.py</span></code> from the terminal command to the open window. <a class="reference external" href="main-window/">Main window</a> continues with how the window is built and rebuilt, and the first click on an exercise tile.</p>
 <p>Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">alto</span></code> from the repository with the project environment active. The installed <code class="docutils literal notranslate"><span class="pre">alto</span></code> command and the packaged desktop launcher also call <code class="docutils literal notranslate"><span class="pre">main()</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/__main__.py</span></code>.</p>
 <p>On a normal launch, <code class="docutils literal notranslate"><span class="pre">main()</span></code> creates the Qt <code class="docutils literal notranslate"><span class="pre">QApplication</span></code>, applies the saved theme, and opens Alto’s SQLite database. The next window depends on the profiles in that database. Select a numbered region in any screenshot, or use the links beneath it, to open the API reference for the class that owns or draws that component.</p>
 <section id="first-launch">
