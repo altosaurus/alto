@@ -56,7 +56,7 @@ from alto.ui.practice.key_fork import (
 )
 from alto.ui.practice.settings import exercise_settings as es
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
-from alto.ui.question_preview import QuestionPreview
+from alto.ui.records.question_preview import QuestionPreview
 from alto.ui.shell.home import (
     EXERCISE_ICONS,
     ExerciseCard,

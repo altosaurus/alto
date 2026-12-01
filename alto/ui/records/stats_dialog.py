@@ -59,14 +59,18 @@ from alto.ui.appearance.zoom import (
     css,
     px,
 )
-from alto.ui.charts import (
+from alto.ui.preferences.response_times import ResponseTimeDialog
+from alto.ui.records.charts import (
     HBarChart,
     HeatmapChart,
     LineChart,
     StackedBarChart,
 )
-from alto.ui.database_page import ROW_ROLE, AnswerList, open_preview
-from alto.ui.preferences.response_times import ResponseTimeDialog
+from alto.ui.records.database_page import (
+    ROW_ROLE,
+    AnswerList,
+    open_preview,
+)
 from alto.ui.widgets.dropdown import FieldComboBox
 
 DAY = 86400.0

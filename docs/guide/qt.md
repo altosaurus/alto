@@ -130,7 +130,7 @@ The whole system is documented under "Paint System" in the Qt documentation.
 ## Models and views
 
 A list or table in Qt separates the **model** (the data) from the **view** (the widget that shows it). The model answers
-questions like "what is the text of row 3, column 1?" and the view asks. Alto's database browser (`alto/ui/database_page.py`)
+questions like "what is the text of row 3, column 1?" and the view asks. Alto's database browser (`alto/ui/records/database_page.py`)
 defines `RowsModel`, a small `QAbstractTableModel`, and puts a `QSortFilterProxyModel` between the model and the table to give
 sorting and searching for free. The idea, called **Model-View-Controller** in the wider world, is worth knowing even if you
 never write another model.

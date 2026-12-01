@@ -41,7 +41,7 @@ from alto.ui.practice.settings.exercise_settings import (
 )
 from alto.ui.practice.settings.keyboard_notes import KeyboardSettingsPanel
 from alto.ui.practice.settings.note_names import NoteNameSettingsPanel
-from alto.ui.question_preview import QuestionPreview
+from alto.ui.records.question_preview import QuestionPreview
 from alto.ui.store import store
 from keys import (
     opened,

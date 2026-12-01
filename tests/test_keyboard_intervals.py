@@ -41,7 +41,7 @@ from alto.ui.practice.settings.exercise_settings import (
 from alto.ui.practice.settings.keyboard_intervals import (
     KeyboardIntervalSettingsPanel,
 )
-from alto.ui.question_preview import QuestionPreview
+from alto.ui.records.question_preview import QuestionPreview
 from alto.ui.shell.home import EXERCISE_ICONS
 from alto.ui.store import store
 

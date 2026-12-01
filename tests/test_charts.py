@@ -26,7 +26,8 @@ from PySide6.QtGui import (
 )
 from PySide6.QtTest import QTest
 
-from alto.ui import charts, motion
+from alto.ui import motion
+from alto.ui.records import charts
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import (

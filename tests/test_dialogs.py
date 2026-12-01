@@ -24,7 +24,7 @@ from alto.ui.profile_dialog import (
     remember_profile,
     startup_profile,
 )
-from alto.ui.question_preview import QuestionPreview
+from alto.ui.records.question_preview import QuestionPreview
 from alto.ui.store import store
 
 if TYPE_CHECKING:
@@ -448,7 +448,7 @@ def test_a_keyboard_question_shows_the_key(
     played = []
     # noinspection PyUnresolvedReferences
     monkeypatch.setattr(
-        "alto.ui.question_preview.sounds.play_notes",
+        "alto.ui.records.question_preview.sounds.play_notes",
         lambda notes: played.append(notes),
     )
     q = Question(

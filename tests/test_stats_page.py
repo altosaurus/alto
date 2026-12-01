@@ -24,8 +24,8 @@ from alto.learning import (
     Learner,
     stats,
 )
-from alto.ui import stats_dialog
-from alto.ui.stats_dialog import (
+from alto.ui.records import stats_dialog
+from alto.ui.records.stats_dialog import (
     StatsPage,
     format_duration,
     since_for,

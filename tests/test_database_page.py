@@ -27,17 +27,17 @@ from alto.exercises.base import Question
 from alto.exercises.library import NoteNames
 from alto.learning import Database, Learner
 from alto.learning.database import ItemRecord
-from alto.ui import database_page
 from alto.ui.appearance.theme import apply_theme
-from alto.ui.charts import LineChart
-from alto.ui.database_page import (
+from alto.ui.main_window import MainWindow
+from alto.ui.records import database_page
+from alto.ui.records.charts import LineChart
+from alto.ui.records.database_page import (
     ROW_ROLE,
     DatabasePage,
     RowsModel,
 )
-from alto.ui.main_window import MainWindow
-from alto.ui.question_preview import QuestionPreview
-from alto.ui.stats_dialog import StatsPage
+from alto.ui.records.question_preview import QuestionPreview
+from alto.ui.records.stats_dialog import StatsPage
 
 if TYPE_CHECKING:
     from collections.abc import Callable

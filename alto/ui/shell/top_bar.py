@@ -22,10 +22,10 @@ from alto.ui.appearance import (
 )
 from alto.ui.appearance.icons import set_svg_icon
 from alto.ui.appearance.zoom import px
-from alto.ui.database_page import DatabasePage
 from alto.ui.glossary import GlossaryPage
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.stats_dialog import StatsPage
+from alto.ui.records.database_page import DatabasePage
+from alto.ui.records.stats_dialog import StatsPage
 from alto.ui.widgets import SegmentedControl, SidebarToggle
 
 if TYPE_CHECKING:

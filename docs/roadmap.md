@@ -198,8 +198,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  └─` [`zoom.py`]({{ source }}/alto/ui/appearance/zoom.py) | Scales fonts, widget dimensions, and notation to the chosen zoom level. | Planned |
 | `   ├─` [`background.py`]({{ source }}/alto/ui/background.py) | Runs slow tasks on a worker thread and reports results to the interface. | Planned |
 | `   ├─` [`backup_flow.py`]({{ source }}/alto/ui/backup_flow.py) | Guides backup export and restore, including saving a safety copy before replacement. | Planned |
-| `   ├─` [`charts.py`]({{ source }}/alto/ui/charts.py) | Draws practice charts and calendar heatmaps with tooltips. | Planned |
-| `   ├─` [`database_page.py`]({{ source }}/alto/ui/database_page.py) | Displays stored profiles, answers, and question records for inspection. | Planned |
 | `   ├─` **`diagrams/`** | Interactive diagrams other than notation: the piano, fingerboard, circle of fifths, scale explorer, and settings pictures. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/diagrams/__init__.py) | Describes the diagram modules. | Planned |
 | `   │  ├─` [`circle.py`]({{ source }}/alto/ui/diagrams/circle.py) | Draws an interactive circle of fifths with major keys, relative minors, and key signatures. | Planned |
@@ -281,7 +279,12 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` [`theme_editor.py`]({{ source }}/alto/ui/preferences/theme_editor.py) | Lets users edit the light and dark palettes of a custom theme. | Planned |
 | `   │  └─` [`transition_preview.py`]({{ source }}/alto/ui/preferences/transition_preview.py) | Demonstrates a home-screen transition in the settings dialog. | Planned |
 | `   ├─` [`profile_dialog.py`]({{ source }}/alto/ui/profile_dialog.py) | Lets learners choose the profile that holds their practice history. | Planned |
-| `   ├─` [`question_preview.py`]({{ source }}/alto/ui/question_preview.py) | Recreates a stored question and its answer in a preview window. | Planned |
+| `   ├─` **`records/`** | The learner's records: the statistics screen and its charts, the database browser, and stored-question previews. | Planned |
+| `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/records/__init__.py) | Describes the record modules. | Planned |
+| `   │  ├─` [`charts.py`]({{ source }}/alto/ui/records/charts.py) | Draws practice charts and calendar heatmaps with tooltips. | Planned |
+| `   │  ├─` [`database_page.py`]({{ source }}/alto/ui/records/database_page.py) | Displays stored profiles, answers, and question records for inspection. | Planned |
+| `   │  ├─` [`question_preview.py`]({{ source }}/alto/ui/records/question_preview.py) | Recreates a stored question and its answer in a preview window. | Planned |
+| `   │  └─` [`stats_dialog.py`]({{ source }}/alto/ui/records/stats_dialog.py) | Displays practice statistics filtered by profile, exercise, and time period. | Planned |
 | `   ├─` **`shell/`** | The main window's parts: the start screen, toolbar, sidebar, zoom, navigation, shuffle, and rebuild snapshots. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/shell/__init__.py) | Describes the components of the main window. | Planned |
 | `   │  ├─` [`app_menu.py`]({{ source }}/alto/ui/shell/app_menu.py) | Builds the application menu and places its popup. | Planned |
@@ -294,7 +297,6 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` [`workspace_browser.py`]({{ source }}/alto/ui/shell/workspace_browser.py) | Shows the tile catalog, navigation lists, and the scrollable activity stack. | Planned |
 | `   │  ├─` [`workspace_navigation.py`]({{ source }}/alto/ui/shell/workspace_navigation.py) | Opens activities and keeps the return paths between workspace pages. | Planned |
 | `   │  └─` [`workspace_snapshot.py`]({{ source }}/alto/ui/shell/workspace_snapshot.py) | Records workspace state so a window rebuild can restore it. | Planned |
-| `   ├─` [`stats_dialog.py`]({{ source }}/alto/ui/stats_dialog.py) | Displays practice statistics filtered by profile, exercise, and time period. | Planned |
 | `   ├─` [`store.py`]({{ source }}/alto/ui/store.py) | Reads and writes application preferences through Qt’s settings store. | Planned |
 | `   ├─` [`update_flow.py`]({{ source }}/alto/ui/update_flow.py) | Coordinates update checks, installation prompts, and application restarts. | Planned |
 | `   ├─` [`warmup.py`]({{ source }}/alto/ui/warmup.py) | Preloads fonts and rendering resources during idle time after startup. | Planned |

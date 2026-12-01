@@ -55,8 +55,8 @@ from alto.learning import (
     Learner,
     stats,
 )
-from alto.ui.charts import LineChart
-from alto.ui.question_preview import QuestionPreview
+from alto.ui.records.charts import LineChart
+from alto.ui.records.question_preview import QuestionPreview
 
 ROW_LIMIT = 10000
 ANSWER_PAGE_SIZE = 64

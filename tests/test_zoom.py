@@ -20,10 +20,7 @@ from PySide6.QtTest import QSignalSpy, QTest
 from PySide6.QtWidgets import QApplication
 
 from alto.exercises.library import KeyboardNotes, NoteNames
-from alto.ui import (
-    charts,
-    main_window,
-)
+from alto.ui import main_window
 from alto.ui.appearance import zoom
 from alto.ui.appearance.icons import (
     PLAY,
@@ -34,6 +31,7 @@ from alto.ui.diagrams.keyboard import KeyboardWidget
 from alto.ui.notation.staff import StaffWidget
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.preferences.instrument_picker import InstrumentPicker
+from alto.ui.records import charts
 from alto.ui.shell.window_zoom import ZOOM_SETTLE_MS
 from alto.ui.store import store
 
