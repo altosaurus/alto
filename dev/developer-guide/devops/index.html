@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Data and persistence · Alto</title>
+<title>DevOps · Alto</title>
   <script>
   // Apply a remembered choice before the page paints, so there is no flash of the other theme.
   try { var saved = localStorage.getItem("alto-docs-theme"); if (saved === "light" || saved === "dark") { document.documentElement.setAttribute("data-theme", saved); } } catch (e) {}
@@ -19,20 +19,20 @@
     <script src="../../_static/documentation_options.js?v=a5603611"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <link rel="canonical" href="https://altosaurus.github.io/alto/guide/data/" />
+    <link rel="canonical" href="https://altosaurus.github.io/alto/developer-guide/devops/" />
     <link rel="icon" href="../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../about/" />
     <link rel="search" title="Search" href="../../search/" />
-    <link rel="next" title="Testing, quality and release" href="../quality/" />
-    <link rel="prev" title="Building an exercise" href="../exercises/" />
+    <link rel="next" title="CI workflows" href="../ci-workflows/" />
+    <link rel="prev" title="UI style guide" href="../ui-style-guide/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Alto">
-  <meta property="og:title" content="Data and persistence · Alto">
+  <meta property="og:title" content="DevOps · Alto">
   <meta property="og:description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
-  <meta property="og:url" content="https://altosaurus.github.io/alto/guide/data/">
+  <meta property="og:url" content="https://altosaurus.github.io/alto/developer-guide/devops/">
   <meta property="og:image" content="https://altosaurus.github.io/alto/assets/img/note-identification.png">
   <meta name="twitter:card" content="summary_large_image">
   
@@ -153,16 +153,16 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-development"><li><div class="nav-row">
-      <a class="row" href="../../developer-guide/">Developer guide</a>
+      <a class="row" href="../">Developer guide</a>
       <button type="button" class="nav-toggle" data-category="Developer guide" aria-controls="nav-developer-guide" aria-expanded="true" aria-label="Collapse Developer guide" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide"><li><a class="row" href="../../developer-guide/environment-setup/">Development environment</a></li><li><a class="row" href="../../developer-guide/application-launch/">Application launch</a></li><li><a class="row" href="../../developer-guide/exercise-view/">Exercise view</a></li><li><a class="row" href="../../developer-guide/exercises/">Exercises</a></li><li><a class="row" href="../../developer-guide/database/">Database</a></li><li><a class="row" href="../../developer-guide/ui-style-guide/">UI style guide</a></li><li><a class="row" href="../../developer-guide/releases/">Releases</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../">Resources</a>
-      <button type="button" class="nav-toggle" data-category="Resources" aria-controls="nav-guide/index" aria-expanded="true" aria-label="Collapse Resources" hidden>
+    </div><ul class="kids" id="nav-developer-guide"><li><a class="row" href="../environment-setup/">Development environment</a></li><li><a class="row" href="../application-launch/">Application launch</a></li><li><a class="row" href="../exercise-view/">Exercise view</a></li><li><a class="row" href="../exercises/">Exercises</a></li><li><a class="row" href="../database/">Database</a></li><li><a class="row" href="../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+      <a class="row" href="#" aria-current="page">DevOps</a>
+      <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-guide/index"><li><a class="row" href="../orientation/">Getting oriented</a></li><li><a class="row" href="../python/">Python beyond the basics</a></li><li><a class="row" href="../qt/">Qt and PySide6</a></li><li><a class="row" href="../styling/">Styling beyond QtWidgets</a></li><li><a class="row" href="../notation/">Rendering music notation</a></li><li><a class="row" href="../audio/">Computer audio</a></li><li><a class="row" href="../spaced-repetition/">Spaced repetition and adaptive practice</a></li><li><a class="row" href="../animation/">Animation</a></li><li><a class="row" href="../exercises/">Building an exercise</a></li><li><a class="row" href="#" aria-current="page">Data and persistence</a></li><li><a class="row" href="../quality/">Testing, quality and release</a></li><li><a class="row" href="../pitfalls/">Pitfalls and debugging</a></li><li><a class="row" href="../reading/">Glossary and further reading</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/devops"><li><a class="row" href="../ci-workflows/">CI workflows</a></li><li><a class="row" href="../releases/">Releases</a></li></ul></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../api/">API reference</a>
       <button type="button" class="nav-toggle" data-category="API reference" aria-controls="nav-api/index" aria-expanded="true" aria-label="Collapse API reference" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -267,7 +267,7 @@
       <button type="button" class="nav-toggle" data-category="clef_basics" aria-controls="nav-api/alto.lessons.clef_basics" aria-expanded="true" aria-label="Collapse clef_basics" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.lessons.clef_basics"><li><a class="row" href="../../api/alto.lessons.clef_basics/function-symbol_task/">symbol_task</a></li><li><a class="row" href="../../api/alto.lessons.clef_basics/function-identify_task/">identify_task</a></li><li><a class="row" href="../../api/alto.lessons.clef_basics/function-line_task/">line_task</a></li></ul></li><li><a class="row" href="../../api/alto.lessons.duration/">duration</a></li><li><a class="row" href="../../api/alto.lessons.intervals/">intervals</a></li><li><a class="row" href="../../api/alto.lessons.key_signatures/">key_signatures</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.lessons.clef_basics"><li><a class="row" href="../../api/alto.lessons.clef_basics/function-symbol_task/">symbol_task</a></li><li><a class="row" href="../../api/alto.lessons.clef_basics/function-identify_task/">identify_task</a></li><li><a class="row" href="../../api/alto.lessons.clef_basics/function-line_task/">line_task</a></li></ul></li><li><a class="row" href="../../api/alto.lessons.duration/">duration</a></li><li><a class="row" href="../../api/alto.lessons.figured_bass/">figured_bass</a></li><li><a class="row" href="../../api/alto.lessons.intervals/">intervals</a></li><li><a class="row" href="../../api/alto.lessons.key_signatures/">key_signatures</a></li><li><div class="nav-row">
       <a class="row" href="../../api/alto.lessons.packs/">packs</a>
       <button type="button" class="nav-toggle" data-category="packs" aria-controls="nav-api/alto.lessons.packs" aria-expanded="true" aria-label="Collapse packs" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -963,226 +963,40 @@
           <nav class="breadcrumbs" aria-label="Breadcrumb">
             <ol>
               <li><a href="../../">Home</a></li>
-              <li><a href="../../development/">For developers</a></li><li><a href="../">Resources</a></li>
-              <li aria-current="page">Data and persistence</li>
+              <li><a href="../../development/">For developers</a></li><li><a href="../">Developer guide</a></li>
+              <li aria-current="page">DevOps</li>
             </ol>
           </nav>
           
           
-  <section class="tex2jax_ignore mathjax_ignore" id="data-and-persistence">
-<h1>Data and persistence</h1>
-<p>Alto keeps two kinds of stored information in two places, and keeps the code that touches them apart. This chapter explains
-what is stored where and why, how the SQLite database is used, and, most important for the long run, how to change the
-database structure without losing anyone’s practice history.</p>
-<section id="two-stores">
-<h2>Two stores</h2>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Kind</p></th>
-<th class="head"><p>Where</p></th>
-<th class="head"><p>Written by</p></th>
-<th class="head"><p>Contains</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><strong>History</strong></p></td>
-<td><p>one SQLite file, <code class="docutils literal notranslate"><span class="pre">alto.db</span></code>, in the user’s data folder</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">alto/learning/database.py</span></code></p></td>
-<td><p>profiles, every answer, what is known about each question</p></td>
-</tr>
-<tr class="row-odd"><td><p><strong>Preferences</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">QSettings(&quot;alto&quot;,</span> <span class="pre">&quot;alto&quot;)</span></code>, in the user’s configuration folder</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">alto/ui/store.py</span></code> and the <code class="docutils literal notranslate"><span class="pre">save_*</span></code> functions in <code class="docutils literal notranslate"><span class="pre">alto/ui/practice/settings/exercise_settings.py</span></code> and the theme, notation, keyboard and instrument modules</p></td>
-<td><p>theme, notation font, keyboard style, instrument, each exercise’s settings, sidebar width, the profile used last</p></td>
-</tr>
-</tbody>
-</table>
-<p>The split is by <em>nature</em>: history is a large and growing table of facts you can query, so it belongs in a database.
-Preferences are a few dozen small values, so they belong in the platform’s settings mechanism. <a class="reference external" href="../../data/">Database</a>
-tells users where both are. The settings objects in <code class="docutils literal notranslate"><span class="pre">alto/settings.py</span></code> are plain data and never save themselves; saving is a UI
-concern, so <code class="docutils literal notranslate"><span class="pre">alto/learning</span></code>, <code class="docutils literal notranslate"><span class="pre">alto/exercises</span></code> and <code class="docutils literal notranslate"><span class="pre">alto/theory</span></code> never touch the disk except through <code class="docutils literal notranslate"><span class="pre">Database</span></code>.</p>
-</section>
-<section id="sqlite-in-one-page">
-<h2>SQLite in one page</h2>
-<p>SQLite is a database that is a library, not a server: a database is one file, and your program reads and writes it directly.
-Python includes it as the standard <code class="docutils literal notranslate"><span class="pre">sqlite3</span></code> module. It is the right tool for a single-user desktop program.</p>
-<p>Concepts the code relies on:</p>
+  <section class="tex2jax_ignore mathjax_ignore" id="devops">
+<h1>DevOps</h1>
 <ul class="simple">
-<li><p><strong>Tables, rows, columns, and a primary key</strong> that identifies a row. <code class="docutils literal notranslate"><span class="pre">PRAGMA</span> <span class="pre">foreign_keys</span> <span class="pre">=</span> <span class="pre">ON</span></code> (set on every connection, because
-SQLite’s default is <em>off</em>) makes a <strong>foreign key</strong> enforced: <code class="docutils literal notranslate"><span class="pre">attempts.profile_id</span> <span class="pre">REFERENCES</span> <span class="pre">profiles(id)</span> <span class="pre">ON</span> <span class="pre">DELETE</span> <span class="pre">CASCADE</span></code>
-means deleting a profile deletes its attempts and items.</p></li>
-<li><p><strong>SQL</strong> with <strong>parameters</strong>: <code class="docutils literal notranslate"><span class="pre">execute(&quot;SELECT</span> <span class="pre">...</span> <span class="pre">WHERE</span> <span class="pre">profile_id</span> <span class="pre">=</span> <span class="pre">?&quot;,</span> <span class="pre">(profile_id,))</span></code>. The <code class="docutils literal notranslate"><span class="pre">?</span></code> is filled by the library, never by
-string formatting your values in. That is what prevents <strong>SQL injection</strong>, and it is a rule with one narrow exception: in
-<code class="docutils literal notranslate"><span class="pre">database.py</span></code> a few queries build a <code class="docutils literal notranslate"><span class="pre">WHERE</span></code> clause from <em>fixed strings in the code</em>, never from user text, and
-still pass every value as a parameter.</p></li>
-<li><p><strong>Transactions.</strong> <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">self.conn:</span></code> groups statements so they all happen or none do, and commits at the end. Alto writes the
-attempt, item summary and any review schedule update in one transaction in <code class="docutils literal notranslate"><span class="pre">Learner.record</span></code>.</p></li>
-<li><p><strong>Indexes.</strong> <code class="docutils literal notranslate"><span class="pre">CREATE</span> <span class="pre">INDEX</span> <span class="pre">attempts_by_item</span> <span class="pre">ON</span> <span class="pre">attempts(profile_id,</span> <span class="pre">exercise,</span> <span class="pre">item_key)</span></code> makes “find all attempts for this
-question” fast. Without it SQLite reads every row. An index can also be the slower way: <code class="docutils literal notranslate"><span class="pre">EXPLAIN</span> <span class="pre">QUERY</span> <span class="pre">PLAN</span></code> shows which one
-SQLite picked. The database page’s newest answers are found faster by walking the table from its end and stopping at the
-limit, so that query writes <code class="docutils literal notranslate"><span class="pre">+a.profile_id</span></code>, which keeps SQLite from using an index for that column.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">sqlite3.Row</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">conn.row_factory</span> <span class="pre">=</span> <span class="pre">sqlite3.Row</span></code>) lets you read a column by name: <code class="docutils literal notranslate"><span class="pre">row[&quot;strain&quot;]</span></code>.</p></li>
-<li><p><strong>In-memory databases.</strong> <code class="docutils literal notranslate"><span class="pre">Database()</span></code> with no path uses <code class="docutils literal notranslate"><span class="pre">&quot;:memory:&quot;</span></code>: a fresh database that vanishes when closed. Every test
-and every doctest uses one, and the simulation in <a class="reference external" href="../spaced-repetition/">Spaced repetition</a> does too.</p></li>
+<li><p><a class="reference external" href="../ci-workflows/">CI workflows</a> covers pull request checks, documentation previews, and the package builds that feed a release.</p></li>
+<li><p><a class="reference external" href="../releases/">Releases</a> explains how Alto builds the macOS disk image, Linux archive, and Windows installer, and how maintainers verify and publish a release candidate.</p></li>
 </ul>
-</section>
-<section id="the-schema">
-<h2>The schema</h2>
-<div class="highlight-sql notranslate"><div class="highlight"><pre><span></span><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">profiles</span><span class="w"> </span><span class="p">(</span><span class="n">id</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">UNIQUE</span><span class="w"> </span><span class="k">COLLATE</span><span class="w"> </span><span class="n">NOCASE</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="w"> </span><span class="nb">REAL</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">);</span>
-
-<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">attempts</span><span class="w"> </span><span class="p">(</span><span class="w">                      </span><span class="c1">-- one row per answer, wrong ones included</span>
-<span class="w">    </span><span class="n">id</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
-<span class="w">    </span><span class="n">profile_id</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="n">profiles</span><span class="p">(</span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">CASCADE</span><span class="p">,</span>
-<span class="w">    </span><span class="n">exercise</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">item_key</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="n">attempt_no</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">             </span><span class="c1">-- 1 for the first answer to this showing of the question</span>
-<span class="w">    </span><span class="n">answer</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">correct</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="n">duration_ms</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">answered_at</span><span class="w"> </span><span class="nb">REAL</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span>
-<span class="p">);</span>
-
-<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="p">(</span><span class="w">                         </span><span class="c1">-- one row per question per profile: the current state</span>
-<span class="w">    </span><span class="n">profile_id</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="n">profiles</span><span class="p">(</span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">CASCADE</span><span class="p">,</span>
-<span class="w">    </span><span class="n">exercise</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">item_key</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="n">strain</span><span class="w"> </span><span class="nb">REAL</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">seen</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">first_try_right</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
-<span class="w">    </span><span class="n">wrong_attempts</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">total_first_ms</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
-<span class="w">    </span><span class="n">last_seen</span><span class="w"> </span><span class="nb">REAL</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">signature</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">payload</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">profile_id</span><span class="p">,</span><span class="w"> </span><span class="n">exercise</span><span class="p">,</span><span class="w"> </span><span class="n">item_key</span><span class="p">)</span>
-<span class="p">);</span>
-</pre></div>
+<div class="toctree-wrapper compound">
 </div>
-<p>The current definitions are <code class="docutils literal notranslate"><span class="pre">_SCHEMA</span></code> and <code class="docutils literal notranslate"><span class="pre">_CALENDAR_SCHEMA</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/learning/database.py</span></code>. Two design decisions are worth understanding.</p>
-<p><strong><code class="docutils literal notranslate"><span class="pre">attempts</span></code> is the log; <code class="docutils literal notranslate"><span class="pre">items</span></code> is a summary.</strong> The log is <strong>append-only</strong>: facts that happened, never edited. The summary is
-<strong>derived</strong>: it could be rebuilt by replaying the log through <code class="docutils literal notranslate"><span class="pre">update_strain</span></code>. This is a miniature of a well-known pattern
-(<em>event sourcing</em>): keep the facts, derive the state. It is what lets you change the scheduler’s formula later and recompute
-strains without losing anything, and it is why the statistics (accuracy, speed, activity over time) are computed from <code class="docutils literal notranslate"><span class="pre">attempts</span></code>,
-which has the full history, rather than from <code class="docutils literal notranslate"><span class="pre">items</span></code>, which only has the current state.</p>
-<p><strong>Times are numbers.</strong> <code class="docutils literal notranslate"><span class="pre">answered_at</span></code> and <code class="docutils literal notranslate"><span class="pre">last_seen</span></code> are seconds since 1970 (<code class="docutils literal notranslate"><span class="pre">REAL</span></code>), and durations are integer milliseconds. This
-sorts and subtracts without date parsing. Convert to local dates only when displaying (the statistics code groups into local
-days, weeks and months; see <code class="docutils literal notranslate"><span class="pre">_floor</span></code> in <code class="docutils literal notranslate"><span class="pre">stats.py</span></code>).</p>
-<p><strong>The question is stored in the row.</strong> <code class="docutils literal notranslate"><span class="pre">items.payload</span></code> is the <code class="docutils literal notranslate"><span class="pre">Question</span></code> as JSON (<code class="docutils literal notranslate"><span class="pre">Question.to_dict</span></code>). That is how an old question
-can be asked again without regenerating it, and also why changing <code class="docutils literal notranslate"><span class="pre">Question</span></code> is a data-format change: old payloads must still
-load. <code class="docutils literal notranslate"><span class="pre">Learner.pick</span></code> handles an unreadable payload by skipping it, which is a safety net, not a plan. Add fields with defaults.</p>
-</section>
-<section id="changing-the-schema-migrations">
-<h2>Changing the schema: migrations</h2>
-<p>A shipped database has users’ history in it, so the structure cannot just change. A <strong>migration</strong> is a script that takes a
-database from one version to the next. SQLite has a built-in integer for this, the <strong><code class="docutils literal notranslate"><span class="pre">user_version</span></code> pragma</strong>, which belongs to
-the application and which SQLite does not otherwise use. Alto applies missing migrations in order within one transaction.
-When a 0.0.1 database is opened in 0.0.2, its profiles, answers, and question history are preserved. SM-2 and FSRS start
-with a fresh review queue. Eligible earlier answers can still contribute to response-time grading. Schema version 7 records
-each profile’s grading thresholds and whether an answer’s timing is usable.</p>
-</section>
-<section id="what-each-database-method-is-for">
-<h2>What each <code class="docutils literal notranslate"><span class="pre">Database</span></code> method is for</h2>
-<p>You can find all of them in the <a class="reference external" href="../../api/alto.learning.database/">API reference</a>. In groups:</p>
-<ul class="simple">
-<li><p><strong>Profiles:</strong> <code class="docutils literal notranslate"><span class="pre">profiles()</span></code>, <code class="docutils literal notranslate"><span class="pre">profile(id)</span></code>, <code class="docutils literal notranslate"><span class="pre">add_profile(name)</span></code> (names are unique ignoring case), <code class="docutils literal notranslate"><span class="pre">delete_profile(id)</span></code> (cascades).</p></li>
-<li><p><strong>Writing history:</strong> <code class="docutils literal notranslate"><span class="pre">add_attempt(...)</span></code> appends to the log; <code class="docutils literal notranslate"><span class="pre">save_item(...)</span></code> upserts the summary
-(<code class="docutils literal notranslate"><span class="pre">INSERT</span> <span class="pre">...</span> <span class="pre">ON</span> <span class="pre">CONFLICT</span> <span class="pre">DO</span> <span class="pre">UPDATE</span></code>: insert, or update if the key exists).</p></li>
-<li><p><strong>Reading state for the scheduler:</strong> <code class="docutils literal notranslate"><span class="pre">get_item(...)</span></code> for one question; <code class="docutils literal notranslate"><span class="pre">replay_candidates(...)</span></code> for the questions that may be
-asked again (the 25 highest-strain plus 10 random ones, for the same exercise and settings signature).</p></li>
-<li><p><strong>Statistics and the browser:</strong> <code class="docutils literal notranslate"><span class="pre">attempts(...)</span></code>, <code class="docutils literal notranslate"><span class="pre">attempts_in(...)</span></code>, <code class="docutils literal notranslate"><span class="pre">strained_items(...)</span></code>, <code class="docutils literal notranslate"><span class="pre">count_attempts(...)</span></code> and the <code class="docutils literal notranslate"><span class="pre">*_rows</span></code>
-methods that feed the read-only tables in the database page.</p></li>
-</ul>
-<p><code class="docutils literal notranslate"><span class="pre">ORDER</span> <span class="pre">BY</span> <span class="pre">RANDOM()</span> <span class="pre">LIMIT</span> <span class="pre">10</span></code> is not efficient for huge tables (it sorts everything), but at this size it is instant. If a profile
-ever has millions of items, replace it with a cheaper sampling method.</p>
-</section>
-<section id="saved-preferences">
-<h2>Saved preferences</h2>
-<p>The preferences are read and written through four small functions, because <code class="docutils literal notranslate"><span class="pre">QSettings</span></code> returns whatever it finds, which on some
-platforms is a string where you stored a number:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">store()</span></code> returns the single <code class="docutils literal notranslate"><span class="pre">QSettings</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">int_value(settings,</span> <span class="pre">key=,</span> <span class="pre">default=)</span></code> reads an integer and falls back to the default.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">text_value(settings,</span> <span class="pre">key=,</span> <span class="pre">default=)</span></code> reads a string likewise.</p></li>
-<li><p>booleans are stored as the text <code class="docutils literal notranslate"><span class="pre">&quot;true&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;false&quot;</span></code>, because that is the form that survives every platform.</p></li>
-</ul>
-<p>Adding a saved preference means: pick a key (<code class="docutils literal notranslate"><span class="pre">&quot;ui/something&quot;</span></code>, a “group/name” path), read it with a default at start-up, write it
-when it changes. Tests redirect the settings to a throwaway folder, so use <code class="docutils literal notranslate"><span class="pre">store()</span></code> and nothing else.</p>
-</section>
-<section id="backup-and-restore">
-<h2>Backup and restore</h2>
-<p>A backup must be complete enough that importing it into a clean install leaves the program as if nothing had changed, so it
-holds <strong>both stores</strong>: the whole database and every saved preference. The code is in three places.</p>
-<ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">alto/learning/backup.py</span></code></strong> (no Qt) writes and reads the file. A backup is a zip with <code class="docutils literal notranslate"><span class="pre">alto.db</span></code> (the database), <code class="docutils literal notranslate"><span class="pre">settings.json</span></code>
-(the preferences) and <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> (a format number, the Alto version, the schema version, the counts and a SHA-256 of each
-of the other two parts). <code class="docutils literal notranslate"><span class="pre">read_backup</span></code> checks everything before returning anything: that the file is a zip with the three
-parts, that the format is not newer than this version knows, that both checksums match, and that the database is an intact Alto
-database (<code class="docutils literal notranslate"><span class="pre">check_snapshot</span></code>). Any failure is a <code class="docutils literal notranslate"><span class="pre">BackupError</span></code> with a sentence fit to show the user.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Database.snapshot()</span></code> and <code class="docutils literal notranslate"><span class="pre">Database.restore()</span></code></strong> in <code class="docutils literal notranslate"><span class="pre">alto/learning/database.py</span></code>. A snapshot is <code class="docutils literal notranslate"><span class="pre">sqlite3.Connection.serialize()</span></code>:
-the whole database as bytes, consistent even while the program runs. Restoring loads the bytes into a throwaway in-memory
-database, checks it, and then copies it into the live connection with SQLite’s online backup API
-(<code class="docutils literal notranslate"><span class="pre">copy.backup(self.conn)</span></code>). The live connection is never closed or swapped, so every object that holds it keeps working, and
-the ids of profiles and items are exactly what they were, which is why the saved “last profile” id still points at the right
-person. (Do not use <code class="docutils literal notranslate"><span class="pre">Connection.deserialize</span></code> on the live connection: it would detach it from its file.)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">export_settings()</span></code> and <code class="docutils literal notranslate"><span class="pre">import_settings()</span></code></strong> in <code class="docutils literal notranslate"><span class="pre">alto/ui/store.py</span></code>. Export reads every key in <code class="docutils literal notranslate"><span class="pre">QSettings</span></code>; import clears the
-settings and sets the backup’s, so a key the backup lacks does not survive. Both keep the marker <code class="docutils literal notranslate"><span class="pre">migratedFromMtheory</span></code>: without it
-<code class="docutils literal notranslate"><span class="pre">store()</span></code> would bring old “mtheory” preferences back in on the next call.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">alto/ui/tools/backup_flow.py</span></code></strong> asks the questions: the file dialogs, a description of the backup before it is applied, and a
-<strong>safety copy</strong> of the current data saved beside <code class="docutils literal notranslate"><span class="pre">alto.db</span></code> before anything is replaced. <code class="docutils literal notranslate"><span class="pre">MainWindow.import_backup()</span></code> then selects the
-restored profile, applies the saved theme, and rebuilds the workspace with the imported preferences.</p></li>
-</ul>
-<p>What this means when you change the program:</p>
-<ol class="arabic simple">
-<li><p><strong>A new table or column</strong> is in backups automatically (the whole database is copied). Give it a migration as described above, and
-an older backup is brought up to date by <code class="docutils literal notranslate"><span class="pre">_migrate</span></code> as it is restored.</p></li>
-<li><p><strong>A new saved preference</strong> is in backups automatically, whatever its key. Keep values to text, numbers, true and false, lists
-and bytes, which is what the backup format can hold.</p></li>
-<li><p><strong>Anything stored somewhere else</strong>, such as a file in the data folder, a new <code class="docutils literal notranslate"><span class="pre">QSettings</span></code> organization, or state kept only in
-memory that the user would expect to survive, is <em>not</em> in a backup. Add it to <code class="docutils literal notranslate"><span class="pre">write_backup</span></code> and <code class="docutils literal notranslate"><span class="pre">import_backup</span></code>, and extend
-<code class="docutils literal notranslate"><span class="pre">tests/test_backup_flow.py</span></code>, whose end-to-end test is the statement of the promise.</p></li>
-<li><p><strong>A change to the backup format itself</strong> (the files in the zip, or the manifest) must raise <code class="docutils literal notranslate"><span class="pre">FORMAT</span></code> in <code class="docutils literal notranslate"><span class="pre">backup.py</span></code> and keep
-reading the old one. A file with a format number above the running version’s is refused, which is the safe behavior for a
-backup made by a later Alto.</p></li>
-<li><p><strong>Schema compatibility only goes one way.</strong> A backup from an older schema is migrated; one from a newer schema is refused,
-because the older program cannot know what the newer one added.</p></li>
-</ol>
-<p>The tests (<code class="docutils literal notranslate"><span class="pre">tests/test_backup.py</span></code>, <code class="docutils literal notranslate"><span class="pre">tests/test_backup_flow.py</span></code>) cover the exact round trip of every row, the refusal of each kind of
-damaged or foreign file, a restore replacing rather than merging, the safety copy being a working undo, and an end-to-end import
-into a clean install through the real window.</p>
-</section>
-<section id="privacy">
-<h2>Privacy</h2>
-<p>Profiles and practice history stay in the local database. On supported installations, Alto checks GitHub for a published release up to once a day while the main grid is active. The request does not include profile names or practice records. Turn off automatic checks in <strong>Settings → Updates</strong>, or check manually with <strong>Tools → Check for updates…</strong>. <a class="reference external" href="../../getting-started/#updating-alto">Updating Alto</a></p>
-</section>
-<section id="words-to-search-for">
-<h2>Words to search for</h2>
-<p><em>ACID</em> (what a transaction guarantees). <em>Write-ahead logging</em> (SQLite’s <code class="docutils literal notranslate"><span class="pre">journal_mode</span> <span class="pre">=</span> <span class="pre">WAL</span></code>, a faster and more concurrent journal;
-Alto uses the default). <em>Schema migration, schema versioning.</em> <em>Event sourcing, append-only log.</em> <em>Normalization</em> (why <code class="docutils literal notranslate"><span class="pre">items</span></code> and
-<code class="docutils literal notranslate"><span class="pre">attempts</span></code> are separate tables). <em>Upsert.</em> <em>Index, covering index, query plan</em> (<code class="docutils literal notranslate"><span class="pre">EXPLAIN</span> <span class="pre">QUERY</span> <span class="pre">PLAN</span></code>). <em>ORM</em> (object-relational
-mapper; Alto does not use one, deliberately). <em>Serialization</em> (JSON for the question payload).</p>
-</section>
-<section id="further-reading">
-<h2>Further reading</h2>
-<ul class="simple">
-<li><p>The SQLite documentation, sqlite.org/docs.html: especially “Datatypes in SQLite”, “Foreign Key Support”, “ALTER TABLE” (with the
-steps for changes it cannot do directly), “PRAGMA user_version”, “UPSERT” and “Appropriate Uses For SQLite”.</p></li>
-<li><p>Python Software Foundation, the <code class="docutils literal notranslate"><span class="pre">sqlite3</span></code> module documentation, docs.python.org: transactions, <code class="docutils literal notranslate"><span class="pre">row_factory</span></code>, parameters.</p></li>
-<li><p>Martin Kleppmann, <em>Designing Data-Intensive Applications</em> (O’Reilly, 2017): chapters 1 to 3 explain schemas, storage and indexes;
-the chapter on stream processing covers the log-and-derived-state idea.</p></li>
-<li><p>C. J. Date, <em>An Introduction to Database Systems</em>, 8th ed. (Pearson, 2003): the relational model from its source.</p></li>
-</ul>
-</section>
 </section>
 
 
           
           <nav class="page-nav" aria-label="Previous and next pages">
             
-            <a class="prev" rel="prev" href="../exercises/">
+            <a class="prev" rel="prev" href="../ui-style-guide/">
               <span class="np-label">Previous</span>
               <span class="np-title">
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg>
-                Building an exercise
+                UI style guide
                 
               </span>
             </a>
             
-            <a class="next" rel="next" href="../quality/">
+            <a class="next" rel="next" href="../ci-workflows/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                Testing, quality and release
+                CI workflows
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>

@@ -23,7 +23,7 @@
     <link rel="icon" href="../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../about/" />
     <link rel="search" title="Search" href="../../search/" />
-    <link rel="next" title="Releases" href="../releases/" />
+    <link rel="next" title="DevOps" href="../devops/" />
     <link rel="prev" title="Database" href="../database/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
@@ -157,12 +157,12 @@
       <button type="button" class="nav-toggle" data-category="Developer guide" aria-controls="nav-developer-guide" aria-expanded="true" aria-label="Collapse Developer guide" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide"><li><a class="row" href="../environment-setup/">Development environment</a></li><li><a class="row" href="../application-launch/">Application launch</a></li><li><a class="row" href="../exercise-view/">Exercise view</a></li><li><a class="row" href="../exercises/">Exercises</a></li><li><a class="row" href="../database/">Database</a></li><li><a class="row" href="#" aria-current="page">UI style guide</a></li><li><a class="row" href="../releases/">Releases</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../../guide/">Resources</a>
-      <button type="button" class="nav-toggle" data-category="Resources" aria-controls="nav-guide/index" aria-expanded="true" aria-label="Collapse Resources" hidden>
+    </div><ul class="kids" id="nav-developer-guide"><li><a class="row" href="../environment-setup/">Development environment</a></li><li><a class="row" href="../application-launch/">Application launch</a></li><li><a class="row" href="../exercise-view/">Exercise view</a></li><li><a class="row" href="../exercises/">Exercises</a></li><li><a class="row" href="../database/">Database</a></li><li><a class="row" href="#" aria-current="page">UI style guide</a></li><li><div class="nav-row">
+      <a class="row" href="../devops/">DevOps</a>
+      <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-guide/index"><li><a class="row" href="../../guide/orientation/">Getting oriented</a></li><li><a class="row" href="../../guide/python/">Python beyond the basics</a></li><li><a class="row" href="../../guide/qt/">Qt and PySide6</a></li><li><a class="row" href="../../guide/styling/">Styling beyond QtWidgets</a></li><li><a class="row" href="../../guide/notation/">Rendering music notation</a></li><li><a class="row" href="../../guide/audio/">Computer audio</a></li><li><a class="row" href="../../guide/spaced-repetition/">Spaced repetition and adaptive practice</a></li><li><a class="row" href="../../guide/animation/">Animation</a></li><li><a class="row" href="../../guide/exercises/">Building an exercise</a></li><li><a class="row" href="../../guide/data/">Data and persistence</a></li><li><a class="row" href="../../guide/quality/">Testing, quality and release</a></li><li><a class="row" href="../../guide/pitfalls/">Pitfalls and debugging</a></li><li><a class="row" href="../../guide/reading/">Glossary and further reading</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/devops"><li><a class="row" href="../ci-workflows/">CI workflows</a></li><li><a class="row" href="../releases/">Releases</a></li></ul></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../api/">API reference</a>
       <button type="button" class="nav-toggle" data-category="API reference" aria-controls="nav-api/index" aria-expanded="true" aria-label="Collapse API reference" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -267,7 +267,7 @@
       <button type="button" class="nav-toggle" data-category="clef_basics" aria-controls="nav-api/alto.lessons.clef_basics" aria-expanded="true" aria-label="Collapse clef_basics" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.lessons.clef_basics"><li><a class="row" href="../../api/alto.lessons.clef_basics/function-symbol_task/">symbol_task</a></li><li><a class="row" href="../../api/alto.lessons.clef_basics/function-identify_task/">identify_task</a></li><li><a class="row" href="../../api/alto.lessons.clef_basics/function-line_task/">line_task</a></li></ul></li><li><a class="row" href="../../api/alto.lessons.duration/">duration</a></li><li><a class="row" href="../../api/alto.lessons.intervals/">intervals</a></li><li><a class="row" href="../../api/alto.lessons.key_signatures/">key_signatures</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.lessons.clef_basics"><li><a class="row" href="../../api/alto.lessons.clef_basics/function-symbol_task/">symbol_task</a></li><li><a class="row" href="../../api/alto.lessons.clef_basics/function-identify_task/">identify_task</a></li><li><a class="row" href="../../api/alto.lessons.clef_basics/function-line_task/">line_task</a></li></ul></li><li><a class="row" href="../../api/alto.lessons.duration/">duration</a></li><li><a class="row" href="../../api/alto.lessons.figured_bass/">figured_bass</a></li><li><a class="row" href="../../api/alto.lessons.intervals/">intervals</a></li><li><a class="row" href="../../api/alto.lessons.key_signatures/">key_signatures</a></li><li><div class="nav-row">
       <a class="row" href="../../api/alto.lessons.packs/">packs</a>
       <button type="button" class="nav-toggle" data-category="packs" aria-controls="nav-api/alto.lessons.packs" aria-expanded="true" aria-label="Collapse packs" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -1058,6 +1058,11 @@
 </tbody>
 </table>
 </section>
+<section id="numeric-fields">
+<h3>Numeric fields</h3>
+<p>Use a standard <code class="docutils literal notranslate"><span class="pre">QSpinBox</span></code> for an editable integer, as in <strong>Settings → Practice</strong> and the exercise’s <strong>Daily Limits</strong> submenu. The application stylesheet centers the value and gives the field the same rounded corners, heavier lower edge, and accent focus outline as Alto’s other fields. The two chevrons share a narrow column on the right. Qt handles stepping, typed input, and range limits.</p>
+<p>Place the label above the field, associate it with the field using <code class="docutils literal notranslate"><span class="pre">label.setBuddy(field)</span></code>, and give the field the same accessible name. Keep the control at its natural width. Check the widest allowed value, both step buttons, keyboard focus, and disabled text with the application stylesheet in light and dark themes.</p>
+</section>
 </section>
 <section id="profiles">
 <h2>Profiles</h2>
@@ -1511,7 +1516,7 @@
 <li><p>With Alto set to <strong>System</strong>, switch the desktop from light to dark and back while a lesson tile and the search field are visible. Check the tile face, border, musical glyph, toolbar icons, and search outline after each switch. Repeat with search focused and text entered. Its accent outline, text, and focus should survive the switch.</p></li>
 <li><p>Keep release-candidate captures in a separate directory. On a GNOME Wayland session, run <code class="docutils literal notranslate"><span class="pre">QT_QPA_PLATFORM=wayland</span> <span class="pre">.venv/bin/python</span> <span class="pre">scripts/screenshots.py</span> <span class="pre">--require-native-theme</span> <span class="pre">--only</span> <span class="pre">home</span> <span class="pre">lesson-tiles</span> <span class="pre">stats</span> <span class="pre">--out</span> <span class="pre">/tmp/alto-candidate</span></code>. This option stops the capture if Qt cannot supply the requested mode. The reference PNGs live in <code class="docutils literal notranslate"><span class="pre">docs/assets/ui-reference/v0.0.2/</span></code>, outside the regular screenshot refresh. For an explicitly requested visual change, record the affected component and release, and keep the earlier reference available.</p></li>
 </ol>
-<p>The Light images come from the 0.0.2 release documentation, with the Theme chooser captured separately from the tag. All Dark images were captured from the same tagged source using a temporary profile, the native desktop palette, and one image pixel per logical pixel. The Theme chooser shows <strong>Default → Dark</strong> selected. For the palette and widget implementation, see <a class="reference external" href="../../guide/styling/">Styling beyond QtWidgets</a>.</p>
+<p>The Light images come from the 0.0.2 release documentation, with the Theme chooser captured separately from the tag. All Dark images were captured from the same tagged source using a temporary profile, the native desktop palette, and one image pixel per logical pixel. The Theme chooser shows <strong>Default → Dark</strong> selected. See the <a class="reference external" href="../../api/alto.ui.appearance.style/">application stylesheet API</a> for the widget styling implementation.</p>
 </section>
 </section>
 
@@ -1528,11 +1533,11 @@
               </span>
             </a>
             
-            <a class="next" rel="next" href="../releases/">
+            <a class="next" rel="next" href="../devops/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                Releases
+                DevOps
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>
