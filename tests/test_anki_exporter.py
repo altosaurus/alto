@@ -1068,7 +1068,7 @@ def test_modeless_session_reuses_the_window_and_recovers_a_closed_pipe(
         window.open_exercise(KeyboardNotes)
         tools = next(
             a.menu()
-            for a in window.menu_button.menu().actions()
+            for a in window.top_bar.menu_button.menu().actions()
             if a.text() == "Tools"
         )
         assert isinstance(tools, QMenu)

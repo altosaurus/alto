@@ -1549,10 +1549,10 @@ def test_menu_offers_check_with_or_without_profile_and_hands(
     )
     window = MainWindow()
     assert (
-        window.menu_button.update_action.text() == "Check for updates…"
-        and window.menu_button.update_action.isVisible()
+        window.top_bar.menu_button.update_action.text() == "Check for updates…"
+        and window.top_bar.menu_button.update_action.isVisible()
     )
-    window.menu_button.update_action.trigger()
+    window.top_bar.menu_button.update_action.trigger()
     assert calls == [(window, window.restart_app)]
 
 

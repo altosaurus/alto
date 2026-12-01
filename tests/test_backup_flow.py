@@ -469,8 +469,8 @@ def test_the_backup_actions_are_offered_only_when_there_is_a_profile(
     """
     bare = MainWindow()
     assert (
-        not bare.menu_button.export_action.isVisible()
-        and not bare.menu_button.import_action.isVisible()
+        not bare.top_bar.menu_button.export_action.isVisible()
+        and not bare.top_bar.menu_button.import_action.isVisible()
     )
     bare.export_backup()
     # nothing to back up or to restore into, so nothing happens
@@ -479,10 +479,8 @@ def test_the_backup_actions_are_offered_only_when_there_is_a_profile(
     with_profile = MainWindow(
         AppSession(Learner(db, profile=db.add_profile("Ada"))),
     )
-    assert with_profile.menu_button.export_action.text().startswith(
+    menu = with_profile.top_bar.menu_button
+    assert menu.export_action.text().startswith(
         "Export",
-    ) and with_profile.menu_button.import_action.text().startswith("Import")
-    assert (
-        with_profile.menu_button.export_action.isVisible()
-        and with_profile.menu_button.import_action.isVisible()
-    )
+    ) and menu.import_action.text().startswith("Import")
+    assert menu.export_action.isVisible() and menu.import_action.isVisible()

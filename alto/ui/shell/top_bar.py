@@ -26,6 +26,7 @@ from alto.ui.glossary import GlossaryPage
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.records.database_page import DatabasePage
 from alto.ui.records.stats_dialog import StatsPage
+from alto.ui.shell.app_menu import AppMenuButton
 from alto.ui.widgets import SegmentedControl, SidebarToggle
 
 if TYPE_CHECKING:
@@ -34,20 +35,66 @@ if TYPE_CHECKING:
 
 
 class TopBar(QGridLayout):
-    """Arrange the window controls around the current activity title."""
+    """
+    Arrange the window controls around the current activity title.
+
+    Attributes
+    ----------
+    menu_button : AppMenuButton
+        The application menu, at the left end of the top row.
+    title_label : QLabel
+        The current activity's title, centered in the top row.
+    search_field : QLineEdit
+        Filters tiles and navigation lists without leaving the current
+        activity.
+
+    Examples
+    --------
+    >>> from alto.ui.main_window import MainWindow
+    >>> bar = MainWindow().top_bar
+    >>> bar.title_label.text()
+    'Alto - Music Theory'
+    """
 
     def __init__(
         self,
         *,
         title: str,
-        menu_button: QToolButton,
         mode_control: SegmentedControl,
         resume_button: QPushButton,
         category_filter: QToolButton,
         search_width: int,
         has_profile: bool,
     ) -> None:
-        """Lay out the shared browser controls and window actions."""
+        """
+        Make the toolbar's own controls and lay them out with the
+        controls the catalog owns.
+
+        Parameters
+        ----------
+        title : str
+            The title shown before an activity is opened. Keyword-only.
+        mode_control : SegmentedControl
+            The catalog's Exercises and Lessons switch. Keyword-only.
+        resume_button : QPushButton
+            The catalog's Back button, beside the search field.
+            Keyword-only.
+        category_filter : QToolButton
+            The catalog's category filter, at the right end of the
+            search row. Keyword-only.
+        search_width : int
+            The search row's width, in pixels, which follows the
+            sidebar. Keyword-only.
+        has_profile : bool
+            Whether someone is practicing; without a profile, the
+            Statistics and Database buttons are hidden. Keyword-only.
+
+        Examples
+        --------
+        >>> from alto.ui.main_window import MainWindow
+        >>> MainWindow().top_bar.stats_button.isHidden()
+        True
+        """
         super().__init__()
         # Navigation on the left, data tools on the right, with the
         # activity title centered.
@@ -60,8 +107,9 @@ class TopBar(QGridLayout):
             0,
             0,
         )
+        self.menu_button = AppMenuButton()
         # noinspection DuplicatedCode
-        buttons.addWidget(menu_button)
+        buttons.addWidget(self.menu_button)
         self.view_button = QToolButton()
         self.view_button.setToolButtonStyle(
             Qt.ToolButtonStyle.ToolButtonIconOnly,

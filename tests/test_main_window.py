@@ -419,7 +419,7 @@ def test_tiles_and_search_follow_scheme_when_platform_keeps(
                         18,
                     ),
                     (
-                        window.menu_button.profile_action.icon(),
+                        window.top_bar.menu_button.profile_action.icon(),
                         icons.PROFILE,
                         QPalette.ColorRole.WindowText,
                         18,
@@ -704,7 +704,7 @@ def test_the_window_starts_on_the_home_screen_with_a_list_of_exercises(
     assert window.top_bar.stats_button.isVisibleTo(
         window,
     ) and window.top_bar.database_button.isVisibleTo(window)
-    assert window.menu_button.profile_action.text() == "Profile: Ada…"
+    assert window.top_bar.menu_button.profile_action.text() == "Profile: Ada…"
 
 
 def test_each_exercise_in_the_list_sits_under_its_own_category_heading(
@@ -813,7 +813,7 @@ def test_without_profile_nothing_recorded_and_history_buttons(
     assert not w.top_bar.stats_button.isVisibleTo(
         w,
     ) and not w.top_bar.database_button.isVisibleTo(w)
-    assert not w.menu_button.profile_action.isVisible()
+    assert not w.top_bar.menu_button.profile_action.isVisible()
     w.open_stats()
     w.open_database()
     w.switch_profile()
@@ -1074,7 +1074,7 @@ def test_switching_profile_changes_who_is_practicing_and_goes_home(
     # noinspection PyUnresolvedReferences
     assert (
         window.learner.profile == ben
-        and window.menu_button.profile_action.text() == "Profile: Ben…"
+        and window.top_bar.menu_button.profile_action.text() == "Profile: Ben…"
     )
     assert window.browser.stack.currentWidget() is window.browser.home
 
@@ -1439,7 +1439,7 @@ def test_the_menu_has_no_home_entry_and_ends_with_restart_above_quit(
     window : MainWindow
         The main window under test.
     """
-    entries = window.menu_button.menu().actions()
+    entries = window.top_bar.menu_button.menu().actions()
     names = [a.text() for a in entries if not a.isSeparator()]
     assert "Home" not in names and not entries[0].isSeparator()
     assert names[-4:] == ["Tools", "Help", "Restart", "Quit"]
@@ -1482,7 +1482,7 @@ def test_exporter_flashcards_are_outlined_in_both_themes(
     request.addfinalizer(lambda: apply_theme("system"))
     menu = next(
         action.menu()
-        for action in window.menu_button.menu().actions()
+        for action in window.top_bar.menu_button.menu().actions()
         if action.text() == "Tools"
     )
     assert isinstance(menu, QMenu)
@@ -1531,7 +1531,7 @@ def test_help_menu_opens_the_issue_forms(
     )
     help_menu = next(
         action.menu()
-        for action in window.menu_button.menu().actions()
+        for action in window.top_bar.menu_button.menu().actions()
         if action.text() == "Help"
     )
     assert isinstance(help_menu, QMenu)
@@ -1599,7 +1599,7 @@ def test_help_about_shows_the_development_status(
     )
     help_menu = next(
         action.menu()
-        for action in window.menu_button.menu().actions()
+        for action in window.top_bar.menu_button.menu().actions()
         if action.text() == "Help"
     )
     assert isinstance(help_menu, QMenu)
@@ -1627,7 +1627,7 @@ def test_submenu_placement_at_screen_edges(
     window : MainWindow
         Window supplying the real application menu.
     """
-    menu = window.menu_button.menu()
+    menu = window.top_bar.menu_button.menu()
     assert menu is not None
     tools = next(a.menu() for a in menu.actions() if a.text() == "Tools")
     assert isinstance(tools, QMenu)
@@ -1664,7 +1664,9 @@ def test_the_menu_has_the_shortcuts(window: MainWindow) -> None:
         The main window under test.
     """
     actions = {
-        a.text(): a for a in window.menu_button.menu().actions() if a.text()
+        a.text(): a
+        for a in window.top_bar.menu_button.menu().actions()
+        if a.text()
     }
     assert actions["Settings…"].shortcut() == QKeySequence("Ctrl+Alt+S")
     assert actions["Restart"].shortcut() == QKeySequence("Ctrl+R")

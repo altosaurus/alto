@@ -55,8 +55,7 @@ from alto.ui.preferences.settings_flow import (
     load_preferences,
 )
 from alto.ui.records.database_page import DatabasePage
-from alto.ui.shell.app_menu import AppMenuButton, show_about
-from alto.ui.shell.exercise_shuffle import ExerciseShuffle
+from alto.ui.shell.app_menu import show_about
 from alto.ui.shell.top_bar import TopBar
 from alto.ui.shell.window_zoom import WindowZoom
 from alto.ui.shell.workspace_browser import WorkspaceBrowser
@@ -124,14 +123,13 @@ class MainWindow(QMainWindow):
     browser : WorkspaceBrowser
         The exercise and lesson lists, the catalog and the page stack,
         side by side in a splitter.
-    menu_button : AppMenuButton
-        The application menu and its actions.
     top_bar : TopBar
-        The title, the search field and the toolbar buttons.
+        The application menu, the title, the search field and the
+        toolbar buttons.
     navigation : WorkspaceNavigation
         Opens activities and moves between the catalog and the pages.
-    shuffle : ExerciseShuffle
-        Moves from one exercise to the next in shuffle mode.
+        Its `shuffle` moves from one exercise to the next in shuffle
+        mode.
 
     Examples
     --------
@@ -334,7 +332,19 @@ class MainWindow(QMainWindow):
             palette=self.palette(),
         )
 
-        self.menu_button = menu = AppMenuButton()
+        load_preferences()
+
+        root = QWidget()
+        lay = QVBoxLayout(root)
+        self.top_bar = bar = TopBar(
+            title=self.APP_TITLE,
+            mode_control=browser.home.mode_control,
+            resume_button=browser.home.resume_button,
+            category_filter=browser.home.category_filter,
+            search_width=browser.splitter.remembered_width,
+            has_profile=self.learner is not None,
+        )
+        menu = bar.menu_button
         for action, command in (
             (menu.profile_action, self.switch_profile),
             (menu.settings_action, self.open_settings),
@@ -357,20 +367,6 @@ class MainWindow(QMainWindow):
         )
         self.addActions(self.window_zoom.shortcuts)
 
-        load_preferences()
-
-        root = QWidget()
-        lay = QVBoxLayout(root)
-        self.top_bar = bar = TopBar(
-            title=self.APP_TITLE,
-            menu_button=menu,
-            mode_control=browser.home.mode_control,
-            resume_button=browser.home.resume_button,
-            category_filter=browser.home.category_filter,
-            search_width=browser.splitter.remembered_width,
-            has_profile=self.learner is not None,
-        )
-
         self.navigation = WorkspaceNavigation(
             browser,
             bar=bar,
@@ -383,7 +379,6 @@ class MainWindow(QMainWindow):
         browser.splitter.layout_changed.connect(
             self._update_sidebar_button,
         )
-        self.shuffle = ExerciseShuffle(self.navigation)
         browser.stack.currentChanged.connect(self._show_mode_control)
         lay.addLayout(bar)
         self._show_mode_control()
@@ -638,7 +633,7 @@ class MainWindow(QMainWindow):
         'Tiles'
         """
         self.top_bar.update_navigation(self.navigation)
-        self.shuffle.refresh()
+        self.navigation.shuffle.refresh()
 
     def toggle_navigation(self) -> None:
         """
@@ -777,13 +772,13 @@ class MainWindow(QMainWindow):
         ... )
         >>> window = MainWindow(session)
         >>> session.switch_profile(db.add_profile("Ben"))
-        >>> window.menu_button.profile_action.text()
+        >>> window.top_bar.menu_button.profile_action.text()
         'Profile: Ben…'
         """
         if self.preferences.dialog is not None:
             self.preferences.dialog.close()
         self.browser.home.refresh_counts()
-        self.menu_button.set_profile(profile.name)
+        self.top_bar.menu_button.set_profile(profile.name)
         self.navigation.clear_activities()
 
     def export_backup(self) -> None:
