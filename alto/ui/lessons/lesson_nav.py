@@ -30,7 +30,7 @@ from alto.lessons import LESSONS
 from alto.ui.appearance import icons
 from alto.ui.appearance.style import navigation_heading_style
 from alto.ui.appearance.zoom import px
-from alto.ui.home import lesson_icon
+from alto.ui.shell.home import lesson_icon
 
 LESSON_ROLE = (
     Qt.ItemDataRole.UserRole

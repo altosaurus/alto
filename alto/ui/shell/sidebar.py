@@ -5,8 +5,8 @@ from PySide6.QtWidgets import QSplitter, QWidget
 
 from alto.ui import motion
 from alto.ui.appearance.zoom import px
+from alto.ui.shell.transitions import SIDEBAR_SLIDE_MS
 from alto.ui.store import int_value, store, text_value
-from alto.ui.transitions import SIDEBAR_SLIDE_MS
 
 
 class SidebarSplitter(QSplitter):

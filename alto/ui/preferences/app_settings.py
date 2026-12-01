@@ -103,12 +103,15 @@ from alto.ui.preferences.theme_cards import (
 from alto.ui.preferences.theme_editor import ThemeEditor
 from alto.ui.preferences.transition_preview import TransitionPreview
 from alto.ui.response_times import ResponseTimeDialog
-from alto.ui.store import store, text_value
-from alto.ui.transitions import (
+from alto.ui.shell.transitions import (
     TRANSITIONS,
     save_transition,
     saved_transition,
     transition_named,
+)
+from alto.ui.store import (
+    store,
+    text_value,
 )
 from alto.ui.update_flow import (
     save_channel,

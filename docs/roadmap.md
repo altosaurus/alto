@@ -209,11 +209,9 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` [`pictures.py`]({{ source }}/alto/ui/diagrams/pictures.py) | Draws musical illustrations for settings rows and choices. | Planned |
 | `   │  ├─` [`reference.py`]({{ source }}/alto/ui/diagrams/reference.py) | Selects and displays the appropriate reference material alongside an exercise. | Planned |
 | `   │  └─` [`scale_explorer.py`]({{ source }}/alto/ui/diagrams/scale_explorer.py) | Shows how the notes of a scale correspond to its step pattern. | Planned |
-| `   ├─` [`exercise_shuffle.py`]({{ source }}/alto/ui/exercise_shuffle.py) | Chooses the next exercise to shuffle to and provides its workspace controls. | Planned |
 | `   ├─` **`glossary/`** | The glossary page, with searchable terms, playable examples, and related activities. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/glossary/__init__.py) | Re-exports the glossary page for the window and tests. | Planned |
 | `   │  └─` [`page.py`]({{ source }}/alto/ui/glossary/page.py) | Displays searchable musical terms with definitions and examples. | Planned |
-| `   ├─` [`home.py`]({{ source }}/alto/ui/home.py) | Displays the exercise and lesson tiles on the start screen. | Planned |
 | `   ├─` [`instrument_picker.py`]({{ source }}/alto/ui/instrument_picker.py) | Presents playback instruments and describes the recordings behind each choice. | Planned |
 | `   ├─` **`lessons/`** | Lesson pages, step presentation, and lesson navigation. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/lessons/__init__.py) | Describes the lesson screen modules. | Planned |
@@ -284,18 +282,20 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   ├─` [`profile_dialog.py`]({{ source }}/alto/ui/profile_dialog.py) | Lets learners choose the profile that holds their practice history. | Planned |
 | `   ├─` [`question_preview.py`]({{ source }}/alto/ui/question_preview.py) | Recreates a stored question and its answer in a preview window. | Planned |
 | `   ├─` [`response_times.py`]({{ source }}/alto/ui/response_times.py) | Displays response-time distributions and settings for grading answers by speed. | Planned |
-| `   ├─` **`shell/`** | The main window's parts: the toolbar, sidebar, zoom, navigation, and rebuild snapshots. | Planned |
+| `   ├─` **`shell/`** | The main window's parts: the start screen, toolbar, sidebar, zoom, navigation, shuffle, and rebuild snapshots. | Planned |
 | `   │  ├─` [`__init__.py`]({{ source }}/alto/ui/shell/__init__.py) | Describes the components of the main window. | Planned |
 | `   │  ├─` [`app_menu.py`]({{ source }}/alto/ui/shell/app_menu.py) | Builds the application menu and places its popup. | Planned |
+| `   │  ├─` [`exercise_shuffle.py`]({{ source }}/alto/ui/shell/exercise_shuffle.py) | Chooses the next exercise to shuffle to and provides its workspace controls. | Planned |
+| `   │  ├─` [`home.py`]({{ source }}/alto/ui/shell/home.py) | Displays the exercise and lesson tiles on the start screen. | Planned |
 | `   │  ├─` [`sidebar.py`]({{ source }}/alto/ui/shell/sidebar.py) | Resizes and animates the navigation lists of exercises and lessons. | Planned |
 | `   │  ├─` [`top_bar.py`]({{ source }}/alto/ui/shell/top_bar.py) | Provides navigation, search, and tool controls above the workspace. | Planned |
+| `   │  ├─` [`transitions.py`]({{ source }}/alto/ui/shell/transitions.py) | Animates the switch between exercise tiles and lesson tiles. | Planned |
 | `   │  ├─` [`window_zoom.py`]({{ source }}/alto/ui/shell/window_zoom.py) | Handles zoom shortcuts, the workspace preview, and the percentage indicator. | Planned |
 | `   │  ├─` [`workspace_browser.py`]({{ source }}/alto/ui/shell/workspace_browser.py) | Shows the tile catalog, navigation lists, and the scrollable activity stack. | Planned |
 | `   │  ├─` [`workspace_navigation.py`]({{ source }}/alto/ui/shell/workspace_navigation.py) | Opens activities and keeps the return paths between workspace pages. | Planned |
 | `   │  └─` [`workspace_snapshot.py`]({{ source }}/alto/ui/shell/workspace_snapshot.py) | Records workspace state so a window rebuild can restore it. | Planned |
 | `   ├─` [`stats_dialog.py`]({{ source }}/alto/ui/stats_dialog.py) | Displays practice statistics filtered by profile, exercise, and time period. | Planned |
 | `   ├─` [`store.py`]({{ source }}/alto/ui/store.py) | Reads and writes application preferences through Qt’s settings store. | Planned |
-| `   ├─` [`transitions.py`]({{ source }}/alto/ui/transitions.py) | Animates the switch between exercise tiles and lesson tiles. | Planned |
 | `   ├─` [`update_flow.py`]({{ source }}/alto/ui/update_flow.py) | Coordinates update checks, installation prompts, and application restarts. | Planned |
 | `   ├─` [`warmup.py`]({{ source }}/alto/ui/warmup.py) | Preloads fonts and rendering resources during idle time after startup. | Planned |
 | `   └─` **`widgets/`** | Reusable controls shared across screens, including dropdowns, segmented switches, and help panes. | Planned |

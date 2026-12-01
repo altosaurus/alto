@@ -32,7 +32,6 @@ from alto.ui.diagrams.reference import (
     reference_panel_for,
 )
 from alto.ui.glossary import GlossaryPage
-from alto.ui.home import TileCard, exercise_icon, lesson_card, lesson_icon
 from alto.ui.lessons import lesson as lesson_page
 from alto.ui.lessons.lesson import (
     LessonsPage,
@@ -40,6 +39,12 @@ from alto.ui.lessons.lesson import (
 )
 from alto.ui.lessons.lesson_nav import LessonNav
 from alto.ui.main_window import MainWindow
+from alto.ui.shell.home import (
+    TileCard,
+    exercise_icon,
+    lesson_card,
+    lesson_icon,
+)
 from viola_pack import MANIFEST
 
 VIOLA = MANIFEST

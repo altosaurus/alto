@@ -18,12 +18,12 @@ from alto.exercises.base import Exercise
 from alto.learning import Learner
 from alto.ui.appearance import icons
 from alto.ui.appearance.zoom import px
-from alto.ui.home import HomePage
 from alto.ui.lessons.lesson_nav import (
     STEP_ROLE,
     LessonNav,
     section_item,
 )
+from alto.ui.shell.home import HomePage
 from alto.ui.shell.sidebar import SidebarSplitter
 from alto.ui.widgets import CurrentPageStack
 

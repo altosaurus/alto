@@ -75,10 +75,6 @@ from alto.ui.diagrams.circle import (
     wedge_path,
     write_text,
 )
-from alto.ui.home import (
-    EXERCISE_ICONS,
-    ExerciseCard,
-)
 from alto.ui.practice.answer_controls import (
     choice_keys,
 )
@@ -87,6 +83,10 @@ from alto.ui.practice.key_fork import KeyFork
 from alto.ui.practice.settings import exercise_settings as es
 from alto.ui.practice.settings.circle_of_fifths import CircleSettingsPanel
 from alto.ui.question_preview import QuestionPreview
+from alto.ui.shell.home import (
+    EXERCISE_ICONS,
+    ExerciseCard,
+)
 from alto.ui.store import store
 from keys import (
     opened,

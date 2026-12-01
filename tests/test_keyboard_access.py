@@ -49,7 +49,6 @@ from alto.theory.pitch import (
     key_accidental,
 )
 from alto.ui import motion
-from alto.ui.home import ExerciseCard
 from alto.ui.main_window import MainWindow
 from alto.ui.notation.staff_input import (
     ScaleInput,
@@ -61,6 +60,7 @@ from alto.ui.practice.answer_controls import (
 )
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.practice.key_fork import KeyFork
+from alto.ui.shell.home import ExerciseCard
 from keys import (
     opened,
     press,

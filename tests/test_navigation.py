@@ -31,7 +31,10 @@ from alto.ui.glossary import GlossaryPage
 from alto.ui.lessons.lesson import LessonsPage
 from alto.ui.main_window import MainWindow
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.transitions import SIDEBAR_SLIDE_MS, save_transition
+from alto.ui.shell.transitions import (
+    SIDEBAR_SLIDE_MS,
+    save_transition,
+)
 from alto.ui.widgets import SidebarToggle
 
 if TYPE_CHECKING:

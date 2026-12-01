@@ -40,10 +40,6 @@ from alto.learning import (
 from alto.theory.scales import format_key_signature
 from alto.ui import motion
 from alto.ui.appearance.colors import CORRECT_ANSWER_COLOR
-from alto.ui.home import (
-    EXERCISE_ICONS,
-    ExerciseCard,
-)
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.practice.key_fork import (
     APEX_X,
@@ -61,6 +57,10 @@ from alto.ui.practice.key_fork import (
 from alto.ui.practice.settings import exercise_settings as es
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.question_preview import QuestionPreview
+from alto.ui.shell.home import (
+    EXERCISE_ICONS,
+    ExerciseCard,
+)
 from alto.ui.store import store
 
 if TYPE_CHECKING:
