@@ -329,8 +329,6 @@ class MainWindow(QMainWindow):
             palette=self.palette(),
         )
 
-        root = QWidget()
-        lay = QVBoxLayout(root)
         self.top_bar = bar = TopBar(
             title=self.APP_TITLE,
             mode_control=browser.home.mode_control,
@@ -375,6 +373,8 @@ class MainWindow(QMainWindow):
             self._update_sidebar_button,
         )
         browser.stack.currentChanged.connect(self._show_mode_control)
+        root = QWidget()
+        lay = QVBoxLayout(root)
         lay.addLayout(bar)
         self._show_mode_control()
         lay.addWidget(browser.splitter, 1)
