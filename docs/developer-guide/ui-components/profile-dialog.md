@@ -31,4 +31,12 @@ Both entry points call `prompt_for_profile()` when they need a choice. It return
 | Application launch | `main()` calls `automatic_startup_profile(db)`. A remembered match or a sole profile opens directly. Otherwise, `main()` opens the picker. | `main()` remembers an accepted choice. Closing the dialog ends startup before the main window opens. |
 | Main window’s profile menu | `MainWindow.open_profile_picker()` opens the chooser with the active learner’s database and current profile. | A different accepted profile goes to `AppSession.switch_profile()`, which updates the learner, remembers the choice, and emits `profile_changed`. Canceling or confirming the current profile keeps the current practice session. |
 
+### Profile switch walkthrough
+
+Follow Ben’s profile from the selected list item to the active learner. At step 7 the window has received Ben and Ada is still practicing. At step 9, `learner.set_profile(Ben)` activates Ben’s practice schedule.
+
+{% include profile-walkthrough.html %}
+
+[Open the numbered overview as an image]({{ '/assets/img/profile-switch-overview.svg' | relative_url }}).
+
 To debug an incorrect switch, inspect `dialog.chosen.id` after `exec()` returns, then follow that ID into `AppSession.switch_profile()`. The dialog interactions are covered in `tests/test_dialogs.py`, automatic selection in `tests/test_application.py`, and the launch and menu paths in `tests/test_main_window.py`. [Startup selection]({{ '/api/alto.application/function-automatic_startup_profile/' | relative_url }}) · [Shared picker]({{ '/api/alto.ui.tools.profile_dialog/function-prompt_for_profile/' | relative_url }}) · [AppSession API]({{ '/api/alto.application/class-appsession/' | relative_url }})
