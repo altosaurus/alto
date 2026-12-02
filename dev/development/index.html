@@ -4,14 +4,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>For developers · Alto</title>
+<title>Developer Guide · Alto</title>
   <script>
   // Apply a remembered choice before the page paints, so there is no flash of the other theme.
   try { var saved = localStorage.getItem("alto-docs-theme"); if (saved === "light" || saved === "dark") { document.documentElement.setAttribute("data-theme", saved); } } catch (e) {}
 </script>
   
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=5957ee74" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=0fdc7342" />
     <link rel="stylesheet" type="text/css" href="../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
@@ -23,14 +23,14 @@
     <link rel="icon" href="../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../about/" />
     <link rel="search" title="Search" href="../search/" />
-    <link rel="next" title="Developer guide" href="../developer-guide/" />
+    <link rel="next" title="Quickstart" href="../developer-guide/" />
     <link rel="prev" title="Harpsichord plugin tutorial" href="../plugins/harpsichord/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Alto">
-  <meta property="og:title" content="For developers · Alto">
+  <meta property="og:title" content="Developer Guide · Alto">
   <meta property="og:description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   <meta property="og:url" content="https://altosaurus.github.io/alto/development/">
   <meta property="og:image" content="https://altosaurus.github.io/alto/assets/img/note-identification.png">
@@ -148,21 +148,26 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-plugins"><li><a class="row" href="../plugins/api/">Plugin API</a></li><li><a class="row" href="../plugins/viola/">Viola plugin tutorial</a></li><li><a class="row" href="../plugins/harpsichord/">Harpsichord plugin tutorial</a></li></ul></li></ul></li><li><div class="nav-head">
-      <a class="row" href="#" aria-current="page">For developers</a>
-      <button type="button" class="nav-toggle" data-category="For developers" aria-controls="nav-development" aria-expanded="true" aria-label="Collapse For developers" hidden>
+      <a class="row" href="#" aria-current="page">Developer Guide</a>
+      <button type="button" class="nav-toggle" data-category="Developer Guide" aria-controls="nav-development" aria-expanded="true" aria-label="Collapse Developer Guide" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-development"><li><div class="nav-row">
-      <a class="row" href="../developer-guide/">Developer guide</a>
-      <button type="button" class="nav-toggle" data-category="Developer guide" aria-controls="nav-developer-guide" aria-expanded="true" aria-label="Collapse Developer guide" hidden>
+      <a class="row" href="../developer-guide/">Quickstart</a>
+      <button type="button" class="nav-toggle" data-category="Quickstart" aria-controls="nav-developer-guide" aria-expanded="true" aria-label="Collapse Quickstart" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide"><li><a class="row" href="../developer-guide/environment-setup/">Development environment</a></li><li><a class="row" href="../developer-guide/application-launch/">Application launch</a></li><li><a class="row" href="../developer-guide/main-window/">Main window</a></li><li><a class="row" href="../developer-guide/exercise-view/">Exercise view</a></li><li><a class="row" href="../developer-guide/exercises/">Exercises</a></li><li><a class="row" href="../developer-guide/database/">Database</a></li><li><a class="row" href="../developer-guide/ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide"><li><a class="row" href="../developer-guide/environment-setup/">Development environment</a></li><li><a class="row" href="../developer-guide/application-launch/">Application launch</a></li><li><a class="row" href="../developer-guide/main-window/">Main window</a></li><li><a class="row" href="../developer-guide/exercise-view/">Exercise view</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../developer-guide/ui-components/">UI components</a>
+      <button type="button" class="nav-toggle" data-category="UI components" aria-controls="nav-developer-guide/ui-components" aria-expanded="true" aria-label="Collapse UI components" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-developer-guide/ui-components"><li><a class="row" href="../developer-guide/ui-components/profile-dialog/">ProfileDialog</a></li><li><a class="row" href="../developer-guide/ui-components/catalog-tiles/">Catalog tiles</a></li><li><a class="row" href="../developer-guide/ui-components/dropdown-fields/">Dropdown fields</a></li></ul></li><li><a class="row" href="../developer-guide/exercises/">Exercises</a></li><li><a class="row" href="../developer-guide/database/">Database</a></li><li><a class="row" href="../developer-guide/ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="../developer-guide/devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide/devops"><li><a class="row" href="../developer-guide/ci-workflows/">CI workflows</a></li><li><a class="row" href="../developer-guide/releases/">Releases</a></li></ul></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/devops"><li><a class="row" href="../developer-guide/ci-workflows/">CI workflows</a></li><li><a class="row" href="../developer-guide/releases/">Releases</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../api/">API reference</a>
       <button type="button" class="nav-toggle" data-category="API reference" aria-controls="nav-api/index" aria-expanded="true" aria-label="Collapse API reference" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -822,7 +827,7 @@
       <button type="button" class="nav-toggle" data-category="profile_dialog" aria-controls="nav-api/alto.ui.tools.profile_dialog" aria-expanded="true" aria-label="Collapse profile_dialog" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.tools.profile_dialog"><li><a class="row" href="../api/alto.ui.tools.profile_dialog/class-profiledialog/">ProfileDialog</a></li><li><a class="row" href="../api/alto.ui.tools.profile_dialog/function-choose_new_profile/">choose_new_profile</a></li><li><a class="row" href="../api/alto.ui.tools.profile_dialog/function-startup_profile/">startup_profile</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.tools.profile_dialog"><li><a class="row" href="../api/alto.ui.tools.profile_dialog/class-profiledialog/">ProfileDialog</a></li><li><a class="row" href="../api/alto.ui.tools.profile_dialog/function-prompt_for_profile/">prompt_for_profile</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../api/alto.ui.tools.update_flow/">update_flow</a>
       <button type="button" class="nav-toggle" data-category="update_flow" aria-controls="nav-api/alto.ui.tools.update_flow" aria-expanded="true" aria-label="Collapse update_flow" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -882,7 +887,7 @@
       <button type="button" class="nav-toggle" data-category="application" aria-controls="nav-api/alto.application" aria-expanded="true" aria-label="Collapse application" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.application"><li><a class="row" href="../api/alto.application/function-load_preferences/">load_preferences</a></li><li><a class="row" href="../api/alto.application/function-remember_profile/">remember_profile</a></li><li><a class="row" href="../api/alto.application/function-remembered_profile/">remembered_profile</a></li><li><a class="row" href="../api/alto.application/class-appsession/">AppSession</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.application"><li><a class="row" href="../api/alto.application/function-load_preferences/">load_preferences</a></li><li><a class="row" href="../api/alto.application/function-remember_profile/">remember_profile</a></li><li><a class="row" href="../api/alto.application/function-remembered_profile/">remembered_profile</a></li><li><a class="row" href="../api/alto.application/function-automatic_startup_profile/">automatic_startup_profile</a></li><li><a class="row" href="../api/alto.application/class-appsession/">AppSession</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../api/alto.audio/">audio</a>
       <button type="button" class="nav-toggle" data-category="audio" aria-controls="nav-api/alto.audio" aria-expanded="true" aria-label="Collapse audio" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -974,15 +979,15 @@
             <ol>
               <li><a href="../">Home</a></li>
               
-              <li aria-current="page">For developers</li>
+              <li aria-current="page">Developer Guide</li>
             </ol>
           </nav>
           
           
-  <section class="tex2jax_ignore mathjax_ignore" id="for-developers">
-<h1>For developers</h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="developer-guide">
+<h1>Developer Guide</h1>
 <p>Alto is a Python application using PySide6. The source is at <a class="reference external" href="https://github.com/altosaurus/alto">github.com/altosaurus/alto</a>.</p>
-<p>For a walkthrough of the code behind Alto’s screens, see the <a class="reference external" href="../developer-guide/">Developer guide</a>.</p>
+<p>For a walkthrough of the code behind Alto’s screens, see the <a class="reference external" href="../developer-guide/">Quickstart</a>.</p>
 <section id="layout">
 <h2>Layout</h2>
 <table class="docutils align-default">
@@ -1658,7 +1663,7 @@ soon after merging, because the one copy no longer has <code class="docutils lit
 <td><p>Where it goes, lowest first. A page without one is not in the sidebar.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nav_group</span></code></p></td>
-<td><p>The heading it goes under (Using Alto, For developers, About). The headings open and close, and the pages of one heading must be next to each other in <code class="docutils literal notranslate"><span class="pre">nav_order</span></code>. Home has none.</p></td>
+<td><p>The heading it goes under (Using Alto, Developer Guide, About). The headings open and close, and the pages of one heading must be next to each other in <code class="docutils literal notranslate"><span class="pre">nav_order</span></code>. Home has none.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">children</span></code>, <code class="docutils literal notranslate"><span class="pre">parent</span></code></p></td>
 <td><p>A page with <code class="docutils literal notranslate"><span class="pre">children:</span> <span class="pre">name</span></code> opens the pages with <code class="docutils literal notranslate"><span class="pre">parent:</span> <span class="pre">name</span></code>. Guide chapters use <code class="docutils literal notranslate"><span class="pre">order</span></code> for their reading sequence. The API reference lists packages alphabetically and sorts modules by title within each package.</p></td>
@@ -1741,7 +1746,7 @@ renders with Qt’s offscreen platform, so a high-density display doesn’t doub
 machine you normally use and look at the pictures before committing them. To add a picture, include it in a docs page
 with <code class="docutils literal notranslate"><span class="pre">shot.html</span></code>, and add its name to <code class="docutils literal notranslate"><span class="pre">SHOTS</span></code> in the script. <code class="docutils literal notranslate"><span class="pre">tests/test_docs.py</span></code> checks that both match and that both themes
 exist.</p>
-<p>The Developer guide uses <code class="docutils literal notranslate"><span class="pre">component-shot.html</span></code> for clickable screenshots. Give the include the capture’s width and
+<p>The Quickstart uses <code class="docutils literal notranslate"><span class="pre">component-shot.html</span></code> for clickable screenshots. Give the include the capture’s width and
 height. In <code class="docutils literal notranslate"><span class="pre">docs/_data/launch_components.json</span></code>, each region records its label, class, destination, and rectangle
 (left, top, width, height as percentages of the image). The screenshot and its numbered key share those destinations.
 After a recapture, check that each region still covers its component in both themes.</p>
@@ -1949,7 +1954,7 @@ original directory so older answers can still be opened.</p>
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                Developer guide
+                Quickstart
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>

@@ -4,14 +4,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Developer guide · Alto</title>
+<title>Quickstart · Alto</title>
   <script>
   // Apply a remembered choice before the page paints, so there is no flash of the other theme.
   try { var saved = localStorage.getItem("alto-docs-theme"); if (saved === "light" || saved === "dark") { document.documentElement.setAttribute("data-theme", saved); } } catch (e) {}
 </script>
   
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=5957ee74" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=0fdc7342" />
     <link rel="stylesheet" type="text/css" href="../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
@@ -24,13 +24,13 @@
     <link rel="author" title="About these documents" href="../about/" />
     <link rel="search" title="Search" href="../search/" />
     <link rel="next" title="Development environment" href="environment-setup/" />
-    <link rel="prev" title="For developers" href="../development/" />
+    <link rel="prev" title="Developer Guide" href="../development/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Alto">
-  <meta property="og:title" content="Developer guide · Alto">
+  <meta property="og:title" content="Quickstart · Alto">
   <meta property="og:description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   <meta property="og:url" content="https://altosaurus.github.io/alto/developer-guide/">
   <meta property="og:image" content="https://altosaurus.github.io/alto/assets/img/note-identification.png">
@@ -148,21 +148,26 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-plugins"><li><a class="row" href="../plugins/api/">Plugin API</a></li><li><a class="row" href="../plugins/viola/">Viola plugin tutorial</a></li><li><a class="row" href="../plugins/harpsichord/">Harpsichord plugin tutorial</a></li></ul></li></ul></li><li><div class="nav-head">
-      <a class="row" href="../development/">For developers</a>
-      <button type="button" class="nav-toggle" data-category="For developers" aria-controls="nav-development" aria-expanded="true" aria-label="Collapse For developers" hidden>
+      <a class="row" href="../development/">Developer Guide</a>
+      <button type="button" class="nav-toggle" data-category="Developer Guide" aria-controls="nav-development" aria-expanded="true" aria-label="Collapse Developer Guide" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-development"><li><div class="nav-row">
-      <a class="row" href="#" aria-current="page">Developer guide</a>
-      <button type="button" class="nav-toggle" data-category="Developer guide" aria-controls="nav-developer-guide" aria-expanded="true" aria-label="Collapse Developer guide" hidden>
+      <a class="row" href="#" aria-current="page">Quickstart</a>
+      <button type="button" class="nav-toggle" data-category="Quickstart" aria-controls="nav-developer-guide" aria-expanded="true" aria-label="Collapse Quickstart" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide"><li><a class="row" href="environment-setup/">Development environment</a></li><li><a class="row" href="application-launch/">Application launch</a></li><li><a class="row" href="main-window/">Main window</a></li><li><a class="row" href="exercise-view/">Exercise view</a></li><li><a class="row" href="exercises/">Exercises</a></li><li><a class="row" href="database/">Database</a></li><li><a class="row" href="ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide"><li><a class="row" href="environment-setup/">Development environment</a></li><li><a class="row" href="application-launch/">Application launch</a></li><li><a class="row" href="main-window/">Main window</a></li><li><a class="row" href="exercise-view/">Exercise view</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="ui-components/">UI components</a>
+      <button type="button" class="nav-toggle" data-category="UI components" aria-controls="nav-developer-guide/ui-components" aria-expanded="true" aria-label="Collapse UI components" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-developer-guide/ui-components"><li><a class="row" href="ui-components/profile-dialog/">ProfileDialog</a></li><li><a class="row" href="ui-components/catalog-tiles/">Catalog tiles</a></li><li><a class="row" href="ui-components/dropdown-fields/">Dropdown fields</a></li></ul></li><li><a class="row" href="exercises/">Exercises</a></li><li><a class="row" href="database/">Database</a></li><li><a class="row" href="ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide/devops"><li><a class="row" href="ci-workflows/">CI workflows</a></li><li><a class="row" href="releases/">Releases</a></li></ul></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/devops"><li><a class="row" href="ci-workflows/">CI workflows</a></li><li><a class="row" href="releases/">Releases</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../api/">API reference</a>
       <button type="button" class="nav-toggle" data-category="API reference" aria-controls="nav-api/index" aria-expanded="true" aria-label="Collapse API reference" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -822,7 +827,7 @@
       <button type="button" class="nav-toggle" data-category="profile_dialog" aria-controls="nav-api/alto.ui.tools.profile_dialog" aria-expanded="true" aria-label="Collapse profile_dialog" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.tools.profile_dialog"><li><a class="row" href="../api/alto.ui.tools.profile_dialog/class-profiledialog/">ProfileDialog</a></li><li><a class="row" href="../api/alto.ui.tools.profile_dialog/function-choose_new_profile/">choose_new_profile</a></li><li><a class="row" href="../api/alto.ui.tools.profile_dialog/function-startup_profile/">startup_profile</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.tools.profile_dialog"><li><a class="row" href="../api/alto.ui.tools.profile_dialog/class-profiledialog/">ProfileDialog</a></li><li><a class="row" href="../api/alto.ui.tools.profile_dialog/function-prompt_for_profile/">prompt_for_profile</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../api/alto.ui.tools.update_flow/">update_flow</a>
       <button type="button" class="nav-toggle" data-category="update_flow" aria-controls="nav-api/alto.ui.tools.update_flow" aria-expanded="true" aria-label="Collapse update_flow" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -882,7 +887,7 @@
       <button type="button" class="nav-toggle" data-category="application" aria-controls="nav-api/alto.application" aria-expanded="true" aria-label="Collapse application" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.application"><li><a class="row" href="../api/alto.application/function-load_preferences/">load_preferences</a></li><li><a class="row" href="../api/alto.application/function-remember_profile/">remember_profile</a></li><li><a class="row" href="../api/alto.application/function-remembered_profile/">remembered_profile</a></li><li><a class="row" href="../api/alto.application/class-appsession/">AppSession</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.application"><li><a class="row" href="../api/alto.application/function-load_preferences/">load_preferences</a></li><li><a class="row" href="../api/alto.application/function-remember_profile/">remember_profile</a></li><li><a class="row" href="../api/alto.application/function-remembered_profile/">remembered_profile</a></li><li><a class="row" href="../api/alto.application/function-automatic_startup_profile/">automatic_startup_profile</a></li><li><a class="row" href="../api/alto.application/class-appsession/">AppSession</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../api/alto.audio/">audio</a>
       <button type="button" class="nav-toggle" data-category="audio" aria-controls="nav-api/alto.audio" aria-expanded="true" aria-label="Collapse audio" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -973,14 +978,14 @@
           <nav class="breadcrumbs" aria-label="Breadcrumb">
             <ol>
               <li><a href="../">Home</a></li>
-              <li><a href="../development/">For developers</a></li>
-              <li aria-current="page">Developer guide</li>
+              <li><a href="../development/">Developer Guide</a></li>
+              <li aria-current="page">Quickstart</li>
             </ol>
           </nav>
           
           
-  <section class="tex2jax_ignore mathjax_ignore" id="developer-guide">
-<h1>Developer guide</h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="quickstart">
+<h1>Quickstart</h1>
 <section id="development-environment">
 <h2>Development environment</h2>
 <p>Follow <a class="reference external" href="environment-setup/">Development environment</a> to set up your checkout with uv, install the developer tools, and run a first test.</p>
@@ -995,13 +1000,13 @@
 <p>An empty database opens the welcome dialog. <strong>Create profile</strong> passes the name to <code class="docutils literal notranslate"><span class="pre">Database.add_profile()</span></code>. A valid name closes the dialog with the new profile selected. Closing this dialog without creating a profile exits Alto before it opens the main window. <a class="reference external" href="../api/alto.learning.database/class-database/">Database API</a></p>
 <figure class="shot component-shot">
   <div class="component-map">
-    <img class="for-light" src="../assets/img/profile-create.png" alt="Welcome to Alto with a name field and a Create profile button." width="380" height="234" loading="lazy">
-    <img class="for-dark" src="../assets/img/profile-create-dark.png" alt="Welcome to Alto with a name field and a Create profile button." width="380" height="234" loading="lazy">
+    <img class="for-light" src="../assets/img/profile-create.png" alt="Welcome to Alto with a name field and a Create profile button." width="380" height="200" loading="lazy">
+    <img class="for-dark" src="../assets/img/profile-create-dark.png" alt="Welcome to Alto with a name field and a Create profile button." width="380" height="200" loading="lazy">
     
     
     
     <a class="component-region" href="../api/alto.ui.tools.profile_dialog/class-profiledialog/" aria-label="Name field and Create profile button (ProfileDialog)" title="Name field and Create profile button (ProfileDialog)"
-       style="left: 2%; top: 47%; width: 96%; height: 15%"><span aria-hidden="true">1</span></a>
+       style="left: 2%; top: 41%; width: 96%; height: 16%"><span aria-hidden="true">1</span></a>
     
   </div>
   <figcaption>
@@ -1014,16 +1019,16 @@
 </figure></section>
 <section id="returning-profiles">
 <h3>Returning profiles</h3>
-<p><code class="docutils literal notranslate"><span class="pre">startup_profile()</span></code> first looks for the last-used profile. If it finds one, Alto opens it directly. If there is no remembered match, Alto uses the only profile in the database or, when there are several, opens the chooser shown below. Both the welcome screen and the chooser come from <code class="docutils literal notranslate"><span class="pre">ProfileDialog</span></code>. <a class="reference external" href="../api/alto.ui.tools.profile_dialog/function-startup_profile/">Profile selection code</a></p>
+<p><code class="docutils literal notranslate"><span class="pre">automatic_startup_profile()</span></code> first looks for the last-used profile. If it finds one, Alto opens it directly. If there is no remembered match, Alto uses the only profile in the database or, when there are several, opens the chooser shown below. Both the welcome screen and the chooser come from <code class="docutils literal notranslate"><span class="pre">ProfileDialog</span></code>. <a class="reference external" href="ui-components/profile-dialog/">ProfileDialog component guide</a> · <a class="reference external" href="../api/alto.application/function-automatic_startup_profile/">Profile selection code</a></p>
 <figure class="shot component-shot">
   <div class="component-map">
-    <img class="for-light" src="../assets/img/profile-picker.png" alt="The profile chooser lists Ada and Sam and offers a field for a new profile." width="380" height="407" loading="lazy">
-    <img class="for-dark" src="../assets/img/profile-picker-dark.png" alt="The profile chooser lists Ada and Sam and offers a field for a new profile." width="380" height="407" loading="lazy">
+    <img class="for-light" src="../assets/img/profile-picker.png" alt="The profile chooser lists Ada and Sam and offers a field for a new profile." width="380" height="380" loading="lazy">
+    <img class="for-dark" src="../assets/img/profile-picker-dark.png" alt="The profile chooser lists Ada and Sam and offers a field for a new profile." width="380" height="380" loading="lazy">
     
     
     
     <a class="component-region" href="../api/alto.ui.tools.profile_dialog/class-profiledialog/" aria-label="Saved profile list (ProfileDialog)" title="Saved profile list (ProfileDialog)"
-       style="left: 3%; top: 17%; width: 94%; height: 47%"><span aria-hidden="true">1</span></a>
+       style="left: 3%; top: 11%; width: 94%; height: 50%"><span aria-hidden="true">1</span></a>
     
   </div>
   <figcaption>
@@ -1400,7 +1405,7 @@
               <span class="np-label">Previous</span>
               <span class="np-title">
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg>
-                For developers
+                Developer Guide
                 
               </span>
             </a>
