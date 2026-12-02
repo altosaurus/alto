@@ -1,0 +1,33 @@
+<figure id="alto-profiles" aria-label="Profile switch walkthrough">
+  <div class="profile-interactive" hidden>
+    <fieldset class="profile-diagram-picker">
+      <legend>Choose a diagram</legend>
+      <div class="profile-diagram-options">
+        <label title="UML communication diagram"><input type="radio" name="profile-diagram" value="switching" checked>
+          <span>Profile switch</span>
+        </label>
+        <label title="UML class diagram"><input type="radio" name="profile-diagram" value="structure">
+          <span>Class relationships</span>
+        </label>
+        <label title="Flowchart"><input type="radio" name="profile-diagram" value="startup">
+          <span>Startup flow</span>
+        </label>
+      </div>
+    </fieldset>
+    <p id="alto-profile-title"></p>
+    <svg id="alto-profile-graph" role="img" aria-labelledby="alto-svg-title alto-svg-desc"></svg>
+    <div id="alto-step-controls" role="group" aria-label="Walkthrough controls" hidden>
+      <div class="profile-step-pair">
+        <button type="button" data-action="back"><span aria-hidden="true">←</span> Back</button>
+        <button type="button" data-action="next">Next <span aria-hidden="true">→</span></button>
+      </div>
+      <button type="button" data-action="play">Play</button>
+      <span id="alto-step-number"></span>
+    </div>
+    <div class="profile-captions">
+      <p aria-live="polite" aria-atomic="true" id="alto-profile-key"></p>
+    </div>
+  </div>
+  <img class="profile-overview" src="{{ '/assets/img/profile-switch-overview.svg' | relative_url }}" width="736" height="426" alt="Ten numbered actions trace Ben’s selection from the dialog to MainWindow, AppSession, and Learner.">
+</figure>
+<script defer src="{{ '/assets/js/profile-walkthrough.js' | relative_url }}"></script>

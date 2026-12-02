@@ -1,7 +1,7 @@
 ---
 title: Exercises
-parent: developer-guide
-order: 2.5
+nav_group: Developer Guide
+nav_order: 9.6
 permalink: /developer-guide/exercises/
 ---
 Every exercise in Alto’s catalog inherits from `Exercise`. To trace how a new question is made, start with its class in the tree. A direct subclass implements `generate(rng)`. A subclass of `ChoiceExercise` inherits that method and supplies the musical task in `make_question(rng)`.

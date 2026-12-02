@@ -165,7 +165,7 @@ class _MetronomePicker(QWidget):
         super().__init__()
         self.list = QListWidget()
         self.list.setAccessibleName("Metronome sounds")
-        self.list.setObjectName("categories")
+        self.list.setObjectName("panelList")
         self.list.setFixedWidth(px(220))
         for key, (label, _) in METRONOME_CLICKS.items():
             item = QListWidgetItem(label, self.list)
@@ -1030,7 +1030,7 @@ class AppSettingsDialog(QDialog):
         # The categories sit in a list on the left; choosing one shows
         # its settings on the right.
         self.categories = QListWidget()
-        self.categories.setObjectName("categories")  # styled in style.py
+        self.categories.setObjectName("panelList")
         self.categories.setFixedWidth(px(170))
         self.pages = _LazyPages()
         self.appearance_toggle = self._add_category_group(
@@ -1552,9 +1552,7 @@ class AppSettingsDialog(QDialog):
         body = QHBoxLayout()
         body.setSpacing(18)
         self.theme_list = QListWidget()
-        self.theme_list.setObjectName(
-            "categories",
-        )  # styled as the list of settings pages is
+        self.theme_list.setObjectName("panelList")
         self.theme_list.setFixedWidth(px(220))
         self.theme_list.setAccessibleName("Themes")
         self.theme_pages = QStackedWidget()
@@ -2043,9 +2041,7 @@ class AppSettingsDialog(QDialog):
         name.setStyleSheet(css("font-weight: bold; font-size: 12pt;"))
         about = self._about("")
         self.transition_list = QListWidget()
-        self.transition_list.setObjectName(
-            "categories",
-        )  # styled as the list of settings pages is
+        self.transition_list.setObjectName("panelList")
         self.transition_list.setFixedWidth(px(220))
         self.transition_list.setAccessibleName("Transitions")
         self.transition_items = {}
@@ -2391,7 +2387,7 @@ class AppSettingsDialog(QDialog):
             ),
         }
         self.scheduler_list = QListWidget()
-        self.scheduler_list.setObjectName("categories")
+        self.scheduler_list.setObjectName("panelList")
         self.scheduler_list.setAccessibleName("Scheduling algorithms")
         self.scheduler_list.setFixedWidth(px(150))
         for mode in SCHEDULERS:

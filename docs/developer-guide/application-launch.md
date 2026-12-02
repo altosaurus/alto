@@ -53,20 +53,23 @@ apply_theme(saved_theme())
 
 ```python
 db = Database(database_path())
-profile = startup_profile(db)
+profile = automatic_startup_profile(db)
 if profile is None:
-    return 0
+    profile = prompt_for_profile(db)
+    if profile is None:
+        return 0
+    remember_profile(profile)
 ```
 
-For this run, `database_path()` resolves to `data/alto.db` inside the temporary directory. `Database` opens SQLite and creates the tables for a new database. `startup_profile(db)` looks up the available profiles. An empty table leads to the welcome dialog you left open. [Database API]({{ '/api/alto.learning.database/class-database/' | relative_url }}) · [Profile selection code]({{ '/api/alto.ui.tools.profile_dialog/function-startup_profile/' | relative_url }})
+For this run, `database_path()` resolves to `data/alto.db` inside the temporary directory. `Database` opens SQLite and creates the tables for a new database. `automatic_startup_profile(db)` returns `None` for an empty table, so `main()` calls `prompt_for_profile(db)` to open the welcome dialog. [Database API]({{ '/api/alto.learning.database/class-database/' | relative_url }}) · [Profile selection code]({{ '/api/alto.application/function-automatic_startup_profile/' | relative_url }})
 
-{% include component-shot.html screen="profile-create" width=380 height=234 alt="The welcome dialog is waiting for a name while main is inside startup_profile." %}
+{% include component-shot.html screen="profile-create" width=380 height=200 alt="The welcome dialog is waiting for a name while main is inside prompt_for_profile." %}
 
-Type **Ada** and select **Create profile**. `ProfileDialog` saves the name and accepts the dialog. `startup_profile()` remembers the selection and returns the profile to `main()`. Had you selected **Close**, it would have returned `None` and the `return 0` above would have ended the run.
+Type **Ada** and select **Create profile**. `ProfileDialog` saves the name and accepts the dialog. `prompt_for_profile()` returns Ada’s profile to `main()`, which remembers her ID for the next launch. Selecting **Close** returns `None` and ends the run.
 
 With existing profiles, Alto first tries the remembered profile, then uses the sole profile if there is only one. When several profiles exist and there is no remembered match, the same dialog class displays a list. Its modal `exec()` processes clicks while `main()` waits for a selection.
 
-{% include component-shot.html screen="profile-picker" width=380 height=407 alt="The returning-profile version of ProfileDialog, with a list and a Use selected profile button." %}
+{% include component-shot.html screen="profile-picker" width=380 height=380 alt="The returning-profile version of ProfileDialog, with a list and a Use selected profile button." %}
 
 ## Construction of the main window
 

@@ -4,13 +4,8 @@ name that keeps its own history.
 
 Examples
 --------
->>> db = Database()
->>> remember_profile(db.add_profile("Ada"))
->>> # noinspection PyUnresolvedReferences
->>> startup_profile(
-...     db
-... ).name  # the one used last time, with no dialog
-'Ada'
+>>> ProfileDialog(Database()).windowTitle()
+'Welcome'
 """
 
 from __future__ import annotations
@@ -29,15 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from alto.application import (
-    remember_profile,
-    remembered_profile,
-)
-from alto.learning import (
-    Database,
-    Learner,
-    Profile,
-)
+from alto.learning import Database, Profile
 from alto.ui.appearance.zoom import px
 
 
@@ -57,9 +44,9 @@ class ProfileDialog(QDialog):
     chosen : Profile or None
         The profile that was picked or created, once the dialog is
         accepted.
-    list : QListWidget
+    profile_list : QListWidget
         The existing profiles.
-    name : QLineEdit
+    name_field : QLineEdit
         Where a new name is typed.
     error : QLabel
         Says why a name was refused.
@@ -101,55 +88,42 @@ class ProfileDialog(QDialog):
         super().__init__(parent)
         self.db = db
         self.chosen: Profile | None = None
-        first_run = not db.profiles()
-        self.setWindowTitle("Welcome" if first_run else "Profile")
+        profiles = db.profiles()
+        self.setWindowTitle("Profile" if profiles else "Welcome")
         self.setModal(True)
         self.setMinimumWidth(px(380))
         lay = QVBoxLayout(self)
         lay.setSpacing(10)
-        if first_run:
-            lay.addWidget(QLabel("<h2>Welcome to Alto</h2>"))
-            about = QLabel(
-                "Create a profile so your progress is remembered. Questions"
-                " you find hard come back more "
-                "often, and ones you answer quickly and correctly fade "
-                "away. There is no password.",
-            )
+        if profiles:
+            lay.addWidget(QLabel("<h3>Switch profile</h3>"))
         else:
-            lay.addWidget(QLabel("<h3>Who is practicing?</h3>"))
-            about = QLabel("Each profile keeps its own history.")
-        about.setWordWrap(True)
-        about.setStyleSheet("color: gray;")
-        lay.addWidget(about)
+            lay.addWidget(QLabel("<h2>Welcome to Alto</h2>"))
+            about = QLabel("Create a profile to keep track of your progress.")
+            about.setWordWrap(True)
+            about.setStyleSheet("color: gray;")
+            lay.addWidget(about)
 
-        self.list = QListWidget()
-        self.list.setObjectName(
-            "categories",
-        )  # the rounded list style used in the settings dialog
-        self.list.setVisible(not first_run)
-        if not first_run:
-            for p in db.profiles():
-                item = QListWidgetItem(p.name)
-                item.setData(Qt.ItemDataRole.UserRole, p)
-                self.list.addItem(item)
-                if current and p.id == current.id:
-                    self.list.setCurrentItem(item)
-            if self.list.currentItem() is None:
-                self.list.setCurrentRow(0)
-            self.list.itemDoubleClicked.connect(lambda _: self._use_selected())
-            lay.addWidget(self.list)
+        self.profile_list = QListWidget(self)
+        self.profile_list.setObjectName("panelList")
+        self.profile_list.setVisible(bool(profiles))
+        if profiles:
+            self._populate_profiles(profiles, current=current)
+            self.profile_list.itemDoubleClicked.connect(
+                lambda _: self._use_selected(),
+            )
+            lay.addWidget(self.profile_list)
             lay.addWidget(QLabel("<b>New profile</b>"))
 
         row = QHBoxLayout()
-        self.name = QLineEdit()
-        self.name.setPlaceholderText("Your name")
-        self.name.setMaxLength(40)
-        self.name.returnPressed.connect(self._create)
+        self.name_field = QLineEdit()
+        self.name_field.setPlaceholderText("Your name")
+        self.name_field.setMaxLength(40)
+        self.name_field.returnPressed.connect(self._create)
         self.create_button = QPushButton(
-            "Create profile" if first_run else "Add",
+            "Add" if profiles else "Create profile",
         )
         self.create_button.clicked.connect(self._create)
-        row.addWidget(self.name, 1)
+        row.addWidget(self.name_field, 1)
         row.addWidget(self.create_button)
         lay.addLayout(row)
         self.error = QLabel()
@@ -158,7 +132,7 @@ class ProfileDialog(QDialog):
         lay.addWidget(self.error)
 
         buttons = QDialogButtonBox()
-        if not first_run:
+        if profiles:
             use = buttons.addButton(
                 "Use selected profile",
                 QDialogButtonBox.ButtonRole.AcceptRole,
@@ -166,12 +140,41 @@ class ProfileDialog(QDialog):
             use.clicked.connect(self._use_selected)
         buttons.addButton(
             QDialogButtonBox.StandardButton.Cancel
-            if not first_run
+            if profiles
             else QDialogButtonBox.StandardButton.Close,
         )
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
-        self.name.setFocus()
+        self.name_field.setFocus()
+
+    def _populate_profiles(
+        self,
+        profiles: list[Profile],
+        *,
+        current: Profile | None,
+    ) -> None:
+        """
+        Fill the chooser with profiles and select the initial row.
+
+        Parameters
+        ----------
+        profiles : list of Profile
+            Profiles in display order.
+        current : Profile or None
+            Active profile to highlight, if present.
+
+        Examples
+        --------
+        Without an active profile, the first row is selected.
+        """
+        for profile in profiles:
+            item = QListWidgetItem(profile.name)
+            item.setData(Qt.ItemDataRole.UserRole, profile)
+            self.profile_list.addItem(item)
+            if current is not None and profile.id == current.id:
+                self.profile_list.setCurrentItem(item)
+        if self.profile_list.currentItem() is None:
+            self.profile_list.setCurrentRow(0)
 
     def _create(self) -> None:
         """
@@ -185,14 +188,14 @@ class ProfileDialog(QDialog):
         >>> dialog._create()  # no name typed
         >>> dialog.error.text()
         'Enter a name for the profile.'
-        >>> dialog.name.setText("Ada")
+        >>> dialog.name_field.setText("Ada")
         >>> dialog._create()
         >>> # noinspection PyUnresolvedReferences
         >>> dialog.chosen.name
         'Ada'
         """
         try:
-            self.chosen = self.db.add_profile(self.name.text())
+            self.chosen = self.db.add_profile(self.name_field.text())
         except ValueError as e:
             self.error.setText(str(e))
             return
@@ -212,77 +215,45 @@ class ProfileDialog(QDialog):
         >>> dialog.chosen.name
         'Ada'
         """
-        item = self.list.currentItem()
+        item = self.profile_list.currentItem()
         if item is not None:
+            # Retrieve the profile from the row.
             self.chosen = item.data(Qt.ItemDataRole.UserRole)
             self.accept()
 
 
-def choose_new_profile(parent: QWidget, *, learner: Learner) -> Profile | None:
+def prompt_for_profile(
+    db: Database,
+    *,
+    current: Profile | None = None,
+    parent: QWidget | None = None,
+) -> Profile | None:
     """
-    Ask which profile to switch to.
-
-    Parameters
-    ----------
-    parent : QWidget
-        Window that owns the profile picker.
-    learner : Learner
-        Active learner whose database provides the choices.
-
-    Returns
-    -------
-    Profile or None
-        A different profile if the user confirms the switch.
-
-    Examples
-    --------
-    Selecting the current profile leaves practice on the current page.
-    """
-    dialog = ProfileDialog(learner.db, current=learner.profile, parent=parent)
-    if (
-        dialog.exec() == QDialog.DialogCode.Accepted
-        and dialog.chosen != learner.profile
-    ):
-        return dialog.chosen
-    return None
-
-
-def startup_profile(db: Database) -> Profile | None:
-    """
-    Return the profile to open with: the one used last time, else ask.
+    Open the picker and return the accepted profile.
 
     Parameters
     ----------
     db : Database
-        The database of profiles.
+        Database providing the profile list and saving new profiles.
+    current : Profile or None, default None
+        Profile to preselect.
+    parent : QWidget or None, default None
+        Window that owns the picker.
 
     Returns
     -------
     Profile or None
-        The profile, or None if the person closed the dialog without
-        choosing one.
+        The chosen or newly created profile, or None on cancellation.
 
     Examples
     --------
-    >>> database = Database()
-    >>> ada = database.add_profile("Ada")
-    >>> remember_profile(ada)
-    >>> # noinspection PyUnresolvedReferences
-    >>> startup_profile(database).name
-    'Ada'
+    Confirming the active profile returns that profile.
     """
-    # Look up the available profiles.
-    profiles = db.profiles()
-    if profiles:
-        last = remembered_profile(db)
-        if last:
-            return last
-        if len(profiles) == 1:
-            return profiles[0]
-    # If No profiles are available, launch dialog to create first
-    # profile.
-    dialog = ProfileDialog(db)
-    if dialog.exec() != QDialog.DialogCode.Accepted or dialog.chosen is None:
-        return None
-    remember_profile(dialog.chosen)
-    return dialog.chosen
+    dialog = ProfileDialog(
+        db=db,
+        current=current,
+        parent=parent,
+    )
+    if dialog.exec() == QDialog.DialogCode.Accepted:
+        return dialog.chosen
+    return None

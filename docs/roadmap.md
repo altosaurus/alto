@@ -126,7 +126,7 @@ Alto is developed with the help of artificial intelligence. The main goal for be
 
 ### Code review and refactoring
 
-A human reviewer will read each Python module, refactor it where needed, and verify any changes with tests. Mark a file **Complete** when that work is finished. A package is **Complete** when all entries beneath it are complete.
+A human reviewer will read each Python module, refactor it where needed, and verify any changes with tests. **First pass** marks a module that has had an initial review. Mark a file **Complete** when that work is finished. A package is **Complete** when all entries beneath it are complete.
 
 {% assign revision = site.source_revision | default: 'main' -%}
 {% assign source = 'https://github.com/altosaurus/alto/blob/' | append: revision -%}
@@ -304,7 +304,7 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | `   │  ├─` [`package_update.py`]({{ source }}/alto/ui/tools/package_update.py) | Shows download and verification progress when updating a packaged installation. | Planned |
 | `   │  ├─` [`plugin_flow.py`]({{ source }}/alto/ui/tools/plugin_flow.py) | Installs and removes local plugins and asks to restart afterward. | Planned |
 | `   │  ├─` [`plugins_dialog.py`]({{ source }}/alto/ui/tools/plugins_dialog.py) | Lists installed plugins and provides controls to add or remove them. | Planned |
-| `   │  ├─` [`profile_dialog.py`]({{ source }}/alto/ui/tools/profile_dialog.py) | Lets learners choose the profile that holds their practice history. | Planned |
+| `   │  ├─` [`profile_dialog.py`]({{ source }}/alto/ui/tools/profile_dialog.py) | Lets learners choose the profile that holds their practice history. | <strong class="roadmap-first-pass">First pass</strong> |
 | `   │  └─` [`update_flow.py`]({{ source }}/alto/ui/tools/update_flow.py) | Coordinates update checks, installation prompts, and application restarts. | Planned |
 | `   ├─` [`warmup.py`]({{ source }}/alto/ui/warmup.py) | Preloads fonts and rendering resources during idle time after startup. | Planned |
 | `   └─` **`widgets/`** | Reusable controls shared across screens, including dropdowns, segmented switches, and help panes. | Planned |

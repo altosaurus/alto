@@ -1,7 +1,7 @@
 ---
 title: DevOps
-parent: developer-guide
-order: 5
+nav_group: Developer Guide
+nav_order: 9.9
 children: devops
 permalink: /developer-guide/devops/
 ---

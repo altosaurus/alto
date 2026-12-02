@@ -123,8 +123,10 @@ instrument's recordings.
 
 ```mermaid
 flowchart TD
-    main["__main__.main()"] --> profile["startup_profile()"]
-    main --> win["MainWindow"]
+    main["__main__.main()"] --> profile["automatic_startup_profile()"]
+    profile -->|Remembered or sole profile| win["MainWindow"]
+    profile -->|Choice needed| prompt["prompt_for_profile()"]
+    prompt -->|Accepted| win
     win --> browser["WorkspaceBrowser"]
     browser --> home["HomePage<br>exercise and lesson tiles"]
     win --> nav["WorkspaceNavigation"]

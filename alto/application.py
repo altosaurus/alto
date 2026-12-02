@@ -125,6 +125,37 @@ def remembered_profile(db: Database) -> Profile | None:
     return db.profile(int_value(store(), key="profile/last", default=-1))
 
 
+def automatic_startup_profile(db: Database) -> Profile | None:
+    """
+    Find the profile Alto can open without prompting.
+
+    Parameters
+    ----------
+    db : Database
+        Practice database used for this launch.
+
+    Returns
+    -------
+    Profile or None
+        The remembered profile, or the sole profile if one exists.
+        None means the learner must create or select a profile.
+
+    Examples
+    --------
+    >>> db = Database()
+    >>> automatic_startup_profile(db) is None
+    True
+    >>> ada = db.add_profile("Ada")
+    >>> automatic_startup_profile(db) == ada
+    True
+    """
+    last = remembered_profile(db)
+    if last is not None:
+        return last
+    profiles = db.profiles()
+    return profiles[0] if len(profiles) == 1 else None
+
+
 class AppSession(QObject):
     """
     The state the application keeps while windows come and go.

@@ -66,7 +66,7 @@ from alto.ui.tools import (
     plugin_flow,
     update_flow,
 )
-from alto.ui.tools.profile_dialog import choose_new_profile
+from alto.ui.tools.profile_dialog import prompt_for_profile
 
 DEFAULT_WIDTH, DEFAULT_HEIGHT = (
     1100,
@@ -689,7 +689,7 @@ class MainWindow(QMainWindow):
         """
         self.navigation.close_overlay()
 
-    def switch_profile(self) -> None:
+    def open_profile_picker(self) -> None:
         """
         Choose or add a profile.
 
@@ -700,13 +700,17 @@ class MainWindow(QMainWindow):
         --------
         >>> window = MainWindow()
         >>> # without a profile there is nothing to switch
-        >>> window.switch_profile()
+        >>> window.open_profile_picker()
         """
         learner = self.learner
         if learner is None:
             return
-        chosen = choose_new_profile(self, learner=learner)
-        if chosen is not None:
+        chosen = prompt_for_profile(
+            learner.db,
+            current=learner.profile,
+            parent=self,
+        )
+        if chosen is not None and chosen != learner.profile:
             self.session.switch_profile(chosen)
 
     def _profile_changed(self, profile: Profile) -> None:

@@ -1,7 +1,7 @@
 ---
 title: UI style guide
-parent: developer-guide
-order: 4
+nav_group: Developer Guide
+nav_order: 9.8
 permalink: /developer-guide/ui-style-guide/
 baseline: v0.0.2
 screens:

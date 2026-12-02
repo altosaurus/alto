@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 import pytest
 from PySide6.QtCore import Qt
@@ -21,11 +22,7 @@ from alto.theory.pitch import Note
 from alto.ui.notation.staff import StaffWidget
 from alto.ui.records.question_preview import QuestionPreview
 from alto.ui.store import store
-from alto.ui.tools import profile_dialog
-from alto.ui.tools.profile_dialog import (
-    ProfileDialog,
-    startup_profile,
-)
+from alto.ui.tools.profile_dialog import ProfileDialog
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import (
@@ -50,14 +47,17 @@ def test_the_first_time_it_asks_for_a_name_and_creates_the_profile(
         The shared Qt application.
     """
     dialog = ProfileDialog(Database())
-    assert dialog.windowTitle() == "Welcome" and not dialog.list.isVisibleTo(
-        dialog,
+    assert (
+        dialog.windowTitle() == "Welcome"
+        and not dialog.profile_list.isVisibleTo(
+            dialog,
+        )
     )
     assert dialog.create_button.text() == "Create profile"
     dialog.create_button.click()  # nothing typed yet
     assert dialog.error.text() and dialog.chosen is None
-    dialog.name.setText("Ada Lovelace")
-    dialog.name.returnPressed.emit()
+    dialog.name_field.setText("Ada Lovelace")
+    dialog.name_field.returnPressed.emit()
     # noinspection PyUnresolvedReferences
     assert (
         dialog.chosen is not None
@@ -80,7 +80,7 @@ def test_a_name_that_is_taken_is_refused_with_a_reason(
     db = Database()
     db.add_profile("Ada")
     dialog = ProfileDialog(db)
-    dialog.name.setText("ada")
+    dialog.name_field.setText("ada")
     dialog.create_button.click()
     assert "already a profile" in dialog.error.text() and dialog.chosen is None
 
@@ -98,17 +98,22 @@ def test_with_profiles_it_lists_them_and_selects_the_current_one(
     """
     db = Database()
     ada, ben = db.add_profile("Ada"), db.add_profile("Ben")
-    dialog = ProfileDialog(db, current=ben)
+    with patch.object(db, "profiles", wraps=db.profiles) as profiles:
+        dialog = ProfileDialog(db, current=ben)
+        profiles.assert_called_once_with()
     assert (
         dialog.windowTitle() == "Profile"
         and dialog.create_button.text() == "Add"
     )
     assert [
-        dialog.list.item(i).text() for i in range(dialog.list.count())
+        dialog.profile_list.item(i).text()
+        for i in range(dialog.profile_list.count())
     ] == ["Ada", "Ben"]
-    assert dialog.list.currentItem().data(Qt.ItemDataRole.UserRole) == ben
     assert (
-        ProfileDialog(db).list.currentRow() == 0
+        dialog.profile_list.currentItem().data(Qt.ItemDataRole.UserRole) == ben
+    )
+    assert (
+        ProfileDialog(db).profile_list.currentRow() == 0
     )  # nobody current: the first one is selected
     use = next(
         b
@@ -134,10 +139,10 @@ def test_double_clicking_profile_uses_and_missing_selection_does(
     db = Database()
     ada = db.add_profile("Ada")
     dialog = ProfileDialog(db, current=ada)
-    dialog.list.itemDoubleClicked.emit(dialog.list.item(0))
+    dialog.profile_list.itemDoubleClicked.emit(dialog.profile_list.item(0))
     assert dialog.chosen == ada
     other = ProfileDialog(db, current=ada)
-    other.list.setCurrentRow(-1)
+    other.profile_list.setCurrentRow(-1)
     other._use_selected()
     assert other.chosen is None
     cancel = next(
@@ -160,135 +165,6 @@ def test_the_last_profile_is_remembered(app: QApplication) -> None:
     ada = db.add_profile("Ada")
     remember_profile(ada)
     assert int(store().value("profile/last")) == ada.id
-
-
-class Decides:
-    """Stands in for the dialog, so no window has to be answered."""
-
-    def __init__(self, outcome: str | None) -> None:
-        """
-        Build the stand-in.
-
-        Parameters
-        ----------
-        outcome : str or None
-            The name of the profile to add, or None to cancel.
-        """
-        self.outcome, self.chosen = outcome, None
-
-    def __call__(self, db: Database) -> Decides:
-        """
-        Take the place of the dialog class: remember the database and
-        return itself.
-
-        Parameters
-        ----------
-        db : Database
-            The database.
-
-        Returns
-        -------
-        Decides
-            This object, standing in for the dialog.
-        """
-        self.db = db
-        return self
-
-    def exec(self) -> QDialog.DialogCode:
-        """
-        Answer the dialog without showing it.
-
-        Returns
-        -------
-        QDialog.DialogCode
-            Accepted after adding the profile, or Rejected if there is
-            none.
-        """
-        if self.outcome is not None:
-            self.chosen = self.db.add_profile(self.outcome)
-            return QDialog.DialogCode.Accepted
-        return QDialog.DialogCode.Rejected
-
-
-def test_it_opens_with_the_profile_used_last_time(
-    app: QApplication,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """
-    Check that it opens with the profile used last time.
-
-    Parameters
-    ----------
-    app : QApplication
-        The shared Qt application.
-    monkeypatch : pytest.MonkeyPatch
-        Replaces settings, functions or attributes for the length of the
-        test.
-    """
-    db = Database()
-    db.add_profile("Ada")
-    ben = db.add_profile("Ben")
-    remember_profile(ben)
-    monkeypatch.setattr(
-        profile_dialog,
-        "ProfileDialog",
-        Decides("never asked"),
-    )
-    assert startup_profile(db) == ben
-
-
-def test_a_single_profile_is_used_without_asking_but_several_are_asked_about(
-    app: QApplication,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """
-    Check that a single profile is used without asking but several are
-    asked about.
-
-    Parameters
-    ----------
-    app : QApplication
-        The shared Qt application.
-    monkeypatch : pytest.MonkeyPatch
-        Replaces settings, functions or attributes for the length of the
-        test.
-    """
-    db = Database()
-    ada = db.add_profile("Ada")
-    asked = Decides("Cleo")
-    monkeypatch.setattr(profile_dialog, "ProfileDialog", asked)
-    assert startup_profile(db) == ada  # only one, and nothing remembered
-    db.add_profile("Ben")
-    chosen = startup_profile(db)
-    assert (
-        chosen is not None and chosen.name == "Cleo"
-    )  # two to choose from: the person is asked
-    assert (
-        int(store().value("profile/last")) == chosen.id
-    )  # and the choice is remembered
-
-
-def test_with_no_profile_a_new_one_is_made_or_the_start_is_canceled(
-    app: QApplication,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """
-    Check that with no profile a new one is made or the start is
-    canceled.
-
-    Parameters
-    ----------
-    app : QApplication
-        The shared Qt application.
-    monkeypatch : pytest.MonkeyPatch
-        Replaces settings, functions or attributes for the length of the
-        test.
-    """
-    monkeypatch.setattr(profile_dialog, "ProfileDialog", Decides("Ada"))
-    first = startup_profile(Database())
-    assert first is not None and first.name == "Ada"
-    monkeypatch.setattr(profile_dialog, "ProfileDialog", Decides(None))
-    assert startup_profile(Database()) is None
 
 
 # -- the question preview popup

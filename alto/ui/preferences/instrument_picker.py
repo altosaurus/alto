@@ -328,9 +328,7 @@ class InstrumentPicker(QWidget):
         """
         super().__init__(parent)
         self.list = QListWidget()
-        self.list.setObjectName(
-            "categories",
-        )  # the rounded list used for the settings categories
+        self.list.setObjectName("panelList")
         self.list.setFixedWidth(px(220))
         self.list.setStyleSheet("")  # set when shown, from the palette
         self.groups = dict(
@@ -899,7 +897,7 @@ class InstrumentPicker(QWidget):
             ),
         )
         self.list.setStyleSheet(
-            f"QListWidget#categories {{ background: {t['well']}; }}",
+            f"QListWidget#panelList {{ background: {t['well']}; }}",
         )  # a shade apart from the card
         self.divider.setStyleSheet(f"background: {t['line']};")
         self.summary.setStyleSheet(f"color: {t['muted']};")

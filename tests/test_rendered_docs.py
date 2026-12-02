@@ -117,7 +117,12 @@ class RenderedDocsTest(unittest.TestCase):
         """Keep historical package, step, and release bookmarks."""
         anchors = {
             "api": ("alto", "altotheory"),
-            "contents": ("using-alto", "for-developers", "about"),
+            "contents": (
+                "using-alto",
+                "developer-guide",
+                "for-developers",
+                "about",
+            ),
             "developer-guide/exercise-view": ("1-staff", "4-settings-pane"),
             "release-notes": ("003", "added-1", "changed-2"),
         }

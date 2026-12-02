@@ -148,7 +148,7 @@ class GlossaryPage(QWidget):
         )
         set_svg_icon(search_action, SEARCH)
         self.terms = QListWidget()
-        self.terms.setObjectName("categories")
+        self.terms.setObjectName("panelList")
         self.terms.setProperty("glossaryBox", True)
         self.terms.setSpacing(2)
         entries = [(name, name, term) for name, term in TERMS.items()]

@@ -14,6 +14,8 @@ from PySide6.QtTest import QSignalSpy
 from alto import settings
 from alto.application import (
     AppSession,
+    automatic_startup_profile,
+    remember_profile,
     remembered_profile,
 )
 from alto.audio import sounds
@@ -28,6 +30,19 @@ from alto.ui.tools.anki_exporter import ExporterSession
 if TYPE_CHECKING:
     import pytest
     from PySide6.QtWidgets import QApplication
+
+
+def test_automatic_startup_profile() -> None:
+    """Check when startup can choose a profile automatically."""
+    db = Database()
+    store().setValue("profile/last", 999)
+    assert automatic_startup_profile(db) is None
+    ada = db.add_profile("Ada")
+    assert automatic_startup_profile(db) == ada
+    ben = db.add_profile("Ben")
+    assert automatic_startup_profile(db) is None
+    remember_profile(ben)
+    assert automatic_startup_profile(db) == ben
 
 
 def test_a_switch_is_remembered_and_announced(app: QApplication) -> None:

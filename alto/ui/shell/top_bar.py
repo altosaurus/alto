@@ -116,7 +116,7 @@ class TopBar(QGridLayout):
         )
         self.menu_button = menu = AppMenuButton()
         for action, command in (
-            (menu.profile_action, window.switch_profile),
+            (menu.profile_action, window.open_profile_picker),
             (menu.settings_action, window.open_settings),
             (menu.import_action, window.import_backup),
             (menu.export_action, window.export_backup),

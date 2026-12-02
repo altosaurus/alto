@@ -36,7 +36,7 @@ def guide_children(
             pages[doc] = {
                 "title": "API reference",
                 "nav_order": 11,
-                "nav_group": "For developers",
+                "nav_group": "Developer Guide",
                 "permalink": "/api/",
             }
             continue

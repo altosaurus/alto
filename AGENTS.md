@@ -4,6 +4,8 @@
 - Use branches in the existing Alto repository for new work.
 - Leave changes uncommitted until the user explicitly asks to commit the current work. Each request applies only
   to the work it covers.
+- Use Conventional Commits for commit messages. Write the subject as `type(scope): description` or
+  `type: description` when a scope adds little. For example, `fix(notation): scale accidentals with the staff`.
 - “Commit and PR” means review the staged changes, make one commit per logical step, then push the branch and
   open or update the pull request. Split changes within a file when they belong to different steps. Keep an
   implementation and its tests together when they form one step.
