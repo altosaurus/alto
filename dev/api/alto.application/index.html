@@ -23,7 +23,7 @@
     <link rel="icon" href="../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../about/" />
     <link rel="search" title="Search" href="../../search/" />
-    <link rel="next" title="remember_profile" href="function-remember_profile/" />
+    <link rel="next" title="load_preferences" href="function-load_preferences/" />
     <link rel="prev" title="write_decks" href="../alto.anki_export/function-write_decks/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
@@ -692,7 +692,7 @@
       <button type="button" class="nav-toggle" data-category="settings_flow" aria-controls="nav-api/alto.ui.preferences.settings_flow" aria-expanded="true" aria-label="Collapse settings_flow" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.preferences.settings_flow"><li><a class="row" href="../alto.ui.preferences.settings_flow/function-load_preferences/">load_preferences</a></li><li><a class="row" href="../alto.ui.preferences.settings_flow/class-settingssession/">SettingsSession</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.preferences.settings_flow"><li><a class="row" href="../alto.ui.preferences.settings_flow/class-settingssession/">SettingsSession</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.preferences.theme_cards/">theme_cards</a>
       <button type="button" class="nav-toggle" data-category="theme_cards" aria-controls="nav-api/alto.ui.preferences.theme_cards" aria-expanded="true" aria-label="Collapse theme_cards" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -882,7 +882,7 @@
       <button type="button" class="nav-toggle" data-category="application" aria-controls="nav-api/alto.application" aria-expanded="true" aria-label="Collapse application" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.application"><li><a class="row" href="function-remember_profile/">remember_profile</a></li><li><a class="row" href="function-remembered_profile/">remembered_profile</a></li><li><a class="row" href="class-appsession/">AppSession</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.application"><li><a class="row" href="function-load_preferences/">load_preferences</a></li><li><a class="row" href="function-remember_profile/">remember_profile</a></li><li><a class="row" href="function-remembered_profile/">remembered_profile</a></li><li><a class="row" href="class-appsession/">AppSession</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.audio/">audio</a>
       <button type="button" class="nav-toggle" data-category="audio" aria-controls="nav-api/alto.audio" aria-expanded="true" aria-label="Collapse audio" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -982,8 +982,8 @@
   <section id="module-alto.application">
 <span id="alto-application"></span><h1>alto.application</h1>
 <p>The application session: who is practicing, the MIDI keyboard, the
-Anki Exporter’s process, and the running process, which outlive any
-window.</p>
+Anki Exporter’s process, the running process and the saved
+preferences, which outlive any window.</p>
 <section id="classes">
 <h2>Classes</h2>
 <ul class="simple">
@@ -993,6 +993,7 @@ window.</p>
 <section id="functions">
 <h2>Functions</h2>
 <ul class="simple">
+<li><p><a class="reference internal" href="function-load_preferences/"><span class="doc">load_preferences</span></a> — Apply the saved preferences: each exercise’s options, the instrument and whether exercises keep to its range, the metronome click, and the notation and keyboard styles.</p></li>
 <li><p><a class="reference internal" href="function-remember_profile/"><span class="doc">remember_profile</span></a> — Remember which profile was used, so the next launch can open with it.</p></li>
 <li><p><a class="reference internal" href="function-remembered_profile/"><span class="doc">remembered_profile</span></a> — Look up the saved profile in the current database.</p></li>
 </ul>
@@ -1009,7 +1010,7 @@ signals.</p>
 <span class="go">'Ben'</span>
 </pre></div>
 </div>
-</details><script type="application/json" id="api-fragments">{"remember_profile": "function-remember_profile/", "remembered_profile": "function-remembered_profile/", "appsession": "class-appsession/", "appsessionprofile_name": "class-appsession/#appsessionprofile_name", "appsessionshutdown": "class-appsession/#appsessionshutdown", "appsessionswitch_profile": "class-appsession/#appsessionswitch_profile", "appsessionbackup_imported": "class-appsession/#appsessionbackup_imported", "appsessionrestore_defaults": "class-appsession/#appsessionrestore_defaults", "appsessionrestart": "class-appsession/#appsessionrestart"}</script><script>
+</details><script type="application/json" id="api-fragments">{"load_preferences": "function-load_preferences/", "remember_profile": "function-remember_profile/", "remembered_profile": "function-remembered_profile/", "appsession": "class-appsession/", "appsessionprofile_name": "class-appsession/#appsessionprofile_name", "appsessionshutdown": "class-appsession/#appsessionshutdown", "appsessionswitch_profile": "class-appsession/#appsessionswitch_profile", "appsessionbackup_imported": "class-appsession/#appsessionbackup_imported", "appsessionrestore_defaults": "class-appsession/#appsessionrestore_defaults", "appsessionrestart": "class-appsession/#appsessionrestart"}</script><script>
   // Follow bookmarks to the class, function or method on its component page.
   function followApiFragment() {
     const key = location.hash.slice(1);
@@ -1038,11 +1039,11 @@ signals.</p>
               </span>
             </a>
             
-            <a class="next" rel="next" href="function-remember_profile/">
+            <a class="next" rel="next" href="function-load_preferences/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                remember_profile
+                load_preferences
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>

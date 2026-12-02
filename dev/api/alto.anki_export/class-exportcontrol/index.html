@@ -692,7 +692,7 @@
       <button type="button" class="nav-toggle" data-category="settings_flow" aria-controls="nav-api/alto.ui.preferences.settings_flow" aria-expanded="true" aria-label="Collapse settings_flow" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.preferences.settings_flow"><li><a class="row" href="../../alto.ui.preferences.settings_flow/function-load_preferences/">load_preferences</a></li><li><a class="row" href="../../alto.ui.preferences.settings_flow/class-settingssession/">SettingsSession</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.preferences.settings_flow"><li><a class="row" href="../../alto.ui.preferences.settings_flow/class-settingssession/">SettingsSession</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.preferences.theme_cards/">theme_cards</a>
       <button type="button" class="nav-toggle" data-category="theme_cards" aria-controls="nav-api/alto.ui.preferences.theme_cards" aria-expanded="true" aria-label="Collapse theme_cards" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -882,7 +882,7 @@
       <button type="button" class="nav-toggle" data-category="application" aria-controls="nav-api/alto.application" aria-expanded="true" aria-label="Collapse application" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.application"><li><a class="row" href="../../alto.application/function-remember_profile/">remember_profile</a></li><li><a class="row" href="../../alto.application/function-remembered_profile/">remembered_profile</a></li><li><a class="row" href="../../alto.application/class-appsession/">AppSession</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.application"><li><a class="row" href="../../alto.application/function-load_preferences/">load_preferences</a></li><li><a class="row" href="../../alto.application/function-remember_profile/">remember_profile</a></li><li><a class="row" href="../../alto.application/function-remembered_profile/">remembered_profile</a></li><li><a class="row" href="../../alto.application/class-appsession/">AppSession</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.audio/">audio</a>
       <button type="button" class="nav-toggle" data-category="audio" aria-controls="nav-api/alto.audio" aria-expanded="true" aria-label="Collapse audio" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -983,14 +983,14 @@
 <h1>ExportControl</h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="alto.anki_export.ExportControl">
-<span id="exportcontrol"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.anki_export.</span></span><span class="sig-name descname"><span class="pre">ExportControl</span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/b4956b0398ae877c0a8011e2bbc0bc9d0fb82fe7/alto/anki_export.py#L311"><span class="pre">Source</span></a></dt>
+<span id="exportcontrol"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.anki_export.</span></span><span class="sig-name descname"><span class="pre">ExportControl</span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/33e2b173521586ad6abaae17ff4f9759e6d051ab/alto/anki_export.py#L311"><span class="pre">Source</span></a></dt>
 <dd><p>Coordinate a cancellation decision with the final replacement of the
 destination.</p>
 <p><strong>Constructor</strong></p>
 <p>Start with a pending export and an untouched destination.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.anki_export.ExportControl.confirm_cancel">
-<span id="exportcontrolconfirm_cancel"></span><span class="sig-name descname"><span class="pre">confirm_cancel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">confirm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/b4956b0398ae877c0a8011e2bbc0bc9d0fb82fe7/alto/anki_export.py#L323"><span class="pre">Source</span></a></dt>
+<span id="exportcontrolconfirm_cancel"></span><span class="sig-name descname"><span class="pre">confirm_cancel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">confirm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/33e2b173521586ad6abaae17ff4f9759e6d051ab/alto/anki_export.py#L323"><span class="pre">Source</span></a></dt>
 <dd><p>Reserve the destination until the user decides whether to
 cancel.</p>
 <table class="docutils align-default" id="id1">
@@ -1010,7 +1010,7 @@ cancel.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.anki_export.ExportControl.check">
-<span id="exportcontrolcheck"></span><span class="sig-name descname"><span class="pre">check</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/b4956b0398ae877c0a8011e2bbc0bc9d0fb82fe7/alto/anki_export.py#L340"><span class="pre">Source</span></a></dt>
+<span id="exportcontrolcheck"></span><span class="sig-name descname"><span class="pre">check</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/33e2b173521586ad6abaae17ff4f9759e6d051ab/alto/anki_export.py#L340"><span class="pre">Source</span></a></dt>
 <dd><p>Stop work and unwind temporary files after confirmed
 cancellation.</p>
 <dl class="field-list simple">
@@ -1022,7 +1022,7 @@ cancellation.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.anki_export.ExportControl.publish">
-<span id="exportcontrolpublish"></span><span class="sig-name descname"><span class="pre">publish</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">package</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">destination</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/b4956b0398ae877c0a8011e2bbc0bc9d0fb82fe7/alto/anki_export.py#L353"><span class="pre">Source</span></a></dt>
+<span id="exportcontrolpublish"></span><span class="sig-name descname"><span class="pre">publish</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">package</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">destination</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/33e2b173521586ad6abaae17ff4f9759e6d051ab/alto/anki_export.py#L353"><span class="pre">Source</span></a></dt>
 <dd><p>Replace the destination only while cancellation is excluded.</p>
 </dd></dl>
 
