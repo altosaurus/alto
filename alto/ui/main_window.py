@@ -50,10 +50,7 @@ from alto.ui.appearance.theme import (
     apply_theme,
     saved_theme,
 )
-from alto.ui.preferences.settings_flow import (
-    SettingsSession,
-    load_preferences,
-)
+from alto.ui.preferences.settings_flow import SettingsSession
 from alto.ui.records.database_page import DatabasePage
 from alto.ui.shell.app_menu import show_about
 from alto.ui.shell.top_bar import TopBar
@@ -331,8 +328,6 @@ class MainWindow(QMainWindow):
             learner=self.learner,
             palette=self.palette(),
         )
-
-        load_preferences()
 
         root = QWidget()
         lay = QVBoxLayout(root)

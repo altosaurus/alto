@@ -16,11 +16,13 @@ from alto.application import (
     AppSession,
     remembered_profile,
 )
+from alto.audio import sounds
 from alto.learning import (
     Database,
     Learner,
 )
 from alto.midi import MidiInput
+from alto.ui.store import store
 from alto.ui.tools.anki_exporter import ExporterSession
 
 if TYPE_CHECKING:
@@ -148,3 +150,31 @@ def test_restoring_defaults_resets_every_exercise(app: QApplication) -> None:
     session.restore_defaults()
     assert not learner.self_grading and restored.count() == 1
     assert settings.circle == settings.CircleSettings()
+
+
+def test_the_session_applies_saved_and_restored_preferences(
+    app: QApplication,
+) -> None:
+    """
+    Check that a new session applies the saved preferences, that
+    restoring the defaults applies the defaults, and that an imported
+    backup's preferences are applied before the window is told.
+
+    Parameters
+    ----------
+    app : QApplication
+        The shared Qt application.
+    """
+    store().setValue("audio/instrument", "flute")
+    db = Database()
+    session = AppSession(Learner(db, profile=db.add_profile("Ada")))
+    assert sounds.instrument == "flute"
+    session.restore_defaults()
+    assert sounds.instrument == "piano"
+    store().setValue("audio/instrument", "marimba")  # as a backup would
+    heard: list[str] = []
+    session.settings_restored.connect(
+        lambda: heard.append(sounds.instrument),
+    )
+    session.backup_imported()
+    assert heard == ["marimba"]
