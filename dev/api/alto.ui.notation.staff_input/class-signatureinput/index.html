@@ -607,7 +607,7 @@
       <button type="button" class="nav-toggle" data-category="controls_panel" aria-controls="nav-api/alto.ui.practice.controls_panel" aria-expanded="true" aria-label="Collapse controls_panel" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.practice.controls_panel"><li><a class="row" href="../../alto.ui.practice.controls_panel/class-mousestep/">MouseStep</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/class-forkstep/">ForkStep</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/function-chord_picture/">chord_picture</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/function-keycap/">keycap</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/class-controlspanel/">ControlsPanel</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/function-controls_panel_for/">controls_panel_for</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.practice.controls_panel"><li><a class="row" href="../../alto.ui.practice.controls_panel/class-mousestep/">MouseStep</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/class-forkstep/">ForkStep</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/class-signaturestep/">SignatureStep</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/function-chord_picture/">chord_picture</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/function-prepare_staff_picture/">prepare_staff_picture</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/function-keycap/">keycap</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/class-controlspanel/">ControlsPanel</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/function-controls_panel_for/">controls_panel_for</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.practice.exercise_controller/">exercise_controller</a>
       <button type="button" class="nav-toggle" data-category="exercise_controller" aria-controls="nav-api/alto.ui.practice.exercise_controller" aria-expanded="true" aria-label="Collapse exercise_controller" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -983,10 +983,9 @@
 <h1>SignatureInput</h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput">
-<span id="signatureinput"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.notation.staff_input.</span></span><span class="sig-name descname"><span class="pre">SignatureInput</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/eed2acefc8879a540b563b1eb052b843d96af51b/alto/ui/notation/staff_input.py#L2014"><span class="pre">Source</span></a></dt>
+<span id="signatureinput"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.notation.staff_input.</span></span><span class="sig-name descname"><span class="pre">SignatureInput</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtWidgets.QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2035"><span class="pre">Source</span></a></dt>
 <dd><p>Bases: <a class="reference internal" href="../class-scaleinput/#alto.ui.notation.staff_input.ScaleInput" title="alto.ui.notation.staff_input.ScaleInput"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScaleInput</span></code></a></p>
-<p>Place accidentals in consecutive key-signature slots immediately
-after the clef.</p>
+<p>Place accidentals from left to right and revise placed signs.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">staff</span> <span class="o">=</span> <span class="n">SignatureInput</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">staff</span><span class="o">.</span><span class="n">reset_scale</span><span class="p">(</span>
@@ -997,12 +996,66 @@ after the clef.</p>
 <span class="go">([Note(octave=5, letter=3, accidental=1)], [])</span>
 </pre></div>
 </div>
+<p><strong>Constructor</strong></p>
+<p>Create the editable signature slots.</p>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Parameters</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">parent</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QWidget</span> <span class="pre">or</span> <span class="pre">None</span></code></p></td>
+<td><p>Widget that owns the signature editor.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<p>A new staff has no placed signs or edits to undo.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.reset">
+<span id="signatureinputreset"></span><span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">clef</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">caption</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">placement</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../alto.exercises.base/class-question/#alto.exercises.base.Question" title="alto.exercises.base.Question"><span class="pre">alto.exercises.base.Question</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2075"><span class="pre">Source</span></a></dt>
+<dd><p>Clear the selection and edit history for a new staff.</p>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">Parameters</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">clef</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p>Clef used to read pitches on the staff.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">key</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
+<td><p>Key signature drawn by the underlying staff.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">caption</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p>Text beneath the staff.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">placement</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Question</span> <span class="pre">or</span> <span class="pre">None</span></code></p></td>
+<td><p>Question displayed by the underlying staff.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<p>Changing the question clears the previous slot selection.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.reset_signature">
-<span id="signatureinputreset_signature"></span><span class="sig-name descname"><span class="pre">reset_signature</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">clef</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">caption</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">starting_slots</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/eed2acefc8879a540b563b1eb052b843d96af51b/alto/ui/notation/staff_input.py#L2034"><span class="pre">Source</span></a></dt>
+<span id="signatureinputreset_signature"></span><span class="sig-name descname"><span class="pre">reset_signature</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">clef</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">caption</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">starting_slots</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2111"><span class="pre">Source</span></a></dt>
 <dd><p>Set the fixed signs for this question and clear the learner’s
 entries.</p>
-<table class="docutils align-default" id="id1">
+<table class="docutils align-default" id="id3">
 <caption><span class="caption-text">Parameters</span></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Parameter</p></th>
@@ -1045,10 +1098,10 @@ entries.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.entered_signature">
-<span id="signatureinputentered_signature"></span><span class="sig-name descname"><span class="pre">entered_signature</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../../alto.theory.pitch/class-note/#alto.theory.pitch.Note" title="alto.theory.pitch.Note"><span class="pre">alto.theory.pitch.Note</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/eed2acefc8879a540b563b1eb052b843d96af51b/alto/ui/notation/staff_input.py#L2081"><span class="pre">Source</span></a></dt>
+<span id="signatureinputentered_signature"></span><span class="sig-name descname"><span class="pre">entered_signature</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../../alto.theory.pitch/class-note/#alto.theory.pitch.Note" title="alto.theory.pitch.Note"><span class="pre">alto.theory.pitch.Note</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2154"><span class="pre">Source</span></a></dt>
 <dd><p>Combine the fixed signs and the learner’s entries in staff
 order.</p>
-<table class="docutils align-default" id="id2">
+<table class="docutils align-default" id="id4">
 <caption><span class="caption-text">Returns</span></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Type</p></th>
@@ -1080,12 +1133,261 @@ order.</p>
 </div>
 </dd></dl>
 
+<dl class="py property">
+<dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.can_undo">
+<span id="signatureinputcan_undo"></span><span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">can_undo</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2188"><span class="pre">Source</span></a></dt>
+<dd><p>Check the edit history.</p>
+<table class="docutils align-default" id="id5">
+<caption><span class="caption-text">Returns</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
+<td><p>Whether the most recent edit can be reversed.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<p>Removing the last sign still leaves an edit to undo.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.slot_left">
+<span id="signatureinputslot_left"></span><span class="sig-name descname"><span class="pre">slot_left</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">slot</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2225"><span class="pre">Source</span></a></dt>
+<dd><p>Locate a signature slot on the displayed staff.</p>
+<table class="docutils align-default" id="id6">
+<caption><span class="caption-text">Parameters</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">slot</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
+<td><p>Zero-based signature position.</p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default" id="id7">
+<caption><span class="caption-text">Returns</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">float</span></code></p></td>
+<td><p>Left edge in widget coordinates.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<p>Slot zero starts immediately after the clef.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.move_slot">
+<span id="signatureinputmove_slot"></span><span class="sig-name descname"><span class="pre">move_slot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">direction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2288"><span class="pre">Source</span></a></dt>
+<dd><p>Move the keyboard target one editable slot left or right.</p>
+<table class="docutils align-default" id="id8">
+<caption><span class="caption-text">Parameters</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">direction</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
+<td><p>One for right, minus one for left.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<p>Moving right skips any printed starting signs.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.undo">
+<span id="signatureinputundo"></span><span class="sig-name descname"><span class="pre">undo</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2349"><span class="pre">Source</span></a></dt>
+<dd><p>Restore the slots as they were before the last edit.</p>
+<p class="rubric">Examples</p>
+<p>Undoing a revision restores the original sign in place.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.place_next">
+<span id="signatureinputplace_next"></span><span class="sig-name descname"><span class="pre">place_next</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">note</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../alto.theory.pitch/class-note/#alto.theory.pitch.Note" title="alto.theory.pitch.Note"><span class="pre">alto.theory.pitch.Note</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2363"><span class="pre">Source</span></a></dt>
+<dd><p>Place at the keyboard target or the first empty slot.</p>
+<table class="docutils align-default" id="id9">
+<caption><span class="caption-text">Parameters</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">note</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Note</span> <span class="pre">or</span> <span class="pre">None</span></code></p></td>
+<td><p>Written pitch and accidental.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<p>Pressing P places the caret pitch in the selected slot.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.remove_selected">
+<span id="signatureinputremove_selected"></span><span class="sig-name descname"><span class="pre">remove_selected</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2392"><span class="pre">Source</span></a></dt>
+<dd><p>Remove the selected learner-entered sign.</p>
+<p class="rubric">Examples</p>
+<p>Delete clears the selected slot and leaves a gap.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.refresh_preview">
+<span id="signatureinputrefresh_preview"></span><span class="sig-name descname"><span class="pre">refresh_preview</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2403"><span class="pre">Source</span></a></dt>
+<dd><p>Apply a new accidental to the selection or preview.</p>
+<p class="rubric">Examples</p>
+<p>Choosing a flat revises a selected sharp on the same line.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.remove_rect">
+<span id="signatureinputremove_rect"></span><span class="sig-name descname"><span class="pre">remove_rect</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">PySide6.QtCore.QRectF</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2423"><span class="pre">Source</span></a></dt>
+<dd><p>Locate the remove button above the selected slot.</p>
+<table class="docutils align-default" id="id10">
+<caption><span class="caption-text">Returns</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">QRectF</span> <span class="pre">or</span> <span class="pre">None</span></code></p></td>
+<td><p>Clickable area when an editable sign is selected.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<p>The area stays above the staff so adjacent signs remain
+clickable.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.refresh_hover">
+<span id="signatureinputrefresh_hover"></span><span class="sig-name descname"><span class="pre">refresh_hover</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2480"><span class="pre">Source</span></a></dt>
+<dd><p>Match the hover ink and cursor to the current editing target.</p>
+<p class="rubric">Examples</p>
+<p>Deleting a sign under a stationary pointer clears its cue.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.leaveEvent">
+<span id="signatureinputleaveevent"></span><span class="sig-name descname"><span class="pre">leaveEvent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtCore.QEvent</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2509"><span class="pre">Source</span></a></dt>
+<dd><p>Clear the sign highlight when the pointer leaves the staff.</p>
+<table class="docutils align-default" id="id11">
+<caption><span class="caption-text">Parameters</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">event</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QEvent</span></code></p></td>
+<td><p>Leave event from Qt.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<p>Moving to the toolbar keeps the selected sign selected.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.mouseMoveEvent">
+<span id="signatureinputmousemoveevent"></span><span class="sig-name descname"><span class="pre">mouseMoveEvent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtGui.QMouseEvent</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2526"><span class="pre">Source</span></a></dt>
+<dd><p>Preview the next pitch unless the pointer is on a written sign.</p>
+<table class="docutils align-default" id="id12">
+<caption><span class="caption-text">Parameters</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">event</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QMouseEvent</span></code></p></td>
+<td><p>Pointer movement on the staff.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<p>Moving across empty paper keeps the preview in the same slot.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.wheelEvent">
+<span id="signatureinputwheelevent"></span><span class="sig-name descname"><span class="pre">wheelEvent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtGui.QWheelEvent</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2543"><span class="pre">Source</span></a></dt>
+<dd><p>Cycle the accidental in the pointed slot.</p>
+<table class="docutils align-default" id="id13">
+<caption><span class="caption-text">Parameters</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">event</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QWheelEvent</span></code></p></td>
+<td><p>Qt input event delivered to the editor.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<p>Scrolling over a placed sharp can turn it into a flat.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.mousePressEvent">
+<span id="signatureinputmousepressevent"></span><span class="sig-name descname"><span class="pre">mousePressEvent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtGui.QMouseEvent</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2568"><span class="pre">Source</span></a></dt>
+<dd><p>Place, select, revise, or remove a sign.</p>
+<table class="docutils align-default" id="id14">
+<caption><span class="caption-text">Parameters</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">event</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QMouseEvent</span></code></p></td>
+<td><p>Qt input event delivered to the editor.</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Examples</p>
+<p>Select a sign, then click the line or space for its new pitch.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="alto.ui.notation.staff_input.SignatureInput.paintEvent">
-<span id="signatureinputpaintevent"></span><span class="sig-name descname"><span class="pre">paintEvent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtGui.QPaintEvent</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/eed2acefc8879a540b563b1eb052b843d96af51b/alto/ui/notation/staff_input.py#L2134"><span class="pre">Source</span></a></dt>
+<span id="signatureinputpaintevent"></span><span class="sig-name descname"><span class="pre">paintEvent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtGui.QPaintEvent</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/bcdff019c9c8614a195a636ab43610d926d81248/alto/ui/notation/staff_input.py#L2625"><span class="pre">Source</span></a></dt>
 <dd><p>Draw the blank staff and caption, then the placed signs and the
 next sign under the pointer.</p>
-<table class="docutils align-default" id="id3">
+<table class="docutils align-default" id="id15">
 <caption><span class="caption-text">Parameters</span></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Parameter</p></th>
