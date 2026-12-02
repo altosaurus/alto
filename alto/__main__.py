@@ -15,7 +15,11 @@ from pathlib import Path
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from alto.application import AppSession
+from alto.application import (
+    AppSession,
+    automatic_startup_profile,
+    remember_profile,
+)
 from alto.exercises.packs import load_packs
 from alto.learning import (
     Database,
@@ -35,7 +39,7 @@ from alto.ui.appearance.theme import (
     saved_theme,
 )
 from alto.ui.main_window import MainWindow
-from alto.ui.tools.profile_dialog import startup_profile
+from alto.ui.tools.profile_dialog import prompt_for_profile
 from alto.ui.tools.update_flow import DailyReleaseCheck
 from alto.updates import self_check
 
@@ -96,9 +100,12 @@ def main() -> int:
         QIcon(str(Path(__file__).parent / "assets" / "icon.svg")),
     )
     db = Database(database_path())
-    profile = startup_profile(db)  # asks for a name the first time
+    profile = automatic_startup_profile(db)
     if profile is None:
-        return 0
+        profile = prompt_for_profile(db)
+        if profile is None:
+            return 0
+        remember_profile(profile)
     learner = Learner(
         db=db,
         profile=profile,

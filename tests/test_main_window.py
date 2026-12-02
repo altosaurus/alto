@@ -92,7 +92,7 @@ from alto.ui.shell.home import (
     HomePage,
 )
 from alto.ui.store import store
-from alto.ui.tools import profile_dialog
+from alto.ui.tools.profile_dialog import ProfileDialog
 
 if TYPE_CHECKING:
     from collections.abc import (
@@ -816,7 +816,7 @@ def test_without_profile_nothing_recorded_and_history_buttons(
     assert not w.top_bar.menu_button.profile_action.isVisible()
     w.open_stats()
     w.open_database()
-    w.switch_profile()
+    w.open_profile_picker()
     assert w.navigation.overlay is None  # all three need a profile
     w.open_exercise(REGISTRY[0])
     current = w.browser.stack.currentWidget()
@@ -1021,55 +1021,48 @@ def test_switching_profile_changes_who_is_practicing_and_goes_home(
     db = window.learner.db
     ben = db.add_profile("Ben")
 
-    class Chooses:
+    def choose_ben(dialog: ProfileDialog) -> int:
         """
-        A stand-in for the profile dialog that picks another profile.
+        Select Ben through the dialog before returning to the menu.
+
+        Parameters
+        ----------
+        dialog : ProfileDialog
+            Picker opened by the menu.
+
+        Returns
+        -------
+        int
+            Dialog result after the selection.
         """
+        assert dialog.parent() is window
+        assert dialog.profile_list.currentItem().text() == "Ada"
+        dialog.profile_list.setCurrentRow(1)
+        dialog._use_selected()
+        return dialog.result()
 
-        # noinspection PyShadowingNames
-        def __init__(
-            self,
-            db: Database,
-            *,
-            current: object,
-            parent: QWidget | None,
-        ) -> None:
-            """
-            Build the stand-in.
+    def choose_current(dialog: ProfileDialog) -> int:
+        """
+        Confirm the preselected profile.
 
-            Parameters
-            ----------
-            db : Database
-                The database.
-            current : object
-                The profile in use.
-            parent : QWidget or None
-                The owning widget.
-            """
-            del (
-                db,
-                current,
-                parent,
-            )  # accepted to match what it stands in for, but not needed
-            self.chosen = ben
+        Parameters
+        ----------
+        dialog : ProfileDialog
+            Picker reopened with Ben as the active learner.
 
-        # noinspection PyMethodMayBeStatic
-        def exec(self) -> QDialog.DialogCode:
-            """
-            Accept without showing anything.
+        Returns
+        -------
+        int
+            Dialog result after confirmation.
+        """
+        assert dialog.profile_list.currentItem().text() == "Ben"
+        dialog._use_selected()
+        return dialog.result()
 
-            Returns
-            -------
-            QDialog.DialogCode
-                Always Accepted.
-            """
-            return QDialog.DialogCode.Accepted
-
-    # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(profile_dialog, "ProfileDialog", Chooses)
+    monkeypatch.setattr(ProfileDialog, "exec", choose_ben)
     window.open_exercise(REGISTRY[0])
     window.open_settings()
-    window.switch_profile()
+    window.top_bar.menu_button.profile_action.trigger()
     assert window.preferences.dialog is None
     # noinspection PyUnresolvedReferences
     assert (
@@ -1080,65 +1073,20 @@ def test_switching_profile_changes_who_is_practicing_and_goes_home(
 
     assert int(store().value("profile/last")) == ben.id
 
-    class Cancels(Chooses):
-        """
-        A stand-in for the profile dialog that is canceled.
-        """
-
-        def exec(self) -> QDialog.DialogCode:
-            """
-            Reject without showing anything.
-
-            Returns
-            -------
-            QDialog.DialogCode
-                Always Rejected.
-            """
-            return QDialog.DialogCode.Rejected
-
-    # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(profile_dialog, "ProfileDialog", Cancels)
-    window.switch_profile()
-    # noinspection PyUnresolvedReferences
-    assert window.learner.profile == ben  # nothing changed
-
-    class SameAgain(Chooses):
-        """
-        A stand-in for the profile dialog that picks the profile already
-        in use.
-        """
-
-        # noinspection PyMissingConstructor,PyShadowingNames
-        def __init__(
-            self,
-            db: Database,
-            *,
-            current: object,
-            parent: QWidget | None,
-        ) -> None:
-            """
-            Build the stand-in.
-
-            Parameters
-            ----------
-            db : Database
-                The database.
-            current : object
-                The profile in use.
-            parent : QWidget or None
-                The owning widget.
-            """
-            del (
-                db,
-                current,
-                parent,
-            )  # accepted to match what it stands in for, but not needed
-            self.chosen = ben
-
-    # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(profile_dialog, "ProfileDialog", SameAgain)
     window.open_exercise(REGISTRY[1])
-    window.switch_profile()
+    exercise = window.browser.stack.currentWidget()
+    monkeypatch.setattr(
+        ProfileDialog,
+        "exec",
+        lambda self: QDialog.DialogCode.Rejected,
+    )
+    window.top_bar.menu_button.profile_action.trigger()
+    assert window.learner.profile == ben
+    assert window.browser.stack.currentWidget() is exercise
+
+    monkeypatch.setattr(ProfileDialog, "exec", choose_current)
+    window.top_bar.menu_button.profile_action.trigger()
+    assert window.browser.stack.currentWidget() is exercise
     assert isinstance(
         window.browser.stack.currentWidget(),
         ExercisePage,
@@ -1750,7 +1698,9 @@ class FakeApp(QObject):
         return lambda *a: self.calls.append(name)
 
 
+@pytest.mark.parametrize("ask", [False, True])
 def test_the_app_opens_a_window_for_the_chosen_profile(
+    ask: bool,
     app: QApplication,
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
@@ -1760,6 +1710,8 @@ def test_the_app_opens_a_window_for_the_chosen_profile(
 
     Parameters
     ----------
+    ask : bool
+        Add a second profile so startup needs the picker.
     app : QApplication
         The shared Qt application.
     monkeypatch : pytest.MonkeyPatch
@@ -1780,19 +1732,18 @@ def test_the_app_opens_a_window_for_the_chosen_profile(
     path = tmp_path / "alto.db"
     db = Database(path)
     db_profile = db.add_profile("Ada")
+    if ask:
+        db.add_profile("Ben")
     db.close()
+    store().remove("profile/last")
     monkeypatch.setattr(entry, "database_path", lambda: path)
     # noinspection PyUnresolvedReferences
     startup_app = FakeApp([])
     monkeypatch.setattr(entry, "QApplication", lambda _argv: startup_app)
     disconnect = Mock()
     monkeypatch.setattr(entry.MidiInput, "disconnect_port", disconnect)
-    # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(
-        entry,
-        "startup_profile",
-        lambda db: db.profile(db_profile.id),
-    )
+    prompt = Mock(return_value=db_profile)
+    monkeypatch.setattr(entry, "prompt_for_profile", prompt)
     shown = []
     # noinspection PyUnresolvedReferences
     monkeypatch.setattr(
@@ -1801,6 +1752,10 @@ def test_the_app_opens_a_window_for_the_chosen_profile(
         lambda self: shown.append(self),
     )
     assert entry.main() == 0
+    assert prompt.call_count == int(ask)
+    assert store().contains("profile/last") == ask
+    if ask:
+        assert int(store().value("profile/last")) == db_profile.id
     assert len(warnings) == 1 and "mistyped/pack.json" in warnings[0]
     assert (
         len(shown) == 1
@@ -1863,7 +1818,7 @@ def test_asking_for_the_version_prints_it_and_opens_nothing(
     # noinspection PyUnresolvedReferences
     monkeypatch.setattr(entry, "QApplication", refuse)
     # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(entry, "startup_profile", refuse)
+    monkeypatch.setattr(entry, "automatic_startup_profile", refuse)
     assert entry.main() == 0
     assert capsys.readouterr().out == f"Alto {app_version()}\n"
     monkeypatch.setattr(
@@ -1931,7 +1886,8 @@ def test_the_app_quits_quietly_if_no_profile_is_chosen(
     # noinspection PyUnresolvedReferences
     monkeypatch.setattr(entry, "QApplication", FakeApp)
     # noinspection PyUnresolvedReferences
-    monkeypatch.setattr(entry, "startup_profile", lambda db: None)
+    monkeypatch.setattr(entry, "automatic_startup_profile", lambda db: None)
+    monkeypatch.setattr(entry, "prompt_for_profile", lambda db: None)
     assert entry.main() == 0
 
 

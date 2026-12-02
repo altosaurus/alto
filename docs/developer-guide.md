@@ -21,13 +21,13 @@ On a normal launch, `main()` creates the Qt `QApplication`, applies the saved th
 
 An empty database opens the welcome dialog. **Create profile** passes the name to `Database.add_profile()`. A valid name closes the dialog with the new profile selected. Closing this dialog without creating a profile exits Alto before it opens the main window. [Database API]({{ '/api/alto.learning.database/class-database/' | relative_url }})
 
-{% include component-shot.html screen="profile-create" width=380 height=234 alt="Welcome to Alto with a name field and a Create profile button." %}
+{% include component-shot.html screen="profile-create" width=380 height=200 alt="Welcome to Alto with a name field and a Create profile button." %}
 
 ### Returning profiles
 
-`startup_profile()` first looks for the last-used profile. If it finds one, Alto opens it directly. If there is no remembered match, Alto uses the only profile in the database or, when there are several, opens the chooser shown below. Both the welcome screen and the chooser come from `ProfileDialog`. [Profile selection code]({{ '/api/alto.ui.tools.profile_dialog/function-startup_profile/' | relative_url }})
+`automatic_startup_profile()` first looks for the last-used profile. If it finds one, Alto opens it directly. If there is no remembered match, Alto uses the only profile in the database or, when there are several, opens the chooser shown below. Both the welcome screen and the chooser come from `ProfileDialog`. [Profile selection code]({{ '/api/alto.application/function-automatic_startup_profile/' | relative_url }})
 
-{% include component-shot.html screen="profile-picker" width=380 height=407 alt="The profile chooser lists Ada and Sam and offers a field for a new profile." %}
+{% include component-shot.html screen="profile-picker" width=380 height=380 alt="The profile chooser lists Ada and Sam and offers a field for a new profile." %}
 
 ### The main window
 

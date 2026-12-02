@@ -638,7 +638,10 @@ class Database:
         ).fetchone()
         return Profile(r["id"], name=r["name"]) if r else None
 
-    def add_profile(self, name: str) -> Profile:
+    def add_profile(
+        self,
+        name: str,
+    ) -> Profile:
         """
         Create a profile.
 
