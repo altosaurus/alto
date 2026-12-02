@@ -343,6 +343,10 @@ marks what you have chosen, and the staff shows that many sharps or flats as you
 - **Press the arrow keys** (<kbd>↑</kbd> or <kbd>→</kbd> for a sharp, <kbd>↓</kbd> or <kbd>←</kbd> for a flat) wherever
   the keyboard is on the exercise screen, and <kbd>Home</kbd> to go back to the natural sign. Then press <kbd>Return</kbd>.
 
+Under **Next Question**, turn on **Submit on click** to answer with one click on a number or the natural sign.
+Dragging, scrolling, and arrow keys still let you adjust the signature before pressing **Answer**. The selected pace
+controls when the next question appears after a correct answer.
+
 In the help pane (**?**), the **Controls** tab sums up these mouse and keyboard controls, with a picture of the fork for
 each.
 

@@ -102,7 +102,11 @@ KEY_CONSTRUCTION_OPTIONS = (
             "Dorian asks for E Dorian."
         ),
     ),
-    NEXT_QUESTION,
+    OptionNote(
+        name=NEXT_QUESTION.name,
+        text=NEXT_QUESTION.text + " Turn on <b>Submit on click</b> "
+        "to answer by clicking a number or the natural sign.",
+    ),
 )
 
 

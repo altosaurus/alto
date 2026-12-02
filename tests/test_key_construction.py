@@ -23,8 +23,8 @@ from PySide6.QtGui import (
     QMouseEvent,
     QWheelEvent,
 )
-from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QLabel
+from PySide6.QtTest import QSignalSpy, QTest
+from PySide6.QtWidgets import QLabel, QRadioButton
 
 from alto import settings
 from alto.exercises import REGISTRY
@@ -408,6 +408,7 @@ def test_the_circle_can_be_dragged_along_the_fork_and_settles_on_a_number(
     fork = KeyFork()
     seen: list[int] = []
     fork.changed.connect(seen.append)
+    clicks = QSignalSpy(fork.clicked)
     start = node_position(0)
     left = Qt.MouseButton.LeftButton
     none = Qt.MouseButton.NoButton
@@ -440,6 +441,7 @@ def test_the_circle_can_be_dragged_along_the_fork_and_settles_on_a_number(
     )
     fork._slide.setCurrentTime(fork._slide.duration())
     assert fork._marker == node_position(-3)
+    assert clicks.count() == 0
 
 
 def test_a_number_lights_up_under_the_mouse_and_a_locked_fork_does_not(
@@ -782,6 +784,97 @@ def test_the_staff_keeps_its_width_whatever_signature_is_picked(
     assert len(widths) == 1
     other = ExercisePage(KeySignatures(), rng=random.Random(4))
     assert other.question_view.staff.key_room == 0
+
+
+@pytest.mark.usefixtures("app")
+@pytest.mark.parametrize("count", [-3, 0, 4])
+def test_submit_on_fork_click(
+    count: int,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Grade one click on flats, the natural sign, or sharps.
+
+    Parameters
+    ----------
+    count : int
+        Signed number of accidentals in the question.
+    monkeypatch : pytest.MonkeyPatch
+        Restrict the exercise to the signature under test.
+    """
+    monkeypatch.setattr(settings.key_construction, "keys", {count})
+    view = ExercisePage(KeySignatureConstruction())
+    panel = view.settings_panel
+    panel.next_question_mode = "Wait"
+    submit = panel.submit_on_fork_click
+    assert submit is not None and not submit.isChecked()
+    assert panel.next_question_choices.isAncestorOf(submit)
+    fork = view.question_view.editor
+    assert isinstance(fork, KeyFork)
+    left = Qt.MouseButton.LeftButton
+    correct = node_position(count).toPoint()
+    QTest.mouseClick(fork, left, pos=correct)
+    assert view.session.total == 0
+    submit.click()
+    assert view.session.total == 0
+    panel.refresh_limits("SM-2", self_grading=True)
+    assert submit.isEnabled() and panel.next_question_row.isEnabled()
+    assert not any(
+        radio.isEnabled()
+        for radio in panel.next_question_choices.findChildren(QRadioButton)
+    )
+    panel.refresh_limits("ASRS")
+    q = view.question
+    assert q is not None and q.key == count
+    fork.reset()
+    roll(fork, delta=120)
+    fork.move_selection("home")
+    QTest.mouseClick(fork, left, pos=QPoint(5, 135))
+    QTest.mouseClick(fork, Qt.MouseButton.RightButton, pos=correct)
+    assert view.session.total == 0
+    QTest.mouseClick(fork, left, pos=correct)
+    assert view.session.answered and view.session.correct == 1
+    assert view.question is q and fork.locked
+    QTest.mouseClick(fork, left, pos=correct)
+    assert view.session.total == 1
+    restored = ExercisePage(KeySignatureConstruction()).settings_panel
+    assert restored.submit_on_fork_click is not None
+    assert restored.submit_on_fork_click.isChecked()
+    assert (
+        ExercisePage(KeySignatures()).settings_panel.submit_on_fork_click
+        is None
+    )
+
+
+@pytest.mark.usefixtures("app")
+def test_wrong_fork_click_allows_a_retry() -> None:
+    """Retry a wrong click with the Immediately pace."""
+    view = ExercisePage(KeySignatureConstruction())
+    panel = view.settings_panel
+    panel.next_question_mode = "Immediately"
+    submit = panel.submit_on_fork_click
+    assert submit is not None
+    submit.setChecked(True)
+    fork = view.question_view.editor
+    assert isinstance(fork, KeyFork)
+    q = view.question
+    assert q is not None
+    wrong = -1 if q.key == 1 else 1
+    QTest.mouseClick(
+        fork,
+        Qt.MouseButton.LeftButton,
+        pos=node_position(wrong).toPoint(),
+    )
+    assert view.session.missed and fork.locked
+    motion.settle()
+    QTest.mouseClick(
+        fork,
+        Qt.MouseButton.LeftButton,
+        pos=node_position(q.key).toPoint(),
+    )
+    motion.settle()
+    assert view.question is not q
+    assert view.session.total == 1 and view.session.correct == 0
 
 
 def test_a_right_signature_is_scored_and_moves_on_with_no_sound(

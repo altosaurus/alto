@@ -7,6 +7,8 @@ Alto uses [semantic versioning](https://semver.org/).
 
 ### Added
 
+- In **Key Signature Construction**, **Next Question → Submit on click** lets you answer by clicking a number or the natural sign.
+
 - **Settings → Sound → Instruments** can keep exercises to the sounding instrument's natural range. With it on, exercises ask only what the instrument plays, and their range, interval and keyboard settings stop at its limits. Each instrument's page shows its range, and plugins can declare one with `range`.
 
 - **Figured Bass** pairs a figured bass line with a playable realization and teaches how to read triad and seventh-chord figures.
