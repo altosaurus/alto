@@ -387,15 +387,15 @@ QListWidget#nav::item:selected, QListWidget#nav::item:selected:active, QListWidg
     color: {accent};
 }}
 
-/* The category list in the settings dialog: the same soft highlights as the exercise list, inside a rounded box. */
-QListWidget#categories {{
+/* Panel lists have a rounded frame and use the navigation hover and selection colors. */
+QListWidget#panelList {{
     background: palette(base);
     border: 1px solid palette(mid);
     border-radius: {rp}px;
     outline: 0;
     padding: 6px 0px;
 }}
-QListWidget#categories::item {{ padding: 4px 8px; margin: 1px 6px; border-radius: {r2}px; color: palette(text); }}
+QListWidget#panelList::item {{ padding: 4px 8px; margin: 1px 6px; border-radius: {r2}px; color: palette(text); }}
 QFrame#navigationSearchGroup {{
     background: {search_fill}; border: 1px solid {navigation_edge}; border-radius: 8px;
 }}
@@ -421,11 +421,11 @@ QScrollArea#glossaryDefinition, QScrollArea#glossaryActivities {{
 }}
 QScrollArea#glossaryDefinition, QScrollArea#glossaryActivities {{ padding: 6px; }}
 QTextBrowser#glossaryText {{ background: palette(window); border: 0; }}
-QListWidget#categories[glossaryBox="true"] {{ background: palette(window); }}
+QListWidget#panelList[glossaryBox="true"] {{ background: palette(window); }}
 QLineEdit#glossarySearch {{ background: palette(window); }}
-QListWidget#categories::item:hover {{ background: {nav_hover}; }}
-QListWidget#categories::item:selected, QListWidget#categories::item:selected:active,
-QListWidget#categories::item:selected:!active {{ background: {nav_selected}; color: {accent}; }}
+QListWidget#panelList::item:hover {{ background: {nav_hover}; }}
+QListWidget#panelList::item:selected, QListWidget#panelList::item:selected:active,
+QListWidget#panelList::item:selected:!active {{ background: {nav_selected}; color: {accent}; }}
 
 QMenu#appMenu {{
     background: {menu_surface};

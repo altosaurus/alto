@@ -123,9 +123,7 @@ class ProfileDialog(QDialog):
         lay.addWidget(about)
 
         self.list = QListWidget()
-        self.list.setObjectName(
-            "categories",
-        )  # the rounded list style used in the settings dialog
+        self.list.setObjectName("panelList")
         self.list.setVisible(not first_run)
         if not first_run:
             for p in db.profiles():

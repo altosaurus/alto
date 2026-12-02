@@ -128,9 +128,7 @@ class PluginsDialog(QDialog):
         heading = QLabel("<b>Installed plugins</b>")
         left.addWidget(heading)
         self.list = QListWidget()
-        self.list.setObjectName(
-            "categories",
-        )  # the rounded list style used in the settings dialog
+        self.list.setObjectName("panelList")
         self.list.setAccessibleName("Installed plugins")
         self.list.setSpacing(2)
         self.list.currentItemChanged.connect(lambda *_: self._update_buttons())
