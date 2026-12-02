@@ -36,6 +36,11 @@
 
 ## UI consistency
 
+- When creating or refactoring a UI component, connect its controls' signals to their slots in the component's
+  `__init__()`. Pass in any command handlers it needs. For example, `TopBar` connects the Settings action to
+  `window.open_settings`, and the window handles opening the dialog. When components need to notify each other,
+  expose a signal on the component so callers can subscribe without reaching into its child widgets.
+
 - Write numeric scale degrees with a circumflex (hat) centered directly above the digit, as in **3̂** and **♭3̂**.
   Put any accidental before the digit. In Qt, use the shared renderer in `alto/ui/notation/degree_text.py` for staff captions,
   labels, and buttons so the hat stays centered across fonts.
