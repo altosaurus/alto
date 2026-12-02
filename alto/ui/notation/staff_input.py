@@ -2180,6 +2180,7 @@ class SignatureInput(ScaleInput):
                 x=self.side + (KEY_OFFSET + i * KEY_STEP) * self.size_scale,
                 y=y,
                 gap=self.GAP,
+                step=KEY_STEP * self.size_scale,
                 color=ink,
                 font=font,
             )

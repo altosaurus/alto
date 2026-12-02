@@ -226,10 +226,14 @@ def test_keyboard_entry_and_blank_signature(
     view.close()
 
 
-@pytest.mark.parametrize("font", ["noto", "bravura"])
+@pytest.mark.parametrize("scale", [0.5, 1.0, 1.4, 2.0])
+@pytest.mark.parametrize("key", [-2, 2])
+@pytest.mark.parametrize("font", ["finalemaestro", "noto", "bravura"])
 def test_placed_signs_match_printed_signature(
     app: QApplication,
     font: str,
+    key: int,
+    scale: float,
 ) -> None:
     """
     Compare the completed signature with Alto’s printed one at the same
@@ -240,32 +244,40 @@ def test_placed_signs_match_printed_signature(
     app : QApplication
         Application for rendering widgets.
     font : str
-        Built-in or SMuFL notation to draw.
+        Notation font to draw.
+    key : int
+        Two flats or two sharps.
+    scale : float
+        Music size relative to the default staff.
     """
     editor, printed = SignatureInput(), StaffWidget()
     editor.notation_style = printed.notation_style = next(
         style for style in STYLES if style.key == font
     )
-    editor.reset_scale("treble", slots=7, caption="D major")
-    printed.show_notes([], clef="treble", key=2, caption="D major")
+    editor.set_music_scale(scale)
+    printed.set_music_scale(scale)
+    caption = "D major" if key > 0 else "B♭ major"
+    first, second = key_signatures.written_signature("treble", key=key)
+    editor.reset_scale("treble", slots=7, caption=caption)
+    printed.show_notes([], clef="treble", key=key, caption=caption)
     editor.resize(400, 330)
     printed.resize(editor.size())
     expected = printed.grab().toImage()
     blank = editor.grab().toImage()
     assert blank != expected
-    editor.place_next(Note.parse("F#5"))
-    editor.place_next(Note.parse("C#5"))
+    editor.place_next(first)
+    editor.place_next(second)
     assert editor.grab().toImage() == expected
 
     editor.reset_signature(
         "treble",
-        key=2,
-        caption="D major",
+        key=key,
+        caption=caption,
         starting_slots=[1],
     )
     partial = editor.grab().toImage()
-    x = round(editor.side + KEY_OFFSET)
-    width = round(KEY_STEP)
+    x = round(editor.side + KEY_OFFSET * editor.size_scale)
+    width = round(KEY_STEP * editor.size_scale)
     assert partial.copy(x, 0, width, partial.height()) == blank.copy(
         x,
         0,
@@ -278,7 +290,7 @@ def test_placed_signs_match_printed_signature(
         width,
         partial.height(),
     )
-    editor.place_next(Note.parse("F#5"))
+    editor.place_next(first)
     assert editor.grab().toImage() == expected
 
 

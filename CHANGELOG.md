@@ -41,6 +41,8 @@ Alto uses [semantic versioning](https://semver.org/).
 
 ### Fixed
 
+- In **Order of Keys**, sharps and flats now scale with the staff when you change Music size or zoom.
+
 - Going back to the tiles from an exercise keeps them scrolled where you left them. An exercise taller than the window no longer stretches the tiles page or adds a second scrollbar.
 
 - Note Identification remembers treble ranges that extend above C7 when Alto reopens.
