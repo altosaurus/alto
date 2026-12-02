@@ -330,33 +330,11 @@ class MainWindow(QMainWindow):
         )
 
         self.top_bar = bar = TopBar(
-            title=self.APP_TITLE,
+            window=self,
             mode_control=browser.home.mode_control,
             resume_button=browser.home.resume_button,
             category_filter=browser.home.category_filter,
             search_width=browser.splitter.remembered_width,
-            has_profile=self.learner is not None,
-        )
-        menu = bar.menu_button
-        for action, command in (
-            (menu.profile_action, self.switch_profile),
-            (menu.settings_action, self.open_settings),
-            (menu.import_action, self.import_backup),
-            (menu.export_action, self.export_backup),
-            (menu.plugins_action, self.open_plugins),
-            (menu.exporter_action, self.open_anki_exporter),
-            (menu.update_action, self.check_for_updates),
-            (menu.about, self.show_about),
-            (menu.restart, self.restart_app),
-        ):
-            action.triggered.connect(command)
-        menu.set_profile(self.session.profile_name)
-        self.addActions(
-            [
-                menu.settings_action,
-                menu.restart,
-                menu.quit_action,
-            ],
         )
         self.addActions(self.window_zoom.shortcuts)
 

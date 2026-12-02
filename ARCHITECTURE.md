@@ -152,7 +152,7 @@ Settings selects the keyboard and exercise pages consume note events.
 
 ### Window commands
 
-Start in [MainWindow._build_contents](alto/ui/main_window.py) to find which command a menu action or toolbar control invokes.
+The toolbar connects menu actions to window commands when it creates the menu. See [TopBar](alto/ui/shell/top_bar.py).
 
 | Interaction | Where to follow it |
 | --- | --- |
