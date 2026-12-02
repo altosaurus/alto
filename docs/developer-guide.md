@@ -1,7 +1,7 @@
 ---
-title: Developer guide
+title: Quickstart
 nav_order: 9.5
-nav_group: For developers
+nav_group: Developer Guide
 children: developer-guide
 permalink: /developer-guide/
 ---

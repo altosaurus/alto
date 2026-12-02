@@ -811,7 +811,7 @@ def test_every_page_in_sidebar_but_home_group_and_each_group_one() -> None:
     ]
     assert runs == [
         "Using Alto",
-        "For developers",
+        "Developer Guide",
         "About",
     ]  # no heading comes twice
 
@@ -830,7 +830,7 @@ def test_no_page_listed_twice_and_heading_page_pages_link() -> None:
     same = [page for page in pages if page["title"] == page["group"]]
     assert [page["title"] for page in same] == [
         "Using Alto",
-        "For developers",
+        "Developer Guide",
         "About",
     ]
 

@@ -1,12 +1,12 @@
 ---
-title: For developers
+title: Developer Guide
 nav_order: 9
-nav_group: For developers
+nav_group: Developer Guide
 permalink: /development/
 ---
 Alto is a Python application using PySide6. The source is at [github.com/altosaurus/alto](https://github.com/altosaurus/alto).
 
-For a walkthrough of the code behind Alto’s screens, see the [Developer guide]({{ '/developer-guide/' | relative_url }}).
+For a walkthrough of the code behind Alto’s screens, see the [Quickstart]({{ '/developer-guide/' | relative_url }}).
 
 ## Layout
 
@@ -568,7 +568,7 @@ The sidebar and the "On this page" list are built from the pages themselves. A p
 | Key | Meaning |
 |---|---|
 | `nav_order` | Where it goes, lowest first. A page without one is not in the sidebar. |
-| `nav_group` | The heading it goes under (Using Alto, For developers, About). The headings open and close, and the pages of one heading must be next to each other in `nav_order`. Home has none. |
+| `nav_group` | The heading it goes under (Using Alto, Developer Guide, About). The headings open and close, and the pages of one heading must be next to each other in `nav_order`. Home has none. |
 | `children`, `parent` | A page with `children: name` opens the pages with `parent: name`. Guide chapters use `order` for their reading sequence. The API reference lists packages alphabetically and sorts modules by title within each package. |
 
 Select a folder title to open its overview. In the API reference, a package overview summarizes its modules, and a module overview lists its classes and functions. The chevron beside each title expands or collapses its children. The sidebar opens the path to the current page and remembers your choices in the browser.
@@ -658,7 +658,7 @@ machine you normally use and look at the pictures before committing them. To add
 with `shot.html`, and add its name to `SHOTS` in the script. `tests/test_docs.py` checks that both match and that both themes
 exist.
 
-The Developer guide uses `component-shot.html` for clickable screenshots. Give the include the capture’s width and
+The Quickstart uses `component-shot.html` for clickable screenshots. Give the include the capture’s width and
 height. In `docs/_data/launch_components.json`, each region records its label, class, destination, and rectangle
 (left, top, width, height as percentages of the image). The screenshot and its numbered key share those destinations.
 After a recapture, check that each region still covers its component in both themes.
