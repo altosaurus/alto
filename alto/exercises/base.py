@@ -40,6 +40,7 @@ from dataclasses import (
 from functools import cache
 from typing import Any
 
+from alto import settings
 from alto.theory.note_naming import MINOR_SCALE_SUFFIXES
 from alto.theory.pitch import Note
 
@@ -421,6 +422,83 @@ class Question:
     notation_excerpt: str | None = None
     rhythm: tuple[str, ...] = ()
     rhythm_meter: tuple[int, int] | None = None
+
+    def fits(self, window: tuple[int, int] | None) -> bool:
+        """
+        Report whether every pitch of the question lies inside a window.
+
+        Parameters
+        ----------
+        window : tuple of (int, int), or None
+            The lowest and highest pitch, as MIDI numbers, or None for
+            no limit.
+
+        Returns
+        -------
+        bool
+            True if there is no window or no pitch falls outside it.
+
+        Examples
+        --------
+        >>> q = Question(
+        ...     "?",
+        ...     choices=["a"],
+        ...     answer="a",
+        ...     staff=[[Note.parse("C4")]],
+        ... )
+        >>> q.fits((60, 72)), q.fits((65, 72)), q.fits(None)
+        (True, False, True)
+        """
+        return window is None or all(
+            window[0] <= midi <= window[1] for midi in self.sounding_midis()
+        )
+
+    def sounding_midis(self) -> list[int]:
+        """
+        List the pitches the question draws, highlights or plays, as
+        MIDI numbers.
+
+        Returns
+        -------
+        list of int
+            The notes on the staff, on the keyboard, to place on the
+            staff or keyboard, or marked on an instrument, whichever the
+            question uses. Empty for a question about nothing that
+            sounds.
+
+        Examples
+        --------
+        >>> Question(
+        ...     "?",
+        ...     choices=["a"],
+        ...     answer="a",
+        ...     staff=[[Note.parse("C4"), Note.parse("E4")]],
+        ... ).sounding_midis()
+        [60, 64]
+        >>> Question(
+        ...     "?", choices=[], answer="C5", construct=Note.parse("C5")
+        ... ).sounding_midis()
+        [72]
+        >>> Question("?", choices=["a"], answer="a").sounding_midis()
+        []
+        """
+        notes: list[Note] = [note for column in self.staff for note in column]
+        notes += self.keyboard_notes
+        notes += self.construct_keys
+        for single in (self.keyboard, self.construct):
+            if single is not None:
+                notes.append(single)
+        notes += self.construct_scale or []
+        found = [note.midi for note in notes]
+        position = self.fingerboard or self.picture
+        if position is not None:
+            names = (
+                [position.note]
+                if position.note
+                else list(getattr(position, "notes", ()))
+            )
+            found += [Note.parse(name).midi for name in names]
+        return found
 
     def check_placed(self, note: Note) -> bool:
         """
@@ -1589,7 +1667,7 @@ class Exercise(ABC):
         seen: set[str] = set()
         misses = 0
         while misses < 100:
-            question = self.generate(rng)
+            question = self.draw(rng)
             key = question.item_key()
             if question.answer and key not in seen:
                 seen.add(key)
@@ -1597,6 +1675,40 @@ class Exercise(ABC):
                 yield question
             else:
                 misses += 1
+
+    def draw(self, rng: random.Random, *, tries: int = 40) -> Question:
+        """
+        Make a question whose notes the sounding instrument plays, if
+        exercises are limited to its range.
+
+        Parameters
+        ----------
+        rng : random.Random
+            The random source for the question.
+        tries : int, default 40
+            How many questions to make before taking one that does not
+            fit. Keyword-only.
+
+        Returns
+        -------
+        Question
+            The first question whose pitches all lie in the instrument's
+            range, or the last one made if none did in `tries` or if
+            exercises are not limited.
+
+        Examples
+        --------
+        >>> from alto.exercises.library import KeyboardNotes
+        >>> isinstance(KeyboardNotes().draw(random.Random(1)), Question)
+        True
+        """
+        window = settings.natural_range()
+        question = self.generate(rng)
+        for _ in range(tries if window is not None else 0):
+            if question.fits(window):
+                break
+            question = self.generate(rng)
+        return question
 
     def review_question(
         self,

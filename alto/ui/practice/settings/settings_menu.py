@@ -285,7 +285,11 @@ class RangeEditor(QWidget):
         """
         super().__init__(parent)
         self.key, self.low, self.high = key, low, high
-        self.limits = limits or RANGE_LIMITS[key]
+        # the instrument's reach, if exercises are limited to it
+        self.limits = limits or settings.limit_steps(
+            RANGE_LIMITS[key][0],
+            high=RANGE_LIMITS[key][1],
+        )
         self.caption_text = QLabel()
         self.caption_text.setStyleSheet(css("font-size: 12pt;"))
         self.caption = (
@@ -2213,7 +2217,7 @@ class KeyboardRangePanel(ExerciseSettingsPanel):
         span: KeyboardSpan,
         *,
         changed: Callable[[int, int], None],
-        full: tuple[int, int] = settings.KEYBOARD_FULL,
+        full: tuple[int, int] | None = None,
         default: tuple[int, int] = settings.KEYBOARD_DEFAULT,
         single_note: bool = False,
         hint: str = "Choose a range that fits both highlighted notes.",
@@ -2227,8 +2231,9 @@ class KeyboardRangePanel(ExerciseSettingsPanel):
             Keyboard used for dragging and displaying the selected keys.
         changed : callable
             Receive the lowest and highest selected MIDI keys.
-        full : tuple of int
-            The instrument's full range.
+        full : tuple of int, or None, default None
+            The keys the range may span: the whole piano, or the
+            sounding instrument's range if exercises are limited to it.
         default : tuple of int
             The exercise's default range.
         single_note : bool
@@ -2260,6 +2265,7 @@ class KeyboardRangePanel(ExerciseSettingsPanel):
             hint_label = QLabel(hint)
             hint_label.setWordWrap(True)
         layout.addWidget(hint_label)
+        full = full or settings.keyboard_limits()
         span.full = full
         span.dragged.connect(changed)
         layout.addWidget(span)
@@ -2291,7 +2297,8 @@ class KeyboardRangePanel(ExerciseSettingsPanel):
             layout.addLayout(row)
             self.arrows[which] = (down, up)
         self.entire = QPushButton("Entire keyboard")
-        self.entire.clicked.connect(lambda: changed(*full))
+        # the keys it may span now, which follow the instrument's range
+        self.entire.clicked.connect(lambda: changed(*span.full))
         self.default = QPushButton("Reset to default")
         self.default.clicked.connect(lambda: changed(*default))
         layout.addWidget(self.entire)
@@ -2329,11 +2336,135 @@ class KeyboardRangePanel(ExerciseSettingsPanel):
         span.set_span(low, hi=high)
         self.range_keyboard.set_span(low, hi=high)
         self.range_keyboard.setToolTip(f"{key_name(low)} to {key_name(high)}")
-        first, last = settings.KEYBOARD_FULL
+        # the instrument's range, which can change while this is open
+        span.full = first, last = settings.keyboard_limits()
         self.arrows["low"][0].setEnabled(low > first)
         self.arrows["low"][1].setEnabled(low + 1 < high)
         self.arrows["high"][0].setEnabled(high - 1 > low)
         self.arrows["high"][1].setEnabled(high < last)
+
+
+class TwoKeyRangePanel(KeyboardRangePanel):
+    """
+    Settings for a keyboard range at least two keys wide, which stops at
+    the sounding instrument's range if exercises are limited to it.
+
+    Attributes
+    ----------
+    cfg : KeyboardIntervalSettings or KeyboardRange
+        The settings whose keys are chosen.
+
+    Examples
+    --------
+    Keyboard interval and chord exercises step their range this way.
+    """
+
+    cfg: settings.KeyboardIntervalSettings | settings.KeyboardRange
+
+    @staticmethod
+    def _stepped(
+        bounds: tuple[int, int],
+        *,
+        which: str,
+        delta: int,
+    ) -> tuple[int, int]:
+        """
+        Move one end of a range of at least two keys, within the keys
+        exercises may use.
+
+        Parameters
+        ----------
+        bounds : tuple of (int, int)
+            The lowest and highest key now.
+        which : str
+            The end to move, "low" or "high". Keyword-only.
+        delta : int
+            How many keys to move it, up (positive) or down.
+            Keyword-only.
+
+        Returns
+        -------
+        tuple of (int, int)
+            The new range, still at least two keys wide.
+
+        Examples
+        --------
+        >>> step = TwoKeyRangePanel._stepped
+        >>> step((60, 61), which="low", delta=5)
+        (60, 61)
+        >>> step((60, 72), which="high", delta=50)
+        (60, 108)
+        """
+        low, high = bounds
+        first, last = settings.keyboard_limits()
+        if which == "low":
+            low = min(max(low + delta, first), high - 1)
+        else:
+            high = max(min(high + delta, last), low + 1)
+        return low, high
+
+    def _set_range(  # noqa: PLR0917 (the Qt signal supplies two positional arguments)
+        self,
+        low: int,
+        high: int,
+    ) -> None:
+        """
+        Take a chosen range into the settings, save it and say so.
+
+        Parameters
+        ----------
+        low : int
+            The lowest key, as a MIDI number.
+        high : int
+            The highest key.
+
+        Examples
+        --------
+        >>> from alto.ui.practice.settings.keyboard_chords import (
+        ...     KeyboardChordSettingsPanel,
+        ... )
+        >>> panel = KeyboardChordSettingsPanel(
+        ...     settings.KeyboardChordSettings()
+        ... )
+        >>> panel._set_range(64, 60)
+        >>> panel.cfg.bounds()
+        (60, 64)
+        """
+        self.cfg.low, self.cfg.high = settings.two_key_bounds(low, high=high)
+        self._save_and_emit()
+
+    def _step(self, which: str, *, delta: int) -> None:
+        """
+        Move one end of the range by some keys, keeping at least two
+        keys in it and stopping at the keys exercises may use.
+
+        Parameters
+        ----------
+        which : str
+            The end to move, "low" or "high".
+        delta : int
+            How many keys to move it, up (positive) or down.
+            Keyword-only.
+
+        Examples
+        --------
+        >>> from alto.ui.practice.settings.keyboard_chords import (
+        ...     KeyboardChordSettingsPanel,
+        ... )
+        >>> panel = KeyboardChordSettingsPanel(
+        ...     settings.KeyboardChordSettings()
+        ... )
+        >>> panel._step("low", delta=1)
+        >>> panel.cfg.low
+        49
+        """
+        self._set_range(
+            *self._stepped(
+                self.cfg.limited_bounds(),
+                which=which,
+                delta=delta,
+            ),
+        )
 
 
 class ClefsPanel(ExerciseSettingsPanel):
@@ -2555,6 +2686,34 @@ class StaffRangePanel(ClefsPanel):
         del key
         return None
 
+    def _range_for(self, key: str) -> tuple[int, int]:
+        """
+        Say which notes a clef's exercise asks now.
+
+        Parameters
+        ----------
+        key : str
+            The clef.
+
+        Returns
+        -------
+        tuple of (int, int)
+            The lowest and highest staff step, kept within the sounding
+            instrument's range if exercises are limited to it.
+
+        Examples
+        --------
+        >>> from alto.settings import NoteNameSettings
+        >>> from alto.ui.practice.settings.note_names import (
+        ...     NoteNameSettingsPanel,
+        ... )
+        >>> NoteNameSettingsPanel(
+        ...     NoteNameSettings()
+        ... )._range_for("treble")
+        (22, 52)
+        """
+        return self.cfg.range_for(key)
+
     def _refresh_summaries(self) -> None:
         """
         Refresh the exercise-specific main menu previews.
@@ -2566,7 +2725,7 @@ class StaffRangePanel(ClefsPanel):
         clefs = self.cfg.active_clefs()
         self.clef_pictures.set_clefs(clefs)
         self.range_pictures.set_items(
-            [(c, *self.cfg.range_for(c)) for c in clefs],
+            [(c, *self._range_for(c)) for c in clefs],
         )
         self.range_row.fit()
         self.value_pictures.set_values(self.cfg.active_values())
@@ -2769,7 +2928,7 @@ class StaffRangePanel(ClefsPanel):
                 widget.deleteLater()
         self.range_editors = {}
         for key in self._active_keys():
-            low, high = self.cfg.range_for(key)
+            low, high = self._range_for(key)
             editor = RangeEditor(
                 key,
                 low=low,

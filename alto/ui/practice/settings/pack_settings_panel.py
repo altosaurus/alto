@@ -368,7 +368,35 @@ class PackSettingsPanel(NoteAnswerSettingsPanel):
         >>> _ = settings.pack_exercises.pop("Ranged")
         """
         del key
-        return self.exercise.span
+        return self.exercise.step_limits()  # within its instrument's reach
+
+    def _range_for(self, key: str) -> tuple[int, int]:
+        """
+        Say which notes the plugin's exercise asks now.
+
+        Parameters
+        ----------
+        key : str
+            The clef.
+
+        Returns
+        -------
+        tuple of (int, int)
+            The lowest and highest staff step, kept within the range of
+            the instrument that sounds in this exercise.
+
+        Examples
+        --------
+        >>> class Ranged(PackExercise):
+        ...     controls = {"range": "alto"}
+        ...     span = (21, 30)
+        ...     range_clef = "alto"
+        >>> PackSettingsPanel(Ranged)._range_for("alto")
+        (21, 30)
+        >>> _ = settings.pack_exercises.pop("Ranged")
+        """
+        del key
+        return self.exercise.step_range()
 
     def _refresh_summaries(self) -> None:
         """
@@ -384,7 +412,9 @@ class PackSettingsPanel(NoteAnswerSettingsPanel):
             )
         if "range" in self.exercise.controls:
             clef = self.exercise.range_clef
-            self.range_pictures.set_items([(clef, *self.cfg.range_for(clef))])
+            self.range_pictures.set_items(
+                [(clef, *self.exercise.step_range())],
+            )
             self.range_row.fit()
 
     def _reset_ranges(self) -> None:
@@ -550,7 +580,7 @@ class PackKeyboardSettingsPanel(KeyboardRangePanel):
                 compact=True,
                 size=(px(ROW_PICTURE_WIDTH), px(36)),
             )
-            self.range_keyboard.full = exercise.key_span
+            self.range_keyboard.full = exercise.key_limits()
             row.attach(self.range_keyboard)
             range_page = len(pages)
             row.clicked.connect(
@@ -635,7 +665,7 @@ class PackKeyboardSettingsPanel(KeyboardRangePanel):
         body = self._range_body(
             self.span,
             changed=self._set_keys,
-            full=self.exercise.key_span,
+            full=self.exercise.key_limits(),
             default=self.exercise.key_default,
         )
         return self._menu_page("Range", body=body)
@@ -775,7 +805,7 @@ class PackKeyboardSettingsPanel(KeyboardRangePanel):
             self.low_label.setText(key_name(low))
             self.high_label.setText(key_name(high))
             self.span.set_span(low, hi=high)
-            first, last = self.exercise.key_span
+            first, last = self.exercise.key_limits()
             self.arrows["low"][0].setEnabled(low > first)
             self.arrows["low"][1].setEnabled(low < high - 1)
             self.arrows["high"][0].setEnabled(high > low + 1)
@@ -838,7 +868,7 @@ class PackKeyboardSettingsPanel(KeyboardRangePanel):
         Stepping the lowest key up from C3 gives C#3.
         """
         low, high = self.exercise.chosen_keys()
-        first, last = self.exercise.key_span
+        first, last = self.exercise.key_limits()
         if which == "low":
             low = min(max(low + delta, first), high - 1)
         else:
@@ -867,7 +897,7 @@ class PackKeyboardSettingsPanel(KeyboardRangePanel):
         Dragging the range to C4 to G4 leaves intervals up to a perfect
         fifth.
         """
-        first, last = self.exercise.key_span
+        first, last = self.exercise.key_limits()
         low, high = max(low, first), min(high, last)
         if high - low < 1:
             return

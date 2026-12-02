@@ -24,6 +24,7 @@ import time
 
 from fsrs import Rating
 
+from alto import settings
 from alto.exercises.base import (
     Exercise,
     Question,
@@ -428,8 +429,9 @@ class Learner:
             return card
         name = type(exercise).__name__
         options: dict[str, tuple[Question, float]] = {}
+        window = settings.natural_range()
         for _ in range(self.FRESH):
-            q = exercise.generate(rng)
+            q = exercise.draw(rng)
             key = q.item_key()
             if key in options or key == avoid:
                 continue
@@ -459,6 +461,8 @@ class Learner:
                 )
             except (ValueError, KeyError, TypeError):
                 continue
+            if not q.fits(window):
+                continue  # asked before exercises kept to the instrument
             options[item.item_key] = (
                 q,
                 scheduler.weight(
@@ -468,7 +472,7 @@ class Learner:
                 ),
             )
         if not options:  # every candidate was the question to avoid
-            return exercise.generate(rng)
+            return exercise.draw(rng)
         questions, weights = zip(*options.values())
         return scheduler.choose(questions, weights=weights, rng=rng)
 
@@ -515,7 +519,7 @@ class Learner:
         """
         fresh = {
             q.item_key(): q
-            for q in (exercise.generate(rng) for _ in range(self.FRESH))
+            for q in (exercise.draw(rng) for _ in range(self.FRESH))
         }
         priorities = dict.fromkeys(fresh, 1.0)
         name = type(exercise).__name__

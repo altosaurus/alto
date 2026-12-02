@@ -1759,7 +1759,7 @@ class KeyboardIntervals(Exercise):
         True
         """
         cfg = settings.keyboard_intervals
-        lo, hi = cfg.bounds()
+        lo, hi = cfg.limited_bounds()
         intervals = cfg.active_intervals()
         if not intervals:
             return Question(
@@ -4115,7 +4115,7 @@ class KeyboardChords(ChoiceExercise):
         True
         """
         cfg = settings.keyboard_chords
-        chord = _keyboard_chord(cfg, bounds=cfg.bounds(), rng=rng)
+        chord = _keyboard_chord(cfg, bounds=cfg.limited_bounds(), rng=rng)
         if chord is None:
             return _NO_KEYBOARD_CHORD
         position = (
@@ -4130,7 +4130,7 @@ class KeyboardChords(ChoiceExercise):
                 choices=[],
                 answer=chord.kind,
                 keyboard_notes=chord.notes,
-                keyboard_range=cfg.bounds(),
+                keyboard_range=cfg.limited_bounds(),
                 explanation=expl,
             ),
             chord=chord,
@@ -4579,7 +4579,7 @@ class KeyboardChordConstruction(Exercise):
         (True, (48, 72))
         """
         cfg = settings.keyboard_chord_construction
-        bounds = cfg.bounds()
+        bounds = cfg.limited_bounds()
         chord = _keyboard_chord(cfg, bounds=bounds, rng=rng)
         if chord is None:
             return _NO_KEYBOARD_CHORD
@@ -5525,7 +5525,7 @@ class KeyboardNotes(ChoiceExercise):
         True
         """
         cfg = settings.keyboard
-        lo, hi = sorted((cfg.low, cfg.high))
+        lo, hi = cfg.limited_range()
         span = range(lo, hi + 1)
         naturals = [midi for midi in span if midi % 12 in NATURAL_LETTER_INDEX]
         candidates = list(span) if cfg.black_keys else naturals

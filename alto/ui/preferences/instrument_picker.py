@@ -24,6 +24,7 @@ from PySide6.QtGui import (
     QPalette,
 )
 from PySide6.QtWidgets import (
+    QCheckBox,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -50,6 +51,7 @@ from alto.instrument_info import (
     coverage,
 )
 from alto.instrument_packs import INSTALLED
+from alto.settings import key_name
 from alto.ui.appearance.colors import blend_name
 from alto.ui.appearance.zoom import (
     css,
@@ -137,6 +139,44 @@ def save_instrument() -> None:
     >>> save_instrument()
     """
     store().setValue("audio/instrument", sounds.instrument)
+
+
+def load_range_limit() -> None:
+    """
+    Apply the saved choice to ask only questions within the
+    instrument's range.
+
+    Examples
+    --------
+    >>> store().setValue("audio/limitToRange", "true")
+    >>> load_range_limit()
+    >>> sounds.limit_to_range
+    True
+    >>> store().setValue("audio/limitToRange", "no")
+    >>> load_range_limit()
+    >>> sounds.limit_to_range
+    False
+    """
+    saved = text_value(store(), key="audio/limitToRange", default="false")
+    sounds.limit_to_range = saved.lower() == "true"
+
+
+def save_range_limit() -> None:
+    """
+    Remember whether exercises ask only questions within the
+    instrument's range.
+
+    Examples
+    --------
+    >>> sounds.limit_to_range = True
+    >>> save_range_limit()
+    >>> str(store().value("audio/limitToRange"))
+    'true'
+    >>> sounds.limit_to_range = False
+    >>> save_range_limit()
+    """
+    limited = "true" if sounds.limit_to_range else "false"
+    store().setValue("audio/limitToRange", limited)
 
 
 def tokens(widget: QWidget) -> dict[str, str]:
@@ -247,6 +287,11 @@ class InstrumentPicker(QWidget):
     ----------
     chosen : Signal
         Emitted with the key of the instrument that is now in use.
+    range_limit_changed : Signal
+        Emitted with True or False when exercises start or stop keeping
+        to the instrument's range.
+    limit : QCheckBox
+        Keeps exercises to the instrument's natural range.
     groups : dict of str to list of Instrument
         The entries in the list, each with the instruments (ways of
         playing) it holds.
@@ -264,6 +309,7 @@ class InstrumentPicker(QWidget):
     """
 
     chosen = Signal(str)  # the key of the instrument now in use
+    range_limit_changed = Signal(bool)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         """
@@ -385,6 +431,31 @@ class InstrumentPicker(QWidget):
             14,
         )
         right.addWidget(bar)
+        self.limit = QCheckBox(
+            "Only ask questions within this instrument's natural range",
+        )
+        self.limit.setToolTip(
+            "Exercises keep to the notes the instrument plays, and their "
+            "range, interval and key settings stop at its limits.",
+        )
+        self.limit.setChecked(sounds.limit_to_range)
+        self.limit.toggled.connect(self._limit_toggled)
+        self.advisory = QLabel(
+            "Otherwise, notes outside the instrument's range are "
+            "synthesized and may sound unnatural.",
+        )
+        self.advisory.setWordWrap(True)
+        limit_rows = QVBoxLayout()
+        limit_rows.setContentsMargins(
+            18,
+            8,
+            18,
+            8,
+        )
+        limit_rows.setSpacing(2)
+        limit_rows.addWidget(self.limit)
+        limit_rows.addWidget(self.advisory)
+        right.addLayout(limit_rows)
         sound_picker_layout(self, choices=self.list, card=card)
 
         self.shown = ""  # the list entry whose page is showing
@@ -832,6 +903,7 @@ class InstrumentPicker(QWidget):
         )  # a shade apart from the card
         self.divider.setStyleSheet(f"background: {t['line']};")
         self.summary.setStyleSheet(f"color: {t['muted']};")
+        self.advisory.setStyleSheet(f"color: {t['muted']};")
         self.banner.setStyleSheet(
             css(
                 "color: "
@@ -945,6 +1017,18 @@ class InstrumentPicker(QWidget):
                 False,
             ),
             (
+                "Range",
+                self._per_way(
+                    members,
+                    values=[
+                        f"{key_name(m.playable_range[0])} to "
+                        f"{key_name(m.playable_range[1])}"
+                        for m in members
+                    ],
+                ),
+                False,
+            ),
+            (
                 "Size",
                 self._per_way(
                     members,
@@ -1009,6 +1093,28 @@ class InstrumentPicker(QWidget):
             row.addStretch(1)
             self.action_rows.addLayout(row)
             self.buttons[m.key] = (use, hear)
+
+    def _limit_toggled(self, on: bool) -> None:
+        """
+        Keep exercises to the instrument's range, or stop, and remember
+        the choice.
+
+        Parameters
+        ----------
+        on : bool
+            Whether exercises ask only what the instrument plays.
+
+        Examples
+        --------
+        >>> picker = InstrumentPicker()
+        >>> picker.limit.setChecked(True)
+        >>> sounds.limit_to_range
+        True
+        >>> picker.limit.setChecked(False)
+        """
+        sounds.limit_to_range = on
+        save_range_limit()
+        self.range_limit_changed.emit(on)
 
     def changeEvent(self, event: QEvent) -> None:
         """

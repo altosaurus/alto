@@ -35,15 +35,15 @@ from alto.ui.practice.settings.exercise_settings import save_keyboard_intervals
 from alto.ui.practice.settings.interval_range import IntervalRangeSlider
 from alto.ui.practice.settings.settings_menu import (
     ChoiceChecklist,
-    KeyboardRangePanel,
     MenuRow,
     ToggleRow,
+    TwoKeyRangePanel,
     arrow_button,
 )
 from alto.ui.widgets.dropdown import FieldComboBox
 
 
-class KeyboardIntervalSettingsPanel(KeyboardRangePanel):
+class KeyboardIntervalSettingsPanel(TwoKeyRangePanel):
     """
     Range and interval selection pages for keyboard interval
     identification.
@@ -73,6 +73,8 @@ class KeyboardIntervalSettingsPanel(KeyboardRangePanel):
     >>> panel.stack.count()
     4
     """
+
+    cfg: settings.KeyboardIntervalSettings
 
     def __init__(
         self,
@@ -337,8 +339,10 @@ class KeyboardIntervalSettingsPanel(KeyboardRangePanel):
         self.button_count_up.setEnabled(
             cfg.answer_button_limit() < len(settings.KEYBOARD_INTERVAL_NAMES),
         )
-        self._show_range(cfg.low, high=cfg.high, span=self.span)
-        available = cfg.high - cfg.low
+        # the learner's choice may reach past the sounding instrument's
+        low_key, high_key = cfg.limited_bounds()
+        self._show_range(low_key, high=high_key, span=self.span)
+        available = high_key - low_key
         low = min(cfg.intervals) if cfg.intervals else 1
         high = max(cfg.intervals) if cfg.intervals else 1
         active = bool(cfg.intervals)
@@ -370,7 +374,7 @@ class KeyboardIntervalSettingsPanel(KeyboardRangePanel):
             settings.KEYBOARD_INTERVAL_NAMES[distance - 1]
             for distance in sorted(cfg.intervals)
         ]
-        all_selected = len(names) == cfg.high - cfg.low
+        all_selected = len(names) == available
         self.select_all.setOn(self._select_all_active)
         self.intervals_row.value.setText(
             "All" if all_selected else ", ".join(names) if names else "None",
@@ -378,46 +382,11 @@ class KeyboardIntervalSettingsPanel(KeyboardRangePanel):
         self.intervals_row.setToolTip(", ".join(names))
         for distance in range(1, len(settings.KEYBOARD_INTERVAL_NAMES) + 1):
             box = self.interval_page.boxes[distance]
-            box.setVisible(distance <= cfg.high - cfg.low)
+            box.setVisible(distance <= available)
             box.blockSignals(True)
             box.setChecked(distance in cfg.intervals)
-            box.setEnabled(distance <= cfg.high - cfg.low)
+            box.setEnabled(distance <= available)
             box.blockSignals(False)
-
-    def _step(self, which: str, *, delta: int) -> None:
-        """
-        Adjust one endpoint without collapsing the range to a single
-        key.
-
-        Parameters
-        ----------
-        which : str
-            The endpoint, "low" or "high".
-        delta : int
-            The number of keys to move. Keyword-only.
-
-        Examples
-        --------
-        >>> panel = KeyboardIntervalSettingsPanel(
-        ...     settings.KeyboardIntervalSettings()
-        ... )
-        >>> panel._step("low", delta=1)
-        >>> panel.cfg.low
-        49
-        >>> panel._step("high", delta=-1)
-        >>> (
-        ...     panel.cfg.high
-        ...     == settings.KeyboardIntervalSettings().high - 1
-        ... )
-        True
-        """
-        low, high = self.cfg.low, self.cfg.high
-        first, last = settings.KEYBOARD_FULL
-        if which == "low":
-            low = min(max(low + delta, first), high - 1)
-        else:
-            high = max(min(high + delta, last), low + 1)
-        self._set_range(low, high)
 
     def _set_range(  # noqa: PLR0917 (the Qt signal supplies two positional arguments)
         self,

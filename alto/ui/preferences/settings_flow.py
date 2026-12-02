@@ -12,13 +12,17 @@ from alto.ui.preferences.app_settings import (
     AppSettingsDialog,
     load_metronome_click,
 )
-from alto.ui.preferences.instrument_picker import load_instrument
+from alto.ui.preferences.instrument_picker import (
+    load_instrument,
+    load_range_limit,
+)
 
 
 def load_preferences() -> None:
     """Apply saved exercise, playback, and notation choices."""
     load_exercise_settings()
     load_instrument()
+    load_range_limit()
     load_metronome_click()
     load_notation_style()
     load_keyboard_style()
@@ -81,9 +85,14 @@ class SettingsSession(QObject):
         dialog.show()
 
     def _closed(self) -> None:
-        """Release the dialog before requesting a workspace rebuild."""
+        """
+        Release the dialog, then rebuild the workspace if it now looks
+        different or its exercises have new limits.
+        """
         dialog, self.dialog = self.dialog, None
-        if dialog is not None and dialog.theme_changed:
+        if dialog is not None and (
+            dialog.theme_changed or dialog.range_changed
+        ):
             self.rebuild_requested.emit()
 
     def restore_defaults(self) -> None:
