@@ -1,7 +1,7 @@
 """
 The application session: who is practicing, the MIDI keyboard, the
-Anki Exporter's process, and the running process, which outlive any
-window.
+Anki Exporter's process, the running process and the saved
+preferences, which outlive any window.
 
 `alto.__main__.main` makes one for the profile chosen at startup and
 gives it to the main window. The window asks it to switch profiles,
@@ -41,12 +41,45 @@ from alto.learning import (
 )
 from alto.learning.calendar import DEFAULT_SCHEDULER
 from alto.midi import MidiInput
+from alto.ui.diagrams.keyboard_styles import load_style as load_keyboard_style
+from alto.ui.notation import load_style as load_notation_style
+from alto.ui.practice.settings.exercise_settings import load_exercise_settings
+from alto.ui.preferences.app_settings import load_metronome_click
+from alto.ui.preferences.instrument_picker import (
+    load_instrument,
+    load_range_limit,
+)
 from alto.ui.store import (
     import_settings,
     int_value,
     store,
 )
 from alto.ui.tools.anki_exporter import ExporterSession
+
+
+def load_preferences() -> None:
+    """
+    Apply the saved preferences: each exercise's options, the
+    instrument and whether exercises keep to its range, the metronome
+    click, and the notation and keyboard styles.
+
+    Examples
+    --------
+    >>> store().setValue("audio/instrument", "flute")
+    >>> load_preferences()
+    >>> sounds.instrument
+    'flute'
+    >>> store().remove("audio/instrument")
+    >>> load_preferences()
+    >>> sounds.instrument
+    'piano'
+    """
+    load_exercise_settings()
+    load_instrument()
+    load_range_limit()
+    load_metronome_click()
+    load_notation_style()
+    load_keyboard_style()
 
 
 def remember_profile(profile: Profile) -> None:
@@ -134,7 +167,7 @@ class AppSession(QObject):
         parent: QObject | None = None,
     ) -> None:
         """
-        Start a session for a learner.
+        Start a session for a learner, with the saved preferences.
 
         Parameters
         ----------
@@ -156,6 +189,7 @@ class AppSession(QObject):
         self.learner = learner
         self.midi_input = midi_input
         self.exporter = ExporterSession()
+        load_preferences()
         if midi_input is not None:
             self.settings_restored.connect(midi_input.restore)
 
@@ -226,8 +260,8 @@ class AppSession(QObject):
 
     def backup_imported(self) -> None:
         """
-        Reopen the remembered profile from the restored history, and
-        announce the restored settings.
+        Reopen the remembered profile from the restored history, apply
+        the restored preferences, and announce them.
 
         Examples
         --------
@@ -244,13 +278,15 @@ class AppSession(QObject):
         self.exporter.close()  # it shows the replaced history
         db = self.learner.db
         self.learner.set_profile(remembered_profile(db) or db.profiles()[0])
+        load_preferences()  # the backup's
         self.settings_restored.emit()
 
     def restore_defaults(self) -> None:
         """
         Put every preference back to its default and keep the practice
         history: the learner's scheduler and limits, the saved settings
-        but for the profile and lessons, and every exercise's options.
+        but for the profile and lessons, every exercise's options, and
+        the sound and styles they set.
 
         Examples
         --------
@@ -277,6 +313,7 @@ class AppSession(QObject):
             },
         )
         settings.reset_exercise_settings()
+        load_preferences()  # what is left saved: the defaults
         sounds.stop_all()
         sounds.enabled = True
         self.settings_restored.emit()

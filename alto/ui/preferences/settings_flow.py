@@ -5,27 +5,7 @@ from PySide6.QtWidgets import QWidget
 
 from alto.application import AppSession
 from alto.ui.appearance.theme import apply_theme
-from alto.ui.diagrams.keyboard_styles import load_style as load_keyboard_style
-from alto.ui.notation import load_style as load_notation_style
-from alto.ui.practice.settings.exercise_settings import load_exercise_settings
-from alto.ui.preferences.app_settings import (
-    AppSettingsDialog,
-    load_metronome_click,
-)
-from alto.ui.preferences.instrument_picker import (
-    load_instrument,
-    load_range_limit,
-)
-
-
-def load_preferences() -> None:
-    """Apply saved exercise, playback, and notation choices."""
-    load_exercise_settings()
-    load_instrument()
-    load_range_limit()
-    load_metronome_click()
-    load_notation_style()
-    load_keyboard_style()
+from alto.ui.preferences.app_settings import AppSettingsDialog
 
 
 class SettingsSession(QObject):

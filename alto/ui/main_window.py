@@ -50,10 +50,7 @@ from alto.ui.appearance.theme import (
     apply_theme,
     saved_theme,
 )
-from alto.ui.preferences.settings_flow import (
-    SettingsSession,
-    load_preferences,
-)
+from alto.ui.preferences.settings_flow import SettingsSession
 from alto.ui.records.database_page import DatabasePage
 from alto.ui.shell.app_menu import show_about
 from alto.ui.shell.top_bar import TopBar
@@ -332,10 +329,6 @@ class MainWindow(QMainWindow):
             palette=self.palette(),
         )
 
-        load_preferences()
-
-        root = QWidget()
-        lay = QVBoxLayout(root)
         self.top_bar = bar = TopBar(
             title=self.APP_TITLE,
             mode_control=browser.home.mode_control,
@@ -380,6 +373,8 @@ class MainWindow(QMainWindow):
             self._update_sidebar_button,
         )
         browser.stack.currentChanged.connect(self._show_mode_control)
+        root = QWidget()
+        lay = QVBoxLayout(root)
         lay.addLayout(bar)
         self._show_mode_control()
         lay.addWidget(browser.splitter, 1)
