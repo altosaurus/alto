@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QEvent, QObject, QSize, Qt
+from PySide6.QtCore import QEvent, QObject, QSize, Qt, Signal
 from PySide6.QtGui import QIcon, QPalette
 from PySide6.QtWidgets import (
     QFrame,
@@ -30,6 +30,7 @@ from alto.ui.shell.app_menu import AppMenuButton
 from alto.ui.widgets import SegmentedControl, SidebarToggle
 
 if TYPE_CHECKING:
+    from alto.ui.main_window import MainWindow
     from alto.ui.shell.workspace_browser import WorkspaceBrowser
     from alto.ui.shell.workspace_navigation import WorkspaceNavigation
 
@@ -56,15 +57,23 @@ class TopBar(QGridLayout):
     'Alto - Music Theory'
     """
 
+    database_requested = Signal()
+    stats_requested = Signal()
+    glossary_requested = Signal()
+    pane_requested = Signal()
+    tiles_requested = Signal()
+    search_changed = Signal(str)
+    shuffle_toggled = Signal(bool)
+    shuffle_clicked = Signal()
+
     def __init__(
         self,
         *,
-        title: str,
+        window: MainWindow,
         mode_control: SegmentedControl,
         resume_button: QPushButton,
         category_filter: QToolButton,
         search_width: int,
-        has_profile: bool,
     ) -> None:
         """
         Make the toolbar's own controls and lay them out with the
@@ -72,8 +81,9 @@ class TopBar(QGridLayout):
 
         Parameters
         ----------
-        title : str
-            The title shown before an activity is opened. Keyword-only.
+        window : MainWindow
+            The window that handles menu commands and shortcuts.
+            Keyword-only.
         mode_control : SegmentedControl
             The catalog's Exercises and Lessons switch. Keyword-only.
         resume_button : QPushButton
@@ -85,9 +95,6 @@ class TopBar(QGridLayout):
         search_width : int
             The search row's width, in pixels, which follows the
             sidebar. Keyword-only.
-        has_profile : bool
-            Whether someone is practicing; without a profile, the
-            Statistics and Database buttons are hidden. Keyword-only.
 
         Examples
         --------
@@ -98,7 +105,7 @@ class TopBar(QGridLayout):
         super().__init__()
         # Navigation on the left, data tools on the right, with the
         # activity title centered.
-        self.title_label = QLabel(title)
+        self.title_label = QLabel(window.APP_TITLE)
         self.title_label.setObjectName("activityTitle")
         buttons = QHBoxLayout()
         buttons.setContentsMargins(
@@ -107,7 +114,24 @@ class TopBar(QGridLayout):
             0,
             0,
         )
-        self.menu_button = AppMenuButton()
+        self.menu_button = menu = AppMenuButton()
+        for action, command in (
+            (menu.profile_action, window.switch_profile),
+            (menu.settings_action, window.open_settings),
+            (menu.import_action, window.import_backup),
+            (menu.export_action, window.export_backup),
+            (menu.plugins_action, window.open_plugins),
+            (menu.exporter_action, window.open_anki_exporter),
+            (menu.update_action, window.check_for_updates),
+            (menu.about, window.show_about),
+            (menu.restart, window.restart_app),
+        ):
+            action.triggered.connect(command)
+        profile_name = window.session.profile_name
+        menu.set_profile(profile_name)
+        window.addActions(
+            [menu.settings_action, menu.restart, menu.quit_action],
+        )
         # noinspection DuplicatedCode
         buttons.addWidget(self.menu_button)
         self.view_button = QToolButton()
@@ -237,7 +261,7 @@ class TopBar(QGridLayout):
         )
         self.stats_button.setToolTip("Statistics")
         self.stats_button.setAccessibleName("Statistics")
-        if not has_profile:
+        if profile_name is None:
             self.stats_button.hide()
         tools.addWidget(self.stats_button)
         self.database_button = QToolButton()
@@ -250,7 +274,7 @@ class TopBar(QGridLayout):
         )
         self.database_button.setToolTip("Browse the database")
         self.database_button.setAccessibleName("Browse the database")
-        if not has_profile:
+        if profile_name is None:
             self.database_button.hide()
         tools.addWidget(self.database_button)
         self.addLayout(
@@ -294,6 +318,14 @@ class TopBar(QGridLayout):
         )
         self.setColumnStretch(0, 1)
         self.setColumnStretch(2, 1)
+        self.database_button.clicked.connect(self.database_requested)
+        self.stats_button.clicked.connect(self.stats_requested)
+        self.glossary_button.clicked.connect(self.glossary_requested)
+        self.pane_button.clicked.connect(self.pane_requested)
+        self.view_button.clicked.connect(self.tiles_requested)
+        self.search_field.textChanged.connect(self.search_changed)
+        self.shuffle_button.toggled.connect(self.shuffle_toggled)
+        self.shuffle_button.clicked.connect(self.shuffle_clicked)
         self.search_field.installEventFilter(self)
 
     def eventFilter(  # noqa: PLR0917 (Qt supplies both positional arguments)

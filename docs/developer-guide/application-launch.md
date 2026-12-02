@@ -88,9 +88,9 @@ Inside `_build_contents()`, follow `WorkspaceBrowser` into `alto/ui/shell/worksp
 To trace a click, open `WorkspaceNavigation.__init__()` in `alto/ui/shell/workspace_navigation.py` and find these connections.
 
 ```python
-self.home.exercise_chosen.connect(self.open_exercise)
+browser.exercise_chosen.connect(self.open_exercise)
 self.home.lesson_chosen.connect(self.open_lessons)
-self.home.resume_button.clicked.connect(self._back_from_topbar)
+self.home.resume_requested.connect(self._back_from_topbar)
 ```
 
 {% include component-shot.html screen="home" width=1100 height=720 alt="The initial exercise catalog with clickable regions for the toolbar switch, search field, tile, and catalog." %}

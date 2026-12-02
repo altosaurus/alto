@@ -35,6 +35,11 @@ enforce a rule, follow it anyway in every line you write or touch.
 
 ## UI consistency
 
+- When creating or refactoring a UI component, connect its controls' signals to their slots in the component's
+  `__init__()`. Pass in any command handlers it needs. For example, `TopBar` connects the Settings action to
+  `window.open_settings`, and the window handles opening the dialog. When components need to notify each other,
+  expose a signal on the component so callers can subscribe without reaching into its child widgets.
+
 - Match dropdowns to Alto's existing controls. Use `FieldComboBox` from `alto/ui/widgets/dropdown.py`; it marks the field for the
   shared theme-aware styles in `alto/ui/appearance/style.py` and rounds the popup's outer window as well as its item view.
 - Dropdown popup corners must be visibly rounded. Styling only the closed field or inner list is insufficient: retain

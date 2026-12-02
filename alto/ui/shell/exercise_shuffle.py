@@ -81,15 +81,15 @@ class ExerciseShuffle(QObject):
         super().__init__(navigation)
         self.navigation = navigation
         self.button = navigation.bar.shuffle_button
-        self.button.toggled.connect(self.refresh)
-        self.button.clicked.connect(self._clicked)
+        navigation.bar.shuffle_toggled.connect(self.refresh)
+        navigation.bar.shuffle_clicked.connect(self._clicked)
         navigation.shuffle_requested.connect(self.advance)
         navigation.home.filters_changed.connect(self.refresh)
 
-    def _clicked(self, checked: bool) -> None:
+    def _clicked(self) -> None:
         """Start practice when shuffle is enabled from the catalog."""
         if (
-            checked
+            self.button.isChecked()
             and self.navigation.stack.currentWidget() is self.navigation.home
         ):
             self.advance()

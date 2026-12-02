@@ -1759,7 +1759,7 @@ def test_sidebar_toggle_follows_the_browsing_section(
         ("exercises", "exercise list"),
     ):
         window.browser.home.set_mode(mode, animate=False)
-        window._update_sidebar_button()
+        window.browser.splitter.layout_changed.emit()
         assert toggle.noun == noun and noun in toggle.toolTip()
 
 
