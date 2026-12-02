@@ -494,6 +494,19 @@ class ExerciseView(QWidget):
                 ("Delete", "delete"),
             )
         ]
+        if isinstance(self.question_view.exercise, OrderOfKeys):
+            for sequence, action in (
+                ("Shift+Left", "previous_slot"),
+                ("Shift+Right", "next_slot"),
+            ):
+                self._arrow_keys.append(
+                    self._bind(
+                        sequence,
+                        action=lambda name=action: (
+                            self.question_view.key_action(name)
+                        ),
+                    ),
+                )
         self._letter_keys = [
             self._bind(
                 name,

@@ -3,7 +3,8 @@
 import random
 
 import pytest
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QEvent, QPoint, Qt
+from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QToolButton
 
@@ -167,6 +168,176 @@ def test_submit_edit_and_retry(app: QApplication) -> None:
         and not staff.locked
         and placement.answer_button.isEnabled()
     )
+    view.close()
+
+
+def signature_point(staff: SignatureInput, *, slot: int, note: Note) -> QPoint:
+    """
+    Locate a written slot and staff pitch.
+
+    Parameters
+    ----------
+    staff : SignatureInput
+        Signature editor receiving input.
+    slot : int
+        Written column from zero to six.
+    note : Note
+        Staff line or space.
+
+    Returns
+    -------
+    QPoint
+        Click position at the current music size.
+    """
+    y = (
+        staff.staff_bottoms()[staff.clef]
+        - (note.diatonic - BOTTOM_LINE[staff.clef]) * staff.GAP / 2
+    )
+    x = staff.slot_left(slot) + KEY_STEP * staff.size_scale / 2
+    return QPoint(round(x), round(y))
+
+
+def test_edit_signature_by_slot(app: QApplication) -> None:
+    """
+    Revise and remove signs without moving their neighbors.
+
+    Parameters
+    ----------
+    app : QApplication
+        Dispatches toolbar and staff events.
+    """
+    view = ExercisePage(OrderOfKeys(), rng=random.Random(7))
+    view.settings_panel.next_question_mode = "Wait"
+    view.show()
+    app.processEvents()
+    staff = view.question_view.scale_input
+    assert isinstance(staff, SignatureInput)
+    b, e = key_signatures.written_signature("bass", key=-2)
+    actions = view.control_area.answers.placement
+    left = Qt.MouseButton.LeftButton
+    second = signature_point(staff, slot=1, note=e)
+    first = signature_point(staff, slot=0, note=b)
+    far_right = QPoint(staff.width() - 10, first.y())
+    view.question_view.set_accidental(-1)
+    QTest.mouseMove(staff, far_right)
+    assert staff.preview == b
+    view.question_view.key_action("next_slot")
+    assert staff.selected_slot is None
+    QTest.mouseClick(staff, left, pos=far_right)
+    # The same horizontal position works for successive pitches.
+    QTest.mouseClick(staff, left, pos=QPoint(far_right.x(), first.y()))
+    assert staff.entered_signature()[:3] == [b, b, None]
+    actions.answer_button.click()
+    assert view.session.missed and not view.session.answered
+    QTest.mouseClick(staff, left, pos=signature_point(staff, slot=1, note=b))
+    QTest.mouseClick(staff, left, pos=QPoint(far_right.x(), second.y()))
+    assert staff.entered_signature()[:3] == [b, e, None]
+    staff.leaveEvent(QEvent(QEvent.Type.Leave))
+    idle = staff.grab().toImage()
+    QTest.mouseMove(staff, first)
+    assert staff.preview is None
+    assert staff.selected_slot is None
+    assert staff.cursor().shape() == Qt.CursorShape.PointingHandCursor
+    assert staff.grab().toImage() != idle
+    staff.leaveEvent(QEvent(QEvent.Type.Leave))
+    assert staff.cursor().shape() == Qt.CursorShape.ArrowCursor
+    assert staff.grab().toImage() == idle
+    QTest.mouseClick(staff, left, pos=first)
+    cross = staff.remove_rect()
+    assert cross is not None
+    QTest.mouseMove(staff, cross.center().toPoint())
+    assert staff.over_remove
+    QTest.mouseClick(staff, left, pos=cross.center().toPoint())
+    assert staff.cursor().shape() == Qt.CursorShape.ArrowCursor
+    assert staff.entered_signature()[:3] == [None, e, None]
+    actions.undo_button.click()
+    assert staff.entered_signature()[:3] == [b, e, None]
+    QTest.mouseClick(staff, left, pos=first)
+    view.question_view.key_action("delete")
+    assert staff.entered_signature()[:3] == [None, e, None]
+    QTest.mouseClick(staff, Qt.MouseButton.RightButton, pos=second)
+    assert staff.entered_signature()[1] == Note.parse("E#3")
+    # Choosing the selected sign again does not create an Undo step.
+    view.question_view.accidental_buttons[1].click()
+    actions.undo_button.click()
+    assert staff.entered_signature()[1] == e
+    QTest.mouseClick(staff, Qt.MouseButton.RightButton, pos=second)
+    view.question_view.accidental_buttons[-1].click()
+    assert staff.entered_signature()[1] == e
+    wheel = QWheelEvent(
+        second,
+        staff.mapToGlobal(second),
+        QPoint(),
+        QPoint(0, 120),
+        Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier,
+        Qt.ScrollPhase.ScrollUpdate,
+        False,
+    )
+    staff.wheelEvent(wheel)
+    assert staff.entered_signature()[1] == Note.parse("E#3")
+    actions.undo_button.click()
+    assert staff.entered_signature()[1] == e
+    staff.leaveEvent(QEvent(QEvent.Type.Leave))
+    view.question_view.set_accidental(-1)
+    QTest.mouseClick(staff, left, pos=signature_point(staff, slot=0, note=b))
+    QTest.mouseMove(staff, second)
+    assert staff.cursor().shape() == Qt.CursorShape.PointingHandCursor
+    actions.answer_button.click()
+    assert view.session.answered and staff.locked
+    assert staff.cursor().shape() == Qt.CursorShape.ArrowCursor
+    staff.wheelEvent(wheel)
+    assert not wheel.isAccepted()
+    staff.place_next(b)
+    staff.undo()
+    QTest.mouseClick(staff, left, pos=far_right)
+    assert staff.entered_signature()[:3] == [b, e, None]
+    view.close()
+
+
+def test_keyboard_edits_full_signature_and_protects_printed_slots(
+    app: QApplication,
+) -> None:
+    """
+    Navigate around fixed signs and revise a full signature.
+
+    Parameters
+    ----------
+    app : QApplication
+        Dispatches keyboard shortcuts.
+    """
+    view = ExercisePage(OrderOfKeys())
+    view.show()
+    view.activateWindow()
+    assert QTest.qWaitForWindowActive(view)
+    staff = view.question_view.scale_input
+    assert isinstance(staff, SignatureInput)
+    staff.reset_signature(
+        "treble",
+        key=7,
+        caption="C♯ major",
+        starting_slots=[1],
+    )
+    signs = key_signatures.written_signature("treble", key=7)
+    view.question_view.set_accidental(1)
+    for i, note in enumerate(signs):
+        if i != 1:
+            staff.place_next(note)
+    fixed = signature_point(staff, slot=1, note=signs[1])
+    QTest.mouseMove(staff, fixed)
+    assert staff.cursor().shape() == Qt.CursorShape.ArrowCursor
+    QTest.mouseClick(staff, Qt.MouseButton.RightButton, pos=fixed)
+    QTest.keyClick(view, Qt.Key.Key_Right, Qt.KeyboardModifier.ShiftModifier)
+    assert staff.selected_slot == 0 and staff.focus == signs[0]
+    QTest.keyClick(view, Qt.Key.Key_Right, Qt.KeyboardModifier.ShiftModifier)
+    assert staff.selected_slot == 2
+    QTest.keyClick(view, Qt.Key.Key_Left, Qt.KeyboardModifier.ShiftModifier)
+    assert staff.selected_slot == 0
+    QTest.keyClick(view, Qt.Key.Key_Up)
+    view.control_area.answers.placement.place_button.click()
+    assert staff.entered_signature() == [Note.parse("G#5"), *signs[1:]]
+    view.control_area.answers.placement.undo_button.click()
+    assert staff.entered_signature() == signs
     view.close()
 
 

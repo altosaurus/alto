@@ -118,7 +118,12 @@ class PlacementControls(QWidget):
             )
 
         done = sequence is not None and sequence.done
-        self.place_button.setEnabled(live and not done)
+        editing_sign = (
+            question.place_signature
+            and sequence is not None
+            and sequence.focus is not None
+        )
+        self.place_button.setEnabled(live and (not done or editing_sign))
         if beats is not None:
             can_undo = bool(beats.marks)
             can_answer = can_undo and beats.feedback is not False
