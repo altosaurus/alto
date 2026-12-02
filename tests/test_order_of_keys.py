@@ -6,7 +6,7 @@ import pytest
 from PySide6.QtCore import QEvent, QPoint, Qt
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QToolButton
+from PySide6.QtWidgets import QApplication, QLabel, QToolButton
 
 from alto import settings
 from alto.exercises.base import Question
@@ -23,9 +23,69 @@ from alto.ui.notation.staff import (
     StaffWidget,
 )
 from alto.ui.notation.staff_input import SignatureInput
+from alto.ui.practice.controls_panel import ControlsPanel
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.options_guide import OptionsGuide
 from alto.ui.practice.settings.exercise_settings import load_order_of_keys
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
+from alto.ui.practice.settings.settings_menu import MenuRow
+
+
+def test_help_controls_and_settings(app: QApplication) -> None:
+    """
+    Check the staff examples and settings in the exercise help.
+
+    Parameters
+    ----------
+    app : QApplication
+        Application displaying the help pane.
+    """
+    view = ExercisePage(OrderOfKeys())
+    help_panel = view.help_panel
+    switch = help_panel.switch
+    assert switch is not None
+    assert [button.text() for button in switch.buttons] == [
+        "About",
+        "Controls",
+        "Options",
+    ]
+    switch.buttons[1].click()
+    controls = help_panel.pages.currentWidget()
+    assert isinstance(controls, ControlsPanel)
+    preview, selection = controls.pictures
+    assert isinstance(preview, SignatureInput)
+    assert preview.notes == [
+        Note.parse("F#5"),
+    ] and preview.preview == Note.parse("C#5")
+    assert (
+        isinstance(selection, SignatureInput) and selection.selected_slot == 1
+    )
+    assert selection.remove_rect() is not None
+    for picture in controls.pictures:
+        assert picture.accessibleName()
+        assert picture.testAttribute(
+            Qt.WidgetAttribute.WA_TransparentForMouseEvents,
+        )
+        assert picture.focusPolicy() == Qt.FocusPolicy.NoFocus
+        assert not picture.grab().isNull()
+    assert {"P", "Return", "Shift+←", "Delete", "Backspace"} <= {
+        cap.text() for cap in controls.keycaps
+    }
+    switch.buttons[2].click()
+    guide = help_panel.pages.currentWidget()
+    assert isinstance(guide, OptionsGuide)
+    menu = view.settings_panel.stack.widget(0)
+    assert menu is not None
+    assert [name.text() for name in guide.names] == [
+        row.title.text().removeprefix("<b>").removesuffix("</b>")
+        for row in menu.findChildren(MenuRow)
+    ]
+    assert all(
+        "Submit on click" not in label.text()
+        for label in guide.findChildren(QLabel)
+    )
+    switch.buttons[0].click()
+    view.close()
 
 
 def test_generated_signatures() -> None:
