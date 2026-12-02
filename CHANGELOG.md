@@ -7,6 +7,10 @@ Alto uses [semantic versioning](https://semver.org/).
 
 ### Added
 
+- In **Order of Keys**, select a placed sign to revise it or remove it with **×** or **Delete**. **Undo** restores the previous edit.
+
+- In **Key Signature Construction**, **Next Question → Submit on click** lets you answer by clicking a number or the natural sign.
+
 - **Settings → Sound → Instruments** can keep exercises to the sounding instrument's natural range. With it on, exercises ask only what the instrument plays, and their range, interval and keyboard settings stop at its limits. Each instrument's page shows its range, and plugins can declare one with `range`.
 
 - **Figured Bass** pairs a figured bass line with a playable realization and teaches how to read triad and seventh-chord figures.
@@ -38,6 +42,8 @@ Alto uses [semantic versioning](https://semver.org/).
 - A **Copy question details** button in every exercise toolbar copies the question on screen, its settings, and your answers for a bug report. **Help → Report an issue** opens a new bug report form with your Alto version and operating system filled in. **Help → Request a feature** opens a new feature request form.
 
 ### Fixed
+
+- In **Order of Keys**, sharps and flats now scale with the staff when you change Music size or zoom.
 
 - Going back to the tiles from an exercise keeps them scrolled where you left them. An exercise taller than the window no longer stretches the tiles page or adds a second scrollbar.
 

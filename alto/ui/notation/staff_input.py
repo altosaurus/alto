@@ -1562,10 +1562,7 @@ class ScaleInput(StaffInput):
         if self.locked or (self.done and on is None):
             event.ignore()
             return
-        event.accept()
-        self._wheel += event.angleDelta().y()
-        notches = int(self._wheel / WHEEL_NOTCH)  # whole notches, toward zero
-        self._wheel -= notches * WHEEL_NOTCH
+        notches = self._wheel_notches(event)
         if self.stacked:
             if on is not None and notches:
                 self._select(on)
@@ -1580,6 +1577,30 @@ class ScaleInput(StaffInput):
         else:
             for _ in range(abs(notches)):
                 self.accidental_stepped.emit(1 if notches > 0 else -1)
+
+    def _wheel_notches(self, event: QWheelEvent) -> int:
+        """
+        Accumulate partial scrolls into whole accidental changes.
+
+        Parameters
+        ----------
+        event : QWheelEvent
+            Qt input event delivered to the editor.
+
+        Returns
+        -------
+        int
+            Signed number of complete wheel notches.
+
+        Examples
+        --------
+        Two half-notches in one direction make one change.
+        """
+        event.accept()
+        self._wheel += event.angleDelta().y()
+        notches = int(self._wheel / WHEEL_NOTCH)  # whole notches, toward zero
+        self._wheel -= notches * WHEEL_NOTCH
+        return notches
 
     def caret_start(self) -> int:
         """
@@ -2013,8 +2034,7 @@ class ScaleInput(StaffInput):
 
 class SignatureInput(ScaleInput):
     """
-    Place accidentals in consecutive key-signature slots immediately
-    after the clef.
+    Place accidentals from left to right and revise placed signs.
 
     Examples
     --------
@@ -2030,6 +2050,63 @@ class SignatureInput(ScaleInput):
     preview: Note | None = None
 
     template: tuple[Note | None, ...] = (None,) * MAX_ACCIDENTALS
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        """
+        Create the editable signature slots.
+
+        Parameters
+        ----------
+        parent : QWidget or None
+            Widget that owns the signature editor.
+
+        Examples
+        --------
+        A new staff has no placed signs or edits to undo.
+        """
+        super().__init__(parent)
+        self._placed: dict[int, Note] = {}
+        self._edits: list[dict[int, Note]] = []
+        self.selected_slot: int | None = None
+        self._pointer_position: QPointF | None = None
+        self._hovered_slot: int | None = None
+        self.unsetCursor()
+
+    def reset(
+        self,
+        clef: str,
+        *,
+        key: int = 0,
+        caption: str = "",
+        placement: Question | None = None,
+    ) -> None:
+        """
+        Clear the selection and edit history for a new staff.
+
+        Parameters
+        ----------
+        clef : str
+            Clef used to read pitches on the staff.
+        key : int
+            Key signature drawn by the underlying staff.
+        caption : str
+            Text beneath the staff.
+        placement : Question or None
+            Question displayed by the underlying staff.
+
+        Examples
+        --------
+        Changing the question clears the previous slot selection.
+        """
+        self._placed.clear()
+        self._edits.clear()
+        self.notes.clear()
+        self.focus = self.preview = None
+        self.selected_slot = None
+        self._pointer_position = None
+        self.refresh_hover()
+        self.template = (None,) * MAX_ACCIDENTALS
+        super().reset(clef, key=key, caption=caption, placement=placement)
 
     def reset_signature(
         self,
@@ -2071,12 +2148,8 @@ class SignatureInput(ScaleInput):
             for i, note in enumerate(written_signature(clef, key=key)):
                 if i in starting_slots:
                     slots[i] = note
+        self.reset_scale(clef, slots=slots.count(None), caption=caption)
         self.template = tuple(slots)
-        self.reset_scale(
-            clef,
-            slots=self.template.count(None),
-            caption=caption,
-        )
 
     def entered_signature(self) -> list[Note | None]:
         """
@@ -2106,11 +2179,429 @@ class SignatureInput(ScaleInput):
         ... ]
         ['F♯5', 'C♯5']
         """
-        entered = iter(self.notes)
         return [
-            fixed if fixed is not None else next(entered, None)
-            for fixed in self.template
+            fixed or self._placed.get(i)
+            for i, fixed in enumerate(self.template)
         ]
+
+    @property
+    def can_undo(self) -> bool:
+        """
+        Check the edit history.
+
+        Returns
+        -------
+        bool
+            Whether the most recent edit can be reversed.
+
+        Examples
+        --------
+        Removing the last sign still leaves an edit to undo.
+        """
+        return bool(self._edits)
+
+    def _next_slot(self) -> int | None:
+        """
+        Find the next position for a new sign.
+
+        Returns
+        -------
+        int or None
+            First empty slot, or None when all seven are filled.
+
+        Examples
+        --------
+        Removing the first sign makes its slot the next one to fill.
+        """
+        return next(
+            (
+                i
+                for i, note in enumerate(self.entered_signature())
+                if note is None
+            ),
+            None,
+        )
+
+    def slot_left(self, slot: int) -> float:
+        """
+        Locate a signature slot on the displayed staff.
+
+        Parameters
+        ----------
+        slot : int
+            Zero-based signature position.
+
+        Returns
+        -------
+        float
+            Left edge in widget coordinates.
+
+        Examples
+        --------
+        Slot zero starts immediately after the clef.
+        """
+        return self.side + (KEY_OFFSET + slot * KEY_STEP) * self.size_scale
+
+    def _slot_at(self, x: float) -> int | None:
+        """
+        Map a staff coordinate to its written position.
+
+        Parameters
+        ----------
+        x : float
+            Horizontal widget coordinate in pixels.
+
+        Returns
+        -------
+        int or None
+            Slot index, or None outside the seven positions.
+
+        Examples
+        --------
+        A click to the left of the signature misses every slot.
+        """
+        index = int((x - self.slot_left(0)) // (KEY_STEP * self.size_scale))
+        return index if 0 <= index < MAX_ACCIDENTALS else None
+
+    def _select_slot(self, slot: int | None) -> None:
+        """
+        Match the caret and sign buttons to the selected slot.
+
+        Parameters
+        ----------
+        slot : int or None
+            Zero-based signature position.
+
+        Examples
+        --------
+        Selecting a placed flat lights the flat button.
+        """
+        self.selected_slot = slot
+        self.focus = self._placed.get(slot) if slot is not None else None
+        if self.focus is not None:
+            self.caret = self.focus.diatonic
+            self.accidental = self.focus.accidental
+        self.preview = None
+        self.refresh_hover()
+        self.target_changed.emit()
+
+    def move_slot(self, direction: int) -> None:
+        """
+        Move the keyboard target one editable slot left or right.
+
+        Parameters
+        ----------
+        direction : int
+            One for right, minus one for left.
+
+        Examples
+        --------
+        Moving right skips any printed starting signs.
+        """
+        next_slot = self._next_slot()
+        slot = (
+            self.selected_slot if self.selected_slot is not None else next_slot
+        )
+        if slot is None:
+            slot = -1 if direction > 0 else MAX_ACCIDENTALS
+        for index in range(
+            slot + direction,
+            MAX_ACCIDENTALS if direction > 0 else -1,
+            direction,
+        ):
+            if index in self._placed or index == next_slot:
+                self._select_slot(index)
+                self.move_cursor(0)
+                return
+
+    def _write(self, slot: int, *, note: Note | None) -> None:
+        """
+        Replace one editable slot and remember its previous state.
+
+        Parameters
+        ----------
+        slot : int
+            Zero-based signature position.
+        note : Note or None
+            Written pitch and accidental.
+
+        Examples
+        --------
+        Removing the first flat leaves the second flat in its own slot.
+        """
+        if (
+            self.locked
+            or self.template[slot] is not None
+            or self._placed.get(slot) == note
+        ):
+            return
+        self._edits.append(self._placed.copy())
+        if note is None:
+            del self._placed[slot]
+        else:
+            self._placed[slot] = note
+        self.notes = list(self._placed.values())
+        self._select_slot(
+            slot if self.selected_slot == slot and note is not None else None,
+        )
+        self.notes_changed.emit()
+
+    def undo(self) -> None:
+        """
+        Restore the slots as they were before the last edit.
+
+        Examples
+        --------
+        Undoing a revision restores the original sign in place.
+        """
+        if self.can_undo and not self.locked:
+            self._placed = self._edits.pop()
+            self.notes = list(self._placed.values())
+            self._select_slot(None)
+            self.notes_changed.emit()
+
+    def place_next(self, note: Note | None = None) -> None:
+        """
+        Place at the keyboard target or the first empty slot.
+
+        Parameters
+        ----------
+        note : Note or None
+            Written pitch and accidental.
+
+        Examples
+        --------
+        Pressing P places the caret pitch in the selected slot.
+        """
+        if self.locked:
+            return
+        slot = (
+            self.selected_slot
+            if self.selected_slot is not None
+            else self._next_slot()
+        )
+        if slot is not None:
+            self._write(
+                slot,
+                note=note
+                or self.caret_note()
+                or self.note_for(self.caret_start()),
+            )
+            self._select_slot(None)
+
+    def remove_selected(self) -> None:
+        """
+        Remove the selected learner-entered sign.
+
+        Examples
+        --------
+        Delete clears the selected slot and leaves a gap.
+        """
+        if self.selected_slot is not None:
+            self._write(self.selected_slot, note=None)
+
+    def refresh_preview(self) -> None:
+        """
+        Apply a new accidental to the selection or preview.
+
+        Examples
+        --------
+        Choosing a flat revises a selected sharp on the same line.
+        """
+        if (
+            self.focus is not None
+            and self.selected_slot is not None
+            and self.accidental
+        ):
+            self._write(
+                self.selected_slot,
+                note=replace(self.focus, accidental=self.accidental),
+            )
+        else:
+            super().refresh_preview()
+
+    def remove_rect(self) -> QRectF | None:
+        """
+        Locate the remove button above the selected slot.
+
+        Returns
+        -------
+        QRectF or None
+            Clickable area when an editable sign is selected.
+
+        Examples
+        --------
+        The area stays above the staff so adjacent signs remain
+        clickable.
+        """
+        if self.locked or self.focus is None or self.selected_slot is None:
+            return None
+        side = max(24 * self.size_scale, 1.5 * self.GAP)
+        center = (
+            self.slot_left(self.selected_slot) + KEY_STEP * self.size_scale / 2
+        )
+        bottom = self.staff_bottoms()[self.clef]
+        highest = max(8, self.focus.diatonic - BOTTOM_LINE[self.clef])
+        return QRectF(
+            center - side / 2,
+            max(0.0, bottom - highest * self.GAP / 2 - 2 * self.GAP - side),
+            side,
+            side,
+        )
+
+    def _sign_at(self, point: QPointF) -> int | None:
+        """
+        Find a written sign at the pointer's column and pitch.
+
+        Parameters
+        ----------
+        point : QPointF
+            Pointer position on the staff.
+
+        Returns
+        -------
+        int or None
+            Slot of the printed or entered sign under the pointer.
+
+        Examples
+        --------
+        Clicking another pitch in that column can add the next sign.
+        """
+        slot = self._slot_at(point.x())
+        if slot is not None:
+            sign = self.template[slot] or self._placed.get(slot)
+            if (
+                sign is not None
+                and sign.diatonic == self.note_at(point.y()).diatonic
+            ):
+                return slot
+        return None
+
+    def refresh_hover(self) -> None:
+        """
+        Match the hover ink and cursor to the current editing target.
+
+        Examples
+        --------
+        Deleting a sign under a stationary pointer clears its cue.
+        """
+        point = self._pointer_position
+        slot = (
+            self._sign_at(point)
+            if point is not None and not self.locked
+            else None
+        )
+        if slot is not None:
+            self.preview = None
+        self._hovered_slot = (
+            slot if slot is not None and slot in self._placed else None
+        )
+        cross = self.remove_rect()
+        self._over_remove = (
+            point is not None and cross is not None and cross.contains(point)
+        )
+        if self._hovered_slot is not None or self._over_remove:
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
+        else:
+            self.unsetCursor()
+        self.update()
+
+    def leaveEvent(self, event: QEvent) -> None:
+        """
+        Clear the sign highlight when the pointer leaves the staff.
+
+        Parameters
+        ----------
+        event : QEvent
+            Leave event from Qt.
+
+        Examples
+        --------
+        Moving to the toolbar keeps the selected sign selected.
+        """
+        self._pointer_position = None
+        self.refresh_hover()
+        super().leaveEvent(event)
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        """
+        Preview the next pitch unless the pointer is on a written sign.
+
+        Parameters
+        ----------
+        event : QMouseEvent
+            Pointer movement on the staff.
+
+        Examples
+        --------
+        Moving across empty paper keeps the preview in the same slot.
+        """
+        self._pointer_position = event.position()
+        super().mouseMoveEvent(event)
+        self.refresh_hover()
+
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        """
+        Cycle the accidental in the pointed slot.
+
+        Parameters
+        ----------
+        event : QWheelEvent
+            Qt input event delivered to the editor.
+
+        Examples
+        --------
+        Scrolling over a placed sharp can turn it into a flat.
+        """
+        slot = self._sign_at(event.position())
+        if self.locked or (
+            slot is not None and self.template[slot] is not None
+        ):
+            event.ignore()
+            return
+        notches = self._wheel_notches(event)
+        if notches:
+            self._select_slot(slot)
+            for _ in range(abs(notches)):
+                self.accidental_stepped.emit(1 if notches > 0 else -1)
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        """
+        Place, select, revise, or remove a sign.
+
+        Parameters
+        ----------
+        event : QMouseEvent
+            Qt input event delivered to the editor.
+
+        Examples
+        --------
+        Select a sign, then click the line or space for its new pitch.
+        """
+        if self.locked:
+            return
+        point = event.position()
+        self._pointer_position = point
+        cross = self.remove_rect()
+        if (
+            event.button() == Qt.MouseButton.LeftButton
+            and cross is not None
+            and cross.contains(point)
+        ):
+            self.remove_selected()
+            return
+        slot = self._sign_at(point)
+        if slot is not None and self.template[slot] is not None:
+            return
+        if event.button() == Qt.MouseButton.RightButton:
+            self._select_slot(slot)
+            self.accidental_cycled.emit()
+        elif event.button() == Qt.MouseButton.LeftButton:
+            if slot is not None:
+                self._select_slot(None if self.selected_slot == slot else slot)
+            else:
+                self.caret = None
+                self.place_next(self.note_at(point.y()))
 
     def _redraw(self, preview: Note | None) -> None:
         """
@@ -2128,7 +2619,7 @@ class SignatureInput(ScaleInput):
         >>> str(staff.preview)
         'C♯5'
         """
-        self.preview = None if self.complete else preview
+        self.preview = preview
         self.update()
 
     def paintEvent(self, event: QPaintEvent) -> None:
@@ -2155,21 +2646,32 @@ class SignatureInput(ScaleInput):
         bottom = self.staff_bottoms()[self.clef]
         font = (self.notation_style or current_style()).font
         signs = self.entered_signature()
-        preview_slot = (
-            signs.index(None)
-            if self.preview is not None and not self.locked and None in signs
-            else -1
-        )
+        step = KEY_STEP * self.size_scale
+        preview_slot = self.selected_slot
+        if preview_slot is None:
+            preview_slot = self._next_slot()
+        glyphs = []
         for i, note in enumerate(signs):
-            ink = (
-                QColor("black")
-                if self.template[i] is not None
-                else self.note_color or QColor("black")
-            )
-            if i == preview_slot:
-                note, ink = self.preview, PREVIEW
-            if note is None:
-                continue
+            if note is not None:
+                ink = (
+                    QColor("black")
+                    if self.template[i] is not None
+                    else self.note_color or QColor("black")
+                )
+                if i == self.selected_slot and not self.locked:
+                    ink = SELECTED
+                elif i == self._hovered_slot and not self.locked:
+                    ink = blend(ink, b=SELECTED, t=0.75)
+                glyphs.append((i, note, ink))
+        if (
+            preview_slot is not None
+            and self.preview is not None
+            and not self.locked
+            and self.template[preview_slot] is None
+            and signs[preview_slot] != self.preview
+        ):
+            glyphs.append((preview_slot, self.preview, PREVIEW))
+        for i, note, ink in glyphs:
             y = (
                 bottom
                 - (note.diatonic - BOTTOM_LINE[self.clef]) * self.GAP / 2
@@ -2177,13 +2679,15 @@ class SignatureInput(ScaleInput):
             draw_signature_sign(
                 painter,
                 sign=note.accidental,
-                x=self.side + (KEY_OFFSET + i * KEY_STEP) * self.size_scale,
+                x=self.slot_left(i),
                 y=y,
                 gap=self.GAP,
+                step=step,
                 color=ink,
                 font=font,
             )
         painter.end()
+        self._paint_remove()
 
 
 class ClefInput(StaffWidget):

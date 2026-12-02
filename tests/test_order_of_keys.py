@@ -3,9 +3,10 @@
 import random
 
 import pytest
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QEvent, QPoint, Qt
+from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QToolButton
+from PySide6.QtWidgets import QApplication, QLabel, QToolButton
 
 from alto import settings
 from alto.exercises.base import Question
@@ -22,9 +23,69 @@ from alto.ui.notation.staff import (
     StaffWidget,
 )
 from alto.ui.notation.staff_input import SignatureInput
+from alto.ui.practice.controls_panel import ControlsPanel
 from alto.ui.practice.exercise_page import ExercisePage
+from alto.ui.practice.options_guide import OptionsGuide
 from alto.ui.practice.settings.exercise_settings import load_order_of_keys
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
+from alto.ui.practice.settings.settings_menu import MenuRow
+
+
+def test_help_controls_and_settings(app: QApplication) -> None:
+    """
+    Check the staff examples and settings in the exercise help.
+
+    Parameters
+    ----------
+    app : QApplication
+        Application displaying the help pane.
+    """
+    view = ExercisePage(OrderOfKeys())
+    help_panel = view.help_panel
+    switch = help_panel.switch
+    assert switch is not None
+    assert [button.text() for button in switch.buttons] == [
+        "About",
+        "Controls",
+        "Options",
+    ]
+    switch.buttons[1].click()
+    controls = help_panel.pages.currentWidget()
+    assert isinstance(controls, ControlsPanel)
+    preview, selection = controls.pictures
+    assert isinstance(preview, SignatureInput)
+    assert preview.notes == [
+        Note.parse("F#5"),
+    ] and preview.preview == Note.parse("C#5")
+    assert (
+        isinstance(selection, SignatureInput) and selection.selected_slot == 1
+    )
+    assert selection.remove_rect() is not None
+    for picture in controls.pictures:
+        assert picture.accessibleName()
+        assert picture.testAttribute(
+            Qt.WidgetAttribute.WA_TransparentForMouseEvents,
+        )
+        assert picture.focusPolicy() == Qt.FocusPolicy.NoFocus
+        assert not picture.grab().isNull()
+    assert {"P", "Return", "Shift+←", "Delete", "Backspace"} <= {
+        cap.text() for cap in controls.keycaps
+    }
+    switch.buttons[2].click()
+    guide = help_panel.pages.currentWidget()
+    assert isinstance(guide, OptionsGuide)
+    menu = view.settings_panel.stack.widget(0)
+    assert menu is not None
+    assert [name.text() for name in guide.names] == [
+        row.title.text().removeprefix("<b>").removesuffix("</b>")
+        for row in menu.findChildren(MenuRow)
+    ]
+    assert all(
+        "Submit on click" not in label.text()
+        for label in guide.findChildren(QLabel)
+    )
+    switch.buttons[0].click()
+    view.close()
 
 
 def test_generated_signatures() -> None:
@@ -170,6 +231,176 @@ def test_submit_edit_and_retry(app: QApplication) -> None:
     view.close()
 
 
+def signature_point(staff: SignatureInput, *, slot: int, note: Note) -> QPoint:
+    """
+    Locate a written slot and staff pitch.
+
+    Parameters
+    ----------
+    staff : SignatureInput
+        Signature editor receiving input.
+    slot : int
+        Written column from zero to six.
+    note : Note
+        Staff line or space.
+
+    Returns
+    -------
+    QPoint
+        Click position at the current music size.
+    """
+    y = (
+        staff.staff_bottoms()[staff.clef]
+        - (note.diatonic - BOTTOM_LINE[staff.clef]) * staff.GAP / 2
+    )
+    x = staff.slot_left(slot) + KEY_STEP * staff.size_scale / 2
+    return QPoint(round(x), round(y))
+
+
+def test_edit_signature_by_slot(app: QApplication) -> None:
+    """
+    Revise and remove signs without moving their neighbors.
+
+    Parameters
+    ----------
+    app : QApplication
+        Dispatches toolbar and staff events.
+    """
+    view = ExercisePage(OrderOfKeys(), rng=random.Random(7))
+    view.settings_panel.next_question_mode = "Wait"
+    view.show()
+    app.processEvents()
+    staff = view.question_view.scale_input
+    assert isinstance(staff, SignatureInput)
+    b, e = key_signatures.written_signature("bass", key=-2)
+    actions = view.control_area.answers.placement
+    left = Qt.MouseButton.LeftButton
+    second = signature_point(staff, slot=1, note=e)
+    first = signature_point(staff, slot=0, note=b)
+    far_right = QPoint(staff.width() - 10, first.y())
+    view.question_view.set_accidental(-1)
+    QTest.mouseMove(staff, far_right)
+    assert staff.preview == b
+    view.question_view.key_action("next_slot")
+    assert staff.selected_slot is None
+    QTest.mouseClick(staff, left, pos=far_right)
+    # The same horizontal position works for successive pitches.
+    QTest.mouseClick(staff, left, pos=QPoint(far_right.x(), first.y()))
+    assert staff.entered_signature()[:3] == [b, b, None]
+    actions.answer_button.click()
+    assert view.session.missed and not view.session.answered
+    QTest.mouseClick(staff, left, pos=signature_point(staff, slot=1, note=b))
+    QTest.mouseClick(staff, left, pos=QPoint(far_right.x(), second.y()))
+    assert staff.entered_signature()[:3] == [b, e, None]
+    staff.leaveEvent(QEvent(QEvent.Type.Leave))
+    idle = staff.grab().toImage()
+    QTest.mouseMove(staff, first)
+    assert staff.preview is None
+    assert staff.selected_slot is None
+    assert staff.cursor().shape() == Qt.CursorShape.PointingHandCursor
+    assert staff.grab().toImage() != idle
+    staff.leaveEvent(QEvent(QEvent.Type.Leave))
+    assert staff.cursor().shape() == Qt.CursorShape.ArrowCursor
+    assert staff.grab().toImage() == idle
+    QTest.mouseClick(staff, left, pos=first)
+    cross = staff.remove_rect()
+    assert cross is not None
+    QTest.mouseMove(staff, cross.center().toPoint())
+    assert staff.over_remove
+    QTest.mouseClick(staff, left, pos=cross.center().toPoint())
+    assert staff.cursor().shape() == Qt.CursorShape.ArrowCursor
+    assert staff.entered_signature()[:3] == [None, e, None]
+    actions.undo_button.click()
+    assert staff.entered_signature()[:3] == [b, e, None]
+    QTest.mouseClick(staff, left, pos=first)
+    view.question_view.key_action("delete")
+    assert staff.entered_signature()[:3] == [None, e, None]
+    QTest.mouseClick(staff, Qt.MouseButton.RightButton, pos=second)
+    assert staff.entered_signature()[1] == Note.parse("E#3")
+    # Choosing the selected sign again does not create an Undo step.
+    view.question_view.accidental_buttons[1].click()
+    actions.undo_button.click()
+    assert staff.entered_signature()[1] == e
+    QTest.mouseClick(staff, Qt.MouseButton.RightButton, pos=second)
+    view.question_view.accidental_buttons[-1].click()
+    assert staff.entered_signature()[1] == e
+    wheel = QWheelEvent(
+        second,
+        staff.mapToGlobal(second),
+        QPoint(),
+        QPoint(0, 120),
+        Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier,
+        Qt.ScrollPhase.ScrollUpdate,
+        False,
+    )
+    staff.wheelEvent(wheel)
+    assert staff.entered_signature()[1] == Note.parse("E#3")
+    actions.undo_button.click()
+    assert staff.entered_signature()[1] == e
+    staff.leaveEvent(QEvent(QEvent.Type.Leave))
+    view.question_view.set_accidental(-1)
+    QTest.mouseClick(staff, left, pos=signature_point(staff, slot=0, note=b))
+    QTest.mouseMove(staff, second)
+    assert staff.cursor().shape() == Qt.CursorShape.PointingHandCursor
+    actions.answer_button.click()
+    assert view.session.answered and staff.locked
+    assert staff.cursor().shape() == Qt.CursorShape.ArrowCursor
+    staff.wheelEvent(wheel)
+    assert not wheel.isAccepted()
+    staff.place_next(b)
+    staff.undo()
+    QTest.mouseClick(staff, left, pos=far_right)
+    assert staff.entered_signature()[:3] == [b, e, None]
+    view.close()
+
+
+def test_keyboard_edits_full_signature_and_protects_printed_slots(
+    app: QApplication,
+) -> None:
+    """
+    Navigate around fixed signs and revise a full signature.
+
+    Parameters
+    ----------
+    app : QApplication
+        Dispatches keyboard shortcuts.
+    """
+    view = ExercisePage(OrderOfKeys())
+    view.show()
+    view.activateWindow()
+    assert QTest.qWaitForWindowActive(view)
+    staff = view.question_view.scale_input
+    assert isinstance(staff, SignatureInput)
+    staff.reset_signature(
+        "treble",
+        key=7,
+        caption="C♯ major",
+        starting_slots=[1],
+    )
+    signs = key_signatures.written_signature("treble", key=7)
+    view.question_view.set_accidental(1)
+    for i, note in enumerate(signs):
+        if i != 1:
+            staff.place_next(note)
+    fixed = signature_point(staff, slot=1, note=signs[1])
+    QTest.mouseMove(staff, fixed)
+    assert staff.cursor().shape() == Qt.CursorShape.ArrowCursor
+    QTest.mouseClick(staff, Qt.MouseButton.RightButton, pos=fixed)
+    QTest.keyClick(view, Qt.Key.Key_Right, Qt.KeyboardModifier.ShiftModifier)
+    assert staff.selected_slot == 0 and staff.focus == signs[0]
+    QTest.keyClick(view, Qt.Key.Key_Right, Qt.KeyboardModifier.ShiftModifier)
+    assert staff.selected_slot == 2
+    QTest.keyClick(view, Qt.Key.Key_Left, Qt.KeyboardModifier.ShiftModifier)
+    assert staff.selected_slot == 0
+    QTest.keyClick(view, Qt.Key.Key_Up)
+    view.control_area.answers.placement.place_button.click()
+    assert staff.entered_signature() == [Note.parse("G#5"), *signs[1:]]
+    view.control_area.answers.placement.undo_button.click()
+    assert staff.entered_signature() == signs
+    view.close()
+
+
 @pytest.mark.parametrize("seed", [20, 9])
 def test_keyboard_entry_and_blank_signature(
     app: QApplication,
@@ -226,10 +457,14 @@ def test_keyboard_entry_and_blank_signature(
     view.close()
 
 
-@pytest.mark.parametrize("font", ["noto", "bravura"])
+@pytest.mark.parametrize("scale", [0.5, 1.0, 1.4, 2.0])
+@pytest.mark.parametrize("key", [-2, 2])
+@pytest.mark.parametrize("font", ["finalemaestro", "noto", "bravura"])
 def test_placed_signs_match_printed_signature(
     app: QApplication,
     font: str,
+    key: int,
+    scale: float,
 ) -> None:
     """
     Compare the completed signature with Alto’s printed one at the same
@@ -240,32 +475,40 @@ def test_placed_signs_match_printed_signature(
     app : QApplication
         Application for rendering widgets.
     font : str
-        Built-in or SMuFL notation to draw.
+        Notation font to draw.
+    key : int
+        Two flats or two sharps.
+    scale : float
+        Music size relative to the default staff.
     """
     editor, printed = SignatureInput(), StaffWidget()
     editor.notation_style = printed.notation_style = next(
         style for style in STYLES if style.key == font
     )
-    editor.reset_scale("treble", slots=7, caption="D major")
-    printed.show_notes([], clef="treble", key=2, caption="D major")
+    editor.set_music_scale(scale)
+    printed.set_music_scale(scale)
+    caption = "D major" if key > 0 else "B♭ major"
+    first, second = key_signatures.written_signature("treble", key=key)
+    editor.reset_scale("treble", slots=7, caption=caption)
+    printed.show_notes([], clef="treble", key=key, caption=caption)
     editor.resize(400, 330)
     printed.resize(editor.size())
     expected = printed.grab().toImage()
     blank = editor.grab().toImage()
     assert blank != expected
-    editor.place_next(Note.parse("F#5"))
-    editor.place_next(Note.parse("C#5"))
+    editor.place_next(first)
+    editor.place_next(second)
     assert editor.grab().toImage() == expected
 
     editor.reset_signature(
         "treble",
-        key=2,
-        caption="D major",
+        key=key,
+        caption=caption,
         starting_slots=[1],
     )
     partial = editor.grab().toImage()
-    x = round(editor.side + KEY_OFFSET)
-    width = round(KEY_STEP)
+    x = round(editor.side + KEY_OFFSET * editor.size_scale)
+    width = round(KEY_STEP * editor.size_scale)
     assert partial.copy(x, 0, width, partial.height()) == blank.copy(
         x,
         0,
@@ -278,7 +521,7 @@ def test_placed_signs_match_printed_signature(
         width,
         partial.height(),
     )
-    editor.place_next(Note.parse("F#5"))
+    editor.place_next(first)
     assert editor.grab().toImage() == expected
 
 

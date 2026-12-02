@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
 )
 
 from alto.exercises.base import Exercise
-from alto.exercises.library import KeySignatureConstruction
+from alto.exercises.library import KeySignatureConstruction, OrderOfKeys
 from alto.ui.appearance.icons import (
     SLIDERS,
     svg_icon,
@@ -101,6 +101,37 @@ KEY_CONSTRUCTION_OPTIONS = (
             "the scales, then names the key they make: two sharps in "
             "Dorian asks for E Dorian."
         ),
+    ),
+    OptionNote(
+        name=NEXT_QUESTION.name,
+        text=NEXT_QUESTION.text + " Turn on <b>Submit on click</b> "
+        "to answer by clicking a number or the natural sign.",
+    ),
+)
+
+ORDER_OF_KEYS_OPTIONS = (
+    OptionNote(
+        name="Clefs",
+        text="Choose the clefs to practice. The clef determines which "
+        "line or space each sharp or flat belongs on.",
+    ),
+    OptionNote(
+        name="Scales",
+        text="Choose the kinds of keys that appear in the prompt, such as "
+        "major, minor, or Dorian.",
+    ),
+    OptionNote(
+        name="Key Signatures",
+        text="Choose which signatures to practice, from seven flats through "
+        "an empty signature to seven sharps.",
+    ),
+    OptionNote(
+        name="Starting Accidentals",
+        text="Choose how many sharps or flats are already printed. "
+        "<b>0</b> starts with a blank staff. For example, <b>2 ♭</b> "
+        "supplies two flats in their written positions. Fill in the missing "
+        "signs around them. The available counts depend on the key signatures "
+        "you selected.",
     ),
     NEXT_QUESTION,
 )
@@ -187,6 +218,10 @@ class OptionsGuide(QWidget):
 
 # each exercise with a guide: its introduction and its settings
 _GUIDES: dict[type[Exercise], tuple[str, tuple[OptionNote, ...]]] = {
+    OrderOfKeys: (
+        "Use the sliders button to change the settings for Order of Keys.",
+        ORDER_OF_KEYS_OPTIONS,
+    ),
     KeySignatureConstruction: (
         (
             "Open the settings with the sliders button. A change applies "

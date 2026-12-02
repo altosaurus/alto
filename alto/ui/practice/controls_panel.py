@@ -40,6 +40,7 @@ from alto.exercises.base import Exercise
 from alto.exercises.library import (
     ChordConstruction,
     KeySignatureConstruction,
+    OrderOfKeys,
 )
 from alto.theory.pitch import Note
 from alto.ui.appearance.icons import (
@@ -49,7 +50,7 @@ from alto.ui.appearance.icons import (
     svg_icon,
 )
 from alto.ui.appearance.zoom import px
-from alto.ui.notation.staff_input import ScaleInput
+from alto.ui.notation.staff_input import ScaleInput, SignatureInput
 from alto.ui.practice.key_fork import KeyFork
 from alto.ui.widgets import vertical_scroll_area
 
@@ -194,6 +195,62 @@ class ForkStep:
         fork.setAccessibleName(self.description)
         fork.setAccessibleDescription("")
         return fork
+
+
+@dataclass(frozen=True)
+class SignatureStep:
+    """
+    Show the next or selected sign in a D major signature.
+
+    Attributes
+    ----------
+    editing : bool
+        Select the second sharp if placed, or preview it otherwise.
+    text : str
+        Directions for this step.
+    mouse : tuple of str
+        Mouse icons shown with the directions.
+    description : str
+        Accessible description of the staff.
+
+    Examples
+    --------
+    The placement picture previews C sharp after F sharp.
+    """
+
+    editing: bool
+    text: str
+    mouse: tuple[str, ...]
+    description: str
+    stacked: ClassVar[bool] = False
+
+    def picture(self) -> SignatureInput:
+        """
+        Draw the second sharp as it appears during entry or revision.
+
+        Returns
+        -------
+        SignatureInput
+            Read-only staff illustration.
+
+        Examples
+        --------
+        The editing picture shows the remove button over C sharp.
+        """
+        staff = SignatureInput()
+        staff.compact = True
+        staff.margin = PICTURE_MARGIN
+        staff.reset_signature("treble", key=2, caption="", starting_slots=[])
+        staff.fit_height("treble")
+        staff.place_next(Note.parse("F#5"))
+        second = Note.parse("C#5")
+        if self.editing:
+            staff.place_next(second)
+            staff.move_slot(-1)
+        else:
+            staff.show_note(second)
+        prepare_staff_picture(staff, description=self.description)
+        return staff
 
 
 CHORD_MOUSE = (
@@ -342,6 +399,47 @@ FORK_KEYS = (
 )
 
 
+SIGNATURE_MOUSE = (
+    SignatureStep(
+        editing=False,
+        text=(
+            "Choose <b>♯</b> or <b>♭</b>, then click a line or space. "
+            "The pale sign previews the pitch. Each new sign fills the "
+            "leftmost open position, skipping printed signs."
+        ),
+        mouse=(MOUSE_CLICK,),
+        description="Treble staff with F sharp placed and C sharp in preview.",
+    ),
+    SignatureStep(
+        editing=True,
+        text=(
+            "Hover over a sign you placed. It turns blue and the pointer "
+            "becomes a hand. Click to select it, then click an empty spot "
+            "at the new pitch or choose another accidental. Right-click or "
+            "scroll over the sign to switch between sharp and flat. Click "
+            "<b>×</b> to remove it. <b>Undo</b> reverses the last edit."
+        ),
+        mouse=(MOUSE_CLICK, MOUSE_RIGHT_CLICK, MOUSE_WHEEL),
+        description="C sharp selected in blue with a remove button above it.",
+    ),
+)
+
+SIGNATURE_KEYS = (
+    (("+", "−"), "Choose a sharp or flat. ← and → switch between them."),
+    (("↑", "↓"), "Move one line or space."),
+    (("Page Up", "Page Down"), "Move an octave."),
+    (("A", "…", "G"), "Jump to the nearest pitch with that letter."),
+    (
+        ("Shift+←", "Shift+→"),
+        "Revisit an editable sign or the next open position.",
+    ),
+    (("P",), "Place the sign or apply the new pitch to the selected sign."),
+    (("Delete",), "Remove the selected sign."),
+    (("Backspace",), "Undo the last placement, revision, or removal."),
+    (("Return",), "Submit the signature, including an empty one."),
+)
+
+
 def chord_picture(step: MouseStep) -> ScaleInput:
     """
     Draw a step on a small chord staff that only shows, and does not
@@ -382,11 +480,29 @@ def chord_picture(step: MouseStep) -> ScaleInput:
         staff.move_cursor(Note.parse(step.selected).diatonic - start)
     if step.pointer is not None:
         staff.show_note(Note.parse(step.pointer))
+    prepare_staff_picture(staff, description=step.description)
+    return staff
+
+
+def prepare_staff_picture(staff: ScaleInput, *, description: str) -> None:
+    """
+    Size and label a staff illustration for the Controls tab.
+
+    Parameters
+    ----------
+    staff : ScaleInput
+        Staff showing a placement or edit.
+    description : str
+        Screen reader description of the example.
+
+    Examples
+    --------
+    Tab skips the picture while navigating the guide.
+    """
     staff.setFixedWidth(px(PICTURE_WIDTH))
     staff.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
     staff.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-    staff.setAccessibleName(step.description)
-    return staff
+    staff.setAccessibleName(description)
 
 
 def keycap(name: str) -> QLabel:
@@ -444,7 +560,7 @@ class ControlsPanel(QWidget):
         self,
         intro: str,
         *,
-        mouse: tuple[MouseStep, ...] | tuple[ForkStep, ...],
+        mouse: tuple[MouseStep | ForkStep | SignatureStep, ...],
         keys: tuple[tuple[tuple[str, ...], str], ...],
     ) -> None:
         """
@@ -455,7 +571,7 @@ class ControlsPanel(QWidget):
         ----------
         intro : str
             A sentence or two above the lists.
-        mouse : tuple of MouseStep or tuple of ForkStep
+        mouse : tuple of MouseStep, ForkStep, or SignatureStep
             The mouse steps, each with a picture of the staff or of the
             key fork. Keyword-only.
         keys : tuple of (tuple of str, str)
@@ -486,14 +602,17 @@ class ControlsPanel(QWidget):
         contents.addStretch()
         layout.addWidget(vertical_scroll_area(body), 1)
 
-    def _mouse_row(self, step: MouseStep | ForkStep) -> QWidget:
+    def _mouse_row(
+        self,
+        step: MouseStep | ForkStep | SignatureStep,
+    ) -> QWidget:
         """
         Put a step's picture beside its mouse pictures and text, or
         above them if the picture is wide.
 
         Parameters
         ----------
-        step : MouseStep or ForkStep
+        step : MouseStep, ForkStep, or SignatureStep
             The step to show.
 
         Returns
@@ -587,10 +706,15 @@ _GUIDES: dict[
     type[Exercise],
     tuple[
         str,
-        tuple[MouseStep, ...] | tuple[ForkStep, ...],
+        tuple[MouseStep | ForkStep | SignatureStep, ...],
         tuple[tuple[tuple[str, ...], str], ...],
     ],
 ] = {
+    OrderOfKeys: (
+        "Write the signs from left to right, then press Answer.",
+        SIGNATURE_MOUSE,
+        SIGNATURE_KEYS,
+    ),
     ChordConstruction: (
         "Build the chord with the mouse, the keyboard, or both.",
         CHORD_MOUSE,

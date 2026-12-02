@@ -1008,14 +1008,14 @@ class ExerciseController(QObject):
                 ),
             )
 
-    def submit_signature(self, notes: list[Note]) -> None:
+    def submit_signature(self, notes: list[Note | None]) -> None:
         """
         Check the signs entered on the signature staff.
 
         Parameters
         ----------
-        notes : list[Note]
-            Pitches in the order entered on the staff.
+        notes : list of Note or None
+            Written slots through the last sign, including any gaps.
 
         Examples
         --------
@@ -1024,7 +1024,10 @@ class ExerciseController(QObject):
         """
         q = self.question
         if q and q.place_signature and not self.session.answered:
-            choice = " ".join(map(str, notes)) or "No accidentals"
+            choice = (
+                " ".join(str(note) if note else "□" for note in notes)
+                or "No accidentals"
+            )
             self._finish(
                 AnswerResult("signature", q.check(choice), choice),
             )

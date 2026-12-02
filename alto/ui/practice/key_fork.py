@@ -430,6 +430,8 @@ class KeyFork(QWidget):
         While True the fork ignores the mouse and the keyboard.
     changed : Signal
         Emitted with the new `value` whenever it changes.
+    clicked : Signal
+        Emitted when the learner clicks a number or the natural sign.
 
     Examples
     --------
@@ -443,6 +445,7 @@ class KeyFork(QWidget):
     """
 
     changed = Signal(int)
+    clicked = Signal()
 
     def __init__(
         self,
@@ -474,6 +477,7 @@ class KeyFork(QWidget):
         self._hover: int | None = (
             None  # the number under the mouse, which is lit a little
         )
+        self._pressed_node: int | None = None
         self._dragging = False  # True while the circle is held
         self._marker = node_position(
             0,
@@ -538,6 +542,7 @@ class KeyFork(QWidget):
         """
         self.locked = False
         self._wheel = 0
+        self._pressed_node = None
         self.set_marker_color(None)
         self.set_value(0, slide=slide)
         if not slide:
@@ -777,6 +782,7 @@ class KeyFork(QWidget):
         if event.button() != Qt.MouseButton.LeftButton or self.locked:
             return
         self.setFocus()
+        self._pressed_node = self.value_at(event.position())
         resting = (
             self._slide.state() != QAbstractAnimation.State.Running
         )  # a circle that is still sliding cannot be caught
@@ -788,9 +794,8 @@ class KeyFork(QWidget):
             self._dragging = True
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
             return
-        value = self.value_at(event.position())
-        if value is not None:
-            self.set_value(value)
+        if self._pressed_node is not None:
+            self.set_value(self._pressed_node)
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
         """
@@ -843,6 +848,7 @@ class KeyFork(QWidget):
                 ).manhattanLength(),
             )
             if nearest != self.value:
+                self._pressed_node = None
                 self.value = nearest
                 self.changed.emit(nearest)
             self.update()
@@ -865,7 +871,7 @@ class KeyFork(QWidget):
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         """
-        Let go of the circle, which slides to the number it is nearest.
+        Settle the marker after a drag or confirm a clicked node.
 
         Parameters
         ----------
@@ -893,12 +899,18 @@ class KeyFork(QWidget):
         >>> fork._dragging
         False
         """
-        if event.button() != Qt.MouseButton.LeftButton or not self._dragging:
+        if event.button() != Qt.MouseButton.LeftButton:
             return
-        self._dragging = False
-        self.unsetCursor()
-        self._path = [self._marker, node_position(self.value)]
-        self._slide.start()
+        if self._dragging:
+            self._dragging = False
+            self.unsetCursor()
+            self._path = [self._marker, node_position(self.value)]
+            self._slide.start()
+        pressed, self._pressed_node = self._pressed_node, None
+        if not self.locked and pressed == self.value == self.value_at(
+            event.position(),
+        ):
+            self.clicked.emit()
 
     def leaveEvent(self, event: QEvent) -> None:
         """

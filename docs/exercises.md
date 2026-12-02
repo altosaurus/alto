@@ -343,6 +343,10 @@ marks what you have chosen, and the staff shows that many sharps or flats as you
 - **Press the arrow keys** (<kbd>↑</kbd> or <kbd>→</kbd> for a sharp, <kbd>↓</kbd> or <kbd>←</kbd> for a flat) wherever
   the keyboard is on the exercise screen, and <kbd>Home</kbd> to go back to the natural sign. Then press <kbd>Return</kbd>.
 
+Under **Next Question**, turn on **Submit on click** to answer with one click on a number or the natural sign.
+Dragging, scrolling, and arrow keys still let you adjust the signature before pressing **Answer**. The selected pace
+controls when the next question appears after a correct answer.
+
 In the help pane (**?**), the **Controls** tab sums up these mouse and keyboard controls, with a picture of the fork for
 each.
 
@@ -360,13 +364,15 @@ one, including **Next Question**.
 
 ## Order of Keys
 
-Read the key below the blank staff. Choose **♯** or **♭**, then click the line or space for each sign in order. Each click fills the next slot after the clef. For D major in treble clef, place F♯ on the top line, then C♯ in the third space.
+Read the key below the blank staff. Choose **♯** or **♭**, then click the line or space for each sign in order. Each new sign fills the leftmost empty position after the clef. For D major in treble clef, place F♯ on the top line, then C♯ in the third space.
 
-Use **Undo** (Backspace) to remove the last sign and **Answer** (Return) to submit. Submit the empty staff for a key with no sharps or flats, such as C major, A minor, or D Dorian. With the keyboard, choose a sharp with **+** or a flat with **−**, move up or down with the arrow keys, and press **P** to place each sign.
+Click a placed sign to select it. Choose **♯** or **♭** to revise it, or click an empty spot on the desired line or space to change its pitch. Right-clicking or scrolling over the sign also switches its accidental. Click **×** or press **Delete** to remove the selected sign. **Undo** (Backspace) reverses the last placement, revision, or removal. Use **Answer** (Return) to submit. Submit the empty staff for a key with no sharps or flats, such as C major, A minor, or D Dorian. With the keyboard, choose a sharp with **+** or a flat with **−**, move up or down with the arrow keys, and press **P** to place the sign. Use **Shift+←** or **Shift+→** to revisit a placed sign.
+
+Open **? → Controls** for illustrated mouse instructions and keyboard shortcuts. **? → Options** explains each setting, including **Starting Accidentals** and the **Next Question** timing.
 
 Open the exercise settings to choose **Clefs**, **Scales**, and **Key Signatures**. By default, questions use treble and bass clefs, major and natural minor scales, and all 15 signatures. You can select any of the seven single-staff clefs and any of the seven diatonic modes. For example, selecting alto clef, Dorian, and two flats gives you C Dorian on an alto staff.
 
-**Starting Accidentals** lets you choose how many sharps or flats are already on the staff. The default, **0**, starts with a blank signature. For example, with **2 ♯** selected, a question in A major shows two of its three sharps in their usual positions. Place the missing signs from left to right. You can enter up to seven signs in total, including those already shown. If the key needs six and you submit seven, the answer is marked wrong. **Undo** removes only signs you placed. When all the signs are already present, press **Answer**. Counts must fit one of your selected key signatures. If changing keys rules out every selected count, the setting returns to **0**.
+**Starting Accidentals** lets you choose how many sharps or flats are already on the staff. The default, **0**, starts with a blank signature. For example, with **2 ♯** selected, a question in A major shows two of its three sharps in their usual positions. Fill the missing slots around the printed signs. You can enter up to seven signs in total, including those already shown. If the key needs six and you submit seven, the answer is marked wrong. Printed signs stay fixed while you edit. When all the signs are already present, press **Answer**. Counts must fit one of your selected key signatures. If changing keys rules out every selected count, the setting returns to **0**.
 
 <a id="scale-spelling"></a>
 

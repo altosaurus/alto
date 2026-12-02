@@ -2348,19 +2348,20 @@ class OrderOfKeys(Exercise):
 
         Examples
         --------
-        >>> "Undo" in OrderOfKeys().instructions()
+        >>> "Controls" in OrderOfKeys().instructions()
         True
         """
         return (
-            "Read the key below the staff. Choose ♯ or ♭ and click the line"
-            " or space for each sign, "
-            "starting with the leftmost empty position. Leave any printed "
-            "signs in place. "
-            "You can also use ↑ and ↓ to choose a position and P to place "
-            "the sign. "
-            "Use Undo to take back the last sign. Press Answer or Return "
-            "when the signature is complete. "
-            "If the key has no sharps or flats, submit the empty staff."
+            "Read the key below the staff. Write its sharps or flats from "
+            "left to right on the lines or spaces for the given clef. "
+            "For D major in treble clef, place F♯ on the top line and C♯ "
+            "in the third space. If a sign is already printed, fill in "
+            "the missing signs around it.<br><br>"
+            "Click <b>Answer</b> or press <b>Return</b> when the signature "
+            "is complete. For a key with no sharps or flats, such as C "
+            "major, submit the empty staff.<br><br>"
+            "<b>Controls</b> shows how to place, revise, and remove signs. "
+            "<b>Options</b> explains the exercise settings."
         )
 
     def generate(self, rng: random.Random) -> Question:

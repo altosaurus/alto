@@ -1321,7 +1321,11 @@ class QuestionView(QWidget):
         if q is None:
             return False
         return q.construct is not None or (
-            q.places_sequence and not self.scale_input.complete
+            q.places_sequence
+            and (
+                not self.scale_input.complete
+                or (q.place_signature and self.scale_input.focus is not None)
+            )
         )
 
     @property
@@ -1723,15 +1727,23 @@ class QuestionView(QWidget):
             caret = staff.caret_note()
             if self.progress.answered:
                 text = "Correct."
+            elif (
+                isinstance(staff, SignatureInput)
+                and staff.selected_slot is not None
+            ):
+                slot = staff.selected_slot + 1
+                text = f"Slot {slot}. Press P to place the sign."
+                if staff.focus is not None:
+                    text = (
+                        f"Slot {slot}: {staff.focus}. "
+                        "Choose ♯ or ♭ to revise, or Delete to remove."
+                    )
             elif self.scale_input.complete:
                 text = "Seven signs placed. Press Answer to submit."
             elif caret:
                 text = f"Next sign: {caret}. Press P to place it."
             else:
-                text = (
-                    "Choose ♯ or ♭ and place the missing signs from left "
-                    "to right."
-                )
+                text = "Choose ♯ or ♭ and place the signs from left to right."
             return text, text
         if q.construct_scale is not None:
             if self.scale_input.focus is not None:
@@ -1868,6 +1880,11 @@ class QuestionView(QWidget):
                 and not self.scale_input.locked
             ):
                 self.scale_input.toggle_step()
+        elif isinstance(self.editor, SignatureInput) and name in {
+            "previous_slot",
+            "next_slot",
+        }:
+            self.editor.move_slot(1 if name == "next_slot" else -1)
         elif name in {"up", "down", "pageup", "pagedown"}:
             self.move_caret(
                 {"up": 1, "down": -1, "pageup": 7, "pagedown": -7}[name],
@@ -2192,6 +2209,8 @@ class QuestionView(QWidget):
             editor.locked = (
                 kind != "signature" or result.correct or self.progress.answered
             )
+            if isinstance(editor, SignatureInput):
+                editor.refresh_hover()
             if kind == "note":
                 self.note_input.show_note(result.note)
             elif kind == "scale" and self.scale_input.stacked:
@@ -2494,7 +2513,9 @@ class QuestionView(QWidget):
         elif isinstance(editor, ClefInput):
             editor.place_caret()
         elif isinstance(editor, SignatureInput):
-            notes = [n for n in editor.entered_signature() if n is not None]
+            notes = editor.entered_signature()
+            while notes and notes[-1] is None:
+                notes.pop()
             self.signature_submitted.emit(notes)
         elif isinstance(editor, ScaleInput) and editor.done:
             self.scale_submitted.emit(editor.entered, list(editor.steps))

@@ -494,6 +494,19 @@ class ExerciseView(QWidget):
                 ("Delete", "delete"),
             )
         ]
+        if isinstance(self.question_view.exercise, OrderOfKeys):
+            for sequence, action in (
+                ("Shift+Left", "previous_slot"),
+                ("Shift+Right", "next_slot"),
+            ):
+                self._arrow_keys.append(
+                    self._bind(
+                        sequence,
+                        action=lambda name=action: (
+                            self.question_view.key_action(name)
+                        ),
+                    ),
+                )
         self._letter_keys = [
             self._bind(
                 name,
@@ -704,7 +717,7 @@ class ExerciseView(QWidget):
 
     def _connect_music_widget(self, widget: QWidget) -> None:
         """
-        Let a newly mounted staff pass the mouse wheel to the editor.
+        Connect wheel input on the staff and clicks on the key fork.
 
         Parameters
         ----------
@@ -717,6 +730,20 @@ class ExerciseView(QWidget):
         """
         if isinstance(widget, StaffWidget):
             widget.installEventFilter(self)
+        elif isinstance(widget, KeyFork):
+            widget.clicked.connect(self._fork_clicked)
+
+    def _fork_clicked(self) -> None:
+        """
+        Submit the selected signature when click submission is on.
+
+        Examples
+        --------
+        Clicking the natural sign submits zero sharps or flats.
+        """
+        submit = self.settings_panel.submit_on_fork_click
+        if submit is not None and submit.isChecked():
+            self.control_area.answers.placement.answer_button.click()
 
     def _request_fade(self, step: Callable[[float], None]) -> None:
         """
