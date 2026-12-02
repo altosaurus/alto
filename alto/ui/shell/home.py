@@ -766,6 +766,8 @@ class HomePage(QWidget):
     exercise_chosen = Signal(object)  # the Exercise class
     lesson_chosen = Signal(str)  # a lesson's key
     filters_changed = Signal()
+    resume_requested = Signal()
+    mode_chosen = Signal()
 
     def __init__(
         self,
@@ -811,7 +813,9 @@ class HomePage(QWidget):
         self.mode_control.chosen.connect(
             lambda number: self.set_mode("lessons" if number else "exercises"),
         )
+        self.mode_control.chosen.connect(self.mode_chosen)
         self.resume_button = QPushButton()
+        self.resume_button.clicked.connect(self.resume_requested)
         self.resume_button.hide()
         lay.addWidget(self.resume_button, alignment=Qt.AlignmentFlag.AlignLeft)
         self.tile_filters: dict[str, frozenset[str]] = {}

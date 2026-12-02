@@ -1,6 +1,6 @@
 """The tile catalog, navigation lists, and scrollable activity stack."""
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QObject, QSize, Qt, Signal
 from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import (
     QFrame,
@@ -28,11 +28,16 @@ from alto.ui.shell.sidebar import SidebarSplitter
 from alto.ui.widgets import CurrentPageStack
 
 
-class WorkspaceBrowser:
+class WorkspaceBrowser(QObject):
     """Own the catalog, navigation lists, and activity stack."""
+
+    exercise_chosen = Signal(object)
+    page_changed = Signal()
+    sidebar_changed = Signal()
 
     def __init__(self, learner: Learner | None, *, palette: QPalette) -> None:
         """Build the tile, list, and page views for a window layout."""
+        super().__init__()
         self.nav = QListWidget()
         self.nav.setObjectName("nav")  # styled in style.py
         self.nav.setIconSize(
@@ -103,10 +108,19 @@ class WorkspaceBrowser:
             workspace=workspace,
             default_width=self.default_width,
         )
+        self.setParent(self.splitter)
+        self.home.exercise_chosen.connect(self.exercise_chosen)
+        self.nav.itemClicked.connect(
+            lambda row: self.exercise_chosen.emit(
+                row.data(Qt.ItemDataRole.UserRole),
+            ),
+        )
+        self.splitter.layout_changed.connect(self.sidebar_changed)
         # the lists follow the catalog's filters and the page showing
         self.home.filters_changed.connect(self.filter_navigation)
         self.stack.currentChanged.connect(self.show_nav)
         self.stack.currentChanged.connect(self.home.page_changed)
+        self.stack.currentChanged.connect(self.page_changed)
 
     def update_empty_page(self) -> None:
         """Match the empty prompt to the selected section."""

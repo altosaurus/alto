@@ -63,22 +63,34 @@ class WorkspaceNavigation(QObject):
         self.grid_return_sidebar: bool | None = None
         browser.lesson_nav.lesson_chosen.connect(self._lesson_picked)
         browser.lesson_nav.step_chosen.connect(self._step_picked)
-        self.home.exercise_chosen.connect(self.open_exercise)
+        browser.exercise_chosen.connect(self.open_exercise)
         self.home.lesson_chosen.connect(self.open_lessons)
-        self.home.resume_button.clicked.connect(self._back_from_topbar)
-        browser.nav.itemClicked.connect(
-            lambda item: self.open_exercise(
-                item.data(Qt.ItemDataRole.UserRole),
-            ),
-        )
-        bar.database_button.clicked.connect(self.open_database)
-        bar.stats_button.clicked.connect(self.open_stats)
-        bar.glossary_button.clicked.connect(self.open_glossary)
-        bar.pane_button.clicked.connect(self.toggle_navigation)
-        bar.view_button.clicked.connect(self._toggle_tiles_workspace)
-        bar.search_field.textChanged.connect(self.home.set_search)
-        self.home.mode_control.chosen.connect(self._mode_chosen)
+        self.home.resume_requested.connect(self._back_from_topbar)
+        bar.database_requested.connect(self.open_database)
+        bar.stats_requested.connect(self.open_stats)
+        bar.glossary_requested.connect(self.open_glossary)
+        bar.pane_requested.connect(self.toggle_navigation)
+        bar.tiles_requested.connect(self._toggle_tiles_workspace)
+        bar.search_changed.connect(self.home.set_search)
+        self.home.mode_chosen.connect(self._mode_chosen)
         self.shuffle = ExerciseShuffle(self)
+        self.changed.connect(self.refresh)
+        browser.page_changed.connect(self._refresh_controls)
+        browser.sidebar_changed.connect(self._update_sidebar)
+
+    def refresh(self) -> None:
+        """Sync the toolbar and sidebar with the installed workspace."""
+        self._refresh_controls()
+        self._update_sidebar()
+
+    def _refresh_controls(self) -> None:
+        """Refresh navigation and shuffle for the current page."""
+        self.bar.update_navigation(self)
+        self.shuffle.refresh()
+
+    def _update_sidebar(self) -> None:
+        """Match the sidebar buttons to the current splitter layout."""
+        self.bar.update_sidebar(self.browser)
 
     def open_exercise(self, cls: type[Exercise] | None) -> None:
         """Select an exercise and reuse its page when possible."""
@@ -96,16 +108,9 @@ class WorkspaceNavigation(QObject):
             )
         )
         if view is not old:
-            view.controller.shuffle_requested.connect(
-                self.shuffle_requested.emit,
-            )
-            if view.reference_panel is not None:
-                view.reference_panel.lesson_requested.connect(
-                    self.open_lessons,
-                )
-            view.toolbar.lesson_back_button.clicked.connect(
-                self._back_to_practice_lesson,
-            )
+            view.shuffle_requested.connect(self.shuffle_requested)
+            view.lesson_requested.connect(self.open_lessons)
+            view.lesson_back_requested.connect(self._back_to_practice_lesson)
             self.stack.addWidget(view)
         if self.lesson_return is not None and self.lesson_return[0] is old:
             self.lesson_return = (view, cls.name)
@@ -140,7 +145,7 @@ class WorkspaceNavigation(QObject):
         if page is not old:
             page.practice_requested.connect(self._practice)
             page.back.connect(self._leave_lesson)
-            page.view.stepped.connect(self.browser.lesson_nav.select_step)
+            page.stepped.connect(self.browser.lesson_nav.select_step)
             self.stack.addWidget(page)
         self.lesson_return = (
             self.stack.currentWidget(),

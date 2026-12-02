@@ -152,7 +152,7 @@ Settings selects the keyboard and exercise pages consume note events.
 
 ### Window commands
 
-The toolbar connects menu actions to window commands when it creates the menu. See [TopBar](alto/ui/shell/top_bar.py).
+The toolbar connects menu actions to window commands when it creates the menu. The toolbar and browser expose navigation requests as signals. Workspace navigation subscribes to those signals when the window creates it. See [TopBar](alto/ui/shell/top_bar.py) and [WorkspaceNavigation](alto/ui/shell/workspace_navigation.py).
 
 | Interaction | Where to follow it |
 | --- | --- |

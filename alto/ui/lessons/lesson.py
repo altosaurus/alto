@@ -1411,6 +1411,7 @@ class LessonsPage(QWidget):
 
     back = Signal()
     practice_requested = Signal(str)
+    stepped = Signal(int)
 
     def __init__(
         self,
@@ -1472,5 +1473,6 @@ class LessonsPage(QWidget):
         )
         self.view.leave.connect(self.back)
         self.view.practice.connect(self.practice_requested)
+        self.view.stepped.connect(self.stepped)
         self.restart_button.clicked.connect(lambda: self.view.go(to=0))
         outer.addWidget(self.view, 1)

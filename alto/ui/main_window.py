@@ -324,11 +324,14 @@ class MainWindow(QMainWindow):
         >>> window.top_bar.title_label.text()
         'Alto - Music Theory'
         """
+        # Build the learner's catalog, sidebar lists, and page stack.
         self.browser = browser = WorkspaceBrowser(
             learner=self.learner,
             palette=self.palette(),
         )
 
+        # Place the catalog's mode switch, Back button, and filter
+        # in the toolbar.
         self.top_bar = bar = TopBar(
             window=self,
             mode_control=browser.home.mode_control,
@@ -336,8 +339,11 @@ class MainWindow(QMainWindow):
             category_filter=browser.home.category_filter,
             search_width=browser.splitter.remembered_width,
         )
+
+        # Register the zoom shortcuts so they work from any page.
         self.addActions(self.window_zoom.shortcuts)
 
+        # Connect toolbar and catalog requests to page navigation.
         self.navigation = WorkspaceNavigation(
             browser,
             bar=bar,
@@ -345,25 +351,26 @@ class MainWindow(QMainWindow):
             learner=self.learner,
             midi_input=self.session.midi_input,
         )
-        self.navigation.changed.connect(self._show_mode_control)
-        self.navigation.changed.connect(self._update_sidebar_button)
-        browser.splitter.layout_changed.connect(
-            self._update_sidebar_button,
-        )
-        browser.stack.currentChanged.connect(self._show_mode_control)
+
+        # Give extra height to the workspace below the toolbar.
         root = QWidget()
-        lay = QVBoxLayout(root)
-        lay.addLayout(bar)
-        self._show_mode_control()
-        lay.addWidget(browser.splitter, 1)
+        layout = QVBoxLayout(root)
+        layout.addLayout(bar)
+        layout.addWidget(browser.splitter, 1)
+        self.setCentralWidget(root)
+
+        # Pair the workspace zoom preview with its toolbar percentage.
         self.window_zoom.attach(
             browser.splitter,
             indicator=bar.zoom_indicator,
         )
-        self.setCentralWidget(root)
+
+        # Show the replacement contents when rebuilding an open window.
         if self.isVisible():
             root.show()
-        self._update_sidebar_button()
+
+        # Match the controls to the current page and sidebar width.
+        self.navigation.refresh()
 
     # exercise list: collapse / resize
     def sidebar_width(self) -> int:
@@ -382,16 +389,6 @@ class MainWindow(QMainWindow):
         0
         """
         return self.browser.splitter.sizes()[0]
-
-    def _update_sidebar_button(self) -> None:
-        """
-        Keep the header and lesson toggle buttons in step with the list.
-
-        Examples
-        --------
-        >>> MainWindow()._update_sidebar_button()
-        """
-        self.top_bar.update_sidebar(self.browser)
 
     def toggle_sidebar(self) -> None:
         """
@@ -593,20 +590,6 @@ class MainWindow(QMainWindow):
         >>> window.close_overlay()
         """
         self.navigation.open_stats()
-
-    def _show_mode_control(self) -> None:
-        """
-        Keep navigation icon-only in both views and name the view button
-        for its destination.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window.top_bar.view_button.accessibleName()
-        'Tiles'
-        """
-        self.top_bar.update_navigation(self.navigation)
-        self.navigation.shuffle.refresh()
 
     def toggle_navigation(self) -> None:
         """

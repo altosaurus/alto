@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QEvent, QObject, QSize, Qt
+from PySide6.QtCore import QEvent, QObject, QSize, Qt, Signal
 from PySide6.QtGui import QIcon, QPalette
 from PySide6.QtWidgets import (
     QFrame,
@@ -56,6 +56,15 @@ class TopBar(QGridLayout):
     >>> bar.title_label.text()
     'Alto - Music Theory'
     """
+
+    database_requested = Signal()
+    stats_requested = Signal()
+    glossary_requested = Signal()
+    pane_requested = Signal()
+    tiles_requested = Signal()
+    search_changed = Signal(str)
+    shuffle_toggled = Signal(bool)
+    shuffle_clicked = Signal()
 
     def __init__(
         self,
@@ -309,6 +318,14 @@ class TopBar(QGridLayout):
         )
         self.setColumnStretch(0, 1)
         self.setColumnStretch(2, 1)
+        self.database_button.clicked.connect(self.database_requested)
+        self.stats_button.clicked.connect(self.stats_requested)
+        self.glossary_button.clicked.connect(self.glossary_requested)
+        self.pane_button.clicked.connect(self.pane_requested)
+        self.view_button.clicked.connect(self.tiles_requested)
+        self.search_field.textChanged.connect(self.search_changed)
+        self.shuffle_button.toggled.connect(self.shuffle_toggled)
+        self.shuffle_button.clicked.connect(self.shuffle_clicked)
         self.search_field.installEventFilter(self)
 
     def eventFilter(  # noqa: PLR0917 (Qt supplies both positional arguments)

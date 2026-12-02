@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 
+from PySide6.QtCore import Signal
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
     QApplication,
@@ -40,6 +41,10 @@ class ExercisePage(ExerciseView):
     --------
     The main window creates one page for the selected exercise.
     """
+
+    shuffle_requested = Signal()
+    lesson_requested = Signal(str)
+    lesson_back_requested = Signal()
 
     def __init__(
         self,
@@ -83,6 +88,14 @@ class ExercisePage(ExerciseView):
         controller.setParent(self)
         self.controller = controller
         controller.connect_view(self)
+        controller.shuffle_requested.connect(self.shuffle_requested)
+        if self.reference_panel is not None:
+            self.reference_panel.lesson_requested.connect(
+                self.lesson_requested,
+            )
+        self.toolbar.lesson_back_button.clicked.connect(
+            self.lesson_back_requested,
+        )
         self.feedback = ExerciseFeedback(self, controller=controller)
         self.toolbar.sound_btn.clicked.connect(self._toggle_sound)
         self.toolbar.set_sound_enabled(sounds.enabled)
