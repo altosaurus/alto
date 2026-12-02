@@ -40,6 +40,7 @@ include_patterns = [
     "index.rst",
     "*.md",
     "developer-guide/*.md",
+    "developer-guide/ui-components/*.md",
     "plugins/*.md",
     "plugins/detail.html",
     "api/**.api.rst",
