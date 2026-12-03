@@ -1,8 +1,8 @@
-<figure id="alto-profiles" aria-label="Profile switch walkthrough">
+<figure id="alto-profiles" class="component-diagrams" aria-label="Profile switch walkthrough">
   <div class="profile-interactive" hidden>
-    <fieldset class="profile-diagram-picker">
+    <fieldset class="diagram-picker">
       <legend>Choose a diagram</legend>
-      <div class="profile-diagram-options">
+      <div class="diagram-options">
         <label title="UML communication diagram"><input type="radio" name="profile-diagram" value="switching" checked>
           <span>Profile switch</span>
         </label>
@@ -14,8 +14,8 @@
         </label>
       </div>
     </fieldset>
-    <p id="alto-profile-title"></p>
-    <svg id="alto-profile-graph" role="img" aria-labelledby="alto-svg-title alto-svg-desc"></svg>
+    <p id="alto-profile-title" class="diagram-title"></p>
+    <svg id="alto-profile-graph" class="component-graph" role="img" aria-labelledby="alto-svg-title alto-svg-desc"></svg>
     <div id="alto-step-controls" role="group" aria-label="Walkthrough controls" hidden>
       <div class="profile-step-pair">
         <button type="button" data-action="back"><span aria-hidden="true">←</span> Back</button>

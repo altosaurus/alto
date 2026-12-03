@@ -36,6 +36,18 @@
 - Use the body text for directions. Under “Major keys with sharps,” the first instruction might be “Find the last sharp
   in the signature, then go up a half step.” Exercise prompts and button labels can also use direct verbs.
 
+## Developer guide diagrams
+
+- Use the [ProfileDialog walkthrough](docs/developer-guide/ui-components/profile-dialog.md#profile-switch-walkthrough)
+  as the visual reference for component diagrams. Reuse `.component-graph` and its node, edge, and label styles
+  in `docs/assets/css/site.css`. Draw class names above a divider and fields or methods below it. Connect arrows
+  to box borders. Use the subtle accent fill for the featured class and the stronger accent for an active step.
+- When showing workspace component lifetimes, use blue for objects that survive a rebuild and green for objects
+  recreated on each rebuild. Include a visible text legend with matching swatches and use each color consistently across views.
+- Use the walkthrough’s underlined diagram picker for multiple views. For a stepped sequence, show the numbered
+  overview first and place joined Back and Next buttons below the diagram on the left. Reserve room for the captions
+  so the text below stays in place. Check readability at narrow and wide widths in both documentation themes.
+
 ## UI consistency
 
 - When creating or refactoring a UI component, connect its controls' signals to their slots in the component's

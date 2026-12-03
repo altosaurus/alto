@@ -1,7 +1,7 @@
 ---
 title: Dropdown fields
 parent: ui-components
-order: 2
+order: 3
 permalink: /developer-guide/ui-components/dropdown-fields/
 ---
 `FieldComboBox` is Alto’s shared dropdown for selecting one item from a list. In **Statistics**, for example, the exercise filter shows the exercise’s display name and stores its Python class name as item data. **All exercises** carries the value `None`. When tracing a filter that shows the right label but returns the wrong records, inspect the selected item’s `currentData()`. [FieldComboBox API]({{ '/api/alto.ui.widgets.dropdown/class-fieldcombobox/' | relative_url }}) · [StatsPage API]({{ '/api/alto.ui.records.stats_dialog/class-statspage/' | relative_url }})

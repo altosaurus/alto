@@ -1,7 +1,7 @@
 ---
 title: Catalog tiles
 parent: ui-components
-order: 1
+order: 2
 permalink: /developer-guide/ui-components/catalog-tiles/
 ---
 `TileCard` is the button behind each tile in the exercise and lesson catalogs. Its child labels display the icon, category, title, and description. Those labels let mouse events pass through to the button, so clicking the title activates the same control as clicking the icon. The button’s accessible name combines the title and category. [TileCard API]({{ '/api/alto.ui.shell.home/class-tilecard/' | relative_url }})

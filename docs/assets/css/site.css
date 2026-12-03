@@ -519,16 +519,25 @@ article:has(.os-picker input[value="linux"]:checked) [data-platforms]:not([data-
 article:has(.os-picker input[value="windows"]:checked) [data-platforms]:not([data-platforms~="windows"]),
 article:has(.os-picker input[value="macos"]:checked) [data-platforms]:not([data-platforms~="macos"]) { display: none; }
 
-/* Profile walkthrough in the UI component guide. */
-#alto-profiles { --walkthrough-gap: clamp(1.5rem, 3vw, 2.5rem); margin: var(--walkthrough-gap) 0; }
-.profile-diagram-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
-.profile-diagram-picker legend { padding: 0; margin-bottom: .65rem; font-weight: 700; }
-.profile-diagram-options { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--line); }
-.profile-diagram-options label { position: relative; display: flex; align-items: center; min-height: 44px; padding: .45rem .8rem; border-bottom: 3px solid transparent; font-weight: 500; cursor: pointer; }
-.profile-diagram-options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.profile-diagram-options label:hover { background: var(--panel); }
-.profile-diagram-options label:has(:checked) { color: var(--accent); border-bottom-color: currentColor; font-weight: 700; }
-.profile-diagram-options label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Component diagrams in the developer guide. */
+.component-diagrams { --walkthrough-gap: clamp(1.5rem, 3vw, 2.5rem); margin: var(--walkthrough-gap) 0; }
+.diagram-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
+.diagram-picker legend { padding: 0; margin-bottom: .65rem; font-weight: 700; }
+.diagram-options { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--line); }
+.diagram-options label { position: relative; display: flex; align-items: center; min-height: 44px; padding: .45rem .8rem; border-bottom: 3px solid transparent; font-weight: 500; cursor: pointer; }
+.diagram-options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.diagram-options label:hover { background: var(--panel); }
+.diagram-options label:has(:checked) { color: var(--accent); border-bottom-color: currentColor; font-weight: 700; }
+.diagram-options label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Stack the diagrams in one cell so switching views preserves the space below. */
+.window-diagram-panels { display: grid; }
+.window-diagram-panels figure { grid-area: 1 / 1; margin: 0; visibility: hidden; }
+.window-diagrams:has(input[value="relationships"]:checked) [data-view="relationships"],
+.window-diagrams:has(input[value="settings"]:checked) [data-view="settings"],
+.window-diagrams:has(input[value="rebuild"]:checked) [data-view="rebuild"] { visibility: visible; }
+.window-diagram-panels .component-graph { max-width: 36rem; margin-inline: auto; }
+
 #alto-step-controls:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-block: 1.25rem .5rem; border-top: 1px solid var(--line); }
 .profile-step-pair { display: inline-flex; }
 #alto-step-controls button { display: inline-flex; align-items: center; justify-content: center; gap: .4em; min-height: 44px; padding: .55em .8em; font: inherit; font-weight: 600; line-height: 1.2; color: var(--fg); cursor: pointer; }
@@ -540,22 +549,28 @@ article:has(.os-picker input[value="macos"]:checked) [data-platforms]:not([data-
 #alto-step-controls button:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--accent); outline-offset: 2px; }
 #alto-profiles .profile-overview { max-width: 100%; height: auto; }
 #alto-profiles [hidden] { display: none; }
-#alto-profile-title { margin: var(--walkthrough-gap) 0 0; font-weight: 600; }
+.diagram-title { margin: var(--walkthrough-gap) 0 0; font-weight: 600; }
 #alto-step-number { min-width: 12ch; font-variant-numeric: tabular-nums; }
 .profile-captions { display: grid; }
 .profile-captions > p { grid-area: 1 / 1; }
 .profile-caption-size { visibility: hidden; }
 #alto-step-controls[hidden] + .profile-captions .profile-caption-size { display: none; }
-#alto-profile-graph .text-small { font-size: 12px; }
-#alto-profile-graph .current-step { fill: var(--accent); font-weight: 700; }
-#alto-profile-graph { font-size: 14px; width:100%; display:block; overflow:visible; margin-block:1.25rem var(--walkthrough-gap); color:var(--fg); }
-#alto-profile-graph text { font-family:inherit; fill:var(--fg); }
-#alto-profile-graph .edge { fill:none; stroke:var(--muted); stroke-width:1.4; }
-#alto-profile-graph .dashed { stroke-dasharray:5 4; }
-#alto-profile-graph .link { stroke:var(--line); stroke-width:1.5; fill:none; }
-#alto-profile-graph .message { stroke:var(--accent); stroke-width:3; fill:none; }
-#alto-profile-graph .overview-edge { stroke:var(--muted); stroke-width:1.5; fill:none; }
-#alto-profile-graph .node.receiver { stroke:var(--accent); stroke-width:2; }
-#alto-profile-graph .node { fill:var(--bg); stroke:var(--muted); }
-#alto-profile-graph .featured { fill:color-mix(in srgb,var(--accent) 10%,var(--bg)); }
-#alto-profile-graph .on-line { paint-order:stroke; stroke:var(--bg); stroke-width:5; stroke-linejoin:round; }
+.component-graph .text-small { font-size: 12px; }
+.component-graph .current-step { fill: var(--accent); font-weight: 700; }
+.component-graph { font-size: 14px; width:100%; display:block; overflow:visible; margin-block:1.25rem var(--walkthrough-gap); color:var(--fg); }
+.component-graph text { font-family:inherit; fill:var(--fg); }
+.component-graph .edge { fill:none; stroke:var(--muted); stroke-width:1.4; }
+.component-graph .dashed { stroke-dasharray:5 4; }
+.component-graph .link { stroke:var(--line); stroke-width:1.5; fill:none; }
+.component-graph .message { stroke:var(--accent); stroke-width:3; fill:none; }
+.component-graph .overview-edge { stroke:var(--muted); stroke-width:1.5; fill:none; }
+.component-graph .node.receiver { stroke:var(--accent); stroke-width:2; }
+:is(.component-graph, .diagram-legend) .node { fill:var(--bg); stroke:var(--muted); }
+.window-diagrams .node.retained { fill:color-mix(in srgb,var(--accent) 20%,var(--bg)); stroke:var(--accent); }
+.window-diagrams .node.rebuilt { fill:color-mix(in srgb,var(--code-string) 20%,var(--bg)); stroke:var(--code-string); }
+.diagram-legend { margin-top: 1.25rem; font-size: .9rem; }
+.diagram-legend ul { display: flex; flex-wrap: wrap; gap: .35rem 1.2rem; list-style: none; margin: .35rem 0 0; padding: 0; }
+.diagram-legend li { display: flex; align-items: center; gap: .45rem; }
+.diagram-legend svg { flex: none; }
+.component-graph .featured { fill:color-mix(in srgb,var(--accent) 10%,var(--bg)); }
+.component-graph .on-line { paint-order:stroke; stroke:var(--bg); stroke-width:5; stroke-linejoin:round; }
