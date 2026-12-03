@@ -22,6 +22,8 @@ The window places the toolbar layout above the browser’s splitter in a central
 
 {% include main-window-diagrams.html %}
 
+For the objects that survive a rebuild, the [UI controllers guide]({{ '/developer-guide/ui-controllers/' | relative_url }}) traces zoom, settings, and application session behavior.
+
 ## Profile changes
 
 Suppose Ada is practicing and chooses Ben in the profile menu. The window participates twice in that switch.
