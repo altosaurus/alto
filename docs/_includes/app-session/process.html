@@ -1,0 +1,152 @@
+<figure class="session-view" id="session-process" aria-labelledby="session-process-title">
+  <p class="diagram-title" id="session-process-title">Who creates, restarts, and shuts down the session?</p>
+  <p>The normal Qt owner is QApplication. The application entry point wires shutdown once, so the same cleanup runs when the event loop exits after a restart or an ordinary quit.</p>
+  <div class="session-map" tabindex="0" role="region" aria-label="Relationship diagram">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0.00 0.00 587.00 411.00" class="component-graph" role="img" aria-label="Who creates, restarts, and shuts down the session? The normal Qt owner is QApplication. The application entry point wires shutdown once, so the same cleanup runs when the event loop exits after a restart or an ordinary quit.">
+      <g class="graph" transform="scale(1 1) rotate(0) translate(11.52 399.02)">
+        <title>session</title>
+        <g data-edge="0" class="connection">
+          <title>main-&gt;session</title>
+          <path d="M94.09,-230.75C113.79,-230.75 136.97,-230.75 157.61,-230.75" class="edge" />
+          <polygon points="164.47,-230.75 157.47,-233.9 162.19,-230.75 157.47,-230.75 157.47,-230.75 157.47,-230.75 162.19,-230.75 157.47,-227.6 164.47,-230.75" />
+          <text xml:space="preserve" text-anchor="middle" x="129.88" y="-233.8" font-size="11.00">creates</text>
+        </g>
+        <g data-edge="3" class="connection signal">
+          <title>session-&gt;window</title>
+          <path d="M224.91,-259.21C234.54,-282.67 251.64,-314.76 277.75,-331.75 317.48,-357.61 371.45,-363.32 412.41,-363.16" class="edge" />
+          <polygon points="419.21,-363.07 412.25,-366.31 416.93,-363.1 412.21,-363.16 412.21,-363.16 412.21,-363.16 416.93,-363.1 412.17,-360.01 419.21,-363.07" />
+          <text xml:space="preserve" text-anchor="middle" x="322.38" y="-363.17" font-size="11.00">restart_failed</text>
+        </g>
+        <g data-edge="2" class="connection">
+          <title>session-&gt;process</title>
+          <path d="M262.54,-238.87C304.39,-246.04 365.63,-256.53 411.09,-264.32" class="edge" />
+          <polygon points="417.9,-265.48 410.47,-267.41 415.66,-265.1 411,-264.3 411,-264.3 411,-264.3 415.66,-265.1 411.54,-261.2 417.9,-265.48" />
+          <text xml:space="preserve" text-anchor="middle" x="322.38" y="-259.74" font-size="11.00">launches</text>
+        </g>
+        <g data-edge="4" class="connection">
+          <title>session-&gt;app</title>
+          <path d="M262.54,-223.74C301.3,-218 356.69,-209.81 400.78,-203.29" class="edge" />
+          <polygon points="407.67,-202.27 401.21,-206.41 405.41,-202.6 400.75,-203.29 400.75,-203.29 400.75,-203.29 405.41,-202.6 400.29,-200.17 407.67,-202.27" />
+          <text xml:space="preserve" text-anchor="middle" x="322.38" y="-223.61" font-size="11.00">requests quit</text>
+        </g>
+        <g data-edge="6" class="connection">
+          <title>session-&gt;exporter</title>
+          <path d="M233.71,-202.19C244.8,-187.3 260.14,-170 277.75,-159.25 315.3,-136.33 363.2,-124.22 402.04,-117.83" class="edge" />
+          <polygon points="408.47,-116.82 402.05,-121.02 406.22,-117.17 401.56,-117.9 401.56,-117.9 401.56,-117.9 406.22,-117.17 401.07,-114.79 408.47,-116.82" />
+          <text xml:space="preserve" text-anchor="middle" x="322.38" y="-162.3" font-size="11.00">closes</text>
+        </g>
+        <g data-edge="7" class="connection">
+          <title>session-&gt;midi</title>
+          <path d="M222.99,-202.13C232,-174.24 249.31,-132.33 277.75,-106.25 304.87,-81.38 340.95,-64.06 374.66,-52.2" class="edge" />
+          <polygon points="381.11,-50 375.5,-55.24 378.95,-50.74 374.48,-52.26 374.48,-52.26 374.48,-52.26 378.95,-50.74 373.47,-49.28 381.11,-50" />
+          <text xml:space="preserve" text-anchor="middle" x="322.38" y="-109.3" font-size="11.00">disconnects</text>
+        </g>
+        <g data-edge="1" class="connection">
+          <title>window-&gt;session</title>
+          <path d="M420.33,-337.36C367.35,-315.32 290.89,-283.16 277.75,-275.75 271.41,-272.18 264.94,-268.09 258.68,-263.88" class="edge" />
+          <polygon points="252.99,-259.96 260.55,-261.33 254.87,-261.25 258.76,-263.93 258.76,-263.93 258.76,-263.93 254.87,-261.25 256.97,-266.52 252.99,-259.96" />
+          <text xml:space="preserve" text-anchor="middle" x="322.38" y="-317.64" font-size="11.00">requests restart</text>
+        </g>
+        <g data-edge="5" class="connection signal">
+          <title>app-&gt;session</title>
+          <path d="M408.99,-181.99C370.31,-177.73 320.22,-176.46 277.75,-189.25 270.87,-191.32 264.05,-194.42 257.59,-198.02" class="edge" />
+          <polygon points="251.78,-201.46 256.19,-195.18 253.74,-200.3 257.8,-197.89 257.8,-197.89 257.8,-197.89 253.74,-200.3 259.4,-200.6 251.78,-201.46" />
+          <text xml:space="preserve" text-anchor="middle" x="322.38" y="-192.3" font-size="11.00">aboutToQuit</text>
+        </g>
+        <g data-node="main" class="participant">
+          <title>main</title>
+          <polygon points="0,-202 0,-259.5 94.25,-259.5 94.25,-202 0,-202" class="node helper" />
+          <polygon points="0,-229.25 0,-229.25 94.25,-229.25 94.25,-229.25 0,-229.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="24.62" y="-239.2" font-size="14.00">main()</text>
+          <text xml:space="preserve" text-anchor="start" x="7" y="-211.85" font-size="12.00">alto.__main__</text>
+        </g>
+        <g data-node="session" class="participant">
+          <title>session</title>
+          <polygon points="165.5,-202 165.5,-259.5 262.75,-259.5 262.75,-202 165.5,-202" class="node retained" />
+          <polygon points="165.5,-229.25 165.5,-229.25 262.75,-229.25 262.75,-229.25 165.5,-229.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="173.62" y="-239.2" font-size="14.00">AppSession</text>
+          <text xml:space="preserve" text-anchor="start" x="172.5" y="-211.85" font-size="12.00">application.py</text>
+        </g>
+        <g data-node="window" class="participant">
+          <title>window</title>
+          <polygon points="420.25,-330 420.25,-387.5 525.75,-387.5 525.75,-330 420.25,-330" class="node retained" />
+          <polygon points="420.25,-357.25 420.25,-357.25 525.75,-357.25 525.75,-357.25 420.25,-357.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="429.12" y="-367.2" font-size="14.00">MainWindow</text>
+          <text xml:space="preserve" text-anchor="start" x="427.25" y="-339.85" font-size="12.00">window.session</text>
+        </g>
+        <g data-node="process" class="participant">
+          <title>process</title>
+          <polygon points="418.75,-246 418.75,-303.5 527.25,-303.5 527.25,-246 418.75,-246" class="node " />
+          <polygon points="418.75,-273.25 418.75,-273.25 527.25,-273.25 527.25,-273.25 418.75,-273.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="441.12" y="-283.2" font-size="14.00">QProcess</text>
+          <text xml:space="preserve" text-anchor="start" x="425.75" y="-255.85" font-size="12.00">startDetached()</text>
+        </g>
+        <g data-node="app" class="participant">
+          <title>app</title>
+          <polygon points="408.62,-164 408.62,-221.5 537.38,-221.5 537.38,-164 408.62,-164" class="node " />
+          <polygon points="408.62,-191.25 408.62,-191.25 537.38,-191.25 537.38,-191.25 408.62,-191.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="428.75" y="-201.2" font-size="14.00">QApplication</text>
+          <text xml:space="preserve" text-anchor="start" x="415.62" y="-173.85" font-size="12.00">aboutToQuit · quit()</text>
+        </g>
+        <g data-node="exporter" class="participant">
+          <title>exporter</title>
+          <polygon points="409.38,-82 409.38,-139.5 536.62,-139.5 536.62,-82 409.38,-82" class="node retained" />
+          <polygon points="409.38,-109.25 409.38,-109.25 536.62,-109.25 536.62,-109.25 409.38,-109.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="416.38" y="-119.2" font-size="14.00">ExporterSession</text>
+          <text xml:space="preserve" text-anchor="start" x="423.5" y="-91.85" font-size="12.00">session.exporter</text>
+        </g>
+        <g data-node="midi" class="participant">
+          <title>midi</title>
+          <polygon points="382,0 382,-57.5 564,-57.5 564,0 382,0" class="node retained" />
+          <polygon points="382,-27.25 382,-27.25 564,-27.25 564,-27.25 382,-27.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="440.38" y="-37.2" font-size="14.00">MidiInput</text>
+          <text xml:space="preserve" text-anchor="start" x="389" y="-9.85" font-size="12.00">session.midi_input · optional</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="session-captions" hidden>
+    <p aria-live="polite" aria-atomic="true">Select a relationship to highlight its arrow and see what passes between the two participants.</p>
+  </div>
+  <figcaption>
+    <strong>Relationships</strong>
+    <ul class="session-relationships">
+      <li data-target="session">
+        <span>Creates<small>main() → AppSession</small></span>
+        <p>main() creates AppSession with the learner, optional MIDI input, and parent=app, then supplies that session to MainWindow.</p>
+      </li>
+      <li data-target="session">
+        <span>Requests restart<small>MainWindow → AppSession</small></span>
+        <p>MainWindow delegates the restart command to session.restart().</p>
+      </li>
+      <li data-target="process">
+        <span>Launches<small>AppSession → QProcess</small></span>
+        <p>QProcess.startDetached() starts the executable directly for a packaged build, or runs Python with -m alto from source.</p>
+      </li>
+      <li data-target="window">
+        <span>Restart_failed<small>AppSession → MainWindow</small></span>
+        <p>If the new process fails to start, the session emits restart_failed with a message for the window.</p>
+      </li>
+      <li data-target="app">
+        <span>Requests quit<small>AppSession → QApplication</small></span>
+        <p>AppSession calls QApplication.quit() after a successful launch or when quit_on_failure is set. Otherwise a failed restart leaves the current application running.</p>
+      </li>
+      <li data-target="session">
+        <span>AboutToQuit<small>QApplication → AppSession</small></span>
+        <p>main() connects app.aboutToQuit to session.shutdown. The signal runs cleanup when the current application quits.</p>
+      </li>
+      <li data-target="exporter">
+        <span>Closes<small>AppSession → ExporterSession</small></span>
+        <p>shutdown() closes the Anki exporter process.</p>
+      </li>
+      <li data-target="midi">
+        <span>Disconnects<small>AppSession → MidiInput</small></span>
+        <p>shutdown() disconnects the MIDI port when a MidiInput is present.</p>
+      </li>
+    </ul>
+    <p class="session-sources">Related documentation
+      <a href="{{ '/developer-guide/application-launch/' | relative_url }}">Startup guide</a>
+      <a href="{{ '/api/alto.application/class-appsession/' | relative_url }}">AppSession API</a>
+    </p>
+  </figcaption>
+</figure>

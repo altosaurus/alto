@@ -8,22 +8,13 @@ permalink: /developer-guide/main-window/
 
 ## Construction
 
-`MainWindow.__init__()` reads as a list of steps:
+In `MainWindow.__init__()`, follow the handlers passed to the application session, settings, and zoom components. These connections last for the lifetime of the window.
 
-```python
-self._set_up_session(session)
-self._set_up_preferences()
-self._set_up_zoom()
-self.setWindowTitle(self.APP_TITLE)
-self._restore_geometry()
-self._build_contents()
-```
+- **Session.** The window passes its profile update and restart error handlers in the `AppSession.for_window()` call that assigns `self.session`. When `main()` supplies a session, that call connects the handlers to the running session. Otherwise, it creates a window-owned session with both handlers as constructor arguments.
+- **Settings.** `MainWindow` passes its scheduler, layout reset, and rebuild handlers to `SettingsSession`. The settings constructor connects those handlers to its signals. It also connects theme selection to the session exporter so its window follows the chosen theme. [SettingsSession API]({{ '/api/alto.ui.preferences.settings_flow/class-settingssession/' | relative_url }})
+- **Zoom.** The window calls `zoom.load()` before constructing `WindowZoom` so the zoom controller starts with the saved scale. The window passes `self.rebuild` as a command. `WindowZoom.__init__()` connects it to `rebuild_requested`. [WindowZoom API]({{ '/api/alto.ui.shell.window_zoom/class-windowzoom/' | relative_url }})
 
-- `_set_up_session()` keeps the session from `main()` and connects its `profile_changed` and `restart_failed` signals. A window built without one, as in tests, makes an empty session of its own.
-- `_set_up_preferences()` creates the `SettingsSession`, which keeps one modeless Settings dialog for the window. It follows the dialog's theme, scheduler, Restore defaults and rebuild signals. [SettingsSession API]({{ '/api/alto.ui.preferences.settings_flow/class-settingssession/' | relative_url }})
-- `_set_up_zoom()` reads the saved zoom and creates `WindowZoom`, which owns the zoom shortcuts, the animated preview and the percentage label. [WindowZoom API]({{ '/api/alto.ui.shell.window_zoom/class-windowzoom/' | relative_url }})
-- `_restore_geometry()` opens the window at the size and position saved by `closeEvent()`, or at the default size the first time.
-- `_build_contents()` makes everything inside the window.
+The constructor then sets the title, calls `_restore_geometry()` to apply the saved size and position or the first-launch default, and calls `_build_contents()` to install the toolbar and workspace.
 
 ## The contents
 

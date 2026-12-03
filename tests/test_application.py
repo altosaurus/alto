@@ -9,6 +9,8 @@ import dataclasses
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
+import pytest
+from PySide6.QtCore import QObject
 from PySide6.QtTest import QSignalSpy
 
 from alto import settings
@@ -22,14 +24,50 @@ from alto.audio import sounds
 from alto.learning import (
     Database,
     Learner,
+    Profile,
 )
 from alto.midi import MidiInput
 from alto.ui.store import store
 from alto.ui.tools.anki_exporter import ExporterSession
 
 if TYPE_CHECKING:
-    import pytest
     from PySide6.QtWidgets import QApplication
+
+
+@pytest.mark.parametrize("reuse", [False, True])
+def test_window_handlers_receive_session_events_once(
+    app: QApplication,
+    reuse: bool,
+) -> None:
+    """
+    Bind both handlers and preserve the running session's owner.
+
+    Parameters
+    ----------
+    app : QApplication
+        Owner of the session supplied at startup.
+    reuse : bool
+        Whether the window was given a running session.
+    """
+    window = QObject()
+    existing = AppSession(parent=app) if reuse else None
+    changed, failed = Mock(), Mock()
+    session = AppSession.for_window(
+        window,
+        existing=existing,
+        on_profile_changed=changed,
+        on_restart_failed=failed,
+    )
+    if existing is not None:
+        assert session is existing
+        assert session.parent() is app
+    else:
+        assert session.parent() is window
+    profile = Profile(1, name="Ada")
+    session.profile_changed.emit(profile)
+    session.restart_failed.emit("Restart failed")
+    changed.assert_called_once_with(profile)
+    failed.assert_called_once_with("Restart failed")
 
 
 def test_automatic_startup_profile() -> None:

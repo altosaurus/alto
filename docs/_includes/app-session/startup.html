@@ -1,0 +1,153 @@
+<figure class="session-view" id="session-startup" aria-labelledby="session-startup-title">
+  <p class="diagram-title" id="session-startup-title">Which profile reaches the learner?</p>
+  <p>Startup selection runs before AppSession exists. A valid remembered ID wins. A sole profile is the fallback. Otherwise main() asks the learner to choose or create a profile.</p>
+  <div class="session-map" tabindex="0" role="region" aria-label="Relationship diagram">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0.00 0.00 1044.00 227.00" class="component-graph" role="img" aria-label="Which profile reaches the learner? Startup selection runs before AppSession exists. A valid remembered ID wins. A sole profile is the fallback. Otherwise main() asks the learner to choose or create a profile.">
+      <g class="graph" transform="scale(1 1) rotate(0) translate(11.52 215.02)">
+        <title>session</title>
+        <g data-edge="0" class="connection">
+          <title>main-&gt;automatic</title>
+          <path d="M94.12,-108.04C99.21,-109.66 104.33,-111.26 109.25,-112.75 146.67,-124.08 187.87,-135.78 224.53,-145.92" class="edge" />
+          <polygon points="231.1,-147.74 223.52,-148.91 228.9,-147.13 224.36,-145.88 224.36,-145.88 224.36,-145.88 228.9,-147.13 225.19,-142.84 231.1,-147.74" />
+          <text xml:space="preserve" text-anchor="middle" x="163.25" y="-145.64" font-size="11.00">asks for profile</text>
+        </g>
+        <g data-edge="5" class="connection">
+          <title>main-&gt;picker</title>
+          <path d="M93.99,-92.75C143.33,-92.75 221.84,-92.75 275,-92.75" class="edge" />
+          <polygon points="281.76,-92.75 274.76,-95.9 279.48,-92.75 274.76,-92.75 274.76,-92.75 274.76,-92.75 279.48,-92.75 274.76,-89.6 281.76,-92.75" />
+          <text xml:space="preserve" text-anchor="middle" x="163.25" y="-95.8" font-size="11.00">opens on None</text>
+        </g>
+        <g data-edge="6" class="connection">
+          <title>main-&gt;write</title>
+          <path d="M93.99,-77.38C99.11,-75.89 104.27,-74.47 109.25,-73.25 221.93,-45.56 356.2,-35.1 439.88,-31.15" class="edge" />
+          <polygon points="446.85,-30.83 440,-34.29 444.57,-30.93 439.86,-31.15 439.86,-31.15 439.86,-31.15 444.57,-30.93 439.72,-28 446.85,-30.83" />
+          <text xml:space="preserve" text-anchor="middle" x="163.25" y="-76.3" font-size="11.00">saves picker choice</text>
+        </g>
+        <g data-edge="1" class="connection">
+          <title>automatic-&gt;read</title>
+          <path d="M432.35,-146.03C437.63,-144.7 442.87,-143.43 448,-142.25 498.49,-130.6 555.32,-120.24 601.95,-112.45" class="edge" />
+          <polygon points="608.73,-111.33 602.34,-115.58 606.48,-111.7 601.83,-112.47 601.83,-112.47 601.83,-112.47 606.48,-111.7 601.31,-109.37 608.73,-111.33" />
+          <text xml:space="preserve" text-anchor="middle" x="521.38" y="-145.3" font-size="11.00">tries saved ID</text>
+        </g>
+        <g data-edge="4" class="connection">
+          <title>automatic-&gt;db</title>
+          <path d="M432.73,-170.91C557.02,-166.09 767.25,-157.94 878.48,-153.62" class="edge" />
+          <polygon points="885.43,-153.36 878.56,-156.77 883.15,-153.44 878.43,-153.63 878.43,-153.63 878.43,-153.63 883.15,-153.44 878.31,-150.48 885.43,-153.36" />
+          <text xml:space="preserve" text-anchor="middle" x="698.12" y="-167" font-size="11.00">lists candidates</text>
+        </g>
+        <g data-edge="2" class="connection">
+          <title>read-&gt;store</title>
+          <path d="M786.37,-87.43C826.14,-82.72 871.69,-77.33 905.04,-73.38" class="edge" />
+          <polygon points="911.61,-72.6 905.02,-76.56 909.34,-72.87 904.65,-73.43 904.65,-73.43 904.65,-73.43 909.34,-72.87 904.28,-70.3 911.61,-72.6" />
+          <text xml:space="preserve" text-anchor="middle" x="836.38" y="-88.49" font-size="11.00">reads last ID</text>
+        </g>
+        <g data-edge="3" class="connection">
+          <title>read-&gt;db</title>
+          <path d="M786.37,-115.99C816.34,-122.26 849.6,-129.21 878.44,-135.24" class="edge" />
+          <polygon points="885.26,-136.67 877.76,-138.32 883.03,-136.2 878.41,-135.23 878.41,-135.23 878.41,-135.23 883.03,-136.2 879.05,-132.15 885.26,-136.67" />
+          <text xml:space="preserve" text-anchor="middle" x="836.38" y="-136.66" font-size="11.00">resolves ID</text>
+        </g>
+        <g data-edge="7" class="connection">
+          <title>write-&gt;store</title>
+          <path d="M594.54,-30.93C647.71,-32.97 721.73,-36.71 786.5,-43.25 826.65,-47.3 871.94,-54.14 905.08,-59.56" class="edge" />
+          <polygon points="911.61,-60.63 904.19,-62.6 909.35,-60.26 904.7,-59.49 904.7,-59.49 904.7,-59.49 909.35,-60.26 905.21,-56.39 911.61,-60.63" />
+          <text xml:space="preserve" text-anchor="middle" x="698.12" y="-46.3" font-size="11.00">writes chosen ID</text>
+        </g>
+        <g data-node="main" class="participant">
+          <title>main</title>
+          <polygon points="0,-64 0,-121.5 94.25,-121.5 94.25,-64 0,-64" class="node helper" />
+          <polygon points="0,-91.25 0,-91.25 94.25,-91.25 94.25,-91.25 0,-91.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="24.62" y="-101.2" font-size="14.00">main()</text>
+          <text xml:space="preserve" text-anchor="start" x="7" y="-73.85" font-size="12.00">alto.__main__</text>
+        </g>
+        <g data-node="automatic" class="participant">
+          <title>automatic</title>
+          <polygon points="232.25,-146 232.25,-203.5 433,-203.5 433,-146 232.25,-146" class="node helper" />
+          <polygon points="232.25,-173.25 232.25,-173.25 433,-173.25 433,-173.25 232.25,-173.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="239.25" y="-183.2" font-size="14.00">automatic_startup_profile()</text>
+          <text xml:space="preserve" text-anchor="start" x="251.25" y="-155.85" font-size="12.00">Database → Profile or None</text>
+        </g>
+        <g data-node="read" class="participant">
+          <title>read</title>
+          <polygon points="609.75,-69 609.75,-126.5 786.5,-126.5 786.5,-69 609.75,-69" class="node helper" />
+          <polygon points="609.75,-96.25 609.75,-96.25 786.5,-96.25 786.5,-96.25 609.75,-96.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="623.5" y="-106.2" font-size="14.00">remembered_profile()</text>
+          <text xml:space="preserve" text-anchor="start" x="616.75" y="-78.85" font-size="12.00">Database → Profile or None</text>
+        </g>
+        <g data-node="store" class="participant">
+          <title>store</title>
+          <polygon points="912.5,-39 912.5,-96.5 994.75,-96.5 994.75,-39 912.5,-39" class="node " />
+          <polygon points="912.5,-66.25 912.5,-66.25 994.75,-66.25 994.75,-66.25 912.5,-66.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="919.5" y="-76.2" font-size="14.00">QSettings</text>
+          <text xml:space="preserve" text-anchor="start" x="922.5" y="-48.85" font-size="12.00">profile/last</text>
+        </g>
+        <g data-node="db" class="participant">
+          <title>db</title>
+          <polygon points="886.25,-122 886.25,-179.5 1021,-179.5 1021,-122 886.25,-122" class="node " />
+          <polygon points="886.25,-149.25 886.25,-149.25 1021,-149.25 1021,-149.25 886.25,-149.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="921" y="-159.2" font-size="14.00">Database</text>
+          <text xml:space="preserve" text-anchor="start" x="893.25" y="-131.85" font-size="12.00">profile(id) · profiles()</text>
+        </g>
+        <g data-node="picker" class="participant">
+          <title>picker</title>
+          <polygon points="282.5,-64 282.5,-121.5 382.75,-121.5 382.75,-64 282.5,-64" class="node " />
+          <polygon points="282.5,-91.25 282.5,-91.25 382.75,-91.25 382.75,-91.25 282.5,-91.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="289.5" y="-101.2" font-size="14.00">ProfileDialog</text>
+          <text xml:space="preserve" text-anchor="start" x="311.25" y="-73.85" font-size="12.00">chosen</text>
+        </g>
+        <g data-node="write" class="participant">
+          <title>write</title>
+          <polygon points="448,0 448,-57.5 594.75,-57.5 594.75,0 448,0" class="node helper" />
+          <polygon points="448,-27.25 448,-27.25 594.75,-27.25 594.75,-27.25 448,-27.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="455" y="-37.2" font-size="14.00">remember_profile()</text>
+          <text xml:space="preserve" text-anchor="start" x="468.5" y="-9.85" font-size="12.00">Profile → saved ID</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="session-captions" hidden>
+    <p aria-live="polite" aria-atomic="true">Select a relationship to highlight its arrow and see what passes between the two participants.</p>
+  </div>
+  <figcaption>
+    <strong>Relationships</strong>
+    <ul class="session-relationships">
+      <li data-target="automatic">
+        <span>Asks for profile<small>main() → automatic_startup_profile()</small></span>
+        <p>main() opens the practice Database and passes it to automatic_startup_profile(db). The result is a Profile or None.</p>
+      </li>
+      <li data-target="read">
+        <span>Tries saved ID<small>automatic_startup_profile() → remembered_profile()</small></span>
+        <p>automatic_startup_profile() first calls remembered_profile(db). A matching Profile returns immediately.</p>
+      </li>
+      <li data-target="store">
+        <span>Reads last ID<small>remembered_profile() → QSettings</small></span>
+        <p>remembered_profile() reads profile/last using int_value(store(), …), with −1 as the default.</p>
+      </li>
+      <li data-target="db">
+        <span>Resolves ID<small>remembered_profile() → Database</small></span>
+        <p>Database.profile(id) returns the saved Profile if its row exists. A missing or stale ID allows the sole-profile check to run.</p>
+      </li>
+      <li data-target="db">
+        <span>Lists candidates<small>automatic_startup_profile() → Database</small></span>
+        <p>On a lookup miss, db.profiles() supplies the list. Exactly one row is selected automatically. Zero or multiple rows produce None.</p>
+      </li>
+      <li data-target="picker">
+        <span>Opens on None<small>main() → ProfileDialog</small></span>
+        <p>main() calls prompt_for_profile(db), which opens ProfileDialog. Canceling exits startup. Accepting returns the selected or newly created Profile to main().</p>
+      </li>
+      <li data-target="write">
+        <span>Saves picker choice<small>main() → remember_profile()</small></span>
+        <p>Only after a successful picker choice does this startup path call remember_profile(profile). Automatic selection goes straight to learner creation.</p>
+      </li>
+      <li data-target="store">
+        <span>Writes chosen ID<small>remember_profile() → QSettings</small></span>
+        <p>remember_profile() stores profile.id at profile/last. main() constructs Learner(db, profile=profile), gives it to AppSession, then passes the session to MainWindow.</p>
+      </li>
+    </ul>
+    <p class="session-sources">Related documentation
+      <a href="{{ '/api/alto.application/function-automatic_startup_profile/' | relative_url }}">Startup selection</a>
+      <a href="{{ '/api/alto.application/function-remembered_profile/' | relative_url }}">Saved ID lookup</a>
+      <a href="{{ '/developer-guide/application-launch/' | relative_url }}">Application launch</a>
+    </p>
+  </figcaption>
+</figure>

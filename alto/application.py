@@ -21,6 +21,7 @@ Examples
 from __future__ import annotations
 
 import sys
+from typing import TYPE_CHECKING
 
 from PySide6.QtCore import (
     QObject,
@@ -55,6 +56,9 @@ from alto.ui.store import (
     store,
 )
 from alto.ui.tools.anki_exporter import ExporterSession
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 def load_preferences() -> None:
@@ -196,6 +200,8 @@ class AppSession(QObject):
         *,
         midi_input: MidiInput | None = None,
         parent: QObject | None = None,
+        on_profile_changed: Callable[[Profile], None] | None = None,
+        on_restart_failed: Callable[[str], None] | None = None,
     ) -> None:
         """
         Start a session for a learner, with the saved preferences.
@@ -210,6 +216,10 @@ class AppSession(QObject):
         parent : QObject or None, default None
             The object that owns the session, usually the application.
             Keyword-only.
+        on_profile_changed : callable, optional
+            Receive the active profile after a switch.
+        on_restart_failed : callable, optional
+            Receive the error message when restarting fails.
 
         Examples
         --------
@@ -223,6 +233,58 @@ class AppSession(QObject):
         load_preferences()
         if midi_input is not None:
             self.settings_restored.connect(midi_input.restore)
+        if on_profile_changed is not None:
+            self.profile_changed.connect(on_profile_changed)
+        if on_restart_failed is not None:
+            self.restart_failed.connect(on_restart_failed)
+
+    @classmethod
+    def for_window(
+        cls,
+        window: QObject,
+        *,
+        existing: AppSession | None,
+        on_profile_changed: Callable[[Profile], None],
+        on_restart_failed: Callable[[str], None],
+    ) -> AppSession:
+        """
+        Attach a window's handlers to its application session.
+
+        Parameters
+        ----------
+        window : QObject
+            Parent of the empty session created when needed.
+        existing : AppSession or None
+            Running session to reuse with its current owner and learner.
+        on_profile_changed : callable
+            Update the window after a profile switch.
+        on_restart_failed : callable
+            Display the restart error in the window.
+
+        Returns
+        -------
+        AppSession
+            The session this window observes.
+
+        Examples
+        --------
+        >>> session = AppSession()
+        >>> window = QObject()
+        >>> AppSession.for_window(
+        ...     window, existing=session,
+        ...     on_profile_changed=print, on_restart_failed=print,
+        ... ) is session
+        True
+        """
+        if existing is None:
+            return cls(
+                parent=window,
+                on_profile_changed=on_profile_changed,
+                on_restart_failed=on_restart_failed,
+            )
+        existing.profile_changed.connect(on_profile_changed)
+        existing.restart_failed.connect(on_restart_failed)
+        return existing
 
     @property
     def profile_name(self) -> str | None:

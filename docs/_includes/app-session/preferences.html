@@ -1,0 +1,115 @@
+<figure class="session-view" id="session-preferences" aria-labelledby="session-preferences-title">
+  <p class="diagram-title" id="session-preferences-title">What does load_preferences() apply?</p>
+  <p>AppSession calls the same module-level helper during construction, after a backup import, and after restoring defaults. Here the destination boxes group the six loader functions by what they change.</p>
+  <div class="session-map" tabindex="0" role="region" aria-label="Relationship diagram">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0.00 0.00 716.00 327.00" class="component-graph" role="img" aria-label="What does load_preferences() apply? AppSession calls the same module-level helper during construction, after a backup import, and after restoring defaults. Here the destination boxes group the six loader functions by what they change.">
+      <g class="graph" transform="scale(1 1) rotate(0) translate(11.52 315.02)">
+        <title>session</title>
+        <g data-edge="0" class="connection">
+          <title>session-&gt;load</title>
+          <path d="M97.22,-151.75C111.79,-151.75 128.21,-151.75 144.25,-151.75" class="edge" />
+          <polygon points="150.86,-151.75 143.86,-154.9 148.58,-151.75 143.86,-151.75 143.86,-151.75 143.86,-151.75 148.58,-151.75 143.86,-148.6 150.86,-151.75" />
+          <text xml:space="preserve" text-anchor="middle" x="124.62" y="-154.8" font-size="11.00">calls</text>
+        </g>
+        <g data-edge="1" class="connection">
+          <title>load-&gt;exercise</title>
+          <path d="M282.01,-180.36C291.07,-184.63 300.38,-188.89 309.25,-192.75 355.18,-212.75 366.86,-217.51 414.25,-233.75 431.46,-239.65 450.05,-245.5 467.84,-250.86" class="edge" />
+          <polygon points="474.24,-252.77 466.63,-253.78 472.05,-252.12 467.53,-250.77 467.53,-250.77 467.53,-250.77 472.05,-252.12 468.44,-247.75 474.24,-252.77" />
+          <text xml:space="preserve" text-anchor="middle" x="354.25" y="-231.4" font-size="11.00">exercise options</text>
+        </g>
+        <g data-edge="2" class="connection">
+          <title>load-&gt;instrument</title>
+          <path d="M294.19,-160.5C332.68,-165.3 381.58,-171.4 426.47,-177" class="edge" />
+          <polygon points="433.3,-177.86 425.96,-180.12 431.03,-177.57 426.35,-176.99 426.35,-176.99 426.35,-176.99 431.03,-177.57 426.74,-173.86 433.3,-177.86" />
+          <text xml:space="preserve" text-anchor="middle" x="354.25" y="-176.53" font-size="11.00">playback</text>
+        </g>
+        <g data-edge="3" class="connection">
+          <title>load-&gt;click</title>
+          <path d="M294.19,-143C344.84,-136.68 413.53,-128.11 467.37,-121.39" class="edge" />
+          <polygon points="473.99,-120.56 467.43,-124.56 471.72,-120.85 467.04,-121.43 467.04,-121.43 467.04,-121.43 471.72,-120.85 466.65,-118.31 473.99,-120.56" />
+          <text xml:space="preserve" text-anchor="middle" x="354.25" y="-143.8" font-size="11.00">click sound</text>
+        </g>
+        <g data-edge="4" class="connection">
+          <title>load-&gt;notation</title>
+          <path d="M281.05,-123.17C290.41,-118.71 300.06,-114.26 309.25,-110.25 355.1,-90.27 366.9,-85.87 414.25,-69.75 423.98,-66.44 434.15,-63.13 444.37,-59.92" class="edge" />
+          <polygon points="451.02,-57.84 445.28,-62.93 448.84,-58.52 444.34,-59.93 444.34,-59.93 444.34,-59.93 448.84,-58.52 443.4,-56.92 451.02,-57.84" />
+          <text xml:space="preserve" text-anchor="middle" x="354.25" y="-113.3" font-size="11.00">appearance</text>
+        </g>
+        <g data-node="session" class="participant">
+          <title>session</title>
+          <polygon points="0,-123 0,-180.5 97.25,-180.5 97.25,-123 0,-123" class="node retained" />
+          <polygon points="0,-150.25 0,-150.25 97.25,-150.25 97.25,-150.25 0,-150.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="8.12" y="-160.2" font-size="14.00">AppSession</text>
+          <text xml:space="preserve" text-anchor="start" x="7" y="-132.85" font-size="12.00">application.py</text>
+        </g>
+        <g data-node="load" class="participant">
+          <title>load</title>
+          <polygon points="152,-123 152,-180.5 294.25,-180.5 294.25,-123 152,-123" class="node helper" />
+          <polygon points="152,-150.25 152,-150.25 294.25,-150.25 294.25,-150.25 152,-150.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="159" y="-160.2" font-size="14.00">load_preferences()</text>
+          <text xml:space="preserve" text-anchor="start" x="163.88" y="-132.85" font-size="12.00">apply saved options</text>
+        </g>
+        <g data-node="exercise" class="participant">
+          <title>exercise</title>
+          <polygon points="475.38,-246 475.38,-303.5 631.88,-303.5 631.88,-246 475.38,-246" class="node group" />
+          <polygon points="475.38,-273.25 475.38,-273.25 631.88,-273.25 631.88,-273.25 475.38,-273.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="497.38" y="-283.2" font-size="14.00">Exercise options</text>
+          <text xml:space="preserve" text-anchor="start" x="482.38" y="-255.85" font-size="12.00">load_exercise_settings()</text>
+        </g>
+        <g data-node="instrument" class="participant">
+          <title>instrument</title>
+          <polygon points="434.5,-164 434.5,-221.5 672.75,-221.5 672.75,-164 434.5,-164" class="node group" />
+          <polygon points="434.5,-191.25 434.5,-191.25 672.75,-191.25 672.75,-191.25 434.5,-191.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="484.62" y="-201.2" font-size="14.00">Instrument &amp; range</text>
+          <text xml:space="preserve" text-anchor="start" x="441.5" y="-173.85" font-size="12.00">load_instrument() · load_range_limit()</text>
+        </g>
+        <g data-node="click" class="participant">
+          <title>click</title>
+          <polygon points="475,-82 475,-139.5 632.25,-139.5 632.25,-82 475,-82" class="node group" />
+          <polygon points="475,-109.25 475,-109.25 632.25,-109.25 632.25,-109.25 475,-109.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="514.62" y="-119.2" font-size="14.00">Metronome</text>
+          <text xml:space="preserve" text-anchor="start" x="482" y="-91.85" font-size="12.00">load_metronome_click()</text>
+        </g>
+        <g data-node="notation" class="participant">
+          <title>notation</title>
+          <polygon points="414.25,0 414.25,-57.5 693,-57.5 693,0 414.25,0" class="node group" />
+          <polygon points="414.25,-27.25 414.25,-27.25 693,-27.25 693,-27.25 414.25,-27.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="482.38" y="-37.2" font-size="14.00">Notation &amp; keyboard</text>
+          <text xml:space="preserve" text-anchor="start" x="421.25" y="-9.85" font-size="12.00">load_notation_style() · load_keyboard_style()</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="session-captions" hidden>
+    <p aria-live="polite" aria-atomic="true">Select a relationship to highlight its arrow and see what passes between the two participants.</p>
+  </div>
+  <figcaption>
+    <strong>Relationships</strong>
+    <ul class="session-relationships">
+      <li data-target="load">
+        <span>Calls<small>AppSession → load_preferences()</small></span>
+        <p>__init__() applies the current saved preferences. backup_imported() applies the imported ones. restore_defaults() resets the saved exercise options before applying defaults.</p>
+      </li>
+      <li data-target="exercise">
+        <span>Exercise options<small>load_preferences() → Exercise options</small></span>
+        <p>load_exercise_settings() restores the saved options used by practice and export, including answer-button settings.</p>
+      </li>
+      <li data-target="instrument">
+        <span>Playback<small>load_preferences() → Instrument &amp; range</small></span>
+        <p>load_instrument() sets sounds.instrument. load_range_limit() sets sounds.limit_to_range for question generation.</p>
+      </li>
+      <li data-target="click">
+        <span>Click sound<small>load_preferences() → Metronome</small></span>
+        <p>load_metronome_click() applies the saved click to sounds.metronome_click.</p>
+      </li>
+      <li data-target="notation">
+        <span>Appearance<small>load_preferences() → Notation &amp; keyboard</small></span>
+        <p>load_notation_style() applies engraving and baritone clef choices. load_keyboard_style() restores the keyboard style and custom colors. Both names are aliases for load_style() in different modules.</p>
+      </li>
+    </ul>
+    <p class="session-sources">Related documentation
+      <a href="{{ '/api/alto.application/function-load_preferences/' | relative_url }}">Preference loader</a>
+      <a href="{{ '/api/alto.application/class-appsession/' | relative_url }}">AppSession API</a>
+    </p>
+  </figcaption>
+</figure>

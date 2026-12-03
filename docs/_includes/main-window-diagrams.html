@@ -1,0 +1,180 @@
+<div class="component-diagrams window-diagrams">
+  <fieldset class="diagram-picker">
+    <legend>Choose a diagram</legend>
+    <div class="diagram-options">
+      <label><input type="radio" name="window-diagram" value="relationships" checked>Class relationships</label>
+      <label><input type="radio" name="window-diagram" value="settings">Settings flow</label>
+      <label><input type="radio" name="window-diagram" value="rebuild">Workspace rebuild</label>
+    </div>
+  </fieldset>
+  <div class="diagram-legend">
+    <strong>Component lifetime</strong>
+    <ul>
+      <li><svg width="16" height="16" aria-hidden="true"><rect class="node retained" x="1" y="1" width="14" height="14"/></svg>Blue · Survives a workspace rebuild</li>
+      <li><svg width="16" height="16" aria-hidden="true"><rect class="node rebuilt" x="1" y="1" width="14" height="14"/></svg>Green · Recreated on each rebuild</li>
+      <li><svg width="16" height="16" aria-hidden="true"><rect class="node" x="1" y="1" width="14" height="14"/></svg>Unshaded · Other participant</li>
+    </ul>
+  </div>
+  <div class="window-diagram-panels">
+    <figure data-view="relationships">
+      <p class="diagram-title" id="mw-relationships-title">Which objects does MainWindow hold?</p>
+      <svg class="component-graph" width="100%" height="374" role="img" aria-labelledby="mw-relationships-title" aria-describedby="mw-relationships-desc" text-anchor="middle">
+        <desc id="mw-relationships-desc">Arrows point from MainWindow to the objects it references. The first three survive a rebuild. The final three are created each time the workspace is built.</desc>
+        <defs>
+          <marker id="mw-relationships-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+            <path class="edge" d="M1 1 L7 4 L1 7"/>
+          </marker>
+        </defs>
+        <g class="edge">
+          <line x1="35%" y1="182" x2="40%" y2="182"/>
+          <line x1="40%" y1="32" x2="40%" y2="342"/>
+          <line x1="40%" y1="32" x2="42%" y2="32" marker-end="url(#mw-relationships-arrow)"/>
+          <line x1="40%" y1="94" x2="42%" y2="94" marker-end="url(#mw-relationships-arrow)"/>
+          <line x1="40%" y1="156" x2="42%" y2="156" marker-end="url(#mw-relationships-arrow)"/>
+          <line x1="40%" y1="218" x2="42%" y2="218" marker-end="url(#mw-relationships-arrow)"/>
+          <line x1="40%" y1="280" x2="42%" y2="280" marker-end="url(#mw-relationships-arrow)"/>
+          <line x1="40%" y1="342" x2="42%" y2="342" marker-end="url(#mw-relationships-arrow)"/>
+        </g>
+        <svg x="1%" y="158" width="34%" height="48" overflow="visible">
+          <rect class="node retained" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">MainWindow</text>
+          <text class="text-small" x="50%" y="41">QMainWindow</text>
+        </svg>
+        <svg x="42%" y="8" width="57%" height="48" overflow="visible">
+          <rect class="node retained" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">AppSession</text>
+          <text class="text-small" x="50%" y="41">self.session</text>
+        </svg>
+        <svg x="42%" y="70" width="57%" height="48" overflow="visible">
+          <rect class="node retained" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">SettingsSession</text>
+          <text class="text-small" x="50%" y="41">self.preferences</text>
+        </svg>
+        <svg x="42%" y="132" width="57%" height="48" overflow="visible">
+          <rect class="node retained" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">WindowZoom</text>
+          <text class="text-small" x="50%" y="41">self.window_zoom</text>
+        </svg>
+        <svg x="42%" y="194" width="57%" height="48" overflow="visible">
+          <rect class="node rebuilt" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">WorkspaceBrowser</text>
+          <text class="text-small" x="50%" y="41">self.browser</text>
+        </svg>
+        <svg x="42%" y="256" width="57%" height="48" overflow="visible">
+          <rect class="node rebuilt" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">TopBar</text>
+          <text class="text-small" x="50%" y="41">self.top_bar</text>
+        </svg>
+        <svg x="42%" y="318" width="57%" height="48" overflow="visible">
+          <rect class="node rebuilt" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">WorkspaceNavigation</text>
+          <text class="text-small" x="50%" y="41">self.navigation</text>
+        </svg>
+      </svg>
+      <figcaption>Each arrow points from the window to one of its fields. The top three fields reference objects that survive a rebuild. The bottom three reference objects created each time <code>_build_contents()</code> runs.</figcaption>
+    </figure>
+    <figure data-view="settings">
+      <p class="diagram-title" id="mw-settings-flow-title">What happens when you choose Settings?</p>
+      <svg class="component-graph" width="100%" height="374" role="img" aria-labelledby="mw-settings-flow-title" aria-describedby="mw-settings-flow-desc" text-anchor="middle">
+        <desc id="mw-settings-flow-desc">TopBar calls MainWindow.open_settings, which delegates to SettingsSession.open. SettingsSession shows or raises the dialog and supplies the learner and MIDI input from AppSession when creating it.</desc>
+        <defs>
+          <marker id="mw-settings-flow-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+            <path class="edge" d="M1 1 L7 4 L1 7"/>
+          </marker>
+        </defs>
+        <g class="edge">
+          <line x1="40%" y1="52" x2="45%" y2="52" marker-end="url(#mw-settings-flow-arrow)"/>
+          <line x1="76%" y1="76" x2="76%" y2="162" marker-end="url(#mw-settings-flow-arrow)"/>
+          <line x1="53%" y1="186" x2="47%" y2="186" marker-end="url(#mw-settings-flow-arrow)"/>
+          <line x1="24%" y1="298" x2="24%" y2="210" marker-end="url(#mw-settings-flow-arrow)" class="dashed"/>
+        </g>
+        <svg x="1%" y="28" width="39%" height="48" overflow="visible">
+          <rect class="node rebuilt" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">TopBar</text>
+          <text class="text-small" x="50%" y="41">1 · Settings action</text>
+        </svg>
+        <svg x="45%" y="28" width="54%" height="48" overflow="visible">
+          <rect class="node retained" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">MainWindow</text>
+          <text class="text-small" x="50%" y="41">2 · open_settings()</text>
+        </svg>
+        <svg x="53%" y="162" width="46%" height="48" overflow="visible">
+          <rect class="node retained" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">SettingsSession</text>
+          <text class="text-small" x="50%" y="41">3 · open()</text>
+        </svg>
+        <svg x="1%" y="162" width="46%" height="48" overflow="visible">
+          <rect class="node" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">AppSettingsDialog</text>
+          <text class="text-small" x="50%" y="41">4 · Show or raise</text>
+        </svg>
+        <svg x="1%" y="298" width="55%" height="48" overflow="visible">
+          <rect class="node retained" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">AppSession</text>
+          <text class="text-small" x="50%" y="41">Learner and MIDI input</text>
+        </svg>
+      </svg>
+      <figcaption>Solid arrows follow the Settings command. <code>TopBar.__init__()</code> connects the menu action to <code>window.open_settings</code>. The dashed arrow shows the learner and MIDI input that <code>SettingsSession</code> passes from <code>AppSession</code> when creating the dialog.</figcaption>
+    </figure>
+    <figure data-view="rebuild">
+      <p class="diagram-title" id="mw-rebuild-title">What survives a workspace rebuild?</p>
+      <svg class="component-graph" width="100%" height="374" role="img" aria-labelledby="mw-rebuild-title" aria-describedby="mw-rebuild-desc" text-anchor="middle">
+        <desc id="mw-rebuild-desc">The window captures a snapshot, replaces the layout, builds the new workspace, and restores the saved state into the new navigation object.</desc>
+        <defs>
+          <marker id="mw-rebuild-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+            <path class="edge" d="M1 1 L7 4 L1 7"/>
+          </marker>
+        </defs>
+        <g class="edge">
+          <line x1="40%" y1="52" x2="45%" y2="52" marker-end="url(#mw-rebuild-arrow)"/>
+          <line x1="76%" y1="76" x2="76%" y2="162" marker-end="url(#mw-rebuild-arrow)"/>
+          <line x1="53%" y1="186" x2="47%" y2="186" marker-end="url(#mw-rebuild-arrow)"/>
+          <line x1="24%" y1="210" x2="24%" y2="298" marker-end="url(#mw-rebuild-arrow)"/>
+        </g>
+        <svg x="1%" y="28" width="39%" height="48" overflow="visible">
+          <rect class="node retained" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">MainWindow</text>
+          <text class="text-small" x="50%" y="41">1 · rebuild()</text>
+        </svg>
+        <svg x="45%" y="28" width="54%" height="48" overflow="visible">
+          <rect class="node" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">WorkspaceSnapshot</text>
+          <text class="text-small" x="50%" y="41">2 · capture(old nav)</text>
+        </svg>
+        <svg x="53%" y="162" width="46%" height="48" overflow="visible">
+          <rect class="node retained" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">MainWindow</text>
+          <text class="text-small" x="50%" y="41">3 · _replace_layout()</text>
+        </svg>
+        <svg x="1%" y="162" width="46%" height="48" overflow="visible">
+          <rect class="node retained" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">MainWindow</text>
+          <text class="text-small" x="50%" y="41">4 · _build_contents()</text>
+        </svg>
+        <svg x="1%" y="298" width="55%" height="48" overflow="visible">
+          <rect class="node" width="100%" height="48"/>
+          <line class="link" x1="0" y1="24" x2="100%" y2="24"/>
+          <text x="50%" y="17">WorkspaceSnapshot</text>
+          <text class="text-small" x="50%" y="41">5 · restore(new nav)</text>
+        </svg>
+      </svg>
+      <figcaption>Follow the numbers through a rebuild. Step 4 creates the browser, toolbar, and navigation and reattaches the existing <code>WindowZoom</code>. Step 5 restores the saved activity and browser controls.</figcaption>
+    </figure>
+  </div>
+</div>

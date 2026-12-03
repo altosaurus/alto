@@ -1,0 +1,131 @@
+<figure class="session-view" id="session-relationships" aria-labelledby="session-relationships-title">
+  <p class="diagram-title" id="session-relationships-title">Who uses the application session?</p>
+  <p>At normal launch, main() gives MainWindow the application-owned session. Read each arrow from the object using a reference to the object it reaches.</p>
+  <div class="session-map" tabindex="0" role="region" aria-label="Relationship diagram">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0.00 0.00 734.00 245.00" class="component-graph" role="img" aria-label="Who uses the application session? At normal launch, main() gives MainWindow the application-owned session. Read each arrow from the object using a reference to the object it reaches.">
+      <g class="graph" transform="scale(1 1) rotate(0) translate(11.52 233.02)">
+        <title>session</title>
+        <g data-edge="0" class="connection">
+          <title>window-&gt;session</title>
+          <path d="M146.15,-177.27C187.35,-164.84 246.57,-146.87 298.25,-130.75 300.7,-129.99 303.21,-129.2 305.73,-128.41" class="edge" />
+          <polygon points="312.21,-126.36 306.48,-131.47 310.03,-127.05 305.53,-128.47 305.53,-128.47 305.53,-128.47 310.03,-127.05 304.58,-125.47 312.21,-126.36" />
+          <text xml:space="preserve" text-anchor="middle" x="250.25" y="-162.94" font-size="11.00">holds</text>
+        </g>
+        <g data-edge="3" class="connection">
+          <title>session-&gt;learner</title>
+          <path d="M410.45,-125.98C457.08,-140.91 527.66,-163.51 573.55,-178.2" class="edge" />
+          <polygon points="580.1,-180.3 572.47,-181.16 577.93,-179.6 573.43,-178.16 573.43,-178.16 573.43,-178.16 577.93,-179.6 574.39,-175.16 580.1,-180.3" />
+          <text xml:space="preserve" text-anchor="middle" x="469.75" y="-162.14" font-size="11.00">keeps</text>
+        </g>
+        <g data-edge="4" class="connection">
+          <title>session-&gt;midi</title>
+          <path d="M410.45,-110.75C441.51,-110.75 483.2,-110.75 521.14,-110.75" class="edge" />
+          <polygon points="527.96,-110.75 520.96,-113.9 525.68,-110.75 520.96,-110.75 520.96,-110.75 520.96,-110.75 525.68,-110.75 520.96,-107.6 527.96,-110.75" />
+          <text xml:space="preserve" text-anchor="middle" x="469.75" y="-113.8" font-size="11.00">keeps if present</text>
+        </g>
+        <g data-edge="5" class="connection">
+          <title>session-&gt;exporter</title>
+          <path d="M410.45,-95.52C449.34,-83.07 504.9,-65.28 548.89,-51.2" class="edge" />
+          <polygon points="555.52,-49.07 549.81,-54.21 553.35,-49.77 548.85,-51.21 548.85,-51.21 548.85,-51.21 553.35,-49.77 547.89,-48.21 555.52,-49.07" />
+          <text xml:space="preserve" text-anchor="middle" x="469.75" y="-91.81" font-size="11.00">creates</text>
+        </g>
+        <g data-edge="1" class="connection">
+          <title>settings-&gt;session</title>
+          <path d="M155.71,-110.75C200.8,-110.75 261.68,-110.75 305.39,-110.75" class="edge" />
+          <polygon points="312.12,-110.75 305.12,-113.9 309.84,-110.75 305.12,-110.75 305.12,-110.75 305.12,-110.75 309.84,-110.75 305.12,-107.6 312.12,-110.75" />
+          <text xml:space="preserve" text-anchor="middle" x="250.25" y="-113.8" font-size="11.00">holds</text>
+        </g>
+        <g data-edge="2" class="connection">
+          <title>bar-&gt;session</title>
+          <path d="M187.15,-57.06C221.98,-67.74 261.95,-80.03 298.25,-91.25 300.7,-92.01 303.2,-92.78 305.73,-93.56" class="edge" />
+          <polygon points="312.19,-95.57 304.57,-96.5 310.01,-94.89 305.5,-93.5 305.5,-93.5 305.5,-93.5 310.01,-94.89 306.44,-90.49 312.19,-95.57" />
+          <text xml:space="preserve" text-anchor="middle" x="250.25" y="-94.3" font-size="11.00">reads via window</text>
+        </g>
+        <g data-node="window" class="participant">
+          <title>window</title>
+          <polygon points="40.88,-164 40.88,-221.5 146.38,-221.5 146.38,-164 40.88,-164" class="node retained" />
+          <polygon points="40.88,-191.25 40.88,-191.25 146.38,-191.25 146.38,-191.25 40.88,-191.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="49.75" y="-201.2" font-size="14.00">MainWindow</text>
+          <text xml:space="preserve" text-anchor="start" x="47.88" y="-173.85" font-size="12.00">window.session</text>
+        </g>
+        <g data-node="session" class="participant">
+          <title>session</title>
+          <polygon points="313.25,-82 313.25,-139.5 410.5,-139.5 410.5,-82 313.25,-82" class="node retained" />
+          <polygon points="313.25,-109.25 313.25,-109.25 410.5,-109.25 410.5,-109.25 313.25,-109.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="321.38" y="-119.2" font-size="14.00">AppSession</text>
+          <text xml:space="preserve" text-anchor="start" x="320.25" y="-91.85" font-size="12.00">application.py</text>
+        </g>
+        <g data-node="settings" class="participant">
+          <title>settings</title>
+          <polygon points="31.5,-82 31.5,-139.5 155.75,-139.5 155.75,-82 31.5,-82" class="node retained" />
+          <polygon points="31.5,-109.25 31.5,-109.25 155.75,-109.25 155.75,-109.25 31.5,-109.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="38.5" y="-119.2" font-size="14.00">SettingsSession</text>
+          <text xml:space="preserve" text-anchor="start" x="60.25" y="-91.85" font-size="12.00">self.session</text>
+        </g>
+        <g data-node="bar" class="participant">
+          <title>bar</title>
+          <polygon points="0,0 0,-57.5 187.25,-57.5 187.25,0 0,0" class="node rebuilt" />
+          <polygon points="0,-27.25 0,-27.25 187.25,-27.25 187.25,-27.25 0,-27.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="70" y="-37.2" font-size="14.00">TopBar</text>
+          <text xml:space="preserve" text-anchor="start" x="7" y="-9.85" font-size="12.00">window.session.profile_name</text>
+        </g>
+        <g data-node="learner" class="participant">
+          <title>learner</title>
+          <polygon points="581.12,-164 581.12,-221.5 658.88,-221.5 658.88,-164 581.12,-164" class="node retained" />
+          <polygon points="581.12,-191.25 581.12,-191.25 658.88,-191.25 658.88,-191.25 581.12,-191.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="593.75" y="-201.2" font-size="14.00">Learner</text>
+          <text xml:space="preserve" text-anchor="start" x="588.12" y="-173.85" font-size="12.00">profile · db</text>
+        </g>
+        <g data-node="midi" class="participant">
+          <title>midi</title>
+          <polygon points="529,-82 529,-139.5 711,-139.5 711,-82 529,-82" class="node retained" />
+          <polygon points="529,-109.25 529,-109.25 711,-109.25 711,-109.25 529,-109.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="587.38" y="-119.2" font-size="14.00">MidiInput</text>
+          <text xml:space="preserve" text-anchor="start" x="536" y="-91.85" font-size="12.00">session.midi_input · optional</text>
+        </g>
+        <g data-node="exporter" class="participant">
+          <title>exporter</title>
+          <polygon points="556.38,0 556.38,-57.5 683.62,-57.5 683.62,0 556.38,0" class="node retained" />
+          <polygon points="556.38,-27.25 556.38,-27.25 683.62,-27.25 683.62,-27.25 556.38,-27.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="563.38" y="-37.2" font-size="14.00">ExporterSession</text>
+          <text xml:space="preserve" text-anchor="start" x="570.5" y="-9.85" font-size="12.00">session.exporter</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="session-captions" hidden>
+    <p aria-live="polite" aria-atomic="true">Select a relationship to highlight its arrow and see what passes between the two participants.</p>
+  </div>
+  <figcaption>
+    <strong>Relationships</strong>
+    <ul class="session-relationships">
+      <li data-target="session">
+        <span>Holds<small>MainWindow → AppSession</small></span>
+        <p>MainWindow stores the session, requests profile changes, backup reloads and restarts, and connects handlers for profile_changed and restart_failed. With no supplied session, for_window() creates one parented to the window.</p>
+      </li>
+      <li data-target="session">
+        <span>Holds<small>SettingsSession → AppSession</small></span>
+        <p>SettingsSession calls restore_defaults(). When it opens AppSettingsDialog it passes the session’s learner and optional MIDI input. It also forwards theme selections to the exporter.</p>
+      </li>
+      <li data-target="session">
+        <span>Reads via window<small>TopBar → AppSession</small></span>
+        <p>While building the menu, TopBar reads window.session.profile_name. It reaches the session through MainWindow.</p>
+      </li>
+      <li data-target="learner">
+        <span>Keeps<small>AppSession → Learner</small></span>
+        <p>main() supplies the Learner. Through it the session reaches the current Profile and Database. A window created without a learner can still have a session.</p>
+      </li>
+      <li data-target="midi">
+        <span>Keeps if present<small>AppSession → MidiInput</small></span>
+        <p>At normal startup on Linux, main() supplies a MidiInput parented to QApplication. AppSession retains the reference, connects settings_restored to restore(), and disconnects the port at shutdown.</p>
+      </li>
+      <li data-target="exporter">
+        <span>Creates<small>AppSession → ExporterSession</small></span>
+        <p>AppSession constructs ExporterSession. MainWindow can call session.exporter.show(). Changing profiles, importing a backup, and shutting down close the exporter.</p>
+      </li>
+    </ul>
+    <p class="session-sources">Related documentation
+      <a href="{{ '/api/alto.application/class-appsession/' | relative_url }}">Class API</a>
+    </p>
+  </figcaption>
+</figure>

@@ -1,6 +1,8 @@
 """Practice writing key signatures on the staff one sign at a time."""
 
 import random
+from inspect import signature
+from unittest.mock import Mock
 
 import pytest
 from PySide6.QtCore import QEvent, QPoint, Qt
@@ -15,7 +17,8 @@ from alto.theory import key_signatures
 from alto.theory.pitch import Note
 from alto.ui import motion
 from alto.ui.main_window import MainWindow
-from alto.ui.notation import STYLES
+from alto.ui.notation import STYLES, staff_input
+from alto.ui.notation import staff as printed_staff
 from alto.ui.notation.staff import (
     BOTTOM_LINE,
     KEY_OFFSET,
@@ -462,6 +465,7 @@ def test_keyboard_entry_and_blank_signature(
 @pytest.mark.parametrize("font", ["finalemaestro", "noto", "bravura"])
 def test_placed_signs_match_printed_signature(
     app: QApplication,
+    monkeypatch: pytest.MonkeyPatch,
     font: str,
     key: int,
     scale: float,
@@ -474,6 +478,8 @@ def test_placed_signs_match_printed_signature(
     ----------
     app : QApplication
         Application for rendering widgets.
+    monkeypatch : pytest.MonkeyPatch
+        Record the signs each widget sends to the shared renderer.
     font : str
         Notation font to draw.
     key : int
@@ -493,12 +499,27 @@ def test_placed_signs_match_printed_signature(
     printed.show_notes([], clef="treble", key=key, caption=caption)
     editor.resize(400, 330)
     printed.resize(editor.size())
-    expected = printed.grab().toImage()
+    render_sign = printed_staff.draw_signature_sign
+    default_size = signature(render_sign).parameters["size"].default
+    draw_sign = Mock(wraps=render_sign)
+    monkeypatch.setattr(printed_staff, "draw_signature_sign", draw_sign)
+    monkeypatch.setattr(staff_input, "draw_signature_sign", draw_sign)
+    printed.grab()
+    # The printed staff supplies the default glyph size explicitly.
+    # Compare the engraving inputs independently of the widget painter.
+    expected = [call.kwargs for call in draw_sign.call_args_list]
+    assert len(expected) == 2
+    draw_sign.reset_mock()
     blank = editor.grab().toImage()
-    assert blank != expected
+    draw_sign.assert_not_called()
     editor.place_next(first)
     editor.place_next(second)
-    assert editor.grab().toImage() == expected
+    complete = editor.grab().toImage()
+    placed = [
+        {"size": default_size, **call.kwargs}
+        for call in draw_sign.call_args_list
+    ]
+    assert placed == expected
 
     editor.reset_signature(
         "treble",
@@ -515,14 +536,16 @@ def test_placed_signs_match_printed_signature(
         width,
         partial.height(),
     )
-    assert partial.copy(x + width, 0, width, partial.height()) != blank.copy(
-        x + width,
+    assert complete.copy(x, 0, width, complete.height()) != blank.copy(
+        x,
         0,
         width,
-        partial.height(),
+        blank.height(),
     )
+    second_slot = partial.copy(x + width, 0, width, partial.height())
+    assert second_slot != blank.copy(x + width, 0, width, blank.height())
     editor.place_next(first)
-    assert editor.grab().toImage() == expected
+    assert editor.grab().toImage() == complete
 
 
 def test_settings_filter_and_restore_questions(

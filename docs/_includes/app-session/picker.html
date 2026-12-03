@@ -1,0 +1,37 @@
+<nav class="diagram-options session-picker" aria-label="AppSession diagrams">
+  <a href="#session-relationships">Class relationships</a>
+  <a href="#session-startup">Startup lookup</a>
+  <a href="#session-switch">Profile switch</a>
+  <a href="#session-preferences">Preference loading</a>
+  <a href="#session-recovery">Backup &amp; defaults</a>
+  <a href="#session-process">Process lifecycle</a>
+</nav>
+<div class="diagram-legend" aria-label="Diagram legend">
+  <ul>
+    <li data-shows=".node.retained"><svg width="18" height="16" aria-hidden="true"><rect class="node retained" x="1" y="1" width="14" height="14"/></svg>Blue · Survives a workspace rebuild</li>
+    <li data-shows=".node.rebuilt"><svg width="18" height="16" aria-hidden="true"><rect class="node rebuilt" x="1" y="1" width="14" height="14"/></svg>Green · Recreated on rebuild</li>
+    <li data-shows=".participant .node:not(.retained,.rebuilt,.helper)"><svg width="18" height="16" aria-hidden="true"><rect class="node " x="1" y="1" width="14" height="14"/></svg>Other participant</li>
+    <li data-shows=".node.helper"><svg width="18" height="16" aria-hidden="true"><rect class="node helper" x="1" y="1" width="14" height="14"/></svg>Function</li>
+    <li data-shows=".connection.signal"><svg width="18" height="16" aria-hidden="true"><path class="edge dashed" d="M0 8h18" stroke="currentColor" stroke-dasharray="4 3"/></svg>Qt signal</li>
+  </ul>
+</div>
+<template id="session-zoom-controls">
+  <div class="session-map-tools">
+    <label class="session-relation-picker">Relationship
+      <select><option value="-1">Overview</option></select>
+    </label>
+    <label>Zoom <input type="range" min="50" max="300" value="100" aria-valuetext="100%"></label>
+    <span data-percent aria-hidden="true">100%</span>
+    <button type="button" data-action="fit" title="Fit the whole diagram">Fit</button>
+    <button type="button" data-action="enlarge" aria-label="Enlarge diagram" title="Enlarge diagram"
+            aria-haspopup="dialog" aria-controls="session-overlay">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M10 10L3 3 M3 8V3h5"/>
+        <path d="M14 10l7-7 M16 3h5v5"/>
+        <path d="M10 14l-7 7 M3 16v5h5"/>
+        <path d="M14 14l7 7 M16 21h5v-5"/>
+      </svg>
+    </button>
+  </div>
+</template>
