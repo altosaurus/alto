@@ -1,6 +1,6 @@
 (() => {
   const root = document.getElementById('alto-profiles');
-  const picker = root.querySelector('.profile-diagram-picker');
+  const picker = root.querySelector('.diagram-picker');
   const svg = root.querySelector('svg');
   const views = {
     structure: [

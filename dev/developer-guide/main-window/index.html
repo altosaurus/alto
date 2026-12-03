@@ -11,7 +11,7 @@
 </script>
   
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../_static/site.css?v=0fdc7342" />
+    <link rel="stylesheet" type="text/css" href="../../_static/site.css?v=22e5d52b" />
     <link rel="stylesheet" type="text/css" href="../../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -162,7 +162,12 @@
       <button type="button" class="nav-toggle" data-category="UI components" aria-controls="nav-developer-guide/ui-components" aria-expanded="true" aria-label="Collapse UI components" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide/ui-components"><li><a class="row" href="../ui-components/profile-dialog/">ProfileDialog</a></li><li><a class="row" href="../ui-components/catalog-tiles/">Catalog tiles</a></li><li><a class="row" href="../ui-components/dropdown-fields/">Dropdown fields</a></li></ul></li><li><a class="row" href="../exercises/">Exercises</a></li><li><a class="row" href="../database/">Database</a></li><li><a class="row" href="../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/ui-components"><li><a class="row" href="../ui-components/profile-dialog/">ProfileDialog</a></li><li><a class="row" href="../ui-components/main-window/">MainWindow</a></li><li><a class="row" href="../ui-components/catalog-tiles/">Catalog tiles</a></li><li><a class="row" href="../ui-components/dropdown-fields/">Dropdown fields</a></li></ul></li><li><div class="nav-row">
+      <a class="row" href="../ui-controllers/">UI controllers</a>
+      <button type="button" class="nav-toggle" data-category="UI controllers" aria-controls="nav-developer-guide/ui-controllers" aria-expanded="true" aria-label="Collapse UI controllers" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../ui-controllers/settings-session/">SettingsSession</a></li><li><a class="row" href="../ui-controllers/app-session/">AppSession</a></li></ul></li><li><a class="row" href="../exercises/">Exercises</a></li><li><a class="row" href="../database/">Database</a></li><li><a class="row" href="../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="../devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -989,22 +994,13 @@
 <p><code class="docutils literal notranslate"><span class="pre">MainWindow</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/ui/main_window.py</span></code> draws what you see after the profile is chosen: the toolbar, the navigation lists and the pages. It does not own the data behind them. The application’s <code class="docutils literal notranslate"><span class="pre">AppSession</span></code> holds the learner, the MIDI listener, the Anki Exporter’s process and the running process, and the window redraws itself from the session’s signals. Keep Alto running from the <a class="reference external" href="../application-launch/">Application launch</a> walkthrough and open <code class="docutils literal notranslate"><span class="pre">alto/ui/main_window.py</span></code> beside it. <a class="reference external" href="../../api/alto.ui.main_window/class-mainwindow/">MainWindow API</a> · <a class="reference external" href="../../api/alto.application/class-appsession/">AppSession API</a></p>
 <section id="construction">
 <h2>Construction</h2>
-<p><code class="docutils literal notranslate"><span class="pre">MainWindow.__init__()</span></code> reads as a list of steps:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">_set_up_session</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
-<span class="bp">self</span><span class="o">.</span><span class="n">_set_up_preferences</span><span class="p">()</span>
-<span class="bp">self</span><span class="o">.</span><span class="n">_set_up_zoom</span><span class="p">()</span>
-<span class="bp">self</span><span class="o">.</span><span class="n">setWindowTitle</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">APP_TITLE</span><span class="p">)</span>
-<span class="bp">self</span><span class="o">.</span><span class="n">_restore_geometry</span><span class="p">()</span>
-<span class="bp">self</span><span class="o">.</span><span class="n">_build_contents</span><span class="p">()</span>
-</pre></div>
-</div>
+<p>In <code class="docutils literal notranslate"><span class="pre">MainWindow.__init__()</span></code>, follow the handlers passed to the application session, settings, and zoom components. These connections last for the lifetime of the window.</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">_set_up_session()</span></code> keeps the session from <code class="docutils literal notranslate"><span class="pre">main()</span></code> and connects its <code class="docutils literal notranslate"><span class="pre">profile_changed</span></code> and <code class="docutils literal notranslate"><span class="pre">restart_failed</span></code> signals. A window built without one, as in tests, makes an empty session of its own.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">_set_up_preferences()</span></code> creates the <code class="docutils literal notranslate"><span class="pre">SettingsSession</span></code>, which keeps one modeless Settings dialog for the window. It follows the dialog’s theme, scheduler, Restore defaults and rebuild signals. <a class="reference external" href="../../api/alto.ui.preferences.settings_flow/class-settingssession/">SettingsSession API</a></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">_set_up_zoom()</span></code> reads the saved zoom and creates <code class="docutils literal notranslate"><span class="pre">WindowZoom</span></code>, which owns the zoom shortcuts, the animated preview and the percentage label. <a class="reference external" href="../../api/alto.ui.shell.window_zoom/class-windowzoom/">WindowZoom API</a></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">_restore_geometry()</span></code> opens the window at the size and position saved by <code class="docutils literal notranslate"><span class="pre">closeEvent()</span></code>, or at the default size the first time.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">_build_contents()</span></code> makes everything inside the window.</p></li>
+<li><p><strong>Session.</strong> The window passes its profile update and restart error handlers in the <code class="docutils literal notranslate"><span class="pre">AppSession.for_window()</span></code> call that assigns <code class="docutils literal notranslate"><span class="pre">self.session</span></code>. When <code class="docutils literal notranslate"><span class="pre">main()</span></code> supplies a session, that call connects the handlers to the running session. Otherwise, it creates a window-owned session with both handlers as constructor arguments.</p></li>
+<li><p><strong>Settings.</strong> <code class="docutils literal notranslate"><span class="pre">MainWindow</span></code> passes its scheduler, layout reset, and rebuild handlers to <code class="docutils literal notranslate"><span class="pre">SettingsSession</span></code>. The settings constructor connects those handlers to its signals. It also connects theme selection to the session exporter so its window follows the chosen theme. <a class="reference external" href="../../api/alto.ui.preferences.settings_flow/class-settingssession/">SettingsSession API</a></p></li>
+<li><p><strong>Zoom.</strong> The window calls <code class="docutils literal notranslate"><span class="pre">zoom.load()</span></code> before constructing <code class="docutils literal notranslate"><span class="pre">WindowZoom</span></code> so the zoom controller starts with the saved scale. The window passes <code class="docutils literal notranslate"><span class="pre">self.rebuild</span></code> as a command. <code class="docutils literal notranslate"><span class="pre">WindowZoom.__init__()</span></code> connects it to <code class="docutils literal notranslate"><span class="pre">rebuild_requested</span></code>. <a class="reference external" href="../../api/alto.ui.shell.window_zoom/class-windowzoom/">WindowZoom API</a></p></li>
 </ul>
+<p>The constructor then sets the title, calls <code class="docutils literal notranslate"><span class="pre">_restore_geometry()</span></code> to apply the saved size and position or the first-launch default, and calls <code class="docutils literal notranslate"><span class="pre">_build_contents()</span></code> to install the toolbar and workspace.</p>
 </section>
 <section id="the-contents">
 <h2>The contents</h2>
