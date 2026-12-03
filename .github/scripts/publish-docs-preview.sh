@@ -37,8 +37,10 @@ for attempt in 1 2 3 4 5; do
   sleep "$attempt"
 done
 
-# Pages deploys asynchronously. Verify this run's marker before advertising the URL.
-for attempt in {1..60}; do
+# Allow time for both the Pages build and its deployment. Require this run's
+# marker before advertising the URL.
+deadline=$((SECONDS + 15 * 60))
+for ((attempt=1; SECONDS < deadline; attempt++)); do
   if [[ "$(curl -fsSL --max-time 8 "${url}preview-build.txt?run=$BUILD_ID-$BUILD_ATTEMPT-$attempt")" == "$revision" ]]; then
     exit 0
   fi

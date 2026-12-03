@@ -41,7 +41,7 @@ jobs:
     needs: locate
     if: needs.locate.outputs.pr != '' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     environment: docs-preview-publisher
     permissions:
       actions: read
