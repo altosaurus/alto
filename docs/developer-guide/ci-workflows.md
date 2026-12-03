@@ -21,7 +21,7 @@ For the file-selection rules and the commands to reproduce the checks locally, s
 ## Documentation previews and publication
 
 - **Docs check** builds the proposed merge for every pull request targeting `main`. It imports the plugin tutorials, builds the Sphinx site, tests the rendered pages, and uploads the `docs-preview` artifact. [Docs check workflow]({{ workflows }}/docs-check.yml)
-- **Publish docs preview** runs after Docs check completes. For a successful build on a current PR, it publishes the static artifact to the preview repository and posts the link on the PR. If the preview is missing, check the build first and then the publisher. [Preview workflow]({{ workflows }}/docs-preview.yml)
+- **Publish docs preview** publishes a successful Docs check build and posts the preview link on the PR. When the PR merges into `main`, the workflow removes its preview. If an open PR’s preview is missing, check the build first and then the publisher. [Preview workflow]({{ workflows }}/docs-preview.yml)
 - **Docs** publishes the versioned site to `gh-pages`. Relevant pushes to `main` refresh the development docs. A version tag builds that release’s documentation, and a maintainer can start the workflow manually to fill in a missing version. [Docs workflow]({{ workflows }}/docs.yml)
 
 ## Package checks and release candidates

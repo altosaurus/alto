@@ -587,8 +587,9 @@ it verified. If the build or deployment fails, the link opens the run log.
 
 **Docs check** builds the proposed merge with Sphinx and read-only permissions. The walkthrough and API source links open the merge commit on GitHub. **Publish docs preview** runs from the default
 branch, finds the open PR and its current head through GitHub, and publishes the rendered files to the preview fork.
-The preview for PR 97, for example, is served at `https://genedan.github.io/alto/pr-97/dev/`.
-Previously published previews remain accessible after the PR closes.
+Preview URLs follow the pattern `https://genedan.github.io/alto/pr-<number>/dev/`.
+When a PR merges into `main`, the workflow removes its preview folder. The preview URL expires
+when GitHub Pages deploys that change. Closing a PR without merging it keeps its preview.
 
 The file `.github/docs-preview-repository` names the preview repository (`genedan/alto`). Set that repository’s Pages source to the root of its `docs-previews` branch with a
 `.nojekyll` file. Add a write deploy key to the preview repository and store the private key as
