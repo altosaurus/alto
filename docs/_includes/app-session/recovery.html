@@ -1,0 +1,169 @@
+<figure class="session-view" id="session-recovery" aria-labelledby="session-recovery-title">
+  <p class="diagram-title" id="session-recovery-title">What changes after import or reset?</p>
+  <p>Follow the upper or lower entry point. Both paths reapply preferences and notify the optional MIDI input. Only the import path looks up the profile in the restored database.</p>
+  <div class="session-map" tabindex="0" role="region" aria-label="Relationship diagram">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0.00 0.00 669.00 337.00" class="component-graph" role="img" aria-label="What changes after import or reset? Follow the upper or lower entry point. Both paths reapply preferences and notify the optional MIDI input. Only the import path looks up the profile in the restored database.">
+      <g class="graph" transform="scale(1 1) rotate(0) translate(11.52 325.02)">
+        <title>session</title>
+        <g data-edge="0" class="connection">
+          <title>window-&gt;backup</title>
+          <path d="M114.86,-219.75C146.12,-219.75 186.39,-219.75 220.55,-219.75" class="edge" />
+          <polygon points="227.42,-219.75 220.42,-222.9 225.14,-219.75 220.42,-219.75 220.42,-219.75 220.42,-219.75 225.14,-219.75 220.42,-216.6 227.42,-219.75" />
+          <text xml:space="preserve" text-anchor="middle" x="176.38" y="-222.8" font-size="11.00">after import</text>
+        </g>
+        <g data-edge="2" class="connection">
+          <title>backup-&gt;read</title>
+          <path d="M355.55,-235.32C386.49,-243.04 424.52,-252.52 458.96,-261.11" class="edge" />
+          <polygon points="465.52,-262.75 457.97,-264.11 463.31,-262.19 458.73,-261.05 458.73,-261.05 458.73,-261.05 463.31,-262.19 459.49,-258 465.52,-262.75" />
+          <text xml:space="preserve" text-anchor="middle" x="409.75" y="-261.12" font-size="11.00">find profile</text>
+        </g>
+        <g data-edge="3" class="connection">
+          <title>backup-&gt;learner</title>
+          <path d="M355.66,-218.41C384.09,-217.53 418.15,-216.09 448.75,-213.75 468.28,-212.26 489.78,-209.93 508.21,-207.71" class="edge" />
+          <polygon points="514.7,-206.92 508.13,-210.89 512.43,-207.2 507.75,-207.77 507.75,-207.77 507.75,-207.77 512.43,-207.2 507.37,-204.64 514.7,-206.92" />
+          <text xml:space="preserve" text-anchor="middle" x="409.75" y="-220.9" font-size="11.00">set profile</text>
+        </g>
+        <g data-edge="5" class="connection">
+          <title>backup-&gt;load</title>
+          <path d="M355.4,-200.09C360.6,-198.45 365.76,-196.82 370.75,-195.25 405.41,-184.34 415.97,-186.43 448.75,-170.75 455.98,-167.29 456.8,-164.74 463.75,-160.75 470.54,-156.85 477.72,-152.96 484.95,-149.2" class="edge" />
+          <polygon points="491.09,-146.05 486.31,-152.05 489.06,-147.09 484.87,-149.25 484.87,-149.25 484.87,-149.25 489.06,-147.09 483.43,-146.44 491.09,-146.05" />
+          <text xml:space="preserve" text-anchor="middle" x="409.75" y="-198.3" font-size="11.00">apply backup</text>
+        </g>
+        <g data-edge="7" class="connection signal">
+          <title>backup-&gt;midi</title>
+          <path d="M306.39,-191.25C319.43,-166.22 341.61,-130.56 370.75,-109.25 400.08,-87.8 415.61,-99.65 448.75,-84.75 455.84,-81.56 456.97,-79.55 463.75,-75.75 472.36,-70.92 481.52,-65.96 490.56,-61.14" class="edge" />
+          <polygon points="496.71,-57.89 491.99,-63.95 494.69,-58.96 490.52,-61.17 490.52,-61.17 490.52,-61.17 494.69,-58.96 489.05,-58.38 496.71,-57.89" />
+          <text xml:space="preserve" text-anchor="middle" x="409.75" y="-112.3" font-size="11.00">notify</text>
+        </g>
+        <g data-edge="1" class="connection">
+          <title>settings-&gt;defaults</title>
+          <path d="M124.22,-69.75C155.35,-69.75 193.25,-69.75 225.05,-69.75" class="edge" />
+          <polygon points="231.78,-69.75 224.78,-72.9 229.5,-69.75 224.78,-69.75 224.78,-69.75 224.78,-69.75 229.5,-69.75 224.78,-66.6 231.78,-69.75" />
+          <text xml:space="preserve" text-anchor="middle" x="176.38" y="-72.8" font-size="11.00">reset request</text>
+        </g>
+        <g data-edge="4" class="connection">
+          <title>defaults-&gt;learner</title>
+          <path d="M326.25,-98.38C339.44,-108.71 355.18,-119.78 370.75,-127.75 403.1,-144.3 414.9,-139.03 448.75,-152.25 468.8,-160.08 490.4,-170 508.77,-178.89" class="edge" />
+          <polygon points="514.8,-181.84 507.13,-181.6 512.75,-180.84 508.51,-178.77 508.51,-178.77 508.51,-178.77 512.75,-180.84 509.89,-175.94 514.8,-181.84" />
+          <text xml:space="preserve" text-anchor="middle" x="409.75" y="-155.3" font-size="11.00">reset practice</text>
+        </g>
+        <g data-edge="6" class="connection">
+          <title>defaults-&gt;load</title>
+          <path d="M351.39,-63.69C380.88,-62.1 417.06,-62.41 448.75,-69.25 464.07,-72.55 479.85,-78.29 494.37,-84.65" class="edge" />
+          <polygon points="500.73,-87.52 493.05,-87.51 498.65,-86.58 494.35,-84.64 494.35,-84.64 494.35,-84.64 498.65,-86.58 495.65,-81.77 500.73,-87.52" />
+          <text xml:space="preserve" text-anchor="middle" x="409.75" y="-72.3" font-size="11.00">apply defaults</text>
+        </g>
+        <g data-edge="8" class="connection signal">
+          <title>defaults-&gt;midi</title>
+          <path d="M334.97,-41.22C346.12,-35.06 358.49,-29.45 370.75,-26.25 397.89,-19.16 428.08,-17.26 455.98,-17.81" class="edge" />
+          <polygon points="462.95,-18.01 455.87,-20.96 460.67,-17.95 455.96,-17.81 455.96,-17.81 455.96,-17.81 460.67,-17.95 456.04,-14.66 462.95,-18.01" />
+          <text xml:space="preserve" text-anchor="middle" x="409.75" y="-29.3" font-size="11.00">notify</text>
+        </g>
+        <g data-node="window" class="participant">
+          <title>window</title>
+          <polygon points="9.38,-191 9.38,-248.5 114.88,-248.5 114.88,-191 9.38,-191" class="node retained" />
+          <polygon points="9.38,-218.25 9.38,-218.25 114.88,-218.25 114.88,-218.25 9.38,-218.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="18.25" y="-228.2" font-size="14.00">MainWindow</text>
+          <text xml:space="preserve" text-anchor="start" x="16.38" y="-200.85" font-size="12.00">window.session</text>
+        </g>
+        <g data-node="backup" class="participant">
+          <title>backup</title>
+          <polygon points="228.5,-191 228.5,-248.5 355.75,-248.5 355.75,-191 228.5,-191" class="node retained" />
+          <polygon points="228.5,-218.25 228.5,-218.25 355.75,-218.25 355.75,-218.25 228.5,-218.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="251.62" y="-228.2" font-size="14.00">AppSession</text>
+          <text xml:space="preserve" text-anchor="start" x="235.5" y="-200.85" font-size="12.00">backup_imported()</text>
+        </g>
+        <g data-node="settings" class="participant">
+          <title>settings</title>
+          <polygon points="0,-41 0,-98.5 124.25,-98.5 124.25,-41 0,-41" class="node retained" />
+          <polygon points="0,-68.25 0,-68.25 124.25,-68.25 124.25,-68.25 0,-68.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="7" y="-78.2" font-size="14.00">SettingsSession</text>
+          <text xml:space="preserve" text-anchor="start" x="28.75" y="-50.85" font-size="12.00">self.session</text>
+        </g>
+        <g data-node="defaults" class="participant">
+          <title>defaults</title>
+          <polygon points="232.62,-41 232.62,-98.5 351.62,-98.5 351.62,-41 232.62,-41" class="node retained" />
+          <polygon points="232.62,-68.25 232.62,-68.25 351.62,-68.25 351.62,-68.25 232.62,-68.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="251.62" y="-78.2" font-size="14.00">AppSession</text>
+          <text xml:space="preserve" text-anchor="start" x="239.62" y="-50.85" font-size="12.00">restore_defaults()</text>
+        </g>
+        <g data-node="read" class="participant">
+          <title>read</title>
+          <polygon points="466.38,-256 466.38,-313.5 643.12,-313.5 643.12,-256 466.38,-256" class="node helper" />
+          <polygon points="466.38,-283.25 466.38,-283.25 643.12,-283.25 643.12,-283.25 466.38,-283.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="480.12" y="-293.2" font-size="14.00">remembered_profile()</text>
+          <text xml:space="preserve" text-anchor="start" x="473.38" y="-265.85" font-size="12.00">Database → Profile or None</text>
+        </g>
+        <g data-node="learner" class="participant">
+          <title>learner</title>
+          <polygon points="515.88,-173 515.88,-230.5 593.62,-230.5 593.62,-173 515.88,-173" class="node retained" />
+          <polygon points="515.88,-200.25 515.88,-200.25 593.62,-200.25 593.62,-200.25 515.88,-200.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="528.5" y="-210.2" font-size="14.00">Learner</text>
+          <text xml:space="preserve" text-anchor="start" x="522.88" y="-182.85" font-size="12.00">profile · db</text>
+        </g>
+        <g data-node="load" class="participant">
+          <title>load</title>
+          <polygon points="483.62,-88 483.62,-145.5 625.88,-145.5 625.88,-88 483.62,-88" class="node helper" />
+          <polygon points="483.62,-115.25 483.62,-115.25 625.88,-115.25 625.88,-115.25 483.62,-115.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="490.62" y="-125.2" font-size="14.00">load_preferences()</text>
+          <text xml:space="preserve" text-anchor="start" x="495.5" y="-97.85" font-size="12.00">apply saved options</text>
+        </g>
+        <g data-node="midi" class="participant">
+          <title>midi</title>
+          <polygon points="463.75,0 463.75,-57.5 645.75,-57.5 645.75,0 463.75,0" class="node retained" />
+          <polygon points="463.75,-27.25 463.75,-27.25 645.75,-27.25 645.75,-27.25 463.75,-27.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="522.12" y="-37.2" font-size="14.00">MidiInput</text>
+          <text xml:space="preserve" text-anchor="start" x="470.75" y="-9.85" font-size="12.00">session.midi_input · optional</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="session-captions" hidden>
+    <p aria-live="polite" aria-atomic="true">Select a relationship to highlight its arrow and see what passes between the two participants.</p>
+  </div>
+  <figcaption>
+    <strong>Relationships</strong>
+    <ul class="session-relationships">
+      <li data-target="backup">
+        <span>After import<small>MainWindow → AppSession</small></span>
+        <p>MainWindow imports the backup into learner.db first. After success, it calls session.backup_imported(). On return the window applies the saved theme and rebuilds.</p>
+      </li>
+      <li data-target="defaults">
+        <span>Reset request<small>SettingsSession → AppSession</small></span>
+        <p>SettingsSession calls session.restore_defaults(). On return it applies the system theme and emits defaults_restored so the window can reset its layout.</p>
+      </li>
+      <li data-target="read">
+        <span>Find profile<small>AppSession → remembered_profile()</small></span>
+        <p>With a learner, AppSession closes the exporter, calls remembered_profile(learner.db) and falls back to db.profiles()[0].</p>
+      </li>
+      <li data-target="learner">
+        <span>Set profile<small>AppSession → Learner</small></span>
+        <p>AppSession calls learner.set_profile() with the resolved profile from the imported database.</p>
+      </li>
+      <li data-target="learner">
+        <span>Reset practice<small>AppSession → Learner</small></span>
+        <p>When a learner exists, AppSession restores its scheduler, grading and speed settings and resets calendar limits. It preserves saved profile and lesson keys when resetting preferences.</p>
+      </li>
+      <li data-target="load">
+        <span>Apply backup<small>AppSession → load_preferences()</small></span>
+        <p>With the restored profile active, AppSession calls load_preferences() to apply the imported exercise, audio and appearance choices.</p>
+      </li>
+      <li data-target="load">
+        <span>Apply defaults<small>AppSession → load_preferences()</small></span>
+        <p>AppSession resets exercise settings and calls load_preferences(). It then stops playback and enables sound.</p>
+      </li>
+      <li data-target="midi">
+        <span>Notify<small>AppSession → MidiInput</small></span>
+        <p>AppSession emits settings_restored after reloading. If MidiInput is present, its restore() slot rereads the keyboard choice.</p>
+      </li>
+      <li data-target="midi">
+        <span>Notify<small>AppSession → MidiInput</small></span>
+        <p>AppSession also emits settings_restored after resetting preferences. The same optional MidiInput.restore() connection handles this path.</p>
+      </li>
+    </ul>
+    <p class="session-sources">Related documentation
+      <a href="{{ '/api/alto.application/class-appsession/' | relative_url }}">AppSession API</a>
+      <a href="{{ '/developer-guide/ui-controllers/settings-session/' | relative_url }}">SettingsSession guide</a>
+    </p>
+  </figcaption>
+</figure>

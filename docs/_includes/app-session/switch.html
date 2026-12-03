@@ -1,0 +1,132 @@
+<figure class="session-view" id="session-switch" aria-labelledby="session-switch-title">
+  <p class="diagram-title" id="session-switch-title">When does the active learner change?</p>
+  <p>Ben has been selected in the profile dialog. Follow the six numbered calls from the window’s request through the update to its menu and workspace.</p>
+  <div class="session-map" tabindex="0" role="region" aria-label="Relationship diagram">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0.00 0.00 848.00 245.00" class="component-graph" role="img" aria-label="When does the active learner change? Ben has been selected in the profile dialog. Follow the six numbered calls from the window’s request through the update to its menu and workspace.">
+      <g class="graph" transform="scale(1 1) rotate(0) translate(11.52 233.02)">
+        <title>session</title>
+        <g data-edge="0" class="connection">
+          <title>window-&gt;session</title>
+          <path d="M105.39,-110.75C142.32,-110.75 191.96,-110.75 229.72,-110.75" class="edge" />
+          <polygon points="236.37,-110.75 229.37,-113.9 234.09,-110.75 229.37,-110.75 229.37,-110.75 229.37,-110.75 234.09,-110.75 229.37,-107.6 236.37,-110.75" />
+          <text xml:space="preserve" text-anchor="middle" x="171.5" y="-113.8" font-size="11.00">1 · Request switch</text>
+        </g>
+        <g data-edge="5" class="connection signal">
+          <title>session-&gt;window</title>
+          <path d="M237.61,-94.33C232.55,-93.07 227.45,-92 222.5,-91.25 177.68,-84.43 165.38,-84.83 120.5,-91.25 117.99,-91.61 115.44,-92.04 112.88,-92.53" class="edge" />
+          <polygon points="106.37,-93.91 112.57,-89.38 108.6,-93.43 113.22,-92.46 113.22,-92.46 113.22,-92.46 108.6,-93.43 113.87,-95.54 106.37,-93.91" />
+          <text xml:space="preserve" text-anchor="middle" x="171.5" y="-94.3" font-size="11.00">6 · Notify window</text>
+        </g>
+        <g data-edge="1" class="connection">
+          <title>session-&gt;exporter</title>
+          <path d="M334.67,-126.17C372.71,-138.52 426.62,-156.01 469.64,-169.96" class="edge" />
+          <polygon points="476.1,-172.06 468.47,-172.9 473.93,-171.36 469.44,-169.9 469.44,-169.9 469.44,-169.9 473.93,-171.36 470.42,-166.9 476.1,-172.06" />
+          <text xml:space="preserve" text-anchor="middle" x="401.12" y="-166.94" font-size="11.00">2 · Close exporter</text>
+        </g>
+        <g data-edge="2" class="connection">
+          <title>session-&gt;learner</title>
+          <path d="M334.67,-110.75C380.3,-110.75 448.77,-110.75 493.88,-110.75" class="edge" />
+          <polygon points="500.81,-110.75 493.81,-113.9 498.53,-110.75 493.81,-110.75 493.81,-110.75 493.81,-110.75 498.53,-110.75 493.81,-107.6 500.81,-110.75" />
+          <text xml:space="preserve" text-anchor="middle" x="401.12" y="-113.8" font-size="11.00">3 · Activate Ben</text>
+        </g>
+        <g data-edge="3" class="connection">
+          <title>session-&gt;write</title>
+          <path d="M334.67,-95.33C369.94,-83.88 418.85,-68.02 460.07,-54.64" class="edge" />
+          <polygon points="466.52,-52.55 460.83,-57.71 464.35,-53.25 459.86,-54.71 459.86,-54.71 459.86,-54.71 464.35,-53.25 458.88,-51.71 466.52,-52.55" />
+          <text xml:space="preserve" text-anchor="middle" x="401.12" y="-91.81" font-size="11.00">4 · Remember Ben</text>
+        </g>
+        <g data-edge="4" class="connection">
+          <title>write-&gt;store</title>
+          <path d="M614.11,-28.75C653.09,-28.75 700.13,-28.75 734.6,-28.75" class="edge" />
+          <polygon points="741.42,-28.75 734.42,-31.9 739.13,-28.75 734.42,-28.75 734.42,-28.75 734.42,-28.75 739.13,-28.75 734.42,-25.6 741.42,-28.75" />
+          <text xml:space="preserve" text-anchor="middle" x="678.38" y="-31.8" font-size="11.00">5 · Save profile ID</text>
+        </g>
+        <g data-node="window" class="participant">
+          <title>window</title>
+          <polygon points="0,-82 0,-139.5 105.5,-139.5 105.5,-82 0,-82" class="node retained" />
+          <polygon points="0,-109.25 0,-109.25 105.5,-109.25 105.5,-109.25 0,-109.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="8.88" y="-119.2" font-size="14.00">MainWindow</text>
+          <text xml:space="preserve" text-anchor="start" x="7" y="-91.85" font-size="12.00">window.session</text>
+        </g>
+        <g data-node="session" class="participant">
+          <title>session</title>
+          <polygon points="237.5,-82 237.5,-139.5 334.75,-139.5 334.75,-82 237.5,-82" class="node retained" />
+          <polygon points="237.5,-109.25 237.5,-109.25 334.75,-109.25 334.75,-109.25 237.5,-109.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="245.62" y="-119.2" font-size="14.00">AppSession</text>
+          <text xml:space="preserve" text-anchor="start" x="244.5" y="-91.85" font-size="12.00">application.py</text>
+        </g>
+        <g data-node="exporter" class="participant">
+          <title>exporter</title>
+          <polygon points="477.25,-164 477.25,-221.5 604.5,-221.5 604.5,-164 477.25,-164" class="node retained" />
+          <polygon points="477.25,-191.25 477.25,-191.25 604.5,-191.25 604.5,-191.25 477.25,-191.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="484.25" y="-201.2" font-size="14.00">ExporterSession</text>
+          <text xml:space="preserve" text-anchor="start" x="491.38" y="-173.85" font-size="12.00">session.exporter</text>
+        </g>
+        <g data-node="learner" class="participant">
+          <title>learner</title>
+          <polygon points="502,-82 502,-139.5 579.75,-139.5 579.75,-82 502,-82" class="node retained" />
+          <polygon points="502,-109.25 502,-109.25 579.75,-109.25 579.75,-109.25 502,-109.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="514.62" y="-119.2" font-size="14.00">Learner</text>
+          <text xml:space="preserve" text-anchor="start" x="509" y="-91.85" font-size="12.00">profile · db</text>
+        </g>
+        <g data-node="write" class="participant">
+          <title>write</title>
+          <polygon points="467.5,0 467.5,-57.5 614.25,-57.5 614.25,0 467.5,0" class="node helper" />
+          <polygon points="467.5,-27.25 467.5,-27.25 614.25,-27.25 614.25,-27.25 467.5,-27.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="474.5" y="-37.2" font-size="14.00">remember_profile()</text>
+          <text xml:space="preserve" text-anchor="start" x="488" y="-9.85" font-size="12.00">Profile → saved ID</text>
+        </g>
+        <g data-node="store" class="participant">
+          <title>store</title>
+          <polygon points="742.5,0 742.5,-57.5 824.75,-57.5 824.75,0 742.5,0" class="node " />
+          <polygon points="742.5,-27.25 742.5,-27.25 824.75,-27.25 824.75,-27.25 742.5,-27.25" class="link" />
+          <text xml:space="preserve" text-anchor="start" x="749.5" y="-37.2" font-size="14.00">QSettings</text>
+          <text xml:space="preserve" text-anchor="start" x="752.5" y="-9.85" font-size="12.00">profile/last</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div id="alto-step-controls" role="group" aria-label="Profile switch controls" hidden>
+    <div class="profile-step-pair">
+      <button type="button" data-action="back">← Back</button>
+      <button type="button" data-action="next">Next →</button>
+    </div>
+    <span data-step></span>
+  </div>
+  <div class="session-captions" hidden>
+    <p aria-live="polite" aria-atomic="true">Overview · The numbers give the order. Back and Next cycle through the calls and return here.</p>
+  </div>
+  <figcaption>
+    <strong>Calls in order</strong>
+    <ul class="session-relationships">
+      <li data-target="session">
+        <span>1. Request switch<small>MainWindow → AppSession</small></span>
+        <p>MainWindow receives Ben’s Profile from the picker, checks that it differs from the current profile, and calls session.switch_profile(chosen).</p>
+      </li>
+      <li data-target="exporter">
+        <span>2. Close exporter<small>AppSession → ExporterSession</small></span>
+        <p>The exporter may still show Ada’s reviews. AppSession closes it before changing the learner.</p>
+      </li>
+      <li data-target="learner">
+        <span>3. Activate Ben<small>AppSession → Learner</small></span>
+        <p>learner.set_profile(Ben) changes the active profile on the existing Learner. This is where the change takes effect.</p>
+      </li>
+      <li data-target="write">
+        <span>4. Remember Ben<small>AppSession → remember_profile()</small></span>
+        <p>AppSession passes Ben’s Profile to remember_profile(). The active learner has already switched.</p>
+      </li>
+      <li data-target="store">
+        <span>5. Save profile ID<small>remember_profile() → QSettings</small></span>
+        <p>The helper writes Ben’s integer ID to profile/last. On the next launch, remembered_profile() can resolve it against the database.</p>
+      </li>
+      <li data-target="window">
+        <span>6. Notify window<small>AppSession → MainWindow</small></span>
+        <p>AppSession emits profile_changed(Ben). MainWindow closes open settings, refreshes counts, updates the profile menu, and clears the previous activities.</p>
+      </li>
+    </ul>
+    <p class="session-sources">Related documentation
+      <a href="{{ '/api/alto.application/function-remember_profile/' | relative_url }}">Saved ID writer</a>
+      <a href="{{ '/developer-guide/ui-components/profile-dialog/#profile-switch-walkthrough' | relative_url }}">ProfileDialog walkthrough</a>
+    </p>
+  </figcaption>
+</figure>

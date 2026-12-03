@@ -574,3 +574,114 @@ article:has(.os-picker input[value="macos"]:checked) [data-platforms]:not([data-
 .diagram-legend svg { flex: none; }
 .component-graph .featured { fill:color-mix(in srgb,var(--accent) 10%,var(--bg)); }
 .component-graph .on-line { paint-order:stroke; stroke:var(--bg); stroke-width:5; stroke-linejoin:round; }
+
+/* AppSession relationship maps use the same component and lifetime colors as MainWindow. */
+.app-session-diagrams [hidden] { display: none; }
+.session-picker a {
+  padding: .5rem .75rem; color: var(--fg); text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+.session-picker a[aria-current] { color: var(--accent); border-color: currentColor; font-weight: 700; }
+.session-picker a:hover, .session-map-tools button:hover, .session-relationships button:hover { background: var(--panel); }
+.session-view { --map-height: clamp(240px, 43vw, 425px); container-type: inline-size; margin: var(--walkthrough-gap) 0; scroll-margin-top: 6.5rem; }
+.session-view button { cursor: pointer; font: inherit; color: var(--fg); }
+.session-map-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .6rem; font-size: .9rem; }
+.session-map-tools label { display: flex; align-items: center; gap: .5rem; }
+.session-map-tools .session-relation-picker { display: none; }
+.session-map-tools input { width: clamp(6rem, 20vw, 11rem); accent-color: var(--accent); }
+.session-map-tools [data-percent] { min-width: 4.5ch; text-align: right; font-variant-numeric: tabular-nums; }
+.session-map-tools button { background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: .3rem .55rem; }
+.session-map-tools [data-action="enlarge"] { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; }
+#session-overlay {
+  --available-width: 96vw;
+  --available-height: 92dvh;
+  --section-gap: clamp(.2rem, calc(4dvh - 1.125rem), 1rem);
+  --diagram-fit-width: 50cqw;
+  /* Restore the seven added gaps when calculating the diagram's 100% scale.
+     Cap it at the visible frame height on especially short screens. */
+  --diagram-fit-height: min(100cqh, calc((100cqh + 7 * var(--section-gap)) / 2));
+  width: var(--available-width); max-width: var(--available-width);
+  height: var(--available-height); max-height: var(--available-height); padding: 0;
+  color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+  overscroll-behavior: contain;
+}
+#session-overlay::backdrop { background: rgb(0 0 0 / 60%); }
+#session-overlay[open] { display: flex; flex-direction: column; overflow: hidden; }
+#session-overlay .session-charts { display: flex; flex-direction: column; flex: 1; min-height: 0; padding-block: var(--section-gap); }
+#session-overlay .session-picker { padding-inline: .5rem; }
+#session-overlay .session-picker a { padding: .25rem .5rem; }
+#session-overlay .diagram-legend { margin: calc(.3rem + var(--section-gap)) .75rem; font-size: inherit; line-height: 1.4; }
+#session-overlay .diagram-legend ul { margin: 0; gap: .2rem .8rem; }
+#session-overlay .diagram-legend li { margin: 0; }
+html:has(#session-overlay[open]) { overflow: hidden; }
+.session-overlay-bar {
+  display: flex; flex: none; align-items: center; justify-content: space-between;
+  padding: .6rem 1rem; border-bottom: 1px solid var(--line); background: var(--panel);
+}
+.session-overlay-bar button { font: inherit; cursor: pointer; padding: .35rem .8rem; border: 1px solid var(--muted); border-radius: 5px; color: var(--fg); background: var(--bg); }
+.session-chart-menu { display: none; }
+#session-overlay .session-view:not([hidden]) {
+  display: grid; flex: 1; min-height: 0; margin: .25rem .75rem .5rem;
+  grid-template: "tools" auto "map" minmax(0, 1fr) "steps" auto "caption" auto "sources" auto / minmax(0, 1fr);
+}
+#session-overlay .session-map-tools { grid-area: tools; margin-bottom: var(--section-gap); font-size: inherit; }
+#session-overlay .session-relation-picker { display: flex; flex: 1 1 16rem; min-width: 0; }
+#session-overlay select {
+  flex: 1; min-width: 0; max-width: 24rem; padding: .25rem;
+  font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 5px;
+}
+#session-overlay .session-map-frame { grid-area: map; height: auto; }
+#session-overlay #alto-step-controls { grid-area: steps; padding-block: .2rem; }
+#session-overlay .diagram-title, #session-overlay figcaption > strong, #session-overlay .session-relationships { display: none; }
+#session-overlay .diagram-title + p, #session-overlay .session-captions {
+  grid-area: caption; margin: calc(.25rem + var(--section-gap)) 0; padding: .3rem .6rem; line-height: 1.5;
+  border-left: 3px solid var(--accent); background: var(--panel); overflow-wrap: anywhere;
+}
+#session-overlay .session-view:not(.session-overview) > .diagram-title + p,
+#session-overlay .session-overview .session-captions { visibility: hidden; }
+#session-overlay figcaption { grid-area: sources; }
+#session-overlay .session-sources { margin: 0; gap: .2rem .75rem; line-height: 1.4; }
+#session-overlay [data-action="enlarge"] { display: none; }
+@media (max-width: 600px), (max-height: 480px) {
+  #session-overlay { --available-width: 100vw; --available-height: 100dvh; border: 0; }
+  #session-overlay .session-view { margin-inline: .5rem; }
+  #session-overlay .session-overlay-bar { padding: .25rem .5rem; }
+  #session-overlay .session-picker, #session-overlay-title { display: none; }
+  #session-overlay .session-chart-menu { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+}
+.session-map { height: var(--map-height); width: 100%; overflow: auto; display: flex; }
+.session-map-frame { container-type: size; height: var(--map-height); min-height: 0; min-width: 0; }
+.session-map-frame > .session-map { display: block; height: 100%; cursor: grab; user-select: none; overflow-anchor: none; }
+.session-map-frame > .session-map:not(.zoomed) { scrollbar-width: none; }
+/* Leave draggable space on each side, including when the entire diagram fits. */
+.session-pan-surface {
+  --pan-x: min(8rem, 40cqw);
+  --pan-y: min(8rem, 40cqh);
+  display: grid; place-items: center; width: max-content;
+  min-width: calc(100% + 2 * var(--pan-x)); min-height: calc(100% + 2 * var(--pan-y));
+  padding: var(--pan-y) var(--pan-x);
+}
+.session-map .component-graph { width: 100%; height: 100%; flex: none; margin: auto; }
+.session-map-frame .component-graph {
+  width: calc(min(var(--diagram-fit-width, 100cqw), var(--diagram-fit-height, 100cqh) * var(--diagram-ratio)) * var(--diagram-zoom, 1));
+  height: auto; margin: 0;
+}
+.session-map text { font-family: "DejaVu Sans", system-ui, sans-serif; }
+.session-map .connection polygon { fill: var(--muted); stroke: var(--muted); }
+.session-map .signal .edge { stroke-dasharray: 5 4; }
+.app-session-diagrams .helper { stroke-dasharray: 3 2; }
+.session-map .connection { cursor: pointer; }
+.session-map-frame > .session-map.panning, .session-map.panning .connection { cursor: grabbing; }
+.session-map .connection text { paint-order: stroke; stroke: var(--bg); stroke-width: 3; stroke-linejoin: round; }
+.session-map .connection.active .edge { stroke: var(--accent); stroke-width: 3; }
+.session-map .connection.active polygon { stroke: var(--accent); fill: var(--accent); }
+.session-map .connection.active text { fill: var(--accent); font-weight: 700; }
+.session-map .participant.active .node { stroke: var(--accent); stroke-width: 2.4; }
+.session-captions { display: grid; border-left: 3px solid var(--accent); padding: .5rem .9rem; background: var(--panel); margin-block: 1rem; }
+.session-captions p { grid-area: 1/1; margin: 0; }
+.session-captions [aria-hidden] { visibility: hidden; }
+.session-relationships { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0 1rem; padding: 0; list-style: none; }
+.session-relationships button { width: 100%; text-align: left; background: transparent; border: 0; border-top: 1px solid var(--line); padding: .6rem .25rem; }
+.session-relationships button[aria-pressed="true"] { color: var(--accent); font-weight: 650; }
+.session-relationships small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+.session-sources { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem 1rem; }
