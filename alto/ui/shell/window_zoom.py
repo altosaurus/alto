@@ -1,5 +1,9 @@
 """Zoom shortcuts, workspace preview, and percentage indicator."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from PySide6.QtCore import (
     QEasingCurve,
     QObject,
@@ -12,6 +16,9 @@ from PySide6.QtGui import QAction, QKeySequence, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QGraphicsEffect, QLabel, QWidget
 
 from alto.ui.appearance import zoom
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ZOOM_SETTLE_MS = 120
 ZOOM_INDICATOR_MS = 1200
@@ -118,9 +125,31 @@ class WindowZoom(QObject):
 
     rebuild_requested = Signal()
 
-    def __init__(self, parent: QObject) -> None:
-        """Create the shortcuts, wheel filter, and per-window timers."""
+    def __init__(
+        self,
+        parent: QObject,
+        *,
+        on_rebuild_requested: Callable[[], None] | None = None,
+    ) -> None:
+        """
+        Connect the zoom controls and the window's rebuild handler.
+
+        Parameters
+        ----------
+        parent : QObject
+            Owner of the shortcuts, wheel filter, and timers.
+        on_rebuild_requested : callable, optional
+            Rebuild the workspace once the zoom level settles.
+
+        Examples
+        --------
+        >>> owner = QWidget()
+        >>> WindowZoom(owner).layout_percent == zoom.percent()
+        True
+        """
         super().__init__(parent)
+        if on_rebuild_requested is not None:
+            self.rebuild_requested.connect(on_rebuild_requested)
         self.layout_percent = zoom.percent()
         self._settle_timer = QTimer(self)
         self._settle_timer.setSingleShot(True)

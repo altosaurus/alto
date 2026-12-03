@@ -1,11 +1,18 @@
 """Modeless application settings and their window-wide effects."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import QWidget
 
 from alto.application import AppSession
 from alto.ui.appearance.theme import apply_theme
 from alto.ui.preferences.app_settings import AppSettingsDialog
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 class SettingsSession(QObject):
@@ -21,6 +28,9 @@ class SettingsSession(QObject):
         window: QWidget,
         *,
         session: AppSession,
+        on_scheduler_changed: Callable[[], None] | None = None,
+        on_defaults_restored: Callable[[], None] | None = None,
+        on_rebuild_requested: Callable[[], None] | None = None,
     ) -> None:
         """
         Keep the window and the application session the settings edit.
@@ -32,6 +42,12 @@ class SettingsSession(QObject):
         session : AppSession
             The learner and MIDI keyboard the settings change, and what
             restores their defaults. Keyword-only.
+        on_scheduler_changed : callable, optional
+            Refresh the window's practice data after a scheduler change.
+        on_defaults_restored : callable, optional
+            Reset the window layout after restoring defaults.
+        on_rebuild_requested : callable, optional
+            Rebuild the workspace after closing settings.
 
         Examples
         --------
@@ -44,6 +60,13 @@ class SettingsSession(QObject):
         self.window = window
         self.session = session
         self.dialog: AppSettingsDialog | None = None
+        self.theme_selected.connect(session.exporter.sync_theme)
+        if on_scheduler_changed is not None:
+            self.scheduler_changed.connect(on_scheduler_changed)
+        if on_defaults_restored is not None:
+            self.defaults_restored.connect(on_defaults_restored)
+        if on_rebuild_requested is not None:
+            self.rebuild_requested.connect(on_rebuild_requested)
 
     def open(self) -> None:
         """Show settings or raise the existing dialog."""

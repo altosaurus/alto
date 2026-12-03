@@ -166,15 +166,39 @@ class MainWindow(QMainWindow):
         ... )
         >>> window_.top_bar.stats_button.isVisibleTo(window_)
         True
-        >>> MainWindow().top_bar.stats_button.isVisibleTo(
-        ...     window_
-        ... )  # no profile, no statistics
+        >>> empty = MainWindow()
+        >>> empty.session.parent() is empty
+        True
+        >>> empty.preferences.session is empty.session
+        True
+        >>> empty.window_zoom.layout_percent == zoom.percent()
+        True
+        >>> empty.top_bar.stats_button.isVisibleTo(empty)
         False
         """
         super().__init__()
-        self._set_up_session(session)
-        self._set_up_preferences()
-        self._set_up_zoom()
+
+        self.session = AppSession.for_window(
+            self,
+            existing=session,
+            on_profile_changed=self._profile_changed,
+            on_restart_failed=self._restart_failed,
+        )
+
+        self.preferences = SettingsSession(
+            self,
+            session=self.session,
+            on_scheduler_changed=self._scheduler_changed,
+            on_defaults_restored=self._reset_layout,
+            on_rebuild_requested=self.rebuild,
+        )
+
+        zoom.load()
+        self.window_zoom = WindowZoom(
+            parent=self,
+            on_rebuild_requested=self.rebuild,
+        )
+
         self.setWindowTitle(self.APP_TITLE)
         self._restore_geometry()
         self._build_contents()
@@ -195,64 +219,6 @@ class MainWindow(QMainWindow):
         True
         """
         return self.session.learner
-
-    def _set_up_session(self, session: AppSession | None) -> None:
-        """
-        Take the application's session, or make an empty one, and
-        redraw the window when it changes.
-
-        Parameters
-        ----------
-        session : AppSession or None
-            The application's session. Without one, the window owns an
-            empty session of its own.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window.session.parent() is window
-        True
-        """
-        self.session = (
-            session if session is not None else AppSession(parent=self)
-        )
-        self.session.profile_changed.connect(self._profile_changed)
-        self.session.restart_failed.connect(self._restart_failed)
-
-    def _set_up_preferences(self) -> None:
-        """
-        Keep the Settings dialog for the window, and follow what it
-        changes: the exporter's theme, the scheduler, restored defaults
-        and theme changes that redraw the window.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window.preferences.session is window.session
-        True
-        """
-        self.preferences = SettingsSession(self, session=self.session)
-        self.preferences.theme_selected.connect(
-            self.session.exporter.sync_theme,
-        )
-        self.preferences.scheduler_changed.connect(self._scheduler_changed)
-        self.preferences.defaults_restored.connect(self._reset_layout)
-        self.preferences.rebuild_requested.connect(self.rebuild)
-
-    def _set_up_zoom(self) -> None:
-        """
-        Read the saved zoom, and keep the zoom shortcuts, preview and
-        indicator for the window, which is redrawn at a new zoom.
-
-        Examples
-        --------
-        >>> window = MainWindow()
-        >>> window.window_zoom.layout_percent == zoom.percent()
-        True
-        """
-        zoom.load()
-        self.window_zoom = WindowZoom(self)
-        self.window_zoom.rebuild_requested.connect(self.rebuild)
 
     def _restore_geometry(self) -> None:
         """
