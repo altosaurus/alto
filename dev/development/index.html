@@ -1688,8 +1688,9 @@ The <strong>docs/preview</strong> check links to the same site. After each push,
 it verified. If the build or deployment fails, the link opens the run log.</p>
 <p><strong>Docs check</strong> builds the proposed merge with Sphinx and read-only permissions. The walkthrough and API source links open the merge commit on GitHub. <strong>Publish docs preview</strong> runs from the default
 branch, finds the open PR and its current head through GitHub, and publishes the rendered files to the preview fork.
-The preview for PR 97, for example, is served at <code class="docutils literal notranslate"><span class="pre">https://genedan.github.io/alto/pr-97/dev/</span></code>.
-Previously published previews remain accessible after the PR closes.</p>
+Preview URLs follow the pattern <code class="docutils literal notranslate"><span class="pre">https://genedan.github.io/alto/pr-&lt;number&gt;/dev/</span></code>.
+When a PR merges into <code class="docutils literal notranslate"><span class="pre">main</span></code>, the workflow removes its preview folder. The preview URL expires
+when GitHub Pages deploys that change. Closing a PR without merging it keeps its preview.</p>
 <p>The file <code class="docutils literal notranslate"><span class="pre">.github/docs-preview-repository</span></code> names the preview repository (<code class="docutils literal notranslate"><span class="pre">genedan/alto</span></code>). Set that repository’s Pages source to the root of its <code class="docutils literal notranslate"><span class="pre">docs-previews</span></code> branch with a
 <code class="docutils literal notranslate"><span class="pre">.nojekyll</span></code> file. Add a write deploy key to the preview repository and store the private key as
 <code class="docutils literal notranslate"><span class="pre">DOCS_PREVIEW_DEPLOY_KEY</span></code> in the upstream <code class="docutils literal notranslate"><span class="pre">docs-preview-publisher</span></code> environment. Restrict that environment to
