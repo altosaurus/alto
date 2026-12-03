@@ -4,9 +4,8 @@ on:
   workflow_run:
     workflows: ["Docs check"]
     types: [completed]
-  pull_request_target:
+  push:
     branches: [main]
-    types: [closed]
 
 permissions: {}
 
@@ -14,7 +13,7 @@ jobs:
   locate:
     if: >-
       github.repository == 'altosaurus/alto' &&
-      (github.event.pull_request.merged == true ||
+      (github.event_name == 'push' ||
        (github.event.workflow_run.event == 'pull_request' &&
         github.event.workflow_run.path == '.github/workflows/docs-check.yml'))
     runs-on: ubuntu-latest
@@ -23,33 +22,49 @@ jobs:
       pull-requests: read
     outputs:
       pr: ${{ steps.find.outputs.pr }}
+      prs: ${{ steps.find.outputs.prs }}
       repository: ${{ steps.find.outputs.repository }}
     steps:
       # workflow_run.pull_requests can be empty for forks. Resolve identity from GitHub, never the artifact.
       - id: find
         env:
           GH_TOKEN: ${{ github.token }}
-          MERGED_PR: ${{ github.event.pull_request.number }}
           HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          pr="$MERGED_PR"
-          if [[ -z "$pr" ]]; then
-            pr=$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f base=main \
-              -f head="${HEAD_REPO%/*}:$HEAD_BRANCH" \
-              --jq '.[] | select(.head.repo.full_name == env.HEAD_REPO and .head.sha == env.HEAD_SHA) | .number')
-          fi
-          echo "pr=$pr" >> "$GITHUB_OUTPUT"
           repository=$(gh api -H 'Accept: application/vnd.github.raw+json' \
             "repos/$GITHUB_REPOSITORY/contents/.github/docs-preview-repository?ref=$GITHUB_SHA")
           echo "repository=$repository" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            # Check the published folders so a later push can also recover a missed cleanup.
+            folders=$(gh api "repos/$repository/git/trees/docs-previews" \
+              --jq '.tree[] | select(.type == "tree" and (.path | test("^pr-[1-9][0-9]*$"))) | .path')
+            merged=()
+            for folder in $folders; do
+              number=${folder#pr-}
+              state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number" --jq '.merged')
+              if [[ "$state" == true ]]; then merged+=("$number"); fi
+            done
+            prs=$(jq -cn --args '$ARGS.positional' -- "${merged[@]}")
+          else
+            pr=$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f base=main \
+              -f head="${HEAD_REPO%/*}:$HEAD_BRANCH" \
+              --jq '.[] | select(.head.repo.full_name == env.HEAD_REPO and .head.sha == env.HEAD_SHA) | .number')
+            echo "pr=$pr" >> "$GITHUB_OUTPUT"
+            prs=$(jq -cn --arg pr "$pr" '[$pr | select(length > 0)]')
+          fi
+          echo "prs=$prs" >> "$GITHUB_OUTPUT"
 
   publish:
     needs: locate
-    if: needs.locate.outputs.pr != '' && (github.event.pull_request.merged == true || github.event.workflow_run.conclusion == 'success')
+    if: needs.locate.outputs.prs != '[]' && (github.event_name == 'push' || github.event.workflow_run.conclusion == 'success')
+    strategy:
+      fail-fast: false
+      matrix:
+        pr: ${{ fromJSON(needs.locate.outputs.prs) }}
     concurrency:
-      group: docs-preview-files-${{ needs.locate.outputs.pr }}
+      group: docs-preview-files-${{ matrix.pr }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -60,7 +75,7 @@ jobs:
       pull-requests: read
     env:
       GH_TOKEN: ${{ github.token }}
-      PR: ${{ needs.locate.outputs.pr }}
+      PR: ${{ matrix.pr }}
       HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
       BUILD_ID: ${{ github.event.workflow_run.id }}
       BUILD_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
@@ -83,7 +98,7 @@ jobs:
 
       - name: Update the preview site
         env:
-          PREVIEW_ACTION: ${{ github.event_name == 'pull_request_target' && 'remove' || 'publish' }}
+          PREVIEW_ACTION: ${{ github.event_name == 'push' && 'remove' || 'publish' }}
           DOCS_PREVIEW_DEPLOY_KEY: ${{ secrets.DOCS_PREVIEW_DEPLOY_KEY }}
         run: |
           umask 077
