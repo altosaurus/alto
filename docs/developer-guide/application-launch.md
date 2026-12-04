@@ -4,7 +4,11 @@ parent: developer-guide
 order: 1
 permalink: /developer-guide/application-launch/
 ---
-The first window you see depends on who has used Alto before. On a new installation, Alto asks for a name. On the next launch, it can open directly to the exercise catalog. To see where those paths diverge, open `alto/__main__.py` in your editor and follow one launch through `main()`. [Module source on GitHub](https://github.com/altosaurus/alto/blob/{{ site.source_revision | default: 'main' }}/alto/__main__.py)
+The first window you see depends on who has used Alto before. On a new installation, Alto asks for a name. On the next launch, it can open directly to the exercise catalog. To see where those paths diverge, open `alto/__main__.py` in your editor and follow one launch through `main()`.
+
+:::{seealso}
+- [Module source on GitHub](https://github.com/altosaurus/alto/blob/{{ site.source_revision | default: 'main' }}/alto/__main__.py)
+:::
 
 ## A first run from the terminal
 
@@ -61,7 +65,12 @@ if profile is None:
     remember_profile(profile)
 ```
 
-For this run, `database_path()` resolves to `data/alto.db` inside the temporary directory. `Database` opens SQLite and creates the tables for a new database. `automatic_startup_profile(db)` returns `None` for an empty table, so `main()` calls `prompt_for_profile(db)` to open the welcome dialog. [Database API]({{ '/api/alto.learning.database/class-database/' | relative_url }}) · [Profile selection code]({{ '/api/alto.application/function-automatic_startup_profile/' | relative_url }})
+For this run, `database_path()` resolves to `data/alto.db` inside the temporary directory. `Database` opens SQLite and creates the tables for a new database. `automatic_startup_profile(db)` returns `None` for an empty table, so `main()` calls `prompt_for_profile(db)` to open the welcome dialog.
+
+:::{seealso}
+- [Database API]({{ '/api/alto.learning.database/class-database/' | relative_url }})
+- [Profile selection code]({{ '/api/alto.application/function-automatic_startup_profile/' | relative_url }})
+:::
 
 {% include component-shot.html screen="profile-create" width=380 height=200 alt="The welcome dialog is waiting for a name while main is inside prompt_for_profile." %}
 
@@ -84,7 +93,13 @@ app.aboutToQuit.connect(session.shutdown)
 window = MainWindow(session)
 ```
 
-The first line pairs Ada’s profile with the open database. An exercise can now ask the learner for a question or record an answer against that profile. The `AppSession` in `alto/application.py` holds what outlives any window: the learner, the MIDI listener on Linux, the Anki Exporter's process, and the running process. When it starts, it applies the saved preferences: each exercise's options, the instrument, the metronome click and the notation and keyboard styles. It switches profiles, reopens the remembered profile and reapplies the preferences after a backup is imported or the defaults are restored, and restarts Alto. Its `settings_restored` signal tells the listener to reread the saved keyboard, and `shutdown()` disconnects the listener and closes the exporter when the application quits. The window displays the session and redraws itself from the session's signals. To find the code behind the screen you now see, step into `MainWindow.__init__()` in `alto/ui/main_window.py`. It connects to the session, sets the starting size, restores saved window geometry if available, and calls `_build_contents()`. [Learner API]({{ '/api/alto.learning.learner/class-learner/' | relative_url }}) · [AppSession API]({{ '/api/alto.application/class-appsession/' | relative_url }}) · [MainWindow API]({{ '/api/alto.ui.main_window/class-mainwindow/' | relative_url }})
+The first line pairs Ada’s profile with the open database. An exercise can now ask the learner for a question or record an answer against that profile. The `AppSession` in `alto/application.py` holds what outlives any window: the learner, the MIDI listener on Linux, the Anki Exporter's process, and the running process. When it starts, it applies the saved preferences: each exercise's options, the instrument, the metronome click and the notation and keyboard styles. It switches profiles, reopens the remembered profile and reapplies the preferences after a backup is imported or the defaults are restored, and restarts Alto. Its `settings_restored` signal tells the listener to reread the saved keyboard, and `shutdown()` disconnects the listener and closes the exporter when the application quits. The window displays the session and redraws itself from the session's signals. To find the code behind the screen you now see, step into `MainWindow.__init__()` in `alto/ui/main_window.py`. It connects to the session, sets the starting size, restores saved window geometry if available, and calls `_build_contents()`.
+
+:::{seealso}
+- [Learner API]({{ '/api/alto.learning.learner/class-learner/' | relative_url }})
+- [AppSession API]({{ '/api/alto.application/class-appsession/' | relative_url }})
+- [MainWindow API]({{ '/api/alto.ui.main_window/class-mainwindow/' | relative_url }})
+:::
 
 Inside `_build_contents()`, follow `WorkspaceBrowser` into `alto/ui/shell/workspace_browser.py`. It creates a `CurrentPageStack` and adds the catalog as its first page. In the screenshot, select the **Note Identification** tile to inspect `ExerciseCard`, or select the catalog to inspect `HomePage`, which arranges those cards. `TopBar` provides the toolbar and search field.
 

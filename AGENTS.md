@@ -44,6 +44,21 @@
   Pass the repository-relative `path` and the inclusive `start` and `end` text anchors, as on the
   [AppSession page](docs/developer-guide/ui-controllers/app-session.md), so the excerpt follows edits to the file.
 
+## Developer guide related links
+
+- Put links to related API pages, guides, source files and workflows in a **See also** callout after the paragraph
+  they support, one link per line, instead of trailing them after the prose:
+
+  ```markdown
+  :::{seealso}
+  - [AppSession API]({{ '/api/alto.application/class-appsession/' | relative_url }})
+  - [Application launch]({{ '/developer-guide/application-launch/' | relative_url }})
+  :::
+  ```
+
+- Inside a list item, indent the callout to the item's text. A link that is part of a sentence stays inline, and so
+  does a link in a table cell, where a callout cannot go.
+
 ## Developer guide diagrams
 
 - Use the [ProfileDialog walkthrough](docs/developer-guide/ui-components/profile-dialog.md#profile-switch-walkthrough)

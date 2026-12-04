@@ -40,9 +40,18 @@ Each line connects a subclass to its immediate parent. The links open the class 
 
 ## Question generation
 
-**Shared behavior.** `Exercise` defines the catalog metadata and the contract for generating a `Question`. It also provides defaults for instructions, finding distinct practice items, and reviewing saved questions. The `Question` carries the prompt, the expected answer, and the data needed to display it. `ExerciseView` is the Qt widget that presents the question and handles learner input. [Question API]({{ '/api/alto.exercises.base/class-question/' | relative_url }}) · [Exercise view walkthrough]({{ '/developer-guide/exercise-view/' | relative_url }})
+**Shared behavior.** `Exercise` defines the catalog metadata and the contract for generating a `Question`. It also provides defaults for instructions, finding distinct practice items, and reviewing saved questions. The `Question` carries the prompt, the expected answer, and the data needed to display it. `ExerciseView` is the Qt widget that presents the question and handles learner input.
 
-**Answer choices.** In Beat Identification, `make_question()` writes two measures, sets the correct meter, and supplies the eligible answer labels. The inherited `ChoiceExercise.generate()` then calls `limit_buttons()`. With **Limited** selected, it samples distractors while keeping the choices needed for a correct answer. Each exercise class has its own button settings. [ChoiceExercise.generate]({{ '/api/alto.exercises.base/class-choiceexercise/#choiceexercisegenerate' | relative_url }})
+:::{seealso}
+- [Question API]({{ '/api/alto.exercises.base/class-question/' | relative_url }})
+- [Exercise view walkthrough]({{ '/developer-guide/exercise-view/' | relative_url }})
+:::
+
+**Answer choices.** In Beat Identification, `make_question()` writes two measures, sets the correct meter, and supplies the eligible answer labels. The inherited `ChoiceExercise.generate()` then calls `limit_buttons()`. With **Limited** selected, it samples distractors while keeping the choices needed for a correct answer. Each exercise class has its own button settings.
+
+:::{seealso}
+- [ChoiceExercise.generate]({{ '/api/alto.exercises.base/class-choiceexercise/#choiceexercisegenerate' | relative_url }})
+:::
 
 **Constructed answers.** In Beat Construction, `generate()` supplies the rhythm and the meter. The learner marks beat positions in both measures. Note, Interval, Scale, and Chord Construction likewise ask the learner to place notes. Chord Construction reuses the Scale Construction staff with `Question.stacked` set, so the notes share one column and count in any order. Keyboard Chord Construction sets `Question.construct_keys` instead: the question view makes its keyboard playable, a click presses or releases a key, and `Question.check_keys` accepts the chord's keys moved by whole octaves. Key Signature Construction uses the sharp/flat fork, while Order of Keys asks for the position of each accidental. These exercises inherit directly from `Exercise`. Their editing and submission buttons operate on the answer the learner is building.
 
@@ -67,6 +76,15 @@ Two `ChoiceExercise` subclasses also accept input on the staff. **Clef Basics** 
 
 ## Registration and instrument packs
 
-Importing `alto.exercises` loads `library.py`, where `@register` adds each built-in class to `REGISTRY` alongside others in its catalog category. The catalog can therefore show Beat Identification and Beat Construction together under **Rhythm** even though they have different immediate parents. For a new built-in with answer choices, start with `ChoiceExercise.make_question()`. For a new placement exercise, start with `Exercise.generate()`. [Adding an exercise]({{ '/development/#adding-an-exercise' | relative_url }})
+Importing `alto.exercises` loads `library.py`, where `@register` adds each built-in class to `REGISTRY` alongside others in its catalog category. The catalog can therefore show Beat Identification and Beat Construction together under **Rhythm** even though they have different immediate parents. For a new built-in with answer choices, start with `ChoiceExercise.make_question()`. For a new placement exercise, start with `Exercise.generate()`.
 
-Instrument packs join the same tree at runtime. For example, the viola pack declares **Viola Note Identification** in `pack.json`. `read_pack()` creates the class `pack.viola.first-position` with `PackExercise` as its parent. `load_packs()` registers that class in the same catalog. The generated class inherits card selection from `PackExercise` and button limiting from `ChoiceExercise`. [Pack loader API]({{ '/api/alto.exercises.packs/function-read_pack/' | relative_url }}) · [Plugin manifest]({{ '/plugins/api/' | relative_url }})
+:::{seealso}
+- [Adding an exercise]({{ '/development/#adding-an-exercise' | relative_url }})
+:::
+
+Instrument packs join the same tree at runtime. For example, the viola pack declares **Viola Note Identification** in `pack.json`. `read_pack()` creates the class `pack.viola.first-position` with `PackExercise` as its parent. `load_packs()` registers that class in the same catalog. The generated class inherits card selection from `PackExercise` and button limiting from `ChoiceExercise`.
+
+:::{seealso}
+- [Pack loader API]({{ '/api/alto.exercises.packs/function-read_pack/' | relative_url }})
+- [Plugin manifest]({{ '/plugins/api/' | relative_url }})
+:::

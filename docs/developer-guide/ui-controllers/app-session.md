@@ -4,9 +4,14 @@ parent: ui-controllers
 order: 0
 permalink: /developer-guide/ui-controllers/app-session/
 ---
-`AppSession` holds the active learner, optional MIDI input, and Anki exporter. At startup, `main()` creates the session with the Qt application as its parent and passes it to `MainWindow`. The line `app.aboutToQuit.connect(session.shutdown)` registers the session’s cleanup method. Later, just before Qt leaves its main event loop, it emits the `aboutToQuit` signal. Qt then calls `session.shutdown()`, which closes the Anki exporter and disconnects the MIDI input if one is present. [Application launch]({{ '/developer-guide/application-launch/' | relative_url }}) · [AppSession API]({{ '/api/alto.application/class-appsession/' | relative_url }})
+`AppSession` holds the active learner, optional MIDI input, and Anki exporter. At startup, `main()` creates the session with the Qt application as its parent and passes it to `MainWindow`. The line `app.aboutToQuit.connect(session.shutdown)` registers the session’s cleanup method. Later, just before Qt leaves its main event loop, it emits the `aboutToQuit` signal. Qt then calls `session.shutdown()`, which closes the Anki exporter and disconnects the MIDI input if one is present.
 
 {% include source-listing.html path="alto/__main__.py" start="session = AppSession(" end="window = MainWindow(session)" %}
+
+:::{seealso}
+- [Application launch]({{ '/developer-guide/application-launch/' | relative_url }})
+- [AppSession API]({{ '/api/alto.application/class-appsession/' | relative_url }})
+:::
 
 ## Window attachment
 
@@ -38,7 +43,11 @@ When `main()` calls `MainWindow(session)`, the new `MainWindow` calls `AppSessio
 
 ## Profile switching
 
-When a learner chooses another profile, `MainWindow` passes the chosen `Profile` to `session.switch_profile()`. The session closes the exporter showing the previous profile’s reviews, calls `learner.set_profile(profile)`, remembers the new profile ID, and emits `profile_changed`. By the time the window receives that signal and refreshes the catalog, the learner already has the new profile. [Profile switch walkthrough]({{ '/developer-guide/ui-components/profile-dialog/#profile-switch-walkthrough' | relative_url }})
+When a learner chooses another profile, `MainWindow` passes the chosen `Profile` to `session.switch_profile()`. The session closes the exporter showing the previous profile’s reviews, calls `learner.set_profile(profile)`, remembers the new profile ID, and emits `profile_changed`. By the time the window receives that signal and refreshes the catalog, the learner already has the new profile.
+
+:::{seealso}
+- [Profile switch walkthrough]({{ '/developer-guide/ui-components/profile-dialog/#profile-switch-walkthrough' | relative_url }})
+:::
 
 ## Shutdown
 

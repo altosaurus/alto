@@ -8,7 +8,12 @@ Use uv to create a Python environment for your checkout of Alto. It installs Alt
 
 ## Source checkout
 
-You’ll need Git to clone the repository and uv to manage the Python environment. After installing them, open a new terminal and run `git --version` and `uv --version` to check that both are available. [Install Git](https://git-scm.com/install/) · [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
+You’ll need Git to clone the repository and uv to manage the Python environment. After installing them, open a new terminal and run `git --version` and `uv --version` to check that both are available.
+
+:::{seealso}
+- [Install Git](https://git-scm.com/install/)
+- [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
+:::
 
 Clone Alto and enter the repository. If you already have a checkout, open a terminal in the folder that contains `pyproject.toml`.
 
@@ -88,4 +93,8 @@ The `uv sync` command above installs the application libraries and the `dev` too
 
 Setuptools builds Alto as a Python package, including the editable installation used during development. The `package` extra adds PyInstaller to bundle desktop releases. The Windows and macOS build scripts also use Pillow to convert Alto’s PNG icon to the platform’s icon format.
 
-For documentation work, uv installs the locked `docs` dependency group. Sphinx builds the HTML and search index, MyST parses the Markdown guides, and AutoAPI reads Python signatures and docstrings. Python Liquid renders the shared figures and download links. [Building the docs]({{ '/development/' | relative_url }}#building-the-docs)
+For documentation work, uv installs the locked `docs` dependency group. Sphinx builds the HTML and search index, MyST parses the Markdown guides, and AutoAPI reads Python signatures and docstrings. Python Liquid renders the shared figures and download links.
+
+:::{seealso}
+- [Building the docs]({{ '/development/' | relative_url }}#building-the-docs)
+:::

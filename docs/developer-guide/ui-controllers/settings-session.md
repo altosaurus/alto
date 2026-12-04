@@ -4,11 +4,19 @@ parent: ui-controllers
 order: 2
 permalink: /developer-guide/ui-controllers/settings-session/
 ---
-`SettingsSession` manages the settings dialog for one main window. `MainWindow` keeps the controller in `self.preferences`. Its `dialog` field holds the open `AppSettingsDialog` or `None`. [SettingsSession API]({{ '/api/alto.ui.preferences.settings_flow/class-settingssession/' | relative_url }})
+`SettingsSession` manages the settings dialog for one main window. `MainWindow` keeps the controller in `self.preferences`. Its `dialog` field holds the open `AppSettingsDialog` or `None`.
+
+:::{seealso}
+- [SettingsSession API]({{ '/api/alto.ui.preferences.settings_flow/class-settingssession/' | relative_url }})
+:::
 
 ## Opening Settings
 
-The toolbar’s **Settings** action calls `MainWindow.open_settings()`, which delegates to `self.preferences.open()`. On the first call, the controller creates a dialog with the learner and MIDI input from `AppSession`, connects its signals, and calls `show()`. The main window remains usable. Choosing **Settings** again raises and activates the same dialog. [Settings flow diagram]({{ '/developer-guide/ui-components/main-window/#component-diagrams' | relative_url }})
+The toolbar’s **Settings** action calls `MainWindow.open_settings()`, which delegates to `self.preferences.open()`. On the first call, the controller creates a dialog with the learner and MIDI input from `AppSession`, connects its signals, and calls `show()`. The main window remains usable. Choosing **Settings** again raises and activates the same dialog.
+
+:::{seealso}
+- [Settings flow diagram]({{ '/developer-guide/ui-components/main-window/#component-diagrams' | relative_url }})
+:::
 
 ## Settings changes
 
