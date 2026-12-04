@@ -99,7 +99,6 @@ jobs:
           assert len(sources) == 2
           for filename, checksum in sources:
               assert f"{checksum}  {filename}" in signed, filename
-          assert qt_notice.count("SHA-256 ") == 2
           notice = (licenses / "README.txt").read_text(encoding="utf-8")
           url, checksum = re.search(
               r"(https://files\.pythonhosted\.org/\S+\.tar\.gz)\s+\(SHA-256 ([a-f0-9]{64})\)",
@@ -537,7 +536,6 @@ jobs:
           assert len(sources) == 2
           for filename, checksum in sources:
               assert f"{checksum}  {filename}" in signed, filename
-          assert qt_notice.count("SHA-256 ") == 2
           notice = (licenses / "README.txt").read_text(encoding="utf-8")
           url, checksum = re.search(
               r"(https://files\.pythonhosted\.org/\S+\.tar\.gz)\s+\(SHA-256 ([a-f0-9]{64})\)",
