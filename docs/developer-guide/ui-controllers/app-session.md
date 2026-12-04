@@ -1,7 +1,7 @@
 ---
 title: AppSession
 parent: ui-controllers
-order: 2
+order: 0
 permalink: /developer-guide/ui-controllers/app-session/
 ---
 `AppSession` holds the active learner, optional MIDI input, and Anki exporter. Its normal lifetime spans the application. During startup, `main()` creates the session with the Qt application as its parent, connects `aboutToQuit` to its shutdown handler, and passes the session to `MainWindow`. [Application launch]({{ '/developer-guide/application-launch/' | relative_url }}) · [AppSession API]({{ '/api/alto.application/class-appsession/' | relative_url }})

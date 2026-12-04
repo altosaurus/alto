@@ -1,7 +1,7 @@
 ---
 title: SettingsSession
 parent: ui-controllers
-order: 1
+order: 2
 permalink: /developer-guide/ui-controllers/settings-session/
 ---
 `SettingsSession` manages the settings dialog for one main window. `MainWindow` keeps the controller in `self.preferences`. Its `dialog` field holds the open `AppSettingsDialog` or `None`. [SettingsSession API]({{ '/api/alto.ui.preferences.settings_flow/class-settingssession/' | relative_url }})

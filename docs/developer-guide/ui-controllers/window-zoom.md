@@ -1,7 +1,7 @@
 ---
 title: WindowZoom
 parent: ui-controllers
-order: 0
+order: 1
 permalink: /developer-guide/ui-controllers/window-zoom/
 ---
 `WindowZoom` coordinates a window’s zoom shortcuts, workspace preview, and toolbar percentage label. `MainWindow` creates it once and passes `self.rebuild` as the handler for `rebuild_requested`. The shortcuts and timers therefore survive when the window replaces its contents. [WindowZoom API]({{ '/api/alto.ui.shell.window_zoom/class-windowzoom/' | relative_url }})
