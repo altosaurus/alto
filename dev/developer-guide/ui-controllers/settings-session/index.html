@@ -11,7 +11,7 @@
 </script>
   
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=22e5d52b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=83161999" />
     <link rel="stylesheet" type="text/css" href="../../../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../../../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
@@ -23,7 +23,7 @@
     <link rel="icon" href="../../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../../about/" />
     <link rel="search" title="Search" href="../../../search/" />
-    <link rel="next" title="AppSession" href="../app-session/" />
+    <link rel="next" title="Exercises" href="../../exercises/" />
     <link rel="prev" title="WindowZoom" href="../window-zoom/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
@@ -167,7 +167,7 @@
       <button type="button" class="nav-toggle" data-category="UI controllers" aria-controls="nav-developer-guide/ui-controllers" aria-expanded="true" aria-label="Collapse UI controllers" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../window-zoom/">WindowZoom</a></li><li><a class="row" href="#" aria-current="page">SettingsSession</a></li><li><a class="row" href="../app-session/">AppSession</a></li></ul></li><li><a class="row" href="../../exercises/">Exercises</a></li><li><a class="row" href="../../database/">Database</a></li><li><a class="row" href="../../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../app-session/">AppSession</a></li><li><a class="row" href="../window-zoom/">WindowZoom</a></li><li><a class="row" href="#" aria-current="page">SettingsSession</a></li></ul></li><li><a class="row" href="../../exercises/">Exercises</a></li><li><a class="row" href="../../database/">Database</a></li><li><a class="row" href="../../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="../../devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -972,7 +972,12 @@
       <button type="button" class="nav-toggle" data-category="About" aria-controls="nav-about" aria-expanded="true" aria-label="Collapse About" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-about"><li><a class="row" href="../../../roadmap/">Roadmap</a></li><li><a class="row" href="../../../release-notes/">Release notes</a></li><li><a class="row" href="../../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../../contents/">Contents</a></li>
+    </div><ul class="kids" id="nav-about"><li><div class="nav-row">
+      <a class="row" href="../../../roadmap/">Roadmap</a>
+      <button type="button" class="nav-toggle" data-category="Roadmap" aria-controls="nav-roadmap" aria-expanded="true" aria-label="Collapse Roadmap" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-roadmap"><li><a class="row" href="../../../roadmap/code-review/">Code Review</a></li></ul></li><li><a class="row" href="../../../release-notes/">Release notes</a></li><li><a class="row" href="../../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../../contents/">Contents</a></li>
 </ul></div>
       </nav>
     </aside>
@@ -991,10 +996,22 @@
           
   <section class="tex2jax_ignore mathjax_ignore" id="settingssession">
 <h1>SettingsSession</h1>
-<p><code class="docutils literal notranslate"><span class="pre">SettingsSession</span></code> manages the settings dialog for one main window. <code class="docutils literal notranslate"><span class="pre">MainWindow</span></code> keeps the controller in <code class="docutils literal notranslate"><span class="pre">self.preferences</span></code>. Its <code class="docutils literal notranslate"><span class="pre">dialog</span></code> field holds the open <code class="docutils literal notranslate"><span class="pre">AppSettingsDialog</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>. <a class="reference external" href="../../../api/alto.ui.preferences.settings_flow/class-settingssession/">SettingsSession API</a></p>
+<p><code class="docutils literal notranslate"><span class="pre">SettingsSession</span></code> manages the settings dialog for one main window. <code class="docutils literal notranslate"><span class="pre">MainWindow</span></code> keeps the controller in <code class="docutils literal notranslate"><span class="pre">self.preferences</span></code>. Its <code class="docutils literal notranslate"><span class="pre">dialog</span></code> field holds the open <code class="docutils literal notranslate"><span class="pre">AppSettingsDialog</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../../api/alto.ui.preferences.settings_flow/class-settingssession/">SettingsSession API</a></p></li>
+</ul>
+</div>
 <section id="opening-settings">
 <h2>Opening Settings</h2>
-<p>The toolbar’s <strong>Settings</strong> action calls <code class="docutils literal notranslate"><span class="pre">MainWindow.open_settings()</span></code>, which delegates to <code class="docutils literal notranslate"><span class="pre">self.preferences.open()</span></code>. On the first call, the controller creates a dialog with the learner and MIDI input from <code class="docutils literal notranslate"><span class="pre">AppSession</span></code>, connects its signals, and calls <code class="docutils literal notranslate"><span class="pre">show()</span></code>. The main window remains usable. Choosing <strong>Settings</strong> again raises and activates the same dialog. <a class="reference external" href="../../ui-components/main-window/#component-diagrams">Settings flow diagram</a></p>
+<p>The toolbar’s <strong>Settings</strong> action calls <code class="docutils literal notranslate"><span class="pre">MainWindow.open_settings()</span></code>, which delegates to <code class="docutils literal notranslate"><span class="pre">self.preferences.open()</span></code>. On the first call, the controller creates a dialog with the learner and MIDI input from <code class="docutils literal notranslate"><span class="pre">AppSession</span></code>, connects its signals, and calls <code class="docutils literal notranslate"><span class="pre">show()</span></code>. The main window remains usable. Choosing <strong>Settings</strong> again raises and activates the same dialog.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../ui-components/main-window/#component-diagrams">Settings flow diagram</a></p></li>
+</ul>
+</div>
 </section>
 <section id="settings-changes">
 <h2>Settings changes</h2>
@@ -1032,11 +1049,11 @@
               </span>
             </a>
             
-            <a class="next" rel="next" href="../app-session/">
+            <a class="next" rel="next" href="../../exercises/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                AppSession
+                Exercises
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>

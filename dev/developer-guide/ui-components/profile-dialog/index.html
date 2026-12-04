@@ -11,7 +11,7 @@
 </script>
   
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=22e5d52b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=83161999" />
     <link rel="stylesheet" type="text/css" href="../../../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../../../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
@@ -167,7 +167,7 @@
       <button type="button" class="nav-toggle" data-category="UI controllers" aria-controls="nav-developer-guide/ui-controllers" aria-expanded="true" aria-label="Collapse UI controllers" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../../ui-controllers/settings-session/">SettingsSession</a></li><li><a class="row" href="../../ui-controllers/app-session/">AppSession</a></li></ul></li><li><a class="row" href="../../exercises/">Exercises</a></li><li><a class="row" href="../../database/">Database</a></li><li><a class="row" href="../../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../../ui-controllers/app-session/">AppSession</a></li><li><a class="row" href="../../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../../ui-controllers/settings-session/">SettingsSession</a></li></ul></li><li><a class="row" href="../../exercises/">Exercises</a></li><li><a class="row" href="../../database/">Database</a></li><li><a class="row" href="../../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="../../devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -972,7 +972,12 @@
       <button type="button" class="nav-toggle" data-category="About" aria-controls="nav-about" aria-expanded="true" aria-label="Collapse About" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-about"><li><a class="row" href="../../../roadmap/">Roadmap</a></li><li><a class="row" href="../../../release-notes/">Release notes</a></li><li><a class="row" href="../../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../../contents/">Contents</a></li>
+    </div><ul class="kids" id="nav-about"><li><div class="nav-row">
+      <a class="row" href="../../../roadmap/">Roadmap</a>
+      <button type="button" class="nav-toggle" data-category="Roadmap" aria-controls="nav-roadmap" aria-expanded="true" aria-label="Collapse Roadmap" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-roadmap"><li><a class="row" href="../../../roadmap/code-review/">Code Review</a></li></ul></li><li><a class="row" href="../../../release-notes/">Release notes</a></li><li><a class="row" href="../../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../../contents/">Contents</a></li>
 </ul></div>
       </nav>
     </aside>
@@ -991,10 +996,22 @@
           
   <section class="tex2jax_ignore mathjax_ignore" id="profiledialog">
 <h1>ProfileDialog</h1>
-<p><code class="docutils literal notranslate"><span class="pre">ProfileDialog</span></code> is the modal Qt dialog that asks who is practicing. It appears as <strong>Welcome</strong> when the database has no profiles and as <strong>Profile</strong> when there are names to choose from. Both forms give the caller the same result. After the dialog is accepted, its <code class="docutils literal notranslate"><span class="pre">chosen</span></code> attribute holds a <code class="docutils literal notranslate"><span class="pre">Profile</span></code> with a database ID and a name. <a class="reference external" href="../../../api/alto.ui.tools.profile_dialog/class-profiledialog/">ProfileDialog API</a></p>
+<p><code class="docutils literal notranslate"><span class="pre">ProfileDialog</span></code> is the modal Qt dialog that asks who is practicing. It appears as <strong>Welcome</strong> when the database has no profiles and as <strong>Profile</strong> when there are names to choose from. Both forms give the caller the same result. After the dialog is accepted, its <code class="docutils literal notranslate"><span class="pre">chosen</span></code> attribute holds a <code class="docutils literal notranslate"><span class="pre">Profile</span></code> with a database ID and a name.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../../api/alto.ui.tools.profile_dialog/class-profiledialog/">ProfileDialog API</a></p></li>
+</ul>
+</div>
 <section id="profile-creation">
 <h2>Profile creation</h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">name_field</span></code> text box accepts up to 40 characters. Pressing Return in that field, clicking <strong>Create profile</strong> on first launch, or clicking <strong>Add</strong> in the chooser all call <code class="docutils literal notranslate"><span class="pre">_create()</span></code>. That method passes the text to <code class="docutils literal notranslate"><span class="pre">Database.add_profile()</span></code>, which normalizes whitespace, inserts the row, and returns the new profile. The dialog assigns it to <code class="docutils literal notranslate"><span class="pre">chosen</span></code> and calls <code class="docutils literal notranslate"><span class="pre">accept()</span></code>. Adding a name in the chooser therefore selects it immediately. <a class="reference external" href="../../../api/alto.learning.database/class-database/">Database API</a></p>
+<p>The <code class="docutils literal notranslate"><span class="pre">name_field</span></code> text box accepts up to 40 characters. Pressing Return in that field, clicking <strong>Create profile</strong> on first launch, or clicking <strong>Add</strong> in the chooser all call <code class="docutils literal notranslate"><span class="pre">_create()</span></code>. That method passes the text to <code class="docutils literal notranslate"><span class="pre">Database.add_profile()</span></code>, which normalizes whitespace, inserts the row, and returns the new profile. The dialog assigns it to <code class="docutils literal notranslate"><span class="pre">chosen</span></code> and calls <code class="docutils literal notranslate"><span class="pre">accept()</span></code>. Adding a name in the chooser therefore selects it immediately.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../../api/alto.learning.database/class-database/">Database API</a></p></li>
+</ul>
+</div>
 <p>To trace a validation failure, try adding <code class="docutils literal notranslate"><span class="pre">ada</span></code> when <strong>Ada</strong> already exists. The database raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for the duplicate. The dialog displays the exception message below the field and stays open so the learner can edit the name. A blank name follows the same path.</p>
 <figure class="shot component-shot">
   <div class="component-map">
@@ -1095,7 +1112,15 @@
   <img class="profile-overview" src="../../../assets/img/profile-switch-overview.svg" width="736" height="426" alt="Ten numbered actions trace Ben’s selection from the dialog to MainWindow, AppSession, and Learner.">
 </figure><script defer src="../../../assets/js/profile-walkthrough.js"></script>
 <p><a class="reference external" href="../../../assets/img/profile-switch-overview.svg">Open the numbered overview as an image</a>.</p>
-<p>To debug an incorrect switch, inspect <code class="docutils literal notranslate"><span class="pre">dialog.chosen.id</span></code> after <code class="docutils literal notranslate"><span class="pre">exec()</span></code> returns, then follow that ID into <code class="docutils literal notranslate"><span class="pre">AppSession.switch_profile()</span></code>. The dialog interactions are covered in <code class="docutils literal notranslate"><span class="pre">tests/test_dialogs.py</span></code>, automatic selection in <code class="docutils literal notranslate"><span class="pre">tests/test_application.py</span></code>, and the launch and menu paths in <code class="docutils literal notranslate"><span class="pre">tests/test_main_window.py</span></code>. <a class="reference external" href="../../../api/alto.application/function-automatic_startup_profile/">Startup selection</a> · <a class="reference external" href="../../../api/alto.ui.tools.profile_dialog/function-prompt_for_profile/">Shared picker</a> · <a class="reference external" href="../../../api/alto.application/class-appsession/">AppSession API</a></p>
+<p>To debug an incorrect switch, inspect <code class="docutils literal notranslate"><span class="pre">dialog.chosen.id</span></code> after <code class="docutils literal notranslate"><span class="pre">exec()</span></code> returns, then follow that ID into <code class="docutils literal notranslate"><span class="pre">AppSession.switch_profile()</span></code>. The dialog interactions are covered in <code class="docutils literal notranslate"><span class="pre">tests/test_dialogs.py</span></code>, automatic selection in <code class="docutils literal notranslate"><span class="pre">tests/test_application.py</span></code>, and the launch and menu paths in <code class="docutils literal notranslate"><span class="pre">tests/test_main_window.py</span></code>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../../api/alto.application/function-automatic_startup_profile/">Startup selection</a></p></li>
+<li><p><a class="reference external" href="../../../api/alto.ui.tools.profile_dialog/function-prompt_for_profile/">Shared picker</a></p></li>
+<li><p><a class="reference external" href="../../../api/alto.application/class-appsession/">AppSession API</a></p></li>
+</ul>
+</div>
 </section>
 </section>
 </section>

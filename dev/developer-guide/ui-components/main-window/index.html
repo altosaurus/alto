@@ -11,7 +11,7 @@
 </script>
   
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=22e5d52b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=83161999" />
     <link rel="stylesheet" type="text/css" href="../../../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../../../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
@@ -167,7 +167,7 @@
       <button type="button" class="nav-toggle" data-category="UI controllers" aria-controls="nav-developer-guide/ui-controllers" aria-expanded="true" aria-label="Collapse UI controllers" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../../ui-controllers/settings-session/">SettingsSession</a></li><li><a class="row" href="../../ui-controllers/app-session/">AppSession</a></li></ul></li><li><a class="row" href="../../exercises/">Exercises</a></li><li><a class="row" href="../../database/">Database</a></li><li><a class="row" href="../../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../../ui-controllers/app-session/">AppSession</a></li><li><a class="row" href="../../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../../ui-controllers/settings-session/">SettingsSession</a></li></ul></li><li><a class="row" href="../../exercises/">Exercises</a></li><li><a class="row" href="../../database/">Database</a></li><li><a class="row" href="../../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="../../devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -972,7 +972,12 @@
       <button type="button" class="nav-toggle" data-category="About" aria-controls="nav-about" aria-expanded="true" aria-label="Collapse About" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-about"><li><a class="row" href="../../../roadmap/">Roadmap</a></li><li><a class="row" href="../../../release-notes/">Release notes</a></li><li><a class="row" href="../../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../../contents/">Contents</a></li>
+    </div><ul class="kids" id="nav-about"><li><div class="nav-row">
+      <a class="row" href="../../../roadmap/">Roadmap</a>
+      <button type="button" class="nav-toggle" data-category="Roadmap" aria-controls="nav-roadmap" aria-expanded="true" aria-label="Collapse Roadmap" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-roadmap"><li><a class="row" href="../../../roadmap/code-review/">Code Review</a></li></ul></li><li><a class="row" href="../../../release-notes/">Release notes</a></li><li><a class="row" href="../../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../../contents/">Contents</a></li>
 </ul></div>
       </nav>
     </aside>
@@ -991,7 +996,14 @@
           
   <section class="tex2jax_ignore mathjax_ignore" id="mainwindow">
 <h1>MainWindow</h1>
-<p><code class="docutils literal notranslate"><span class="pre">MainWindow</span></code> is the Qt window that holds Alto’s toolbar and workspace. During startup, <code class="docutils literal notranslate"><span class="pre">main()</span></code> resolves a profile, creates a <code class="docutils literal notranslate"><span class="pre">Learner</span></code> with that profile and its database, and passes an <code class="docutils literal notranslate"><span class="pre">AppSession</span></code> containing the learner to the window. When you see <code class="docutils literal notranslate"><span class="pre">self.learner</span></code> in <code class="docutils literal notranslate"><span class="pre">main_window.py</span></code>, you are reading a property that returns <code class="docutils literal notranslate"><span class="pre">self.session.learner</span></code>. This is how the catalog gets the active learner whose due counts it displays. <a class="reference external" href="../../../api/alto.ui.main_window/class-mainwindow/">MainWindow API</a> · <a class="reference external" href="../../application-launch/">Application launch</a></p>
+<p><code class="docutils literal notranslate"><span class="pre">MainWindow</span></code> is the Qt window that holds Alto’s toolbar and workspace. During startup, <code class="docutils literal notranslate"><span class="pre">main()</span></code> resolves a profile, creates a <code class="docutils literal notranslate"><span class="pre">Learner</span></code> with that profile and its database, and passes an <code class="docutils literal notranslate"><span class="pre">AppSession</span></code> containing the learner to the window. When you see <code class="docutils literal notranslate"><span class="pre">self.learner</span></code> in <code class="docutils literal notranslate"><span class="pre">main_window.py</span></code>, you are reading a property that returns <code class="docutils literal notranslate"><span class="pre">self.session.learner</span></code>. This is how the catalog gets the active learner whose due counts it displays.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../../api/alto.ui.main_window/class-mainwindow/">MainWindow API</a></p></li>
+<li><p><a class="reference external" href="../../application-launch/">Application launch</a></p></li>
+</ul>
+</div>
 <section id="workspace-construction">
 <h2>Workspace construction</h2>
 <p>Start in <code class="docutils literal notranslate"><span class="pre">MainWindow.__init__()</span></code>. The <code class="docutils literal notranslate"><span class="pre">self.session</span> <span class="pre">=</span> <span class="pre">AppSession.for_window(...)</span></code> assignment names the two handlers the session calls when a profile changes or a restart fails. The window also supplies commands to <code class="docutils literal notranslate"><span class="pre">SettingsSession</span></code> and <code class="docutils literal notranslate"><span class="pre">WindowZoom</span></code>, which connect their signals in their constructors. After restoring the saved geometry, <code class="docutils literal notranslate"><span class="pre">_build_contents()</span></code> assembles three objects. Their construction order explains how a control created in one place can act on a page managed elsewhere.</p>
@@ -1017,7 +1029,13 @@
 </tr>
 </tbody>
 </table>
-<p>The window places the toolbar layout above the browser’s splitter in a central widget. The splitter gets the extra height when the window grows. Once both are in place, <code class="docutils literal notranslate"><span class="pre">window_zoom.attach()</span></code> pairs the splitter with the toolbar’s zoom indicator, and <code class="docutils literal notranslate"><span class="pre">navigation.refresh()</span></code> synchronizes the controls with the initial page. The Quickstart labels each of these regions on a screenshot. <a class="reference external" href="../../main-window/#the-contents">Main window anatomy</a></p>
+<p>The window places the toolbar layout above the browser’s splitter in a central widget. The splitter gets the extra height when the window grows. Once both are in place, <code class="docutils literal notranslate"><span class="pre">window_zoom.attach()</span></code> pairs the splitter with the toolbar’s zoom indicator, and <code class="docutils literal notranslate"><span class="pre">navigation.refresh()</span></code> synchronizes the controls with the initial page. The Quickstart labels each of these regions on a screenshot.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../main-window/#the-contents">Main window anatomy</a></p></li>
+</ul>
+</div>
 <section id="component-diagrams">
 <h3>Component diagrams</h3>
 <div class="component-diagrams window-diagrams">
@@ -1209,11 +1227,24 @@
 <li><p><strong>The menu command.</strong> <code class="docutils literal notranslate"><span class="pre">MainWindow.open_profile_picker()</span></code> opens the picker with Ada preselected. When it receives Ben, it calls <code class="docutils literal notranslate"><span class="pre">self.session.switch_profile(chosen)</span></code>. The session updates the learner, remembers Ben’s ID, and emits <code class="docutils literal notranslate"><span class="pre">profile_changed</span></code>.</p></li>
 <li><p><strong>The window update.</strong> <code class="docutils literal notranslate"><span class="pre">MainWindow._profile_changed()</span></code> receives Ben through that signal. It closes any open Settings dialog, refreshes the catalog counts, puts Ben’s name in the menu, and asks navigation to clear Ada’s activity pages and show the catalog.</p></li>
 </ol>
-<p>If the menu shows Ben but the catalog count looks wrong, start at <code class="docutils literal notranslate"><span class="pre">self.browser.home.refresh_counts()</span></code> in the second step. If the picker closes and the menu still shows Ada, first inspect <code class="docutils literal notranslate"><span class="pre">chosen</span></code> in the first step. Canceling or choosing Ada again keeps the current activity open. <a class="reference external" href="../profile-dialog/#profile-switch-walkthrough">Profile switch walkthrough</a> · <a class="reference external" href="../../../api/alto.application/class-appsession/">AppSession API</a></p>
+<p>If the menu shows Ben but the catalog count looks wrong, start at <code class="docutils literal notranslate"><span class="pre">self.browser.home.refresh_counts()</span></code> in the second step. If the picker closes and the menu still shows Ada, first inspect <code class="docutils literal notranslate"><span class="pre">chosen</span></code> in the first step. Canceling or choosing Ada again keeps the current activity open.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../profile-dialog/#profile-switch-walkthrough">Profile switch walkthrough</a></p></li>
+<li><p><a class="reference external" href="../../../api/alto.application/class-appsession/">AppSession API</a></p></li>
+</ul>
+</div>
 </section>
 <section id="workspace-rebuilds">
 <h2>Workspace rebuilds</h2>
-<p>Changing the theme while an exercise’s settings pane is open illustrates what a rebuild preserves. <code class="docutils literal notranslate"><span class="pre">MainWindow.rebuild()</span></code> captures a <code class="docutils literal notranslate"><span class="pre">WorkspaceSnapshot</span></code> from navigation. The snapshot records the exercise class, whether its settings pane is open, the selected settings page, and its scroll position. The window removes its old shortcut actions, calls <code class="docutils literal notranslate"><span class="pre">_build_contents()</span></code> to install replacement controls, and restores the snapshot into the new navigation object. The same window and application session serve the rebuilt workspace. <a class="reference external" href="../../../api/alto.ui.shell.workspace_snapshot/class-workspacesnapshot/">WorkspaceSnapshot API</a></p>
+<p>Changing the theme while an exercise’s settings pane is open illustrates what a rebuild preserves. <code class="docutils literal notranslate"><span class="pre">MainWindow.rebuild()</span></code> captures a <code class="docutils literal notranslate"><span class="pre">WorkspaceSnapshot</span></code> from navigation. The snapshot records the exercise class, whether its settings pane is open, the selected settings page, and its scroll position. The window removes its old shortcut actions, calls <code class="docutils literal notranslate"><span class="pre">_build_contents()</span></code> to install replacement controls, and restores the snapshot into the new navigation object. The same window and application session serve the rebuilt workspace.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../../api/alto.ui.shell.workspace_snapshot/class-workspacesnapshot/">WorkspaceSnapshot API</a></p></li>
+</ul>
+</div>
 <p><strong>Restore defaults</strong> follows a different path through the same code. <code class="docutils literal notranslate"><span class="pre">_reset_layout()</span></code> calls <code class="docutils literal notranslate"><span class="pre">_replace_layout(None)</span></code>, which starts on the catalog and applies the default window size. To trace both paths in the test suite, see <code class="docutils literal notranslate"><span class="pre">test_theme_changes_preserve_the_exercise_settings_pane</span></code> and <code class="docutils literal notranslate"><span class="pre">test_restoring_defaults_replaces_the_workspace_with_the_catalog</span></code> in <code class="docutils literal notranslate"><span class="pre">tests/test_main_window.py</span></code>.</p>
 </section>
 </section>

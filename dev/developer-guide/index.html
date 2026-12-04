@@ -11,7 +11,7 @@
 </script>
   
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=22e5d52b" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=83161999" />
     <link rel="stylesheet" type="text/css" href="../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
@@ -167,7 +167,7 @@
       <button type="button" class="nav-toggle" data-category="UI controllers" aria-controls="nav-developer-guide/ui-controllers" aria-expanded="true" aria-label="Collapse UI controllers" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="ui-controllers/settings-session/">SettingsSession</a></li><li><a class="row" href="ui-controllers/app-session/">AppSession</a></li></ul></li><li><a class="row" href="exercises/">Exercises</a></li><li><a class="row" href="database/">Database</a></li><li><a class="row" href="ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="ui-controllers/app-session/">AppSession</a></li><li><a class="row" href="ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="ui-controllers/settings-session/">SettingsSession</a></li></ul></li><li><a class="row" href="exercises/">Exercises</a></li><li><a class="row" href="database/">Database</a></li><li><a class="row" href="ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -972,7 +972,12 @@
       <button type="button" class="nav-toggle" data-category="About" aria-controls="nav-about" aria-expanded="true" aria-label="Collapse About" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-about"><li><a class="row" href="../roadmap/">Roadmap</a></li><li><a class="row" href="../release-notes/">Release notes</a></li><li><a class="row" href="../credits/">License and credits</a></li></ul></li><li><a class="row" href="../contents/">Contents</a></li>
+    </div><ul class="kids" id="nav-about"><li><div class="nav-row">
+      <a class="row" href="../roadmap/">Roadmap</a>
+      <button type="button" class="nav-toggle" data-category="Roadmap" aria-controls="nav-roadmap" aria-expanded="true" aria-label="Collapse Roadmap" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-roadmap"><li><a class="row" href="../roadmap/code-review/">Code Review</a></li></ul></li><li><a class="row" href="../release-notes/">Release notes</a></li><li><a class="row" href="../credits/">License and credits</a></li></ul></li><li><a class="row" href="../contents/">Contents</a></li>
 </ul></div>
       </nav>
     </aside>
@@ -1002,7 +1007,13 @@
 <p>On a normal launch, <code class="docutils literal notranslate"><span class="pre">main()</span></code> creates the Qt <code class="docutils literal notranslate"><span class="pre">QApplication</span></code>, applies the saved theme, and opens Alto’s SQLite database. The next window depends on the profiles in that database. Select a numbered region in any screenshot, or use the links beneath it, to open the API reference for the class that owns or draws that component.</p>
 <section id="first-launch">
 <h3>First launch</h3>
-<p>An empty database opens the welcome dialog. <strong>Create profile</strong> passes the name to <code class="docutils literal notranslate"><span class="pre">Database.add_profile()</span></code>. A valid name closes the dialog with the new profile selected. Closing this dialog without creating a profile exits Alto before it opens the main window. <a class="reference external" href="../api/alto.learning.database/class-database/">Database API</a></p>
+<p>An empty database opens the welcome dialog. <strong>Create profile</strong> passes the name to <code class="docutils literal notranslate"><span class="pre">Database.add_profile()</span></code>. A valid name closes the dialog with the new profile selected. Closing this dialog without creating a profile exits Alto before it opens the main window.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../api/alto.learning.database/class-database/">Database API</a></p></li>
+</ul>
+</div>
 <figure class="shot component-shot">
   <div class="component-map">
     <img class="for-light" src="../assets/img/profile-create.png" alt="Welcome to Alto with a name field and a Create profile button." width="380" height="200" loading="lazy">
@@ -1024,7 +1035,14 @@
 </figure></section>
 <section id="returning-profiles">
 <h3>Returning profiles</h3>
-<p><code class="docutils literal notranslate"><span class="pre">automatic_startup_profile()</span></code> first looks for the last-used profile. If it finds one, Alto opens it directly. If there is no remembered match, Alto uses the only profile in the database or, when there are several, opens the chooser shown below. Both the welcome screen and the chooser come from <code class="docutils literal notranslate"><span class="pre">ProfileDialog</span></code>. <a class="reference external" href="ui-components/profile-dialog/">ProfileDialog component guide</a> · <a class="reference external" href="../api/alto.application/function-automatic_startup_profile/">Profile selection code</a></p>
+<p><code class="docutils literal notranslate"><span class="pre">automatic_startup_profile()</span></code> first looks for the last-used profile. If it finds one, Alto opens it directly. If there is no remembered match, Alto uses the only profile in the database or, when there are several, opens the chooser shown below. Both the welcome screen and the chooser come from <code class="docutils literal notranslate"><span class="pre">ProfileDialog</span></code>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="ui-components/profile-dialog/">ProfileDialog component guide</a></p></li>
+<li><p><a class="reference external" href="../api/alto.application/function-automatic_startup_profile/">Profile selection code</a></p></li>
+</ul>
+</div>
 <figure class="shot component-shot">
   <div class="component-map">
     <img class="for-light" src="../assets/img/profile-picker.png" alt="The profile chooser lists Ada and Sam and offers a field for a new profile." width="380" height="380" loading="lazy">
@@ -1046,7 +1064,13 @@
 </figure></section>
 <section id="the-main-window">
 <h3>The main window</h3>
-<p>Once a profile is selected, <code class="docutils literal notranslate"><span class="pre">main()</span></code> constructs a <code class="docutils literal notranslate"><span class="pre">Learner</span></code> for it, passes the learner to <code class="docutils literal notranslate"><span class="pre">MainWindow</span></code>, calls <code class="docutils literal notranslate"><span class="pre">window.show()</span></code>, and enters Qt’s event loop with <code class="docutils literal notranslate"><span class="pre">app.exec()</span></code>. From here a click on a tile or toolbar button determines what code runs next. <a class="reference external" href="../api/alto.learning.learner/class-learner/">Learner API</a></p>
+<p>Once a profile is selected, <code class="docutils literal notranslate"><span class="pre">main()</span></code> constructs a <code class="docutils literal notranslate"><span class="pre">Learner</span></code> for it, passes the learner to <code class="docutils literal notranslate"><span class="pre">MainWindow</span></code>, calls <code class="docutils literal notranslate"><span class="pre">window.show()</span></code>, and enters Qt’s event loop with <code class="docutils literal notranslate"><span class="pre">app.exec()</span></code>. From here a click on a tile or toolbar button determines what code runs next.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../api/alto.learning.learner/class-learner/">Learner API</a></p></li>
+</ul>
+</div>
 <p>On the first launch, the main window opens to the exercise tiles. The toolbar and search field belong to <code class="docutils literal notranslate"><span class="pre">MainWindow</span></code>. The catalog beneath them is a <code class="docutils literal notranslate"><span class="pre">HomePage</span></code>, which lays out the tiles and emits <code class="docutils literal notranslate"><span class="pre">exercise_chosen</span></code> when a learner picks one. Alto remembers whether the catalog last showed exercises or lessons.</p>
 <figure class="shot component-shot">
   <div class="component-map">
@@ -1091,7 +1115,13 @@
 </section>
 <section id="exercise-view">
 <h2>Exercise view</h2>
-<p>Follow a note from the staff to the graded answer, then turn on <strong>Octave</strong> to trace how the settings rebuild the question. <a class="reference external" href="exercise-view/">Exercise view walkthrough</a></p>
+<p>Follow a note from the staff to the graded answer, then turn on <strong>Octave</strong> to trace how the settings rebuild the question.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="exercise-view/">Exercise view walkthrough</a></p></li>
+</ul>
+</div>
 </section>
 <section id="exercises">
 <h2>Exercises</h2>

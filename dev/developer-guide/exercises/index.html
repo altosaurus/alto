@@ -11,7 +11,7 @@
 </script>
   
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../_static/site.css?v=22e5d52b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/site.css?v=83161999" />
     <link rel="stylesheet" type="text/css" href="../../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -24,7 +24,7 @@
     <link rel="author" title="About these documents" href="../../about/" />
     <link rel="search" title="Search" href="../../search/" />
     <link rel="next" title="Database" href="../database/" />
-    <link rel="prev" title="AppSession" href="../ui-controllers/app-session/" />
+    <link rel="prev" title="SettingsSession" href="../ui-controllers/settings-session/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
@@ -167,7 +167,7 @@
       <button type="button" class="nav-toggle" data-category="UI controllers" aria-controls="nav-developer-guide/ui-controllers" aria-expanded="true" aria-label="Collapse UI controllers" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../ui-controllers/settings-session/">SettingsSession</a></li><li><a class="row" href="../ui-controllers/app-session/">AppSession</a></li></ul></li><li><a class="row" href="#" aria-current="page">Exercises</a></li><li><a class="row" href="../database/">Database</a></li><li><a class="row" href="../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../ui-controllers/app-session/">AppSession</a></li><li><a class="row" href="../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../ui-controllers/settings-session/">SettingsSession</a></li></ul></li><li><a class="row" href="#" aria-current="page">Exercises</a></li><li><a class="row" href="../database/">Database</a></li><li><a class="row" href="../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="../devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -972,7 +972,12 @@
       <button type="button" class="nav-toggle" data-category="About" aria-controls="nav-about" aria-expanded="true" aria-label="Collapse About" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-about"><li><a class="row" href="../../roadmap/">Roadmap</a></li><li><a class="row" href="../../release-notes/">Release notes</a></li><li><a class="row" href="../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../contents/">Contents</a></li>
+    </div><ul class="kids" id="nav-about"><li><div class="nav-row">
+      <a class="row" href="../../roadmap/">Roadmap</a>
+      <button type="button" class="nav-toggle" data-category="Roadmap" aria-controls="nav-roadmap" aria-expanded="true" aria-label="Collapse Roadmap" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-roadmap"><li><a class="row" href="../../roadmap/code-review/">Code Review</a></li></ul></li><li><a class="row" href="../../release-notes/">Release notes</a></li><li><a class="row" href="../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../contents/">Contents</a></li>
 </ul></div>
       </nav>
     </aside>
@@ -1035,8 +1040,21 @@
 </section>
 <section id="question-generation">
 <h2>Question generation</h2>
-<p><strong>Shared behavior.</strong> <code class="docutils literal notranslate"><span class="pre">Exercise</span></code> defines the catalog metadata and the contract for generating a <code class="docutils literal notranslate"><span class="pre">Question</span></code>. It also provides defaults for instructions, finding distinct practice items, and reviewing saved questions. The <code class="docutils literal notranslate"><span class="pre">Question</span></code> carries the prompt, the expected answer, and the data needed to display it. <code class="docutils literal notranslate"><span class="pre">ExerciseView</span></code> is the Qt widget that presents the question and handles learner input. <a class="reference external" href="../../api/alto.exercises.base/class-question/">Question API</a> · <a class="reference external" href="../exercise-view/">Exercise view walkthrough</a></p>
-<p><strong>Answer choices.</strong> In Beat Identification, <code class="docutils literal notranslate"><span class="pre">make_question()</span></code> writes two measures, sets the correct meter, and supplies the eligible answer labels. The inherited <code class="docutils literal notranslate"><span class="pre">ChoiceExercise.generate()</span></code> then calls <code class="docutils literal notranslate"><span class="pre">limit_buttons()</span></code>. With <strong>Limited</strong> selected, it samples distractors while keeping the choices needed for a correct answer. Each exercise class has its own button settings. <a class="reference external" href="../../api/alto.exercises.base/class-choiceexercise/#choiceexercisegenerate">ChoiceExercise.generate</a></p>
+<p><strong>Shared behavior.</strong> <code class="docutils literal notranslate"><span class="pre">Exercise</span></code> defines the catalog metadata and the contract for generating a <code class="docutils literal notranslate"><span class="pre">Question</span></code>. It also provides defaults for instructions, finding distinct practice items, and reviewing saved questions. The <code class="docutils literal notranslate"><span class="pre">Question</span></code> carries the prompt, the expected answer, and the data needed to display it. <code class="docutils literal notranslate"><span class="pre">ExerciseView</span></code> is the Qt widget that presents the question and handles learner input.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../api/alto.exercises.base/class-question/">Question API</a></p></li>
+<li><p><a class="reference external" href="../exercise-view/">Exercise view walkthrough</a></p></li>
+</ul>
+</div>
+<p><strong>Answer choices.</strong> In Beat Identification, <code class="docutils literal notranslate"><span class="pre">make_question()</span></code> writes two measures, sets the correct meter, and supplies the eligible answer labels. The inherited <code class="docutils literal notranslate"><span class="pre">ChoiceExercise.generate()</span></code> then calls <code class="docutils literal notranslate"><span class="pre">limit_buttons()</span></code>. With <strong>Limited</strong> selected, it samples distractors while keeping the choices needed for a correct answer. Each exercise class has its own button settings.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../api/alto.exercises.base/class-choiceexercise/#choiceexercisegenerate">ChoiceExercise.generate</a></p></li>
+</ul>
+</div>
 <p><strong>Constructed answers.</strong> In Beat Construction, <code class="docutils literal notranslate"><span class="pre">generate()</span></code> supplies the rhythm and the meter. The learner marks beat positions in both measures. Note, Interval, Scale, and Chord Construction likewise ask the learner to place notes. Chord Construction reuses the Scale Construction staff with <code class="docutils literal notranslate"><span class="pre">Question.stacked</span></code> set, so the notes share one column and count in any order. Keyboard Chord Construction sets <code class="docutils literal notranslate"><span class="pre">Question.construct_keys</span></code> instead: the question view makes its keyboard playable, a click presses or releases a key, and <code class="docutils literal notranslate"><span class="pre">Question.check_keys</span></code> accepts the chord’s keys moved by whole octaves. Key Signature Construction uses the sharp/flat fork, while Order of Keys asks for the position of each accidental. These exercises inherit directly from <code class="docutils literal notranslate"><span class="pre">Exercise</span></code>. Their editing and submission buttons operate on the answer the learner is building.</p>
 </section>
 <section id="exceptions-to-the-button-pattern">
@@ -1070,8 +1088,21 @@ names a black key’s root both ways, such as <strong>C♯ / D♭</strong>, and 
 </section>
 <section id="registration-and-instrument-packs">
 <h2>Registration and instrument packs</h2>
-<p>Importing <code class="docutils literal notranslate"><span class="pre">alto.exercises</span></code> loads <code class="docutils literal notranslate"><span class="pre">library.py</span></code>, where <code class="docutils literal notranslate"><span class="pre">&#64;register</span></code> adds each built-in class to <code class="docutils literal notranslate"><span class="pre">REGISTRY</span></code> alongside others in its catalog category. The catalog can therefore show Beat Identification and Beat Construction together under <strong>Rhythm</strong> even though they have different immediate parents. For a new built-in with answer choices, start with <code class="docutils literal notranslate"><span class="pre">ChoiceExercise.make_question()</span></code>. For a new placement exercise, start with <code class="docutils literal notranslate"><span class="pre">Exercise.generate()</span></code>. <a class="reference external" href="../../development/#adding-an-exercise">Adding an exercise</a></p>
-<p>Instrument packs join the same tree at runtime. For example, the viola pack declares <strong>Viola Note Identification</strong> in <code class="docutils literal notranslate"><span class="pre">pack.json</span></code>. <code class="docutils literal notranslate"><span class="pre">read_pack()</span></code> creates the class <code class="docutils literal notranslate"><span class="pre">pack.viola.first-position</span></code> with <code class="docutils literal notranslate"><span class="pre">PackExercise</span></code> as its parent. <code class="docutils literal notranslate"><span class="pre">load_packs()</span></code> registers that class in the same catalog. The generated class inherits card selection from <code class="docutils literal notranslate"><span class="pre">PackExercise</span></code> and button limiting from <code class="docutils literal notranslate"><span class="pre">ChoiceExercise</span></code>. <a class="reference external" href="../../api/alto.exercises.packs/function-read_pack/">Pack loader API</a> · <a class="reference external" href="../../plugins/api/">Plugin manifest</a></p>
+<p>Importing <code class="docutils literal notranslate"><span class="pre">alto.exercises</span></code> loads <code class="docutils literal notranslate"><span class="pre">library.py</span></code>, where <code class="docutils literal notranslate"><span class="pre">&#64;register</span></code> adds each built-in class to <code class="docutils literal notranslate"><span class="pre">REGISTRY</span></code> alongside others in its catalog category. The catalog can therefore show Beat Identification and Beat Construction together under <strong>Rhythm</strong> even though they have different immediate parents. For a new built-in with answer choices, start with <code class="docutils literal notranslate"><span class="pre">ChoiceExercise.make_question()</span></code>. For a new placement exercise, start with <code class="docutils literal notranslate"><span class="pre">Exercise.generate()</span></code>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../development/#adding-an-exercise">Adding an exercise</a></p></li>
+</ul>
+</div>
+<p>Instrument packs join the same tree at runtime. For example, the viola pack declares <strong>Viola Note Identification</strong> in <code class="docutils literal notranslate"><span class="pre">pack.json</span></code>. <code class="docutils literal notranslate"><span class="pre">read_pack()</span></code> creates the class <code class="docutils literal notranslate"><span class="pre">pack.viola.first-position</span></code> with <code class="docutils literal notranslate"><span class="pre">PackExercise</span></code> as its parent. <code class="docutils literal notranslate"><span class="pre">load_packs()</span></code> registers that class in the same catalog. The generated class inherits card selection from <code class="docutils literal notranslate"><span class="pre">PackExercise</span></code> and button limiting from <code class="docutils literal notranslate"><span class="pre">ChoiceExercise</span></code>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../api/alto.exercises.packs/function-read_pack/">Pack loader API</a></p></li>
+<li><p><a class="reference external" href="../../plugins/api/">Plugin manifest</a></p></li>
+</ul>
+</div>
 </section>
 </section>
 
@@ -1079,11 +1110,11 @@ names a black key’s root both ways, such as <strong>C♯ / D♭</strong>, and 
           
           <nav class="page-nav" aria-label="Previous and next pages">
             
-            <a class="prev" rel="prev" href="../ui-controllers/app-session/">
+            <a class="prev" rel="prev" href="../ui-controllers/settings-session/">
               <span class="np-label">Previous</span>
               <span class="np-title">
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg>
-                AppSession
+                SettingsSession
                 
               </span>
             </a>

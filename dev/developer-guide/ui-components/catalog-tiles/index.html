@@ -11,7 +11,7 @@
 </script>
   
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=22e5d52b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=83161999" />
     <link rel="stylesheet" type="text/css" href="../../../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../../../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
@@ -167,7 +167,7 @@
       <button type="button" class="nav-toggle" data-category="UI controllers" aria-controls="nav-developer-guide/ui-controllers" aria-expanded="true" aria-label="Collapse UI controllers" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../../ui-controllers/settings-session/">SettingsSession</a></li><li><a class="row" href="../../ui-controllers/app-session/">AppSession</a></li></ul></li><li><a class="row" href="../../exercises/">Exercises</a></li><li><a class="row" href="../../database/">Database</a></li><li><a class="row" href="../../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../../ui-controllers/app-session/">AppSession</a></li><li><a class="row" href="../../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../../ui-controllers/settings-session/">SettingsSession</a></li></ul></li><li><a class="row" href="../../exercises/">Exercises</a></li><li><a class="row" href="../../database/">Database</a></li><li><a class="row" href="../../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="../../devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -972,7 +972,12 @@
       <button type="button" class="nav-toggle" data-category="About" aria-controls="nav-about" aria-expanded="true" aria-label="Collapse About" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-about"><li><a class="row" href="../../../roadmap/">Roadmap</a></li><li><a class="row" href="../../../release-notes/">Release notes</a></li><li><a class="row" href="../../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../../contents/">Contents</a></li>
+    </div><ul class="kids" id="nav-about"><li><div class="nav-row">
+      <a class="row" href="../../../roadmap/">Roadmap</a>
+      <button type="button" class="nav-toggle" data-category="Roadmap" aria-controls="nav-roadmap" aria-expanded="true" aria-label="Collapse Roadmap" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-roadmap"><li><a class="row" href="../../../roadmap/code-review/">Code Review</a></li></ul></li><li><a class="row" href="../../../release-notes/">Release notes</a></li><li><a class="row" href="../../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../../contents/">Contents</a></li>
 </ul></div>
       </nav>
     </aside>
@@ -991,14 +996,33 @@
           
   <section class="tex2jax_ignore mathjax_ignore" id="catalog-tiles">
 <h1>Catalog tiles</h1>
-<p><code class="docutils literal notranslate"><span class="pre">TileCard</span></code> is the button behind each tile in the exercise and lesson catalogs. Its child labels display the icon, category, title, and description. Those labels let mouse events pass through to the button, so clicking the title activates the same control as clicking the icon. The button’s accessible name combines the title and category. <a class="reference external" href="../../../api/alto.ui.shell.home/class-tilecard/">TileCard API</a></p>
+<p><code class="docutils literal notranslate"><span class="pre">TileCard</span></code> is the button behind each tile in the exercise and lesson catalogs. Its child labels display the icon, category, title, and description. Those labels let mouse events pass through to the button, so clicking the title activates the same control as clicking the icon. The button’s accessible name combines the title and category.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../../api/alto.ui.shell.home/class-tilecard/">TileCard API</a></p></li>
+</ul>
+</div>
 <section id="activation">
 <h2>Activation</h2>
-<p>To trace a click on <strong>Note Identification</strong>, start in <code class="docutils literal notranslate"><span class="pre">HomePage.__init__()</span></code>. It creates an <code class="docutils literal notranslate"><span class="pre">ExerciseCard</span></code> for each exercise class and connects the card’s <code class="docutils literal notranslate"><span class="pre">clicked</span></code> signal to <code class="docutils literal notranslate"><span class="pre">exercise_chosen</span></code>. The signal carries the exercise class. A lesson tile instead sends the lesson’s key through <code class="docutils literal notranslate"><span class="pre">lesson_chosen</span></code>. Follow the corresponding signal into <code class="docutils literal notranslate"><span class="pre">WorkspaceNavigation</span></code> to see which page opens. <a class="reference external" href="../../../api/alto.ui.shell.home/class-homepage/">HomePage API</a> · <a class="reference external" href="../../../api/alto.ui.shell.workspace_navigation/class-workspacenavigation/">WorkspaceNavigation API</a></p>
+<p>To trace a click on <strong>Note Identification</strong>, start in <code class="docutils literal notranslate"><span class="pre">HomePage.__init__()</span></code>. It creates an <code class="docutils literal notranslate"><span class="pre">ExerciseCard</span></code> for each exercise class and connects the card’s <code class="docutils literal notranslate"><span class="pre">clicked</span></code> signal to <code class="docutils literal notranslate"><span class="pre">exercise_chosen</span></code>. The signal carries the exercise class. A lesson tile instead sends the lesson’s key through <code class="docutils literal notranslate"><span class="pre">lesson_chosen</span></code>. Follow the corresponding signal into <code class="docutils literal notranslate"><span class="pre">WorkspaceNavigation</span></code> to see which page opens.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../../api/alto.ui.shell.home/class-homepage/">HomePage API</a></p></li>
+<li><p><a class="reference external" href="../../../api/alto.ui.shell.workspace_navigation/class-workspacenavigation/">WorkspaceNavigation API</a></p></li>
+</ul>
+</div>
 </section>
 <section id="lesson-progress">
 <h2>Lesson progress</h2>
-<p><code class="docutils literal notranslate"><span class="pre">lesson_card()</span></code> reads the saved step and supplies it to <code class="docutils literal notranslate"><span class="pre">TileCard</span></code> along with the total number of steps. For a lesson with eight steps, a saved index of <code class="docutils literal notranslate"><span class="pre">1</span></code> produces a <strong>Step 2/8</strong> label and a progress strip filled to one eighth. The label shows where the learner will resume. The strip shows how far they have already gone. Both sit outside the card’s layout, so resuming a lesson leaves its icon and title in the same positions. <a class="reference external" href="../../../api/alto.ui.shell.home/function-lesson_card/">Lesson card factory</a></p>
+<p><code class="docutils literal notranslate"><span class="pre">lesson_card()</span></code> reads the saved step and supplies it to <code class="docutils literal notranslate"><span class="pre">TileCard</span></code> along with the total number of steps. For a lesson with eight steps, a saved index of <code class="docutils literal notranslate"><span class="pre">1</span></code> produces a <strong>Step 2/8</strong> label and a progress strip filled to one eighth. The label shows where the learner will resume. The strip shows how far they have already gone. Both sit outside the card’s layout, so resuming a lesson leaves its icon and title in the same positions.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../../api/alto.ui.shell.home/function-lesson_card/">Lesson card factory</a></p></li>
+</ul>
+</div>
 </section>
 </section>
 

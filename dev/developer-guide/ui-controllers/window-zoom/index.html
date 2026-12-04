@@ -11,7 +11,7 @@
 </script>
   
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=22e5d52b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=83161999" />
     <link rel="stylesheet" type="text/css" href="../../../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../../../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
@@ -24,7 +24,7 @@
     <link rel="author" title="About these documents" href="../../../about/" />
     <link rel="search" title="Search" href="../../../search/" />
     <link rel="next" title="SettingsSession" href="../settings-session/" />
-    <link rel="prev" title="UI controllers" href="../" />
+    <link rel="prev" title="AppSession" href="../app-session/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
@@ -167,7 +167,7 @@
       <button type="button" class="nav-toggle" data-category="UI controllers" aria-controls="nav-developer-guide/ui-controllers" aria-expanded="true" aria-label="Collapse UI controllers" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="#" aria-current="page">WindowZoom</a></li><li><a class="row" href="../settings-session/">SettingsSession</a></li><li><a class="row" href="../app-session/">AppSession</a></li></ul></li><li><a class="row" href="../../exercises/">Exercises</a></li><li><a class="row" href="../../database/">Database</a></li><li><a class="row" href="../../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../app-session/">AppSession</a></li><li><a class="row" href="#" aria-current="page">WindowZoom</a></li><li><a class="row" href="../settings-session/">SettingsSession</a></li></ul></li><li><a class="row" href="../../exercises/">Exercises</a></li><li><a class="row" href="../../database/">Database</a></li><li><a class="row" href="../../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="../../devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -972,7 +972,12 @@
       <button type="button" class="nav-toggle" data-category="About" aria-controls="nav-about" aria-expanded="true" aria-label="Collapse About" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-about"><li><a class="row" href="../../../roadmap/">Roadmap</a></li><li><a class="row" href="../../../release-notes/">Release notes</a></li><li><a class="row" href="../../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../../contents/">Contents</a></li>
+    </div><ul class="kids" id="nav-about"><li><div class="nav-row">
+      <a class="row" href="../../../roadmap/">Roadmap</a>
+      <button type="button" class="nav-toggle" data-category="Roadmap" aria-controls="nav-roadmap" aria-expanded="true" aria-label="Collapse Roadmap" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-roadmap"><li><a class="row" href="../../../roadmap/code-review/">Code Review</a></li></ul></li><li><a class="row" href="../../../release-notes/">Release notes</a></li><li><a class="row" href="../../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../../contents/">Contents</a></li>
 </ul></div>
       </nav>
     </aside>
@@ -991,13 +996,26 @@
           
   <section class="tex2jax_ignore mathjax_ignore" id="windowzoom">
 <h1>WindowZoom</h1>
-<p><code class="docutils literal notranslate"><span class="pre">WindowZoom</span></code> coordinates a window’s zoom shortcuts, workspace preview, and toolbar percentage label. <code class="docutils literal notranslate"><span class="pre">MainWindow</span></code> creates it once and passes <code class="docutils literal notranslate"><span class="pre">self.rebuild</span></code> as the handler for <code class="docutils literal notranslate"><span class="pre">rebuild_requested</span></code>. The shortcuts and timers therefore survive when the window replaces its contents. <a class="reference external" href="../../../api/alto.ui.shell.window_zoom/class-windowzoom/">WindowZoom API</a></p>
+<p><code class="docutils literal notranslate"><span class="pre">WindowZoom</span></code> coordinates a window’s zoom shortcuts, workspace preview, and toolbar percentage label. <code class="docutils literal notranslate"><span class="pre">MainWindow</span></code> creates it once and passes <code class="docutils literal notranslate"><span class="pre">self.rebuild</span></code> as the handler for <code class="docutils literal notranslate"><span class="pre">rebuild_requested</span></code>. The shortcuts and timers therefore survive when the window replaces its contents.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../../api/alto.ui.shell.window_zoom/class-windowzoom/">WindowZoom API</a></p></li>
+</ul>
+</div>
 <section id="from-shortcut-to-rebuild">
 <h2>From shortcut to rebuild</h2>
-<ol class="arabic simple">
+<ol class="arabic">
 <li><p>A <strong>Zoom In</strong> shortcut calls <code class="docutils literal notranslate"><span class="pre">zoom.step(1)</span></code>. When the zoom percentage changes, <code class="docutils literal notranslate"><span class="pre">_zoom_changed()</span></code> updates the toolbar label. If the window is visible, it scales a captured frame of the workspace to preview the requested size.</p></li>
 <li><p>The settle timer gives repeated zoom inputs time to arrive. After it expires, <code class="docutils literal notranslate"><span class="pre">_apply_zoom()</span></code> stops the preview and emits <code class="docutils literal notranslate"><span class="pre">rebuild_requested</span></code> if the requested percentage differs from the current layout.</p></li>
-<li><p>As the window builds its replacement workspace, it calls <code class="docutils literal notranslate"><span class="pre">window_zoom.attach()</span></code> with the new splitter and percentage label. Subsequent zoom input now targets those controls. <a class="reference external" href="../../ui-components/main-window/#workspace-rebuilds">MainWindow workspace rebuilds</a></p></li>
+<li><p>As the window builds its replacement workspace, it calls <code class="docutils literal notranslate"><span class="pre">window_zoom.attach()</span></code> with the new splitter and percentage label. Subsequent zoom input now targets those controls.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../ui-components/main-window/#workspace-rebuilds">MainWindow workspace rebuilds</a></p></li>
+</ul>
+</div>
+</li>
 </ol>
 </section>
 <section id="timer-settings">
@@ -1010,11 +1028,11 @@
           
           <nav class="page-nav" aria-label="Previous and next pages">
             
-            <a class="prev" rel="prev" href="../">
+            <a class="prev" rel="prev" href="../app-session/">
               <span class="np-label">Previous</span>
               <span class="np-title">
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg>
-                UI controllers
+                AppSession
                 
               </span>
             </a>

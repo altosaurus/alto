@@ -11,7 +11,7 @@
 </script>
   
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=22e5d52b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=83161999" />
     <link rel="stylesheet" type="text/css" href="../../../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../../../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
@@ -167,7 +167,7 @@
       <button type="button" class="nav-toggle" data-category="UI controllers" aria-controls="nav-developer-guide/ui-controllers" aria-expanded="true" aria-label="Collapse UI controllers" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../../ui-controllers/settings-session/">SettingsSession</a></li><li><a class="row" href="../../ui-controllers/app-session/">AppSession</a></li></ul></li><li><a class="row" href="../../exercises/">Exercises</a></li><li><a class="row" href="../../database/">Database</a></li><li><a class="row" href="../../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../../ui-controllers/app-session/">AppSession</a></li><li><a class="row" href="../../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../../ui-controllers/settings-session/">SettingsSession</a></li></ul></li><li><a class="row" href="../../exercises/">Exercises</a></li><li><a class="row" href="../../database/">Database</a></li><li><a class="row" href="../../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="../../devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -972,7 +972,12 @@
       <button type="button" class="nav-toggle" data-category="About" aria-controls="nav-about" aria-expanded="true" aria-label="Collapse About" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-about"><li><a class="row" href="../../../roadmap/">Roadmap</a></li><li><a class="row" href="../../../release-notes/">Release notes</a></li><li><a class="row" href="../../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../../contents/">Contents</a></li>
+    </div><ul class="kids" id="nav-about"><li><div class="nav-row">
+      <a class="row" href="../../../roadmap/">Roadmap</a>
+      <button type="button" class="nav-toggle" data-category="Roadmap" aria-controls="nav-roadmap" aria-expanded="true" aria-label="Collapse Roadmap" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-roadmap"><li><a class="row" href="../../../roadmap/code-review/">Code Review</a></li></ul></li><li><a class="row" href="../../../release-notes/">Release notes</a></li><li><a class="row" href="../../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../../contents/">Contents</a></li>
 </ul></div>
       </nav>
     </aside>
@@ -991,10 +996,23 @@
           
   <section class="tex2jax_ignore mathjax_ignore" id="dropdown-fields">
 <h1>Dropdown fields</h1>
-<p><code class="docutils literal notranslate"><span class="pre">FieldComboBox</span></code> is Alto’s shared dropdown for selecting one item from a list. In <strong>Statistics</strong>, for example, the exercise filter shows the exercise’s display name and stores its Python class name as item data. <strong>All exercises</strong> carries the value <code class="docutils literal notranslate"><span class="pre">None</span></code>. When tracing a filter that shows the right label but returns the wrong records, inspect the selected item’s <code class="docutils literal notranslate"><span class="pre">currentData()</span></code>. <a class="reference external" href="../../../api/alto.ui.widgets.dropdown/class-fieldcombobox/">FieldComboBox API</a> · <a class="reference external" href="../../../api/alto.ui.records.stats_dialog/class-statspage/">StatsPage API</a></p>
+<p><code class="docutils literal notranslate"><span class="pre">FieldComboBox</span></code> is Alto’s shared dropdown for selecting one item from a list. In <strong>Statistics</strong>, for example, the exercise filter shows the exercise’s display name and stores its Python class name as item data. <strong>All exercises</strong> carries the value <code class="docutils literal notranslate"><span class="pre">None</span></code>. When tracing a filter that shows the right label but returns the wrong records, inspect the selected item’s <code class="docutils literal notranslate"><span class="pre">currentData()</span></code>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../../api/alto.ui.widgets.dropdown/class-fieldcombobox/">FieldComboBox API</a></p></li>
+<li><p><a class="reference external" href="../../../api/alto.ui.records.stats_dialog/class-statspage/">StatsPage API</a></p></li>
+</ul>
+</div>
 <section id="closed-field-and-popup">
 <h2>Closed field and popup</h2>
-<p>The constructor sets the <code class="docutils literal notranslate"><span class="pre">field</span></code> property so the application stylesheet can style the closed control. Opening the dropdown calls <code class="docutils literal notranslate"><span class="pre">showPopup()</span></code>, which passes the combo box to <code class="docutils literal notranslate"><span class="pre">style_combo_popup()</span></code>. The list view controls scrolling. Its outer window, available through <code class="docutils literal notranslate"><span class="pre">view().window()</span></code>, receives the rounded mask. If the closed field looks right but the open menu has square corners, inspect that outer window. <a class="reference external" href="../../../api/alto.ui.widgets.dropdown/function-style_combo_popup/">Popup styling</a></p>
+<p>The constructor sets the <code class="docutils literal notranslate"><span class="pre">field</span></code> property so the application stylesheet can style the closed control. Opening the dropdown calls <code class="docutils literal notranslate"><span class="pre">showPopup()</span></code>, which passes the combo box to <code class="docutils literal notranslate"><span class="pre">style_combo_popup()</span></code>. The list view controls scrolling. Its outer window, available through <code class="docutils literal notranslate"><span class="pre">view().window()</span></code>, receives the rounded mask. If the closed field looks right but the open menu has square corners, inspect that outer window.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../../api/alto.ui.widgets.dropdown/function-style_combo_popup/">Popup styling</a></p></li>
+</ul>
+</div>
 </section>
 <section id="resize-and-scroll-behavior">
 <h2>Resize and scroll behavior</h2>

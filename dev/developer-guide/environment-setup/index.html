@@ -11,7 +11,7 @@
 </script>
   
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../_static/site.css?v=22e5d52b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/site.css?v=83161999" />
     <link rel="stylesheet" type="text/css" href="../../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -167,7 +167,7 @@
       <button type="button" class="nav-toggle" data-category="UI controllers" aria-controls="nav-developer-guide/ui-controllers" aria-expanded="true" aria-label="Collapse UI controllers" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../ui-controllers/settings-session/">SettingsSession</a></li><li><a class="row" href="../ui-controllers/app-session/">AppSession</a></li></ul></li><li><a class="row" href="../exercises/">Exercises</a></li><li><a class="row" href="../database/">Database</a></li><li><a class="row" href="../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../ui-controllers/app-session/">AppSession</a></li><li><a class="row" href="../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../ui-controllers/settings-session/">SettingsSession</a></li></ul></li><li><a class="row" href="../exercises/">Exercises</a></li><li><a class="row" href="../database/">Database</a></li><li><a class="row" href="../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="../devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -972,7 +972,12 @@
       <button type="button" class="nav-toggle" data-category="About" aria-controls="nav-about" aria-expanded="true" aria-label="Collapse About" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-about"><li><a class="row" href="../../roadmap/">Roadmap</a></li><li><a class="row" href="../../release-notes/">Release notes</a></li><li><a class="row" href="../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../contents/">Contents</a></li>
+    </div><ul class="kids" id="nav-about"><li><div class="nav-row">
+      <a class="row" href="../../roadmap/">Roadmap</a>
+      <button type="button" class="nav-toggle" data-category="Roadmap" aria-controls="nav-roadmap" aria-expanded="true" aria-label="Collapse Roadmap" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-roadmap"><li><a class="row" href="../../roadmap/code-review/">Code Review</a></li></ul></li><li><a class="row" href="../../release-notes/">Release notes</a></li><li><a class="row" href="../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../contents/">Contents</a></li>
 </ul></div>
       </nav>
     </aside>
@@ -994,7 +999,14 @@
 <p>Use uv to create a Python environment for your checkout of Alto. It installs Alto in editable mode, so the next time you run it, your Python changes take effect.</p>
 <section id="source-checkout">
 <h2>Source checkout</h2>
-<p>You’ll need Git to clone the repository and uv to manage the Python environment. After installing them, open a new terminal and run <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">--version</span></code> and <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">--version</span></code> to check that both are available. <a class="reference external" href="https://git-scm.com/install/">Install Git</a> · <a class="reference external" href="https://docs.astral.sh/uv/getting-started/installation/">Install uv</a></p>
+<p>You’ll need Git to clone the repository and uv to manage the Python environment. After installing them, open a new terminal and run <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">--version</span></code> and <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">--version</span></code> to check that both are available.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://git-scm.com/install/">Install Git</a></p></li>
+<li><p><a class="reference external" href="https://docs.astral.sh/uv/getting-started/installation/">Install uv</a></p></li>
+</ul>
+</div>
 <p>Clone Alto and enter the repository. If you already have a checkout, open a terminal in the folder that contains <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/altosaurus/alto.git
 <span class="nb">cd</span><span class="w"> </span>alto
@@ -1108,7 +1120,13 @@ python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> <
 <section id="build-tools">
 <h3>Build tools</h3>
 <p>Setuptools builds Alto as a Python package, including the editable installation used during development. The <code class="docutils literal notranslate"><span class="pre">package</span></code> extra adds PyInstaller to bundle desktop releases. The Windows and macOS build scripts also use Pillow to convert Alto’s PNG icon to the platform’s icon format.</p>
-<p>For documentation work, uv installs the locked <code class="docutils literal notranslate"><span class="pre">docs</span></code> dependency group. Sphinx builds the HTML and search index, MyST parses the Markdown guides, and AutoAPI reads Python signatures and docstrings. Python Liquid renders the shared figures and download links. <a class="reference external" href="../../development/#building-the-docs">Building the docs</a></p>
+<p>For documentation work, uv installs the locked <code class="docutils literal notranslate"><span class="pre">docs</span></code> dependency group. Sphinx builds the HTML and search index, MyST parses the Markdown guides, and AutoAPI reads Python signatures and docstrings. Python Liquid renders the shared figures and download links.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../development/#building-the-docs">Building the docs</a></p></li>
+</ul>
+</div>
 </section>
 </section>
 </section>

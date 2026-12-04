@@ -159,8 +159,9 @@ th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--lin
 th { font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 td:has(.roadmap-complete) { background-color: color-mix(in srgb, var(--good) 25%, var(--bg)); }
 td:has(.roadmap-first-pass) { background-color: color-mix(in srgb, #ffd43b 35%, var(--bg)); }
-blockquote { margin: 0 0 1.2em; padding: 10px 16px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
-blockquote p:last-child { margin-bottom: 0; }
+blockquote, .admonition.seealso { margin: 0 0 1.2em; padding: 10px 16px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+blockquote p:last-child, .seealso > :last-child { margin-bottom: 0; }
+.seealso .admonition-title { font-weight: 600; margin-bottom: .3em; }
 .shot { margin: 1.4em 0; }
 .shot img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
 .shot figcaption { font-size: .88rem; color: var(--muted); margin-top: 6px; }
@@ -685,3 +686,34 @@ html:has(#session-overlay[open]) { overflow: hidden; }
 .session-relationships button[aria-pressed="true"] { color: var(--accent); font-weight: 650; }
 .session-relationships small { display: block; color: var(--muted); overflow-wrap: anywhere; }
 .session-sources { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem 1rem; }
+
+.review-totals, .review-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
+.review-totals label { display: flex; justify-content: space-between; gap: .5rem; font-weight: 600; }
+.review-totals output { font-variant-numeric: tabular-nums; }
+.review-totals progress { display: block; width: 100%; accent-color: var(--accent); }
+.review-fields { grid-template-columns: minmax(0, 2fr) minmax(9rem, 1fr); }
+.review-fields label { display: grid; gap: .3rem; font-weight: 600; }
+.review-fields input, .review-save button { border: 1px solid var(--line); border-radius: 6px; padding: .5rem .7rem; background: var(--bg); color: var(--fg); font: inherit; }
+.review-fields input { min-width: 0; }
+.review-checklist h2, #review-definitions code { overflow-wrap: anywhere; }
+#review-definitions label { display: flex; align-items: baseline; gap: .5em; padding: .35rem 0; cursor: pointer; }
+#review-definitions input { accent-color: var(--accent); }
+.review-save { margin-top: 1.5rem; }
+.review-save button { background: var(--accent-soft); cursor: pointer; margin-bottom: .7rem; }
+@media (max-width: 560px) {
+  .review-fields, .review-totals { grid-template-columns: 1fr; }
+}
+
+.review-picker { position: relative; min-width: 0; }
+.review-picker-field { position: relative; margin-top: .3rem; }
+.review-picker-field input { width: 100%; padding-inline-end: 2.5rem; }
+.review-picker-toggle { position: absolute; inset: 1px 1px 1px auto; width: 2.25rem; border: 0; border-radius: 5px; background: var(--panel); color: var(--fg); font-size: 1rem; cursor: pointer; }
+.review-picker-popup { position: absolute; z-index: 4; top: 100%; inset-inline: 0; max-height: min(21rem, 45vh); overflow: auto; overscroll-behavior: contain; margin-top: .2rem; padding: .35rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); box-shadow: 0 4px 14px #0002; }
+.review-picker-popup ul { margin: 0; padding: 0; list-style: none; }
+.review-picker-popup [role="group"] { margin-inline-start: .7rem; padding-inline-start: .4rem; border-inline-start: 1px solid var(--line); }
+.review-picker-popup li { margin: 0; }
+.review-tree-row { display: flex; align-items: baseline; padding: .16rem .3rem; border-radius: 4px; font-family: ui-monospace, monospace; font-size: .9rem; overflow-wrap: anywhere; cursor: pointer; }
+.review-tree-row:hover, .review-picker-popup .is-active > .review-tree-row { background: var(--accent-soft); }
+.review-picker-popup [aria-selected="true"] > .review-tree-row { color: var(--accent); font-weight: 600; }
+.review-tree-marker { flex: 0 0 1.4rem; text-align: center; }
+.review-tree-empty { margin: .4rem; color: var(--muted); }

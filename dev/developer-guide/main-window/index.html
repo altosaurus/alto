@@ -11,7 +11,7 @@
 </script>
   
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../_static/site.css?v=22e5d52b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/site.css?v=83161999" />
     <link rel="stylesheet" type="text/css" href="../../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -167,7 +167,7 @@
       <button type="button" class="nav-toggle" data-category="UI controllers" aria-controls="nav-developer-guide/ui-controllers" aria-expanded="true" aria-label="Collapse UI controllers" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../ui-controllers/settings-session/">SettingsSession</a></li><li><a class="row" href="../ui-controllers/app-session/">AppSession</a></li></ul></li><li><a class="row" href="../exercises/">Exercises</a></li><li><a class="row" href="../database/">Database</a></li><li><a class="row" href="../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../ui-controllers/app-session/">AppSession</a></li><li><a class="row" href="../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../ui-controllers/settings-session/">SettingsSession</a></li></ul></li><li><a class="row" href="../exercises/">Exercises</a></li><li><a class="row" href="../database/">Database</a></li><li><a class="row" href="../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="../devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -972,7 +972,12 @@
       <button type="button" class="nav-toggle" data-category="About" aria-controls="nav-about" aria-expanded="true" aria-label="Collapse About" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-about"><li><a class="row" href="../../roadmap/">Roadmap</a></li><li><a class="row" href="../../release-notes/">Release notes</a></li><li><a class="row" href="../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../contents/">Contents</a></li>
+    </div><ul class="kids" id="nav-about"><li><div class="nav-row">
+      <a class="row" href="../../roadmap/">Roadmap</a>
+      <button type="button" class="nav-toggle" data-category="Roadmap" aria-controls="nav-roadmap" aria-expanded="true" aria-label="Collapse Roadmap" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-roadmap"><li><a class="row" href="../../roadmap/code-review/">Code Review</a></li></ul></li><li><a class="row" href="../../release-notes/">Release notes</a></li><li><a class="row" href="../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../contents/">Contents</a></li>
 </ul></div>
       </nav>
     </aside>
@@ -991,14 +996,35 @@
           
   <section class="tex2jax_ignore mathjax_ignore" id="main-window">
 <h1>Main window</h1>
-<p><code class="docutils literal notranslate"><span class="pre">MainWindow</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/ui/main_window.py</span></code> draws what you see after the profile is chosen: the toolbar, the navigation lists and the pages. It does not own the data behind them. The application’s <code class="docutils literal notranslate"><span class="pre">AppSession</span></code> holds the learner, the MIDI listener, the Anki Exporter’s process and the running process, and the window redraws itself from the session’s signals. Keep Alto running from the <a class="reference external" href="../application-launch/">Application launch</a> walkthrough and open <code class="docutils literal notranslate"><span class="pre">alto/ui/main_window.py</span></code> beside it. <a class="reference external" href="../../api/alto.ui.main_window/class-mainwindow/">MainWindow API</a> · <a class="reference external" href="../../api/alto.application/class-appsession/">AppSession API</a></p>
+<p><code class="docutils literal notranslate"><span class="pre">MainWindow</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/ui/main_window.py</span></code> draws what you see after the profile is chosen: the toolbar, the navigation lists and the pages. It does not own the data behind them. The application’s <code class="docutils literal notranslate"><span class="pre">AppSession</span></code> holds the learner, the MIDI listener, the Anki Exporter’s process and the running process, and the window redraws itself from the session’s signals. Keep Alto running from the <a class="reference external" href="../application-launch/">Application launch</a> walkthrough and open <code class="docutils literal notranslate"><span class="pre">alto/ui/main_window.py</span></code> beside it.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../api/alto.ui.main_window/class-mainwindow/">MainWindow API</a></p></li>
+<li><p><a class="reference external" href="../../api/alto.application/class-appsession/">AppSession API</a></p></li>
+</ul>
+</div>
 <section id="construction">
 <h2>Construction</h2>
 <p>In <code class="docutils literal notranslate"><span class="pre">MainWindow.__init__()</span></code>, follow the handlers passed to the application session, settings, and zoom components. These connections last for the lifetime of the window.</p>
-<ul class="simple">
+<ul>
 <li><p><strong>Session.</strong> The window passes its profile update and restart error handlers in the <code class="docutils literal notranslate"><span class="pre">AppSession.for_window()</span></code> call that assigns <code class="docutils literal notranslate"><span class="pre">self.session</span></code>. When <code class="docutils literal notranslate"><span class="pre">main()</span></code> supplies a session, that call connects the handlers to the running session. Otherwise, it creates a window-owned session with both handlers as constructor arguments.</p></li>
-<li><p><strong>Settings.</strong> <code class="docutils literal notranslate"><span class="pre">MainWindow</span></code> passes its scheduler, layout reset, and rebuild handlers to <code class="docutils literal notranslate"><span class="pre">SettingsSession</span></code>. The settings constructor connects those handlers to its signals. It also connects theme selection to the session exporter so its window follows the chosen theme. <a class="reference external" href="../../api/alto.ui.preferences.settings_flow/class-settingssession/">SettingsSession API</a></p></li>
-<li><p><strong>Zoom.</strong> The window calls <code class="docutils literal notranslate"><span class="pre">zoom.load()</span></code> before constructing <code class="docutils literal notranslate"><span class="pre">WindowZoom</span></code> so the zoom controller starts with the saved scale. The window passes <code class="docutils literal notranslate"><span class="pre">self.rebuild</span></code> as a command. <code class="docutils literal notranslate"><span class="pre">WindowZoom.__init__()</span></code> connects it to <code class="docutils literal notranslate"><span class="pre">rebuild_requested</span></code>. <a class="reference external" href="../../api/alto.ui.shell.window_zoom/class-windowzoom/">WindowZoom API</a></p></li>
+<li><p><strong>Settings.</strong> <code class="docutils literal notranslate"><span class="pre">MainWindow</span></code> passes its scheduler, layout reset, and rebuild handlers to <code class="docutils literal notranslate"><span class="pre">SettingsSession</span></code>. The settings constructor connects those handlers to its signals. It also connects theme selection to the session exporter so its window follows the chosen theme.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../api/alto.ui.preferences.settings_flow/class-settingssession/">SettingsSession API</a></p></li>
+</ul>
+</div>
+</li>
+<li><p><strong>Zoom.</strong> The window calls <code class="docutils literal notranslate"><span class="pre">zoom.load()</span></code> before constructing <code class="docutils literal notranslate"><span class="pre">WindowZoom</span></code> so the zoom controller starts with the saved scale. The window passes <code class="docutils literal notranslate"><span class="pre">self.rebuild</span></code> as a command. <code class="docutils literal notranslate"><span class="pre">WindowZoom.__init__()</span></code> connects it to <code class="docutils literal notranslate"><span class="pre">rebuild_requested</span></code>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../api/alto.ui.shell.window_zoom/class-windowzoom/">WindowZoom API</a></p></li>
+</ul>
+</div>
+</li>
 </ul>
 <p>The constructor then sets the title, calls <code class="docutils literal notranslate"><span class="pre">_restore_geometry()</span></code> to apply the saved size and position or the first-launch default, and calls <code class="docutils literal notranslate"><span class="pre">_build_contents()</span></code> to install the toolbar and workspace.</p>
 </section>
@@ -1086,7 +1112,13 @@
       
     </ol>
   </figcaption>
-</figure><p>The method starts with <code class="docutils literal notranslate"><span class="pre">WorkspaceBrowser</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/ui/shell/workspace_browser.py</span></code>, which makes the first three components. It is a <code class="docutils literal notranslate"><span class="pre">QObject</span></code> that exposes selections and layout changes as signals. The window keeps it as <code class="docutils literal notranslate"><span class="pre">self.browser</span></code> and reaches its widgets through it, as in <code class="docutils literal notranslate"><span class="pre">self.browser.stack</span></code>; the toolbar is kept the same way, as <code class="docutils literal notranslate"><span class="pre">self.top_bar</span></code>, and the menu is reached through it, as <code class="docutils literal notranslate"><span class="pre">self.top_bar.menu_button</span></code>. <a class="reference external" href="../../api/alto.ui.shell.workspace_browser/class-workspacebrowser/">WorkspaceBrowser API</a></p>
+</figure><p>The method starts with <code class="docutils literal notranslate"><span class="pre">WorkspaceBrowser</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/ui/shell/workspace_browser.py</span></code>, which makes the first three components. It is a <code class="docutils literal notranslate"><span class="pre">QObject</span></code> that exposes selections and layout changes as signals. The window keeps it as <code class="docutils literal notranslate"><span class="pre">self.browser</span></code> and reaches its widgets through it, as in <code class="docutils literal notranslate"><span class="pre">self.browser.stack</span></code>; the toolbar is kept the same way, as <code class="docutils literal notranslate"><span class="pre">self.top_bar</span></code>, and the menu is reached through it, as <code class="docutils literal notranslate"><span class="pre">self.top_bar.menu_button</span></code>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../api/alto.ui.shell.workspace_browser/class-workspacebrowser/">WorkspaceBrowser API</a></p></li>
+</ul>
+</div>
 <ol class="arabic simple">
 <li><p><strong>Exercise list.</strong> <code class="docutils literal notranslate"><span class="pre">WorkspaceBrowser</span></code> creates a <code class="docutils literal notranslate"><span class="pre">QListWidget</span></code> and fills it from the catalog’s cards. It adds a heading row whenever the category changes, colored with the window’s palette, then one row per exercise with its name, its description as a tooltip, and the icon from its tile. The lesson list, <code class="docutils literal notranslate"><span class="pre">LessonNav</span></code>, is made beside it, and both go in a <code class="docutils literal notranslate"><span class="pre">QStackedWidget</span></code>. The browser connects the page stack’s <code class="docutils literal notranslate"><span class="pre">currentChanged</span></code> signal to <code class="docutils literal notranslate"><span class="pre">show_nav()</span></code>, which shows the list that matches the Exercises/Lessons switch, and the catalog’s <code class="docutils literal notranslate"><span class="pre">filters_changed</span></code> signal to <code class="docutils literal notranslate"><span class="pre">filter_navigation()</span></code>. The default sidebar width fits the widest row of either list.</p></li>
 <li><p><strong>Page stack.</strong> A <code class="docutils literal notranslate"><span class="pre">CurrentPageStack</span></code> in a scroll area holds the pages. It takes the height of the page showing, so an exercise kept in the background doesn’t make the catalog taller. Its first page is the catalog, a <code class="docutils literal notranslate"><span class="pre">HomePage</span></code> with a tile per exercise and lesson, which gets the learner for its due counts. Its second page is the one shown here, a label saying “Select an exercise to begin.” or “Select a lesson to begin.”. The browser also connects <code class="docutils literal notranslate"><span class="pre">currentChanged</span></code> to <code class="docutils literal notranslate"><span class="pre">HomePage.page_changed()</span></code>, which animates the tiles when you return to them. <code class="docutils literal notranslate"><span class="pre">WorkspaceNavigation</span></code> adds exercise, lesson, statistics and database pages to this stack later.</p></li>
@@ -1097,7 +1129,13 @@
 <li><p><strong>Application menu.</strong> <code class="docutils literal notranslate"><span class="pre">AppMenuButton</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/ui/shell/app_menu.py</span></code> builds the menu. <code class="docutils literal notranslate"><span class="pre">TopBar</span></code> creates it at the left end of the toolbar, and connects its actions to the window methods that handle commands such as opening Settings and switching profiles. <code class="docutils literal notranslate"><span class="pre">set_profile()</span></code> puts the profile’s name on its first item. The toolbar also registers the Settings, Restart and Quit actions on the window, so their shortcuts work anywhere in the window.</p></li>
 <li><p><strong>Exercise and lesson switch.</strong> The catalog makes this <code class="docutils literal notranslate"><span class="pre">SegmentedControl</span></code>, because choosing Exercises or Lessons changes its tiles. <code class="docutils literal notranslate"><span class="pre">TopBar</span></code> only places it. After each page change, navigation calls <code class="docutils literal notranslate"><span class="pre">TopBar.update_navigation()</span></code>, which highlights the current section here and on the other toolbar buttons.</p></li>
 </ol>
-<p><code class="docutils literal notranslate"><span class="pre">TopBar</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/ui/shell/top_bar.py</span></code> is a grid layout, not a widget. It creates the menu button and the rest of the toolbar, and places the switch, the Back button and the category filter it receives from the catalog. <a class="reference external" href="../../api/alto.ui.shell.top_bar/class-topbar/">TopBar API</a></p>
+<p><code class="docutils literal notranslate"><span class="pre">TopBar</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/ui/shell/top_bar.py</span></code> is a grid layout, not a widget. It creates the menu button and the rest of the toolbar, and places the switch, the Back button and the category filter it receives from the catalog.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../api/alto.ui.shell.top_bar/class-topbar/">TopBar API</a></p></li>
+</ul>
+</div>
 <ol class="arabic simple" start="6">
 <li><p><strong>Navigation pane and tiles buttons.</strong> The pane button is a <code class="docutils literal notranslate"><span class="pre">SidebarToggle</span></code> that opens or closes the list beside an activity. The tiles button switches between the catalog and the workspace without closing the activity. The toolbar emits <code class="docutils literal notranslate"><span class="pre">pane_requested</span></code> and <code class="docutils literal notranslate"><span class="pre">tiles_requested</span></code>. Navigation handles them in <code class="docutils literal notranslate"><span class="pre">toggle_navigation()</span></code> and <code class="docutils literal notranslate"><span class="pre">_toggle_tiles_workspace()</span></code>.</p></li>
 <li><p><strong>Title.</strong> A label that starts as “Alto - Music Theory”. <code class="docutils literal notranslate"><span class="pre">WorkspaceNavigation</span></code> changes it to the name of the open exercise, lesson or page.</p></li>
@@ -1105,16 +1143,34 @@
 <li><p><strong>Search field.</strong> Its width starts at the sidebar’s remembered width, so it lines up with the list. <code class="docutils literal notranslate"><span class="pre">WorkspaceNavigation</span></code> connects the toolbar’s <code class="docutils literal notranslate"><span class="pre">search_changed</span></code> signal to <code class="docutils literal notranslate"><span class="pre">HomePage.set_search()</span></code>, which filters the tiles. The tiles’ <code class="docutils literal notranslate"><span class="pre">filters_changed</span></code> signal then calls <code class="docutils literal notranslate"><span class="pre">WorkspaceBrowser.filter_navigation()</span></code>, which hides list rows that don’t match, along with category headings left with no rows.</p></li>
 <li><p><strong>Category filter.</strong> The catalog makes this button and the filter sidebar it opens, a tree of categories to check. <code class="docutils literal notranslate"><span class="pre">TopBar</span></code> places the button at the end of the search row. Checking categories filters the tiles, and <code class="docutils literal notranslate"><span class="pre">filters_changed</span></code> filters the list the same way as the search field.</p></li>
 </ol>
-<p>The toolbar also holds parts not shown here: the zoom percentage while you zoom, the shuffle button on the exercise catalog, and <strong>← Back</strong>, shown on the catalog while an activity is kept and over the statistics, database and glossary pages. The window creates <code class="docutils literal notranslate"><span class="pre">WorkspaceNavigation</span></code>, which connects the toolbar and browser signals and creates <code class="docutils literal notranslate"><span class="pre">ExerciseShuffle</span></code>. The window then places the toolbar above the splitter in a vertical layout and installs their container as its central widget. With the controls in place, it attaches the zoom preview and refreshes navigation for the initial page. <a class="reference external" href="../../api/alto.ui.shell.workspace_navigation/class-workspacenavigation/">WorkspaceNavigation API</a></p>
+<p>The toolbar also holds parts not shown here: the zoom percentage while you zoom, the shuffle button on the exercise catalog, and <strong>← Back</strong>, shown on the catalog while an activity is kept and over the statistics, database and glossary pages. The window creates <code class="docutils literal notranslate"><span class="pre">WorkspaceNavigation</span></code>, which connects the toolbar and browser signals and creates <code class="docutils literal notranslate"><span class="pre">ExerciseShuffle</span></code>. The window then places the toolbar above the splitter in a vertical layout and installs their container as its central widget. With the controls in place, it attaches the zoom preview and refreshes navigation for the initial page.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../api/alto.ui.shell.workspace_navigation/class-workspacenavigation/">WorkspaceNavigation API</a></p></li>
+</ul>
+</div>
 </section>
 <section id="rebuilding">
 <h2>Rebuilding</h2>
-<p>A new theme, a new zoom level or <strong>Restore defaults</strong> changes colors and sizes that the widgets fixed when they were made. The window keeps itself and its setup, and replaces only its contents: <code class="docutils literal notranslate"><span class="pre">rebuild()</span></code> records the open pages and selections in a <code class="docutils literal notranslate"><span class="pre">WorkspaceSnapshot</span></code>, calls <code class="docutils literal notranslate"><span class="pre">_build_contents()</span></code> again and restores the snapshot. Restore defaults skips the snapshot and returns to the catalog at the default size. <a class="reference external" href="../../api/alto.ui.shell.workspace_snapshot/class-workspacesnapshot/">WorkspaceSnapshot API</a></p>
+<p>A new theme, a new zoom level or <strong>Restore defaults</strong> changes colors and sizes that the widgets fixed when they were made. The window keeps itself and its setup, and replaces only its contents: <code class="docutils literal notranslate"><span class="pre">rebuild()</span></code> records the open pages and selections in a <code class="docutils literal notranslate"><span class="pre">WorkspaceSnapshot</span></code>, calls <code class="docutils literal notranslate"><span class="pre">_build_contents()</span></code> again and restores the snapshot. Restore defaults skips the snapshot and returns to the catalog at the default size.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../api/alto.ui.shell.workspace_snapshot/class-workspacesnapshot/">WorkspaceSnapshot API</a></p></li>
+</ul>
+</div>
 </section>
 <section id="the-first-click">
 <h2>The first click</h2>
 <p>The click follows the <code class="docutils literal notranslate"><span class="pre">exercise_chosen</span></code> connection you found in <code class="docutils literal notranslate"><span class="pre">WorkspaceNavigation.__init__()</span></code> during the launch walkthrough.</p>
-<p>In the running app, click <strong>Note Identification</strong>. The catalog emits <code class="docutils literal notranslate"><span class="pre">exercise_chosen</span></code> with the exercise class. The browser forwards the selection to <code class="docutils literal notranslate"><span class="pre">WorkspaceNavigation.open_exercise()</span></code>, which opens an <code class="docutils literal notranslate"><span class="pre">ExercisePage</span></code> in the stack. The page creates the controller for the active learner. The controller connects its question and grading updates to the display. The toolbar stays in place as the catalog gives way to the staff and answer buttons. <a class="reference external" href="../../api/alto.ui.practice.exercise_view/class-exerciseview/">ExerciseView API</a></p>
+<p>In the running app, click <strong>Note Identification</strong>. The catalog emits <code class="docutils literal notranslate"><span class="pre">exercise_chosen</span></code> with the exercise class. The browser forwards the selection to <code class="docutils literal notranslate"><span class="pre">WorkspaceNavigation.open_exercise()</span></code>, which opens an <code class="docutils literal notranslate"><span class="pre">ExercisePage</span></code> in the stack. The page creates the controller for the active learner. The controller connects its question and grading updates to the display. The toolbar stays in place as the catalog gives way to the staff and answer buttons.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../api/alto.ui.practice.exercise_view/class-exerciseview/">ExerciseView API</a></p></li>
+</ul>
+</div>
 <figure class="shot component-shot">
   <div class="component-map">
     <img class="for-light" src="../../assets/img/note-identification.png" alt="ExerciseView is outlined on the right below the toolbar. It contains the score counter, staff, and answer buttons. The exercise list is on the left." width="1100" height="720" loading="lazy">

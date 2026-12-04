@@ -11,7 +11,7 @@
 </script>
   
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../_static/site.css?v=22e5d52b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/site.css?v=83161999" />
     <link rel="stylesheet" type="text/css" href="../../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -167,7 +167,7 @@
       <button type="button" class="nav-toggle" data-category="UI controllers" aria-controls="nav-developer-guide/ui-controllers" aria-expanded="true" aria-label="Collapse UI controllers" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../ui-controllers/settings-session/">SettingsSession</a></li><li><a class="row" href="../ui-controllers/app-session/">AppSession</a></li></ul></li><li><a class="row" href="../exercises/">Exercises</a></li><li><a class="row" href="../database/">Database</a></li><li><a class="row" href="../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../ui-controllers/app-session/">AppSession</a></li><li><a class="row" href="../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../ui-controllers/settings-session/">SettingsSession</a></li></ul></li><li><a class="row" href="../exercises/">Exercises</a></li><li><a class="row" href="../database/">Database</a></li><li><a class="row" href="../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="../devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -972,7 +972,12 @@
       <button type="button" class="nav-toggle" data-category="About" aria-controls="nav-about" aria-expanded="true" aria-label="Collapse About" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-about"><li><a class="row" href="../../roadmap/">Roadmap</a></li><li><a class="row" href="../../release-notes/">Release notes</a></li><li><a class="row" href="../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../contents/">Contents</a></li>
+    </div><ul class="kids" id="nav-about"><li><div class="nav-row">
+      <a class="row" href="../../roadmap/">Roadmap</a>
+      <button type="button" class="nav-toggle" data-category="Roadmap" aria-controls="nav-roadmap" aria-expanded="true" aria-label="Collapse Roadmap" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-roadmap"><li><a class="row" href="../../roadmap/code-review/">Code Review</a></li></ul></li><li><a class="row" href="../../release-notes/">Release notes</a></li><li><a class="row" href="../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../contents/">Contents</a></li>
 </ul></div>
       </nav>
     </aside>
@@ -991,7 +996,13 @@
           
   <section class="tex2jax_ignore mathjax_ignore" id="application-launch">
 <h1>Application launch</h1>
-<p>The first window you see depends on who has used Alto before. On a new installation, Alto asks for a name. On the next launch, it can open directly to the exercise catalog. To see where those paths diverge, open <code class="docutils literal notranslate"><span class="pre">alto/__main__.py</span></code> in your editor and follow one launch through <code class="docutils literal notranslate"><span class="pre">main()</span></code>. <a class="reference external" href="https://github.com/altosaurus/alto/blob/bf5a5cc74b198bc8ebe34558ca2a6542f70c70b8/alto/__main__.py">Module source on GitHub</a></p>
+<p>The first window you see depends on who has used Alto before. On a new installation, Alto asks for a name. On the next launch, it can open directly to the exercise catalog. To see where those paths diverge, open <code class="docutils literal notranslate"><span class="pre">alto/__main__.py</span></code> in your editor and follow one launch through <code class="docutils literal notranslate"><span class="pre">main()</span></code>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/4b4e03844cb77c460b89b3eb8c8101cada6128d9/alto/__main__.py">Module source on GitHub</a></p></li>
+</ul>
+</div>
 <section id="a-first-run-from-the-terminal">
 <h2>A first run from the terminal</h2>
 <p>From the repository root, with Alto’s Python environment active, run these commands in a Linux shell. Keep the terminal open for the second launch later in the tutorial.</p>
@@ -1038,7 +1049,14 @@
     <span class="n">remember_profile</span><span class="p">(</span><span class="n">profile</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>For this run, <code class="docutils literal notranslate"><span class="pre">database_path()</span></code> resolves to <code class="docutils literal notranslate"><span class="pre">data/alto.db</span></code> inside the temporary directory. <code class="docutils literal notranslate"><span class="pre">Database</span></code> opens SQLite and creates the tables for a new database. <code class="docutils literal notranslate"><span class="pre">automatic_startup_profile(db)</span></code> returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for an empty table, so <code class="docutils literal notranslate"><span class="pre">main()</span></code> calls <code class="docutils literal notranslate"><span class="pre">prompt_for_profile(db)</span></code> to open the welcome dialog. <a class="reference external" href="../../api/alto.learning.database/class-database/">Database API</a> · <a class="reference external" href="../../api/alto.application/function-automatic_startup_profile/">Profile selection code</a></p>
+<p>For this run, <code class="docutils literal notranslate"><span class="pre">database_path()</span></code> resolves to <code class="docutils literal notranslate"><span class="pre">data/alto.db</span></code> inside the temporary directory. <code class="docutils literal notranslate"><span class="pre">Database</span></code> opens SQLite and creates the tables for a new database. <code class="docutils literal notranslate"><span class="pre">automatic_startup_profile(db)</span></code> returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for an empty table, so <code class="docutils literal notranslate"><span class="pre">main()</span></code> calls <code class="docutils literal notranslate"><span class="pre">prompt_for_profile(db)</span></code> to open the welcome dialog.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../api/alto.learning.database/class-database/">Database API</a></p></li>
+<li><p><a class="reference external" href="../../api/alto.application/function-automatic_startup_profile/">Profile selection code</a></p></li>
+</ul>
+</div>
 <figure class="shot component-shot">
   <div class="component-map">
     <img class="for-light" src="../../assets/img/profile-create.png" alt="The welcome dialog is waiting for a name while main is inside prompt_for_profile." width="380" height="200" loading="lazy">
@@ -1090,7 +1108,15 @@
 <span class="n">window</span> <span class="o">=</span> <span class="n">MainWindow</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The first line pairs Ada’s profile with the open database. An exercise can now ask the learner for a question or record an answer against that profile. The <code class="docutils literal notranslate"><span class="pre">AppSession</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/application.py</span></code> holds what outlives any window: the learner, the MIDI listener on Linux, the Anki Exporter’s process, and the running process. When it starts, it applies the saved preferences: each exercise’s options, the instrument, the metronome click and the notation and keyboard styles. It switches profiles, reopens the remembered profile and reapplies the preferences after a backup is imported or the defaults are restored, and restarts Alto. Its <code class="docutils literal notranslate"><span class="pre">settings_restored</span></code> signal tells the listener to reread the saved keyboard, and <code class="docutils literal notranslate"><span class="pre">shutdown()</span></code> disconnects the listener and closes the exporter when the application quits. The window displays the session and redraws itself from the session’s signals. To find the code behind the screen you now see, step into <code class="docutils literal notranslate"><span class="pre">MainWindow.__init__()</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/ui/main_window.py</span></code>. It connects to the session, sets the starting size, restores saved window geometry if available, and calls <code class="docutils literal notranslate"><span class="pre">_build_contents()</span></code>. <a class="reference external" href="../../api/alto.learning.learner/class-learner/">Learner API</a> · <a class="reference external" href="../../api/alto.application/class-appsession/">AppSession API</a> · <a class="reference external" href="../../api/alto.ui.main_window/class-mainwindow/">MainWindow API</a></p>
+<p>The first line pairs Ada’s profile with the open database. An exercise can now ask the learner for a question or record an answer against that profile. The <code class="docutils literal notranslate"><span class="pre">AppSession</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/application.py</span></code> holds what outlives any window: the learner, the MIDI listener on Linux, the Anki Exporter’s process, and the running process. When it starts, it applies the saved preferences: each exercise’s options, the instrument, the metronome click and the notation and keyboard styles. It switches profiles, reopens the remembered profile and reapplies the preferences after a backup is imported or the defaults are restored, and restarts Alto. Its <code class="docutils literal notranslate"><span class="pre">settings_restored</span></code> signal tells the listener to reread the saved keyboard, and <code class="docutils literal notranslate"><span class="pre">shutdown()</span></code> disconnects the listener and closes the exporter when the application quits. The window displays the session and redraws itself from the session’s signals. To find the code behind the screen you now see, step into <code class="docutils literal notranslate"><span class="pre">MainWindow.__init__()</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/ui/main_window.py</span></code>. It connects to the session, sets the starting size, restores saved window geometry if available, and calls <code class="docutils literal notranslate"><span class="pre">_build_contents()</span></code>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../api/alto.learning.learner/class-learner/">Learner API</a></p></li>
+<li><p><a class="reference external" href="../../api/alto.application/class-appsession/">AppSession API</a></p></li>
+<li><p><a class="reference external" href="../../api/alto.ui.main_window/class-mainwindow/">MainWindow API</a></p></li>
+</ul>
+</div>
 <p>Inside <code class="docutils literal notranslate"><span class="pre">_build_contents()</span></code>, follow <code class="docutils literal notranslate"><span class="pre">WorkspaceBrowser</span></code> into <code class="docutils literal notranslate"><span class="pre">alto/ui/shell/workspace_browser.py</span></code>. It creates a <code class="docutils literal notranslate"><span class="pre">CurrentPageStack</span></code> and adds the catalog as its first page. In the screenshot, select the <strong>Note Identification</strong> tile to inspect <code class="docutils literal notranslate"><span class="pre">ExerciseCard</span></code>, or select the catalog to inspect <code class="docutils literal notranslate"><span class="pre">HomePage</span></code>, which arranges those cards. <code class="docutils literal notranslate"><span class="pre">TopBar</span></code> provides the toolbar and search field.</p>
 <p>To trace a click, open <code class="docutils literal notranslate"><span class="pre">WorkspaceNavigation.__init__()</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/ui/shell/workspace_navigation.py</span></code> and find these connections.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">browser</span><span class="o">.</span><span class="n">exercise_chosen</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">open_exercise</span><span class="p">)</span>

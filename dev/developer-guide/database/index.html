@@ -11,7 +11,7 @@
 </script>
   
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../_static/site.css?v=22e5d52b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/site.css?v=83161999" />
     <link rel="stylesheet" type="text/css" href="../../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -167,7 +167,7 @@
       <button type="button" class="nav-toggle" data-category="UI controllers" aria-controls="nav-developer-guide/ui-controllers" aria-expanded="true" aria-label="Collapse UI controllers" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../ui-controllers/settings-session/">SettingsSession</a></li><li><a class="row" href="../ui-controllers/app-session/">AppSession</a></li></ul></li><li><a class="row" href="../exercises/">Exercises</a></li><li><a class="row" href="#" aria-current="page">Database</a></li><li><a class="row" href="../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-developer-guide/ui-controllers"><li><a class="row" href="../ui-controllers/app-session/">AppSession</a></li><li><a class="row" href="../ui-controllers/window-zoom/">WindowZoom</a></li><li><a class="row" href="../ui-controllers/settings-session/">SettingsSession</a></li></ul></li><li><a class="row" href="../exercises/">Exercises</a></li><li><a class="row" href="#" aria-current="page">Database</a></li><li><a class="row" href="../ui-style-guide/">UI style guide</a></li><li><div class="nav-row">
       <a class="row" href="../devops/">DevOps</a>
       <button type="button" class="nav-toggle" data-category="DevOps" aria-controls="nav-developer-guide/devops" aria-expanded="true" aria-label="Collapse DevOps" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -972,7 +972,12 @@
       <button type="button" class="nav-toggle" data-category="About" aria-controls="nav-about" aria-expanded="true" aria-label="Collapse About" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-about"><li><a class="row" href="../../roadmap/">Roadmap</a></li><li><a class="row" href="../../release-notes/">Release notes</a></li><li><a class="row" href="../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../contents/">Contents</a></li>
+    </div><ul class="kids" id="nav-about"><li><div class="nav-row">
+      <a class="row" href="../../roadmap/">Roadmap</a>
+      <button type="button" class="nav-toggle" data-category="Roadmap" aria-controls="nav-roadmap" aria-expanded="true" aria-label="Collapse Roadmap" hidden>
+        <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
+    </div><ul class="kids" id="nav-roadmap"><li><a class="row" href="../../roadmap/code-review/">Code Review</a></li></ul></li><li><a class="row" href="../../release-notes/">Release notes</a></li><li><a class="row" href="../../credits/">License and credits</a></li></ul></li><li><a class="row" href="../../contents/">Contents</a></li>
 </ul></div>
       </nav>
     </aside>
@@ -991,14 +996,41 @@
           
   <section class="tex2jax_ignore mathjax_ignore" id="database">
 <h1>Database</h1>
-<p>Alto keeps practice history for all local profiles in one SQLite file. At launch, <code class="docutils literal notranslate"><span class="pre">Database(database_path())</span></code> opens <code class="docutils literal notranslate"><span class="pre">alto.db</span></code> in the application data directory, or <code class="docutils literal notranslate"><span class="pre">$ALTO_HOME/data/alto.db</span></code> when a development directory is set. A new database uses schema version 7, recorded in SQLite’s <code class="docutils literal notranslate"><span class="pre">PRAGMA</span> <span class="pre">user_version</span></code>. <a class="reference external" href="../application-launch/">Application launch</a></p>
+<p>Alto keeps practice history for all local profiles in one SQLite file. At launch, <code class="docutils literal notranslate"><span class="pre">Database(database_path())</span></code> opens <code class="docutils literal notranslate"><span class="pre">alto.db</span></code> in the application data directory, or <code class="docutils literal notranslate"><span class="pre">$ALTO_HOME/data/alto.db</span></code> when a development directory is set. A new database uses schema version 7, recorded in SQLite’s <code class="docutils literal notranslate"><span class="pre">PRAGMA</span> <span class="pre">user_version</span></code>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../application-launch/">Application launch</a></p></li>
+</ul>
+</div>
 <p>A single question can produce several answers. Suppose Ada answers a note question incorrectly after three seconds, then correctly one second later. Alto appends <strong>two</strong> rows to <code class="docutils literal notranslate"><span class="pre">attempts</span></code>, with durations of 3,000 and 1,000 milliseconds. It maintains <strong>one</strong> row in <code class="docutils literal notranslate"><span class="pre">items</span></code> for Ada and that question. After this first showing, the row records one showing, one wrong attempt, zero first-try successes, and 3,000 milliseconds of first-answer time. The attempt log preserves the sequence. The item row gives the scheduler a summary it can use the next time Ada practices.</p>
 <section id="database-access">
 <h2>Database access</h2>
+<ul>
+<li><p><strong>Connection and SQL.</strong> <code class="docutils literal notranslate"><span class="pre">alto.learning.database.Database</span></code> uses Python’s standard <code class="docutils literal notranslate"><span class="pre">sqlite3</span></code> module. It opens a connection, enables foreign keys, and issues SQL with bound parameters. Its row factory, <code class="docutils literal notranslate"><span class="pre">sqlite3.Row</span></code>, lets callers read columns by name. Some methods return <code class="docutils literal notranslate"><span class="pre">Profile</span></code> or <code class="docutils literal notranslate"><span class="pre">ItemRecord</span></code> dataclasses. Calling <code class="docutils literal notranslate"><span class="pre">Database()</span></code> without a path creates an in-memory database, which is useful for trying queries in a Python shell.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
 <ul class="simple">
-<li><p><strong>Connection and SQL.</strong> <code class="docutils literal notranslate"><span class="pre">alto.learning.database.Database</span></code> uses Python’s standard <code class="docutils literal notranslate"><span class="pre">sqlite3</span></code> module. It opens a connection, enables foreign keys, and issues SQL with bound parameters. Its row factory, <code class="docutils literal notranslate"><span class="pre">sqlite3.Row</span></code>, lets callers read columns by name. Some methods return <code class="docutils literal notranslate"><span class="pre">Profile</span></code> or <code class="docutils literal notranslate"><span class="pre">ItemRecord</span></code> dataclasses. Calling <code class="docutils literal notranslate"><span class="pre">Database()</span></code> without a path creates an in-memory database, which is useful for trying queries in a Python shell. <a class="reference external" href="../../api/alto.learning.database/class-database/">Database API</a></p></li>
-<li><p><strong>Practice and replay.</strong> <code class="docutils literal notranslate"><span class="pre">Learner.record()</span></code> appends the attempt, reads the old item summary, and inserts or updates the item under its composite key. <code class="docutils literal notranslate"><span class="pre">Learner.pick()</span></code> reads summaries and uses the scheduler to choose among fresh questions and saved questions that match the exercise settings. Python’s <code class="docutils literal notranslate"><span class="pre">json</span></code> module encodes and decodes the saved question. <a class="reference external" href="../../api/alto.learning.learner/class-learner/">Learner API</a></p></li>
-<li><p><strong>The database browser.</strong> The <strong>Answers</strong>, <strong>Questions</strong>, and <strong>Profiles</strong> tabs present rows from <code class="docutils literal notranslate"><span class="pre">attempts</span></code>, <code class="docutils literal notranslate"><span class="pre">items</span></code>, and <code class="docutils literal notranslate"><span class="pre">profiles</span></code>, respectively. <code class="docutils literal notranslate"><span class="pre">DatabasePage</span></code> requests rows through <code class="docutils literal notranslate"><span class="pre">Database</span></code>. Its Qt table model, <code class="docutils literal notranslate"><span class="pre">RowsModel</span></code>, supplies display values, and a <code class="docutils literal notranslate"><span class="pre">QSortFilterProxyModel</span></code> handles sorting and filtering. <a class="reference external" href="../../api/alto.ui.records.database_page/class-databasepage/">Database browser API</a></p></li>
+<li><p><a class="reference external" href="../../api/alto.learning.database/class-database/">Database API</a></p></li>
+</ul>
+</div>
+</li>
+<li><p><strong>Practice and replay.</strong> <code class="docutils literal notranslate"><span class="pre">Learner.record()</span></code> appends the attempt, reads the old item summary, and inserts or updates the item under its composite key. <code class="docutils literal notranslate"><span class="pre">Learner.pick()</span></code> reads summaries and uses the scheduler to choose among fresh questions and saved questions that match the exercise settings. Python’s <code class="docutils literal notranslate"><span class="pre">json</span></code> module encodes and decodes the saved question.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../api/alto.learning.learner/class-learner/">Learner API</a></p></li>
+</ul>
+</div>
+</li>
+<li><p><strong>The database browser.</strong> The <strong>Answers</strong>, <strong>Questions</strong>, and <strong>Profiles</strong> tabs present rows from <code class="docutils literal notranslate"><span class="pre">attempts</span></code>, <code class="docutils literal notranslate"><span class="pre">items</span></code>, and <code class="docutils literal notranslate"><span class="pre">profiles</span></code>, respectively. <code class="docutils literal notranslate"><span class="pre">DatabasePage</span></code> requests rows through <code class="docutils literal notranslate"><span class="pre">Database</span></code>. Its Qt table model, <code class="docutils literal notranslate"><span class="pre">RowsModel</span></code>, supplies display values, and a <code class="docutils literal notranslate"><span class="pre">QSortFilterProxyModel</span></code> handles sorting and filtering.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../api/alto.ui.records.database_page/class-databasepage/">Database browser API</a></p></li>
+</ul>
+</div>
+</li>
 </ul>
 </section>
 <section id="entityrelationship-diagram">
