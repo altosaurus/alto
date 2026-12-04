@@ -999,12 +999,14 @@
 <p>All notable changes to Alto, newest first. The format follows
 <a class="reference external" href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and Alto uses <a class="reference external" href="https://semver.org/">semantic versioning</a>.
 Each release’s downloads are on its GitHub release.</p>
-<section id="unreleased">
-<h2>Unreleased</h2>
-<p>Changes that are in the development docs and not in a release yet.</p>
+<section id="id1">
+<span id="004"></span><h2>0.0.4</h2>
+<p>Released 2026-12-03. <a class="reference external" href="https://github.com/altosaurus/alto/releases/tag/v0.0.4">GitHub release</a></p>
 <section class="no-toc" id="added">
 <h3>Added</h3>
 <ul class="simple">
+<li><p><strong>Beat Identification</strong> asks you to identify the time signature, meter, or beat division in two measures. In <strong>Beat Construction</strong>, mark where each main beat starts, then listen to the rhythm.</p></li>
+<li><p><strong>Keyboard Chord Identification</strong> asks you to name a chord from its highlighted piano keys. In <strong>Keyboard Chord Construction</strong>, play a named chord with the mouse or a MIDI keyboard.</p></li>
 <li><p>In <strong>Order of Keys</strong>, select a placed sign to revise it or remove it with <strong>×</strong> or <strong>Delete</strong>. <strong>Undo</strong> restores the previous edit.</p></li>
 <li><p>In <strong>Key Signature Construction</strong>, <strong>Next Question → Submit on click</strong> lets you answer by clicking a number or the natural sign.</p></li>
 <li><p><strong>Settings → Sound → Instruments</strong> can keep exercises to the sounding instrument’s natural range. With it on, exercises ask only what the instrument plays, and their range, interval and keyboard settings stop at its limits. Each instrument’s page shows its range, and plugins can declare one with <code class="docutils literal notranslate"><span class="pre">range</span></code>.</p></li>
@@ -1035,16 +1037,17 @@ Each release’s downloads are on its GitHub release.</p>
 <section class="no-toc" id="changed">
 <h3>Changed</h3>
 <ul class="simple">
+<li><p><strong>Chord Quality</strong> is now <strong>Chord Identification</strong>. You can name the quality alone, the root and quality, or the chord symbol, and choose which keys, chord types, and inversions to practice.</p></li>
 <li><p>In an exercise, the help button (<strong>?</strong>) is now directly to the left of the settings button.</p></li>
 <li><p>An exercise’s <strong>?</strong> button opens its help in a pane on the right, like the settings, instead of a popup. Opening one pane closes the others.</p></li>
 <li><p>On Linux, choose a keyboard once in <strong>Settings → MIDI input</strong> to use it across supported exercises.</p></li>
 </ul>
 </section>
 </section>
-<section id="id1">
+<section id="id2">
 <span id="003"></span><h2>0.0.3</h2>
 <p>Released 2026-11-25. <a class="reference external" href="https://github.com/altosaurus/alto/releases/tag/v0.0.3">GitHub release</a></p>
-<section class="no-toc" id="id2">
+<section class="no-toc" id="id3">
 <span id="added-1"></span><h3>Added</h3>
 <ul class="simple">
 <li><p>Alto now has a signed and notarized disk image for Apple Silicon Macs. Open the disk image and drag Alto into Applications.</p></li>
@@ -1063,7 +1066,7 @@ Each release’s downloads are on its GitHub release.</p>
 <li><p>The Pitches and Notes lesson labels C and brackets its neighboring pair of black keys before asking learners to name the next white key.</p></li>
 </ul>
 </section>
-<section class="no-toc" id="id3">
+<section class="no-toc" id="id4">
 <span id="changed-1"></span><h3>Changed</h3>
 <ul class="simple">
 <li><p>The Database page opens faster for long practice histories. It loads answers as you scroll and searches and sorts across the newest 10,000 answers.</p></li>
@@ -1074,7 +1077,7 @@ Each release’s downloads are on its GitHub release.</p>
 <li><p>Alto no longer depends on NumPy, which makes the installed program about 35–40 MB smaller on Linux and Windows. Sound previews are mixed as quickly as before, and the staff’s click map is built about four times faster. Notes made by pitch shifting or synthesis are now kept and reused instead of being made again each time they play, and the current instrument’s missing notes are made while Alto is idle after it opens, so even their first play is quick. Previews of plugin instruments are kept too, until the plugin’s recordings change.</p></li>
 </ul>
 </section>
-<section class="no-toc" id="id4">
+<section class="no-toc" id="id5">
 <span id="fixed-1"></span><h3>Fixed</h3>
 <ul class="simple">
 <li><p>On small screens, tap <strong>Contents</strong> to expand the documentation menu below it. On desktop, the sidebar opens directly with the navigation links.</p></li>
@@ -1086,10 +1089,10 @@ Each release’s downloads are on its GitHub release.</p>
 </ul>
 </section>
 </section>
-<section id="id5">
+<section id="id6">
 <span id="002"></span><h2>0.0.2</h2>
 <p>Released 2026-11-19. <a class="reference external" href="https://github.com/altosaurus/alto/releases/tag/v0.0.2">GitHub release</a></p>
-<section class="no-toc" id="id6">
+<section class="no-toc" id="id7">
 <span id="added-2"></span><h3>Added</h3>
 <ul class="simple">
 <li><p>Profiles can use ASRS, ARTS, SM-2, or FSRS. With SM-2 and FSRS, set daily limits, see new, learning, and due counts,
@@ -1125,7 +1128,7 @@ notation (1̂–7̂), function names (Tonic, Supertonic, and so on), altered deg
 Note-name previews have visible text labels.</p></li>
 </ul>
 </section>
-<section class="no-toc" id="id7">
+<section class="no-toc" id="id8">
 <span id="changed-2"></span><h3>Changed</h3>
 <ul class="simple">
 <li><p>Alto upgrades the practice database the first time you open this version. Before upgrading, close Alto and copy
@@ -1150,7 +1153,7 @@ tiles while retaining the question, answer selection and lesson step. Search fil
 resumes the active exercise or lesson. Before starting an activity, the workspace prompts you to select one.</p></li>
 </ul>
 </section>
-<section class="no-toc" id="id8">
+<section class="no-toc" id="id9">
 <span id="fixed-2"></span><h3>Fixed</h3>
 <ul class="simple">
 <li><p>The documentation homepage shows dark app screenshots in dark mode, and its Keyboard Identification icon matches the other blue topic icons.</p></li>
@@ -1160,10 +1163,10 @@ for the scale to finish before advancing.</p></li>
 </ul>
 </section>
 </section>
-<section id="id9">
+<section id="id10">
 <span id="001"></span><h2>0.0.1</h2>
 <p>Released 2026-11-15. <a class="reference external" href="https://github.com/altosaurus/alto/releases/tag/v0.0.1">GitHub release</a></p>
-<section class="no-toc" id="id10">
+<section class="no-toc" id="id11">
 <span id="added-3"></span><h3>Added</h3>
 <ul class="simple">
 <li><p>A new exercise, Clef Basics: a blank staff and the name of a clef. Choose the G, C or F clef symbol with three buttons, the mouse
@@ -1182,7 +1185,7 @@ main button names the visitor’s system and goes to the right file, with the ot
 applies to the exercise, the lessons and the reference.</p></li>
 </ul>
 </section>
-<section class="no-toc" id="id11">
+<section class="no-toc" id="id12">
 <span id="changed-3"></span><h3>Changed</h3>
 <ul class="simple">
 <li><p>The notation-font previews in Settings use the DSCH motif (D, E♭, C, B) in treble clef.</p></li>
@@ -1197,7 +1200,7 @@ previous and next pages. The home page leaves checking a download and updating t
 <li><p>The circle of fifths opens, and redraws when its window is resized, several times faster. Lessons that show it open faster too.</p></li>
 </ul>
 </section>
-<section class="no-toc" id="id12">
+<section class="no-toc" id="id13">
 <span id="fixed-3"></span><h3>Fixed</h3>
 <ul class="simple">
 <li><p>Instrument previews keep an even rhythm on first playback by rendering the phrase as one audio clip.</p></li>
@@ -1206,11 +1209,11 @@ from a dot. The window stays where it is, showing the exercise, lesson step or p
 </ul>
 </section>
 </section>
-<section id="id13">
+<section id="id14">
 <span id="000"></span><h2>0.0.0</h2>
 <p>Released 2026-11-15. <a class="reference external" href="https://github.com/altosaurus/alto/releases/tag/v0.0.0">GitHub release</a></p>
 <p>The first release.</p>
-<section class="no-toc" id="id14">
+<section class="no-toc" id="id15">
 <span id="added-4"></span><h3>Added</h3>
 <p><strong>Exercises</strong></p>
 <ul class="simple">
