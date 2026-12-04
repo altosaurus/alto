@@ -1,0 +1,596 @@
+name: Review the v0.0.4 desktop downloads
+on:
+  push:
+    branches: [review/v0.0.4-downloads]
+    paths: ['.github/workflows/review-0.0.4.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Prepare the candidate checks
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/review-tools"
+          cat > "$RUNNER_TEMP/review-tools/contents.py" <<'ALTO_REVIEW'
+          """Read-only checks of the files the release installs on each platform."""
+
+          import hashlib
+          import io
+          import json
+          import posixpath
+          import re
+          import runpy
+          import sys
+          import tarfile
+          import urllib.request
+          import zipfile
+          from pathlib import Path
+
+
+          def digest(path):
+              with path.open("rb") as stream:
+                  return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+          app = Path(sys.argv[1]).resolve()
+          inventory = json.loads(Path(sys.argv[2]).read_text())
+          packages = {
+              row["name"].lower(): row["version"] for row in inventory["packages"]
+          }
+          assert packages["alto"] == "0.0.4"
+          print("Interpreter", inventory["python"], "and packages", packages, flush=True)
+          payload = app if sys.platform == "darwin" else app / "_internal"
+          licenses = app / "licenses"
+          root = Path.cwd()
+          for name in ["LICENSE", "THIRD_PARTY_NOTICES.md"]:
+              assert (app / name).read_text(encoding="utf-8") == (root / name).read_text(
+                  encoding="utf-8"
+              )
+          runpy.run_path("packaging/macos/check_bundle.py")["check_assets"](
+              root / "alto/assets", bundled=payload / "alto/assets"
+          )
+          manifest = json.loads((licenses / "notices.json").read_text())
+          for name, expected in manifest.items():
+              assert digest(licenses / name) == expected, name
+          print(
+              "Matched assets, Alto credits, and",
+              len(manifest),
+              "installed notice digests.",
+          )
+          with zipfile.ZipFile(licenses / "Qt/upstream-notices.zip") as archive:
+              entries = set(archive.namelist())
+              assert archive.testzip() is None
+              refs = set()
+              for name in entries:
+                  if not name.endswith("/qt_attribution.json"):
+                      continue
+                  data = json.loads(archive.read(name), strict=False)
+                  for component in data if isinstance(data, list) else [data]:
+                      for link in component.get("LicenseFiles") or (
+                          [component["LicenseFile"]]
+                          if component.get("LicenseFile")
+                          else []
+                      ):
+                          refs.add(
+                              posixpath.normpath(
+                                  posixpath.join(posixpath.dirname(name), link)
+                              )
+                          )
+              assert refs and refs <= entries, refs - entries
+              print("Resolved", len(refs), "Qt license file references.")
+          qt_notice = (licenses / "Qt/README.txt").read_text(encoding="utf-8")
+          assert "https://github.com/altosaurus/alto/releases/tag/v0.0.4" in qt_notice
+          assert packages["pyside6"] in qt_notice and packages["shiboken6"] in qt_notice
+          signed = Path(sys.argv[3]).read_text()
+          sources = re.findall(
+              r"(?m)^([^/\s]+\.tar\.xz)\n[^\n]+\nSHA-256 ([0-9a-f]{64})", qt_notice
+          )
+          assert len(sources) == 2
+          for filename, checksum in sources:
+              assert f"{checksum}  {filename}" in signed, filename
+          assert qt_notice.count("SHA-256 ") == 2
+          notice = (licenses / "README.txt").read_text(encoding="utf-8")
+          url, checksum = re.search(
+              r"(https://files\.pythonhosted\.org/\S+\.tar\.gz)\s+\(SHA-256 ([a-f0-9]{64})\)",
+              notice,
+          ).groups()
+          if len(sys.argv) == 5:
+              sdist = Path(sys.argv[4]).read_bytes()
+          else:
+              with urllib.request.urlopen(url, timeout=60) as response:
+                  sdist = response.read()
+          assert hashlib.sha256(sdist).hexdigest() == checksum
+          with tarfile.open(fileobj=io.BytesIO(sdist), mode="r:gz") as archive:
+              member = next(
+                  n for n in archive.getnames() if n.endswith("/certifi/cacert.pem")
+              )
+              assert (
+                  archive.extractfile(member).read()
+                  == (payload / "certifi/cacert.pem").read_bytes()
+              )
+          print("Verified exact certifi source and CA store.")
+          ALTO_REVIEW
+          cat > "$RUNNER_TEMP/review-tools/windows.py" <<'ALTO_REVIEW'
+          """Exercise both updater choices with the real signed Windows downloads."""
+
+          import hashlib
+          import os
+          import subprocess
+          import sys
+          import time
+          import winreg
+          from pathlib import Path
+          import psutil
+          from pywinauto import Desktop
+          from alto.selfupdate import windows_handoff_command
+
+          work = Path(os.environ["RUNNER_TEMP"])
+          app = work / "upgrade-learner"
+          exe = app / "alto.exe"
+          old, new = (Path(v).resolve() for v in sys.argv[1:3])
+
+
+          def sha(path):
+              with path.open("rb") as stream:
+                  return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+          def accepted():
+              try:
+                  with winreg.OpenKey(
+                      winreg.HKEY_CURRENT_USER, r"Software\Alto Installer"
+                  ) as key:
+                      return winreg.QueryValueEx(key, "AcceptedTerms")[0]
+              except FileNotFoundError:
+                  return None
+
+
+          def launches():
+              return [
+                  p
+                  for p in psutil.process_iter(["name", "exe"])
+                  if (p.info["name"] or "").lower() == "alto.exe"
+                  and Path(p.info["exe"] or "").resolve() == exe
+              ]
+
+
+          assert (
+              sha(old)
+              == "32ebcb371dfda94017a89e7e2fd05529ee54bf6bc73ac4fe63a50dc265bc83aa"
+          )
+          subprocess.run(
+              [
+                  old,
+                  "/VERYSILENT",
+                  "/SUPPRESSMSGBOXES",
+                  "/NORESTART",
+                  "/CURRENTUSER",
+                  f"/DIR={app}",
+                  "/ACCEPTTERMS=1",
+              ],
+              check=True,
+              timeout=240,
+          )
+          with winreg.OpenKey(
+              winreg.HKEY_CURRENT_USER,
+              r"Software\Alto Installer",
+              0,
+              winreg.KEY_SET_VALUE,
+          ) as key:
+              winreg.DeleteValue(key, "AcceptedTerms")
+          old_digest = sha(exe)
+          os.environ.update(
+              QT_QPA_PLATFORM="offscreen", ALTO_HOME=str(work / "learner-data")
+          )
+          for yes in (False, True):
+              assert accepted() is None
+              learner = subprocess.Popen([exe])
+              time.sleep(4)
+              assert learner.poll() is None
+              handoff = subprocess.Popen(
+                  windows_handoff_command(new, pid=learner.pid, alto=exe)
+              )
+              learner.terminate()
+              learner.wait(timeout=30)
+              deadline = time.monotonic() + 90
+              while time.monotonic() < deadline:
+                  for win in Desktop(backend="win32").windows(class_name="#32770"):
+                      if any(
+                          "Choose Yes to accept" in child.window_text()
+                          for child in win.children()
+                      ):
+                          control = next(
+                              c
+                              for c in win.children()
+                              if c.control_id() == (6 if yes else 7)
+                          )
+                          control.click()
+                          break
+                  else:
+                      time.sleep(0.4)
+                      continue
+                  break
+              else:
+                  raise RuntimeError(
+                      "The installer did not display the Microsoft terms."
+                  )
+              assert handoff.wait(timeout=240) == 0
+              for _ in range(30):
+                  if launches():
+                      break
+                  time.sleep(1)
+              assert launches(), "The updater did not reopen Alto"
+              for p in launches():
+                  p.terminate()
+                  p.wait(timeout=30)
+              metadata = list((app / "_internal").glob("alto-*.dist-info"))
+              uninstall = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{26F851E3-0F09-45A0-A9C4-13D12F91DA07}_is1"
+              with winreg.OpenKey(winreg.HKEY_CURRENT_USER, uninstall) as key:
+                  display_version = winreg.QueryValueEx(key, "DisplayVersion")[0]
+              assert display_version == ("0.0.4" if yes else "0.0.3"), display_version
+              if not yes:
+                  assert sha(exe) == old_digest and accepted() is None
+                  assert any(m.name == "alto-0.0.3.dist-info" for m in metadata)
+                  print(
+                      "Declining preserved the installed v0.0.3 executable and relaunched Alto."
+                  )
+              else:
+                  assert accepted() == "1" and any(
+                      m.name == "alto-0.0.4.dist-info" for m in metadata
+                  )
+                  subprocess.run([exe, "--self-test"], check=True, timeout=45)
+                  print(
+                      "Accepting installed v0.0.4, recorded acceptance, relaunched Alto, and passed the self-test."
+                  )
+          ALTO_REVIEW
+          cat > "$RUNNER_TEMP/review-tools/replacement.py" <<'ALTO_REVIEW'
+          """Check modified native Qt and Python bindings in a disposable installed copy."""
+
+          import json
+          import os
+          import shutil
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          source, copy, inventory = map(Path, sys.argv[1:])
+          shutil.copytree(source, copy, symlinks=True)
+          version = next(
+              p["version"]
+              for p in json.loads(inventory.read_text())["packages"]
+              if p["name"].lower() == "pyside6"
+          )
+          internal = copy / "_internal"
+          if os.name == "nt":
+              core = internal / "PySide6/Qt6Core.dll"
+              exe = copy / "alto.exe"
+          else:
+              core = next((internal / "PySide6/Qt/lib").glob("libQt6Core.so.6"))
+              exe = copy / "alto"
+          data = core.read_bytes()
+          old = b"\0" + version.encode() + b"\0"
+          new_version = version[:-1] + ("1" if version[-1] == "0" else "0")
+          assert old in data, (core, version)
+          core.write_bytes(data.replace(old, b"\0" + new_version.encode() + b"\0"))
+          marker = copy / "modified-bindings.txt"
+          with (internal / "PySide6/__init__.py").open("a", encoding="utf-8") as out:
+              out.write(
+                  "\nfrom PySide6.QtCore import qVersion\nfrom pathlib import Path\n"
+              )
+              out.write(f"Path({str(marker)!r}).write_text(qVersion())\n")
+          subprocess.run(
+              [exe, "--self-test"],
+              check=True,
+              timeout=90,
+              env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
+          )
+          assert marker.read_text() == new_version
+          print(
+              "The modified PySide6 initializer loaded native Qt",
+              new_version,
+              "and the frozen Alto self-test passed.",
+          )
+          ALTO_REVIEW
+          cat > "$RUNNER_TEMP/review-tools/windows-packages.json" <<'ALTO_REVIEW'
+          {
+            "python": "3.13.17 (tags/v3.13.17:64e080d, Oct 21 2026, 14:08:53) [MSC v.1944 64 bit (AMD64)]",
+            "packages": [
+              {
+                "name": "altgraph",
+                "version": "0.17.5"
+              },
+              {
+                "name": "alto",
+                "version": "0.0.4"
+              },
+              {
+                "name": "cached-property",
+                "version": "2.0.1"
+              },
+              {
+                "name": "certifi",
+                "version": "2026.10.23"
+              },
+              {
+                "name": "cffi",
+                "version": "2.1.1"
+              },
+              {
+                "name": "chevron",
+                "version": "0.14.0"
+              },
+              {
+                "name": "frozendict",
+                "version": "2.5.1"
+              },
+              {
+                "name": "fsrs",
+                "version": "6.3.3"
+              },
+              {
+                "name": "genanki",
+                "version": "0.13.1"
+              },
+              {
+                "name": "packaging",
+                "version": "26.3"
+              },
+              {
+                "name": "pefile",
+                "version": "2024.8.26"
+              },
+              {
+                "name": "pillow",
+                "version": "13.0.0"
+              },
+              {
+                "name": "pycparser",
+                "version": "3.12"
+              },
+              {
+                "name": "pyinstaller",
+                "version": "6.22.3"
+              },
+              {
+                "name": "pyinstaller-hooks-contrib",
+                "version": "2026.10"
+              },
+              {
+                "name": "pynacl",
+                "version": "1.6.2"
+              },
+              {
+                "name": "pyside6",
+                "version": "6.12.0"
+              },
+              {
+                "name": "pyside6-addons",
+                "version": "6.12.0"
+              },
+              {
+                "name": "pyside6-essentials",
+                "version": "6.12.0"
+              },
+              {
+                "name": "pyside6-pdf",
+                "version": "6.12.0.140"
+              },
+              {
+                "name": "pyside6-webengine",
+                "version": "6.12.0.140"
+              },
+              {
+                "name": "pywin32-ctypes",
+                "version": "0.2.3"
+              },
+              {
+                "name": "pyyaml",
+                "version": "6.0.3"
+              },
+              {
+                "name": "setuptools",
+                "version": "84.2.1"
+              },
+              {
+                "name": "shiboken6",
+                "version": "6.12.0"
+              },
+              {
+                "name": "typing-extensions",
+                "version": "4.16.0"
+              }
+            ]
+          }
+          ALTO_REVIEW
+          cat > "$RUNNER_TEMP/review-tools/SHA256SUMS" <<'ALTO_REVIEW'
+          e543100a6a624a329c74216e949aef97f4c647f1eb765debd8b03da5c0f5c5d2  SOURCE-COMMIT
+          beb933aec468376b71445b77b58cd299b73962d221f3606584d809b1c367c231  alto-0.0.4-linux-x86_64-library-sources.tar
+          bd90a5b8e083623ea035e9accdb151cac6a13a41c639e4cf0be6f7954cb69a8b  alto-0.0.4-linux-x86_64.tar.gz
+          be37278c225a10c0c3dcc42899d026e82b4a82232f0a12d6dbdc674b49d3d5ed  alto-0.0.4-macos-arm64.dmg
+          07bf278bdbc3026ccd7aa779f7e6de088d2c7c679171dc645a0241e861172879  alto-0.0.4-windows-x64-setup.exe
+          f8a71d8a0357f3ad48ce39cf2a6d3a1355761837ac1f3beb3acf56772de588f3  linux-packages.json
+          abb8b643a5afa36fac506977926057edb15cba3f9e5c40b90beed55aad96a90a  macos-packages.json
+          099c1a597cf33c1b000e11cf68a0b82d216fb802bf81726efc720394f10c7751  pyside-setup-everywhere-src-6.12.0.tar.xz
+          98ff4f44bac6ec3e1e62ee2a4316ae0e3d15badb015d753cc0268a20db52f165  qt-everywhere-src-6.12.0.tar.xz
+          8b48366ef32e83600b7d7fef920ba1374481bd8cce318ddf07b5fdaef9016ef3  windows-packages.json
+          ALTO_REVIEW
+      - name: Fetch the published 0.0.3 installer and signed 0.0.4 candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.0.3 -p alto-0.0.3-windows-x64-setup.exe -D $env:RUNNER_TEMP
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          gh run download 47250454729 -n windows-signed -D $env:RUNNER_TEMP
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $setup = "$env:RUNNER_TEMP/alto-0.0.4-windows-x64-setup.exe"
+          $signature = Get-AuthenticodeSignature $setup
+          if ($signature.Status -ne "Valid" -or !$signature.TimeStamperCertificate) { throw "The candidate's timestamped signature did not verify" }
+          if ((Get-FileHash $setup).Hash -ne "07bf278bdbc3026ccd7aa779f7e6de088d2c7c679171dc645a0241e861172879") { throw "The signed installer differs from the reviewed ZIP" }
+          python -m pip install certifi pynacl psutil pywinauto
+      - name: Exercise both choices in the released Windows updater
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python "$env:RUNNER_TEMP/review-tools/windows.py" "$env:RUNNER_TEMP/alto-0.0.3-windows-x64-setup.exe" "$env:RUNNER_TEMP/alto-0.0.4-windows-x64-setup.exe"
+      - name: Verify the installed contents and a recipient's replacement libraries
+        run: |
+          python "$env:RUNNER_TEMP/review-tools/contents.py" "$env:RUNNER_TEMP/upgrade-learner" "$env:RUNNER_TEMP/review-tools/windows-packages.json" "$env:RUNNER_TEMP/review-tools/SHA256SUMS"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python "$env:RUNNER_TEMP/review-tools/replacement.py" "$env:RUNNER_TEMP/upgrade-learner" "$env:RUNNER_TEMP/replacement-learner" "$env:RUNNER_TEMP/review-tools/windows-packages.json"
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Prepare the candidate checks
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/review-tools"
+          cat > "$RUNNER_TEMP/review-tools/contents.py" <<'ALTO_REVIEW'
+          """Read-only checks of the files the release installs on each platform."""
+
+          import hashlib
+          import io
+          import json
+          import posixpath
+          import re
+          import runpy
+          import sys
+          import tarfile
+          import urllib.request
+          import zipfile
+          from pathlib import Path
+
+
+          def digest(path):
+              with path.open("rb") as stream:
+                  return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+          app = Path(sys.argv[1]).resolve()
+          inventory = json.loads(Path(sys.argv[2]).read_text())
+          packages = {
+              row["name"].lower(): row["version"] for row in inventory["packages"]
+          }
+          assert packages["alto"] == "0.0.4"
+          print("Interpreter", inventory["python"], "and packages", packages, flush=True)
+          payload = app if sys.platform == "darwin" else app / "_internal"
+          licenses = app / "licenses"
+          root = Path.cwd()
+          for name in ["LICENSE", "THIRD_PARTY_NOTICES.md"]:
+              assert (app / name).read_text(encoding="utf-8") == (root / name).read_text(
+                  encoding="utf-8"
+              )
+          runpy.run_path("packaging/macos/check_bundle.py")["check_assets"](
+              root / "alto/assets", bundled=payload / "alto/assets"
+          )
+          manifest = json.loads((licenses / "notices.json").read_text())
+          for name, expected in manifest.items():
+              assert digest(licenses / name) == expected, name
+          print(
+              "Matched assets, Alto credits, and",
+              len(manifest),
+              "installed notice digests.",
+          )
+          with zipfile.ZipFile(licenses / "Qt/upstream-notices.zip") as archive:
+              entries = set(archive.namelist())
+              assert archive.testzip() is None
+              refs = set()
+              for name in entries:
+                  if not name.endswith("/qt_attribution.json"):
+                      continue
+                  data = json.loads(archive.read(name), strict=False)
+                  for component in data if isinstance(data, list) else [data]:
+                      for link in component.get("LicenseFiles") or (
+                          [component["LicenseFile"]]
+                          if component.get("LicenseFile")
+                          else []
+                      ):
+                          refs.add(
+                              posixpath.normpath(
+                                  posixpath.join(posixpath.dirname(name), link)
+                              )
+                          )
+              assert refs and refs <= entries, refs - entries
+              print("Resolved", len(refs), "Qt license file references.")
+          qt_notice = (licenses / "Qt/README.txt").read_text(encoding="utf-8")
+          assert "https://github.com/altosaurus/alto/releases/tag/v0.0.4" in qt_notice
+          assert packages["pyside6"] in qt_notice and packages["shiboken6"] in qt_notice
+          signed = Path(sys.argv[3]).read_text()
+          sources = re.findall(
+              r"(?m)^([^/\s]+\.tar\.xz)\n[^\n]+\nSHA-256 ([0-9a-f]{64})", qt_notice
+          )
+          assert len(sources) == 2
+          for filename, checksum in sources:
+              assert f"{checksum}  {filename}" in signed, filename
+          assert qt_notice.count("SHA-256 ") == 2
+          notice = (licenses / "README.txt").read_text(encoding="utf-8")
+          url, checksum = re.search(
+              r"(https://files\.pythonhosted\.org/\S+\.tar\.gz)\s+\(SHA-256 ([a-f0-9]{64})\)",
+              notice,
+          ).groups()
+          if len(sys.argv) == 5:
+              sdist = Path(sys.argv[4]).read_bytes()
+          else:
+              with urllib.request.urlopen(url, timeout=60) as response:
+                  sdist = response.read()
+          assert hashlib.sha256(sdist).hexdigest() == checksum
+          with tarfile.open(fileobj=io.BytesIO(sdist), mode="r:gz") as archive:
+              member = next(
+                  n for n in archive.getnames() if n.endswith("/certifi/cacert.pem")
+              )
+              assert (
+                  archive.extractfile(member).read()
+                  == (payload / "certifi/cacert.pem").read_bytes()
+              )
+          print("Verified exact certifi source and CA store.")
+          ALTO_REVIEW
+          cat > "$RUNNER_TEMP/review-tools/SHA256SUMS" <<'ALTO_REVIEW'
+          e543100a6a624a329c74216e949aef97f4c647f1eb765debd8b03da5c0f5c5d2  SOURCE-COMMIT
+          beb933aec468376b71445b77b58cd299b73962d221f3606584d809b1c367c231  alto-0.0.4-linux-x86_64-library-sources.tar
+          bd90a5b8e083623ea035e9accdb151cac6a13a41c639e4cf0be6f7954cb69a8b  alto-0.0.4-linux-x86_64.tar.gz
+          be37278c225a10c0c3dcc42899d026e82b4a82232f0a12d6dbdc674b49d3d5ed  alto-0.0.4-macos-arm64.dmg
+          07bf278bdbc3026ccd7aa779f7e6de088d2c7c679171dc645a0241e861172879  alto-0.0.4-windows-x64-setup.exe
+          f8a71d8a0357f3ad48ce39cf2a6d3a1355761837ac1f3beb3acf56772de588f3  linux-packages.json
+          abb8b643a5afa36fac506977926057edb15cba3f9e5c40b90beed55aad96a90a  macos-packages.json
+          099c1a597cf33c1b000e11cf68a0b82d216fb802bf81726efc720394f10c7751  pyside-setup-everywhere-src-6.12.0.tar.xz
+          98ff4f44bac6ec3e1e62ee2a4316ae0e3d15badb015d753cc0268a20db52f165  qt-everywhere-src-6.12.0.tar.xz
+          8b48366ef32e83600b7d7fef920ba1374481bd8cce318ddf07b5fdaef9016ef3  windows-packages.json
+          ALTO_REVIEW
+      - name: Fetch and verify the notarized release candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 47250454729 -n alto-macos-arm64-notarized -D "$RUNNER_TEMP/candidate"
+          cd "$RUNNER_TEMP/candidate"
+          echo 'be37278c225a10c0c3dcc42899d026e82b4a82232f0a12d6dbdc674b49d3d5ed  alto-0.0.4-macos-arm64.dmg' | shasum -a 256 -c -
+          shasum -a 256 -c MACOS-SHA256SUMS
+          xcrun stapler validate alto-0.0.4-macos-arm64.dmg
+          spctl --assess --type open --context context:primary-signature --verbose=2 alto-0.0.4-macos-arm64.dmg
+          mkdir "$RUNNER_TEMP/mnt"
+          hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mnt" alto-0.0.4-macos-arm64.dmg
+      - name: Verify the mounted app, dependencies, notices, replacement, and audio
+        run: |
+          app="$RUNNER_TEMP/mnt/Alto.app"
+          codesign --verify --deep --strict "$app"
+          spctl --assess --type execute --verbose=2 "$app"
+          "$app/Contents/MacOS/alto" --self-test
+          python packaging/macos/check_bundle.py "$app" "$RUNNER_TEMP/candidate/qt-sources"
+          python "$RUNNER_TEMP/review-tools/contents.py" "$app/Contents/Resources" "$RUNNER_TEMP/candidate/macos-packages.json" "$RUNNER_TEMP/review-tools/SHA256SUMS"
+          version=$(python -c 'import json, os; from pathlib import Path; p=Path(os.environ["RUNNER_TEMP"])/"candidate/macos-packages.json"; print(next(i["version"] for i in json.loads(p.read_text())["packages"] if i["name"].lower()=="pyside6"))')
+          python -m pip install "PySide6-Essentials==$version"
+          sh packaging/macos/check-replacement.sh "$app" "$RUNNER_TEMP" "$(command -v python)"
