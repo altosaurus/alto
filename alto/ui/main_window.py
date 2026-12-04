@@ -679,7 +679,10 @@ class MainWindow(QMainWindow):
         if chosen is not None and chosen != learner.profile:
             self.session.switch_profile(chosen)
 
-    def _profile_changed(self, profile: Profile) -> None:
+    def _profile_changed(
+        self,
+        profile: Profile,
+    ) -> None:
         """
         Show another profile's practice: close the tools that belong to
         the previous one, and clear its activities.
@@ -848,7 +851,10 @@ class MainWindow(QMainWindow):
         """
         self.session.restart(quit_on_failure=quit_on_failure)
 
-    def _restart_failed(self, message: str) -> None:
+    def _restart_failed(
+        self,
+        message: str,
+    ) -> None:
         """
         Say that Alto could not start again, and what to do instead.
 
