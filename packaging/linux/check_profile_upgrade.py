@@ -133,6 +133,34 @@ class Desktop:
         control = self.control(name, role=role)
         assert control.do_action(0), f"Could not activate {name}"
 
+    def open_settings_page(self, name: str) -> None:
+        """
+        Open a settings page and wait for the navigation to finish.
+
+        Parameters
+        ----------
+        name : str
+            Accessible name of the settings row or Back button.
+
+        Raises
+        ------
+        RuntimeError
+            If the previous page stays visible.
+        """
+        button = self.control(name, role=Atspi.Role.PUSH_BUTTON)
+        assert button.do_action(0), f"Could not activate {name}"
+        # Both pages are visible during a slide. Incoming buttons ignore
+        # clicks until the outgoing page has finished moving.
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            while GLib.MainContext.default().iteration(False):
+                pass
+            button.clear_cache()
+            if not button.get_state_set().contains(Atspi.StateType.SHOWING):
+                return
+            time.sleep(0.05)
+        raise RuntimeError(f"The page containing {name!r} stayed open")
+
 
 def close_window(pid: int) -> None:
     """
@@ -253,15 +281,15 @@ def check(executable: Path, *, home: Path) -> None:
             assert db.execute(schedule, (CARD,)).fetchall() == [(NOW - 60,)]
         alto.press("Note Identification, Notation")
         alto.press("Exercise settings", role=Atspi.Role.CHECK_BOX)
-        alto.press("Clefs")
+        alto.open_settings_page("Clefs")
         for name, checked in (("Treble", True), ("Bass", False)):
             box = alto.control(name, role=Atspi.Role.CHECK_BOX)
             assert (
                 box.get_state_set().contains(Atspi.StateType.CHECKED)
                 == checked
             )
-        alto.press("‹ Back")
-        alto.press("Range")
+        alto.open_settings_page("‹ Back")
+        alto.open_settings_page("Range")
         alto.control("D3 – E7", role=Atspi.Role.LABEL)
         alto.press("Collapse exercise settings")
         alto.press("E")

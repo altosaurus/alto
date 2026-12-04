@@ -5,7 +5,13 @@ Alto uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-03
+
 ### Added
+
+- **Beat Identification** asks you to identify the time signature, meter, or beat division in two measures. In **Beat Construction**, mark where each main beat starts, then listen to the rhythm.
+
+- **Keyboard Chord Identification** asks you to name a chord from its highlighted piano keys. In **Keyboard Chord Construction**, play a named chord with the mouse or a MIDI keyboard.
 
 - In **Order of Keys**, select a placed sign to revise it or remove it with **×** or **Delete**. **Undo** restores the previous edit.
 
@@ -50,6 +56,8 @@ Alto uses [semantic versioning](https://semver.org/).
 - Note Identification remembers treble ranges that extend above C7 when Alto reopens.
 
 ### Changed
+
+- **Chord Quality** is now **Chord Identification**. You can name the quality alone, the root and quality, or the chord symbol, and choose which keys, chord types, and inversions to practice.
 
 - In an exercise, the help button (**?**) is now directly to the left of the settings button.
 
@@ -300,7 +308,8 @@ The first release.
 
 - A documentation site, a developer guide, an API reference generated from the docstrings, and `ARCHITECTURE.md`.
 
-[Unreleased]: https://github.com/altosaurus/alto/compare/v0.0.3...HEAD
+[Unreleased]: https://github.com/altosaurus/alto/compare/v0.0.4...HEAD
+[0.0.4]: https://github.com/altosaurus/alto/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/altosaurus/alto/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/altosaurus/alto/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/altosaurus/alto/compare/v0.0.0...v0.0.1

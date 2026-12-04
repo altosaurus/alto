@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "alto"
-version = "0.0.3"
+version = "0.0.4"
 maintainers = [
     { name = "Gene Dan", email = "genedan@gmail.com" },  # Project lead
 ]
