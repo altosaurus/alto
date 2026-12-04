@@ -635,6 +635,13 @@ Sphinx reads the Python source during the build. A docstring edit appears the ne
 The [Exercise view walkthrough](http://127.0.0.1:43220/alto/dev/developer-guide/exercise-view/) links to the local API pages.
 For committed source, its line numbers and the API signatures link to the last commit that changed the file.
 
+### Python source excerpts
+
+Use the ExerciseView walkthrough’s numbered listing when quoting Alto code in a guide. The AppSession
+page uses the `source-listing.html` include with a repository-relative `path` and two text anchors,
+`start` and `end`. Choose text that identifies the first and last lines of the excerpt in that file.
+The build reads those lines from the source and renders the file header, line links, and highlighted code.
+
 ## Keeping the docs and screenshots current
 
 The current app screenshots in `docs/assets/img/` come in light and dark pairs. Regenerate them with `scripts/screenshots.py`:

@@ -36,6 +36,14 @@
 - Use the body text for directions. Under “Major keys with sharps,” the first instruction might be “Find the last sharp
   in the signature, then go up a half step.” Exercise prompts and button labels can also use direct verbs.
 
+## Developer guide source excerpts
+
+- For excerpts from Alto’s Python source, use the `source-listing.html` include and the
+  [ExerciseView walkthrough](docs/developer-guide/exercise-view.md) as the visual standard.
+  The shared template supplies the file header, numbered gutter, source links, and syntax highlighting.
+  Pass the repository-relative `path` and the inclusive `start` and `end` text anchors, as on the
+  [AppSession page](docs/developer-guide/ui-controllers/app-session.md), so the excerpt follows edits to the file.
+
 ## Developer guide diagrams
 
 - Use the [ProfileDialog walkthrough](docs/developer-guide/ui-components/profile-dialog.md#profile-switch-walkthrough)

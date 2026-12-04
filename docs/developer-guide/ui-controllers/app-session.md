@@ -4,17 +4,17 @@ parent: ui-controllers
 order: 0
 permalink: /developer-guide/ui-controllers/app-session/
 ---
-`AppSession` holds the active learner, optional MIDI input, and Anki exporter. Its normal lifetime spans the application. During startup, `main()` creates the session with the Qt application as its parent, connects `aboutToQuit` to its shutdown handler, and passes the session to `MainWindow`. [Application launch]({{ '/developer-guide/application-launch/' | relative_url }}) · [AppSession API]({{ '/api/alto.application/class-appsession/' | relative_url }})
+`AppSession` holds the active learner, optional MIDI input, and Anki exporter. At startup, `main()` creates the session with the Qt application as its parent and passes it to `MainWindow`. The line `app.aboutToQuit.connect(session.shutdown)` registers the session’s cleanup method. Later, just before Qt leaves its main event loop, it emits the `aboutToQuit` signal. Qt then calls `session.shutdown()`, which closes the Anki exporter and disconnects the MIDI input if one is present. [Application launch]({{ '/developer-guide/application-launch/' | relative_url }}) · [AppSession API]({{ '/api/alto.application/class-appsession/' | relative_url }})
+
+{% include source-listing.html path="alto/__main__.py" start="session = AppSession(" end="window = MainWindow(session)" %}
 
 ## Window attachment
 
-`AppSession.for_window()` connects the window’s profile-change and restart-failure handlers to the supplied session and returns it. If a caller constructs `MainWindow()` without a session, the helper creates one owned by that window. In either case, rebuilding the workspace reuses `self.session`.
+When `main()` calls `MainWindow(session)`, the new `MainWindow` calls `AppSession.for_window()` from its constructor. This helper connects two signals from the session to methods on that `MainWindow` instance. When the session emits `profile_changed`, the main window runs `_profile_changed()`. When the session emits `restart_failed`, the main window runs `_restart_failed()`.
 
-## Session and helper diagrams
+{% include source-listing.html path="alto/ui/main_window.py" start="self.session = AppSession.for_window(" end=")" %}
 
-Choose the button with four outward arrows beside **Fit** to open the diagram over the page. Switch diagrams using the tabs or, on smaller screens, the **Diagram** menu. Click an arrow or use the **Relationship** menu to read its explanation.
-
-Use the **Zoom** slider to scale the diagram from 50% to 300%. In the overlay, you can also hold Ctrl and scroll to zoom around the pointer. Drag to pan at any zoom level, including 100%. Choose **Fit** to recenter the diagram at 100%, or press Escape to close the overlay.
+`MainWindow` stores the returned session as `self.session` and reuses it when rebuilding the workspace. If a caller constructs `MainWindow()` without supplying a session, the helper creates one with that `MainWindow` as its parent.
 
 <div class="component-diagrams window-diagrams app-session-diagrams">
 <dialog id="session-overlay" aria-labelledby="session-overlay-title">

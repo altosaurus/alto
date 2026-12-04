@@ -11,6 +11,7 @@ import re
 import subprocess
 import tomllib
 import xml.etree.ElementTree as ET
+from functools import partial
 from importlib.metadata import distribution
 from typing import TYPE_CHECKING
 from urllib.parse import urljoin
@@ -23,7 +24,7 @@ from sphinx.errors import ExtensionError
 from sphinx.util.docutils import SphinxDirective
 from sphinx.util.fileutil import copy_asset
 from tutorial_docs import TUTORIALS
-from walkthrough import listings
+from walkthrough import listings, source_listing
 
 if TYPE_CHECKING:
     from sphinx.application import Sphinx
@@ -72,6 +73,7 @@ def render_liquid(app: Sphinx, page: dict, body: str) -> str:
                 "",
             )
     engine = Environment(loader=DictLoader(templates))
+    engine.add_filter("source_listing", partial(source_listing, app))
     route = page["permalink"]
     engine.add_filter("relative_url", lambda path: relative_url(route, path))
     engine.add_filter("jsonify", json.dumps)
