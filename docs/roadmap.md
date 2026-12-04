@@ -135,7 +135,7 @@ A human reviewer will read each Python module, refactor it where needed, and ver
 | --- | --- | --- |
 | **`alto/`** | Alto’s desktop music theory trainer, including practice, lessons, and playback. | Planned |
 | `├─` [`__init__.py`]({{ source }}/alto/__init__.py) | Introduces the application and describes where its main features live. | Planned |
-| `├─` [`__main__.py`]({{ source }}/alto/__main__.py) | Starts the application and opens the main window for the active profile. | Planned |
+| `├─` [`__main__.py`]({{ source }}/alto/__main__.py) | Starts the application and opens the main window for the active profile. | <strong class="roadmap-first-pass">First pass</strong> |
 | `├─` [`anki_export.py`]({{ source }}/alto/anki_export.py) | Writes Anki decks from exercise questions and optional review schedules. | Planned |
 | `├─` [`application.py`]({{ source }}/alto/application.py) | Keeps the learner, profile switching, the MIDI listener and restarts for the life of the application. | Planned |
 | `├─` [`audio.py`]({{ source }}/alto/audio.py) | Plays pitches and rhythms using instrument recordings and synthesized sounds. | Planned |
