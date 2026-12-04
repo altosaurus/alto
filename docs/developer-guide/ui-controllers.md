@@ -9,6 +9,6 @@ Three objects help `MainWindow` respond to user actions across workspace rebuild
 
 | Class | Window field | Start here to trace |
 | --- | --- | --- |
+| [AppSession]({{ '/developer-guide/ui-controllers/app-session/' | relative_url }}) | `self.session` | Switching the active learner’s profile and releasing shared resources when Alto quits. |
 | [WindowZoom]({{ '/developer-guide/ui-controllers/window-zoom/' | relative_url }}) | `self.window_zoom` | A zoom shortcut, the percentage indicator, and the resulting workspace rebuild. |
 | [SettingsSession]({{ '/developer-guide/ui-controllers/settings-session/' | relative_url }}) | `self.preferences` | Opening Settings and applying a change to the window. |
-| [AppSession]({{ '/developer-guide/ui-controllers/app-session/' | relative_url }}) | `self.session` | Switching the active learner’s profile and releasing shared resources when Alto quits. |

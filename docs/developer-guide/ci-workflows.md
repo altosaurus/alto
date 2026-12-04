@@ -20,14 +20,39 @@ For the file-selection rules and the commands to reproduce the checks locally, s
 
 ## Documentation previews and publication
 
-- **Docs check** builds the proposed merge for every pull request targeting `main`. It imports the plugin tutorials, builds the Sphinx site, tests the rendered pages, and uploads the `docs-preview` artifact. [Docs check workflow]({{ workflows }}/docs-check.yml)
-- **Publish docs preview** publishes a successful Docs check build and posts the preview link on the PR. When the PR merges into `main`, the workflow removes its preview. If an open PR’s preview is missing, check the build first and then the publisher. [Preview workflow]({{ workflows }}/docs-preview.yml)
-- **Docs** publishes the versioned site to `gh-pages`. Relevant pushes to `main` refresh the development docs. A version tag builds that release’s documentation, and a maintainer can start the workflow manually to fill in a missing version. [Docs workflow]({{ workflows }}/docs.yml)
+- **Docs check** builds the proposed merge for every pull request targeting `main`. It imports the plugin tutorials, builds the Sphinx site, tests the rendered pages, and uploads the `docs-preview` artifact.
+
+  :::{seealso}
+  - [Docs check workflow]({{ workflows }}/docs-check.yml)
+  :::
+
+- **Publish docs preview** publishes a successful Docs check build and posts the preview link on the PR. When the PR merges into `main`, the workflow removes its preview. If an open PR’s preview is missing, check the build first and then the publisher.
+
+  :::{seealso}
+  - [Preview workflow]({{ workflows }}/docs-preview.yml)
+  :::
+
+- **Docs** publishes the versioned site to `gh-pages`. Relevant pushes to `main` refresh the development docs. A version tag builds that release’s documentation, and a maintainer can start the workflow manually to fill in a missing version.
+
+  :::{seealso}
+  - [Docs workflow]({{ workflows }}/docs.yml)
+  :::
 
 ## Package checks and release candidates
 
-1. **Test builds.** On pull requests that change packaging inputs, **Package** calls **Build packages** for Linux and Windows and runs its own Apple Silicon macOS job. Download the `linux`, `windows`, or `alto-macos-arm64-test` artifact to try the result. Maintainers can also run Package manually. [Package workflow]({{ workflows }}/package.yml) · [Build packages workflow]({{ workflows }}/build-packages.yml)
-2. **Candidate build.** A maintainer starts **Release** on the versioned `main` commit. It calls the same Linux and Windows builds, signs the Windows installer, and calls Package with macOS notarization enabled. It assembles the verified files into the `release-candidate` artifact. The run summary records the artifact ID and ZIP digest for review. [Release workflow]({{ workflows }}/release.yml)
+1. **Test builds.** On pull requests that change packaging inputs, **Package** calls **Build packages** for Linux and Windows and runs its own Apple Silicon macOS job. Download the `linux`, `windows`, or `alto-macos-arm64-test` artifact to try the result. Maintainers can also run Package manually.
+
+   :::{seealso}
+   - [Package workflow]({{ workflows }}/package.yml)
+   - [Build packages workflow]({{ workflows }}/build-packages.yml)
+   :::
+
+2. **Candidate build.** A maintainer starts **Release** on the versioned `main` commit. It calls the same Linux and Windows builds, signs the Windows installer, and calls Package with macOS notarization enabled. It assembles the verified files into the `release-candidate` artifact. The run summary records the artifact ID and ZIP digest for review.
+
+   :::{seealso}
+   - [Release workflow]({{ workflows }}/release.yml)
+   :::
+
 3. **Publication.** After review, a maintainer pushes an annotated version tag identifying that candidate. The tag starts a separate Release run that verifies the referenced artifact and publishes those exact downloads. For how PyInstaller produces each binary, see [Shared PyInstaller build]({{ '/developer-guide/releases/#shared-pyinstaller-build' | relative_url }}). For the files distributed with it, see [Published release]({{ '/developer-guide/releases/#published-release' | relative_url }}).
 
 ## Performance and plugin registration

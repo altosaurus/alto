@@ -4,11 +4,19 @@ parent: ui-components
 order: 0
 permalink: /developer-guide/ui-components/profile-dialog/
 ---
-`ProfileDialog` is the modal Qt dialog that asks who is practicing. It appears as **Welcome** when the database has no profiles and as **Profile** when there are names to choose from. Both forms give the caller the same result. After the dialog is accepted, its `chosen` attribute holds a `Profile` with a database ID and a name. [ProfileDialog API]({{ '/api/alto.ui.tools.profile_dialog/class-profiledialog/' | relative_url }})
+`ProfileDialog` is the modal Qt dialog that asks who is practicing. It appears as **Welcome** when the database has no profiles and as **Profile** when there are names to choose from. Both forms give the caller the same result. After the dialog is accepted, its `chosen` attribute holds a `Profile` with a database ID and a name.
+
+:::{seealso}
+- [ProfileDialog API]({{ '/api/alto.ui.tools.profile_dialog/class-profiledialog/' | relative_url }})
+:::
 
 ## Profile creation
 
-The `name_field` text box accepts up to 40 characters. Pressing Return in that field, clicking **Create profile** on first launch, or clicking **Add** in the chooser all call `_create()`. That method passes the text to `Database.add_profile()`, which normalizes whitespace, inserts the row, and returns the new profile. The dialog assigns it to `chosen` and calls `accept()`. Adding a name in the chooser therefore selects it immediately. [Database API]({{ '/api/alto.learning.database/class-database/' | relative_url }})
+The `name_field` text box accepts up to 40 characters. Pressing Return in that field, clicking **Create profile** on first launch, or clicking **Add** in the chooser all call `_create()`. That method passes the text to `Database.add_profile()`, which normalizes whitespace, inserts the row, and returns the new profile. The dialog assigns it to `chosen` and calls `accept()`. Adding a name in the chooser therefore selects it immediately.
+
+:::{seealso}
+- [Database API]({{ '/api/alto.learning.database/class-database/' | relative_url }})
+:::
 
 To trace a validation failure, try adding `ada` when **Ada** already exists. The database raises `ValueError` for the duplicate. The dialog displays the exception message below the field and stays open so the learner can edit the name. A blank name follows the same path.
 
@@ -39,4 +47,10 @@ Follow Ben’s profile from the selected list item to the active learner. At ste
 
 [Open the numbered overview as an image]({{ '/assets/img/profile-switch-overview.svg' | relative_url }}).
 
-To debug an incorrect switch, inspect `dialog.chosen.id` after `exec()` returns, then follow that ID into `AppSession.switch_profile()`. The dialog interactions are covered in `tests/test_dialogs.py`, automatic selection in `tests/test_application.py`, and the launch and menu paths in `tests/test_main_window.py`. [Startup selection]({{ '/api/alto.application/function-automatic_startup_profile/' | relative_url }}) · [Shared picker]({{ '/api/alto.ui.tools.profile_dialog/function-prompt_for_profile/' | relative_url }}) · [AppSession API]({{ '/api/alto.application/class-appsession/' | relative_url }})
+To debug an incorrect switch, inspect `dialog.chosen.id` after `exec()` returns, then follow that ID into `AppSession.switch_profile()`. The dialog interactions are covered in `tests/test_dialogs.py`, automatic selection in `tests/test_application.py`, and the launch and menu paths in `tests/test_main_window.py`.
+
+:::{seealso}
+- [Startup selection]({{ '/api/alto.application/function-automatic_startup_profile/' | relative_url }})
+- [Shared picker]({{ '/api/alto.ui.tools.profile_dialog/function-prompt_for_profile/' | relative_url }})
+- [AppSession API]({{ '/api/alto.application/class-appsession/' | relative_url }})
+:::

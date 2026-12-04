@@ -4,15 +4,33 @@ nav_group: Developer Guide
 nav_order: 9.7
 permalink: /developer-guide/database/
 ---
-Alto keeps practice history for all local profiles in one SQLite file. At launch, `Database(database_path())` opens `alto.db` in the application data directory, or `$ALTO_HOME/data/alto.db` when a development directory is set. A new database uses schema version 7, recorded in SQLite’s `PRAGMA user_version`. [Application launch]({{ '/developer-guide/application-launch/' | relative_url }})
+Alto keeps practice history for all local profiles in one SQLite file. At launch, `Database(database_path())` opens `alto.db` in the application data directory, or `$ALTO_HOME/data/alto.db` when a development directory is set. A new database uses schema version 7, recorded in SQLite’s `PRAGMA user_version`.
+
+:::{seealso}
+- [Application launch]({{ '/developer-guide/application-launch/' | relative_url }})
+:::
 
 A single question can produce several answers. Suppose Ada answers a note question incorrectly after three seconds, then correctly one second later. Alto appends **two** rows to `attempts`, with durations of 3,000 and 1,000 milliseconds. It maintains **one** row in `items` for Ada and that question. After this first showing, the row records one showing, one wrong attempt, zero first-try successes, and 3,000 milliseconds of first-answer time. The attempt log preserves the sequence. The item row gives the scheduler a summary it can use the next time Ada practices.
 
 ## Database access
 
-- **Connection and SQL.** `alto.learning.database.Database` uses Python’s standard `sqlite3` module. It opens a connection, enables foreign keys, and issues SQL with bound parameters. Its row factory, `sqlite3.Row`, lets callers read columns by name. Some methods return `Profile` or `ItemRecord` dataclasses. Calling `Database()` without a path creates an in-memory database, which is useful for trying queries in a Python shell. [Database API]({{ '/api/alto.learning.database/class-database/' | relative_url }})
-- **Practice and replay.** `Learner.record()` appends the attempt, reads the old item summary, and inserts or updates the item under its composite key. `Learner.pick()` reads summaries and uses the scheduler to choose among fresh questions and saved questions that match the exercise settings. Python’s `json` module encodes and decodes the saved question. [Learner API]({{ '/api/alto.learning.learner/class-learner/' | relative_url }})
-- **The database browser.** The **Answers**, **Questions**, and **Profiles** tabs present rows from `attempts`, `items`, and `profiles`, respectively. `DatabasePage` requests rows through `Database`. Its Qt table model, `RowsModel`, supplies display values, and a `QSortFilterProxyModel` handles sorting and filtering. [Database browser API]({{ '/api/alto.ui.records.database_page/class-databasepage/' | relative_url }})
+- **Connection and SQL.** `alto.learning.database.Database` uses Python’s standard `sqlite3` module. It opens a connection, enables foreign keys, and issues SQL with bound parameters. Its row factory, `sqlite3.Row`, lets callers read columns by name. Some methods return `Profile` or `ItemRecord` dataclasses. Calling `Database()` without a path creates an in-memory database, which is useful for trying queries in a Python shell.
+
+  :::{seealso}
+  - [Database API]({{ '/api/alto.learning.database/class-database/' | relative_url }})
+  :::
+
+- **Practice and replay.** `Learner.record()` appends the attempt, reads the old item summary, and inserts or updates the item under its composite key. `Learner.pick()` reads summaries and uses the scheduler to choose among fresh questions and saved questions that match the exercise settings. Python’s `json` module encodes and decodes the saved question.
+
+  :::{seealso}
+  - [Learner API]({{ '/api/alto.learning.learner/class-learner/' | relative_url }})
+  :::
+
+- **The database browser.** The **Answers**, **Questions**, and **Profiles** tabs present rows from `attempts`, `items`, and `profiles`, respectively. `DatabasePage` requests rows through `Database`. Its Qt table model, `RowsModel`, supplies display values, and a `QSortFilterProxyModel` handles sorting and filtering.
+
+  :::{seealso}
+  - [Database browser API]({{ '/api/alto.ui.records.database_page/class-databasepage/' | relative_url }})
+  :::
 
 ## Entity–relationship diagram
 
