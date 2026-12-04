@@ -102,7 +102,10 @@ def update_sidebar(app: Sphinx, env: BuildEnvironment) -> set[str]:
         Pages whose navigation needs rewriting.
     """
     tree = {
-        doc: (title.astext(), tuple(env.toctree_includes.get(doc, ())))
+        doc: (
+            env.metadata[doc].get("alto_nav_title", title.astext()),
+            tuple(env.toctree_includes.get(doc, ())),
+        )
         for doc, title in env.titles.items()
     }
     if getattr(env, "alto_sidebar", {}) == tree:

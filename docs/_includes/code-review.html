@@ -1,0 +1,32 @@
+<section class="review-checklist" aria-label="Code review checklist">
+  <div class="review-totals" aria-live="polite">
+    <div><label for="review-items">Items checked <output id="review-item-count"></output></label><progress id="review-items" value="0" max="1"></progress></div>
+    <div><label for="review-modules">Modules checked <output id="review-module-count"></output></label><progress id="review-modules" value="0" max="1"></progress></div>
+  </div>
+  <p>Check each definition as you read it. A module counts toward the first pass when its status is <strong>First pass</strong> or <strong>Complete</strong>.</p>
+  <div class="review-fields">
+    <div class="review-picker">
+      <label for="review-path">Module</label>
+      <div class="review-picker-field">
+        <input id="review-path" type="text" role="combobox" aria-haspopup="tree" aria-expanded="false" aria-controls="review-tree" aria-autocomplete="list" autocomplete="off" placeholder="Filter packages, modules, or definitions">
+        <button type="button" class="review-picker-toggle" aria-label="Browse checklist" aria-controls="review-tree" tabindex="-1">▾</button>
+      </div>
+      <div class="review-picker-popup" hidden>
+        <ul id="review-tree" role="tree" aria-label="Review checklist"></ul>
+        <p class="review-tree-empty" role="status" hidden>No matches</p>
+      </div>
+    </div>
+    <label>Status<input id="review-status" list="review-statuses" autocomplete="off" placeholder="Choose a status"></label>
+    <datalist id="review-statuses"><option value="Planned"></option><option value="First pass"></option><option value="Complete"></option></datalist>
+  </div>
+  <h2 id="review-current"></h2>
+  <p id="review-summary"></p>
+  <div id="review-definitions" role="group" aria-labelledby="review-current"></div>
+  <div class="review-save">
+    <button type="button" id="review-download">Download checklist</button>
+    <p>Edits are saved in this browser. To include them in the docs, save the download as <code>docs/_data/code_review.md</code> and rebuild. Run <code>python scripts/review_checklist.py</code> to refresh definitions and update the Roadmap table.</p>
+    <p id="review-storage-message" role="status"></p>
+  </div>
+  <noscript>Enable JavaScript to use the review checklist.</noscript>
+  <script type="application/json" id="review-data">{{ review_json }}</script>
+</section>

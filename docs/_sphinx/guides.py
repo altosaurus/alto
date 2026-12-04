@@ -20,6 +20,7 @@ import yaml
 from docutils import nodes
 from liquid import DictLoader, Environment, FileSystemLoader
 from release_notes import render as render_release_notes
+from review_checklist import review_page_data
 from sphinx.errors import ExtensionError
 from sphinx.util.docutils import SphinxDirective
 from sphinx.util.fileutil import copy_asset
@@ -94,6 +95,16 @@ def render_liquid(app: Sphinx, page: dict, body: str) -> str:
         body = body.replace("site.time | date: '%s'", "'" + digest + "'")
     if "category-pages.html" in templates:
         site["pages"] = app.env.alto_nav_index
+    if "code-review.html" in templates:
+        checklist = app.srcdir / "_data/code_review.md"
+        roadmap = app.srcdir / "roadmap.md"
+        app.env.note_dependency(checklist)
+        app.env.note_dependency(roadmap)
+        data = review_page_data(
+            checklist.read_text(encoding="utf-8"),
+            roadmap=roadmap.read_text(encoding="utf-8"),
+        )
+        context["review_json"] = json.dumps(data).replace("<", "\\u003c")
     if "component-shot.html" in templates:
         data = app.srcdir / "_data/launch_components.json"
         app.env.note_dependency(data)
@@ -253,6 +264,8 @@ def prepare_guide(app: Sphinx, docname: str, source: list[str]) -> None:
     # Keep the section ID independent of IDs used by interactive HTML,
     # including the plugin-details element populated by the catalog.
     metadata = []
+    if "nav_title" in page:
+        metadata.append("alto_nav_title: " + json.dumps(page["nav_title"]))
     if page.get("toc") is False:
         metadata.append("alto_no_toc: true")
     label = ""

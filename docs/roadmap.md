@@ -1,5 +1,6 @@
 ---
 title: Roadmap
+children: roadmap
 nav_order: 11.7
 nav_group: About
 permalink: /roadmap/
@@ -127,6 +128,8 @@ Alto is developed with the help of artificial intelligence. The main goal for be
 ### Code review and refactoring
 
 A human reviewer will read each Python module, refactor it where needed, and verify any changes with tests. **First pass** marks a module that has had an initial review. Mark a file **Complete** when that work is finished. A package is **Complete** when all entries beneath it are complete.
+
+Open the [Code Review checklist]({{ '/roadmap/code-review/' | relative_url }}) to see overall progress and review individual definitions.
 
 {% assign revision = site.source_revision | default: 'main' -%}
 {% assign source = 'https://github.com/altosaurus/alto/blob/' | append: revision -%}
