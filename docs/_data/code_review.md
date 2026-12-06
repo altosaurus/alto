@@ -39,19 +39,22 @@ No classes or functions.
 
 ## alto/application.py
 
-0 of 13 reviewed
+0 of 16 reviewed
 
 - [ ] `load_preferences` <!-- 77c577b -->
 - [ ] `remember_profile` <!-- a36aefb -->
 - [ ] `remembered_profile` <!-- 5ed5b77 -->
 - [ ] `automatic_startup_profile` <!-- 04c5457 -->
-- [ ] `AppSession` (class) <!-- 1abafc0 -->
-  - [ ] `__init__` <!-- 1fcf77b -->
-  - [ ] `for_window` <!-- 0643880 -->
+- [ ] `AppSession` (class) <!-- fbb22f8 -->
+  - [ ] `__init__` **changed since review** <!-- 12e8275 -->
+  - [ ] `attach_window` **changed since review** <!-- 33c60a2 -->
   - [ ] `profile_name` <!-- 26cfec5 -->
-  - [ ] `shutdown` <!-- 82eb73d -->
-  - [ ] `switch_profile` <!-- b0fea57 -->
-  - [ ] `backup_imported` <!-- 9712f37 -->
+  - [ ] `open_exporter` <!-- a57280d -->
+  - [ ] `sync_exporter_theme` <!-- c1bfcdb -->
+  - [ ] `_close_exporter` <!-- 0aca631 -->
+  - [ ] `shutdown` <!-- 9237249 -->
+  - [ ] `switch_profile` <!-- ef8331a -->
+  - [ ] `backup_imported` <!-- b5108d2 -->
   - [ ] `restore_defaults` <!-- 0017709 -->
   - [ ] `restart` <!-- 38837e4 -->
 
@@ -209,10 +212,10 @@ No classes or functions.
 
 0 of 4 reviewed
 
-- [ ] `alto_home` <!-- bf6bedd -->
-- [ ] `database_path` <!-- f7d126c -->
-- [ ] `settings_folder` <!-- 2e2a7d7 -->
-- [ ] `desktop_name` <!-- 27561aa -->
+- [x] `alto_home` <!-- bf6bedd -->
+- [x] `database_path` <!-- f7d126c -->
+- [x] `settings_folder` <!-- 2e2a7d7 -->
+- [x] `desktop_name` <!-- 27561aa -->
 
 ## alto/midi.py
 
@@ -1055,11 +1058,11 @@ No classes or functions.
 
 ## alto/ui/main_window.py
 
-2 of 36 reviewed
+1 of 36 reviewed
 
 - [ ] `default_size` <!-- 5d12f2e -->
 - [ ] `MainWindow` (class) <!-- b5a4eb1 -->
-  - [x] `__init__` <!-- a43770f -->
+  - [ ] `__init__` <!-- da05833 -->
   - [x] `learner` <!-- e827648 -->
   - [ ] `_restore_geometry` <!-- 651cc70 -->
   - [ ] `closeEvent` <!-- 5c3ac1d -->
@@ -1069,12 +1072,12 @@ No classes or functions.
   - [ ] `toggle_sidebar` <!-- 9d17219 -->
   - [ ] `open_exercise` <!-- 8c26b21 -->
   - [ ] `show_about` <!-- de0190d -->
-  - [ ] `open_anki_exporter` <!-- 1e39840 -->
+  - [ ] `open_anki_exporter` <!-- 89cffcc -->
   - [ ] `open_settings` <!-- 3ae7948 -->
-  - [ ] `_scheduler_changed` <!-- 9ac2aad -->
-  - [ ] `_reset_layout` <!-- b392593 -->
-  - [ ] `rebuild` <!-- 7420577 -->
-  - [ ] `_replace_layout` <!-- 4c71df7 -->
+  - [x] `_scheduler_changed` <!-- 9ac2aad -->
+  - [x] `_reset_layout` <!-- b392593 -->
+  - [x] `rebuild` <!-- 7420577 -->
+  - [x] `_replace_layout` <!-- 4c71df7 -->
   - [ ] `open_glossary` <!-- cf90789 -->
   - [ ] `open_stats` <!-- f7f3661 -->
   - [ ] `toggle_navigation` <!-- 409e62f -->
@@ -1083,7 +1086,7 @@ No classes or functions.
   - [ ] `open_database` <!-- 472ac4c -->
   - [ ] `close_overlay` <!-- c4b419e -->
   - [ ] `open_profile_picker` <!-- b28c1fe -->
-  - [x] `_profile_changed` <!-- 5ec67d1 -->
+  - [ ] `show_active_profile` <!-- 6b15bb3 -->
   - [ ] `export_backup` <!-- 35cb742 -->
   - [ ] `check_for_updates` <!-- e604f8f -->
   - [ ] `import_backup` <!-- a029fb8 -->
@@ -1092,7 +1095,7 @@ No classes or functions.
   - [ ] `install_plugin` <!-- 5a1092a -->
   - [ ] `uninstall_plugin` <!-- cb2a7bc -->
   - [ ] `restart_app` <!-- c53d6ef -->
-  - [x] `_restart_failed` <!-- 1944457 -->
+  - [ ] `show_restart_error` <!-- c9ee389 -->
 
 ## alto/ui/midi_input.py
 
@@ -1131,7 +1134,7 @@ No classes or functions.
 0 of 12 reviewed
 
 - [ ] `store` <!-- a9a7ff0 -->
-- [ ] `int_value` <!-- 93de432 -->
+- [x] `int_value` <!-- 93de432 -->
 - [ ] `text_value` <!-- f15cef0 -->
 - [ ] `bool_value` <!-- 0c67cd6 -->
 - [ ] `save_bool` <!-- 6276a14 -->
@@ -1239,15 +1242,15 @@ No classes or functions.
 
 - [ ] `_Signals` (class) <!-- cd3ca4b -->
 - [ ] `percent` <!-- 7798f2b -->
-- [ ] `factor` <!-- 2c1401f -->
-- [ ] `px` <!-- 6004178 -->
+- [x] `factor` <!-- 2c1401f -->
+- [x] `px` <!-- 6004178 -->
 - [ ] `css` <!-- 1bc3734 -->
 - [ ] `_nearest` <!-- 171d987 -->
-- [ ] `apply_font` <!-- 4120465 -->
+- [x] `apply_font` <!-- 4120465 -->
 - [ ] `set_percent` <!-- d38df12 -->
 - [ ] `step` <!-- 554abfc -->
 - [ ] `reset` <!-- 387d55e -->
-- [ ] `load` <!-- 0b6712d -->
+- [x] `load` <!-- 0b6712d -->
 - [ ] `WheelZoom` (class) <!-- 5a95a71 -->
   - [ ] `__init__` <!-- 1b79eda -->
   - [ ] `follow` <!-- d233f28 -->
@@ -2714,8 +2717,8 @@ No classes or functions.
 
 0 of 5 reviewed
 
-- [ ] `SettingsSession` (class) <!-- 7153170 -->
-  - [ ] `__init__` <!-- 46f5d74 -->
+- [ ] `SettingsSession` (class) <!-- e0cb86c -->
+  - [ ] `__init__` <!-- 7b0c813 -->
   - [ ] `open` <!-- 258fa91 -->
   - [ ] `_closed` <!-- 188af18 -->
   - [ ] `restore_defaults` <!-- 6cc2c5c -->
@@ -3059,7 +3062,7 @@ No classes or functions.
   - [ ] `attach` <!-- d5669f2 -->
   - [ ] `_hide_indicator` <!-- c3530b8 -->
   - [ ] `_reset_zoom` <!-- 2f02cb7 -->
-  - [ ] `_zoom_changed` <!-- bf8bef3 -->
+  - [x] `_zoom_changed` <!-- bf8bef3 -->
   - [ ] `_apply_zoom` <!-- 4c4f07f -->
 
 ## alto/ui/shell/workspace_browser.py
