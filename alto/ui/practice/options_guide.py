@@ -29,7 +29,11 @@ from PySide6.QtWidgets import (
 )
 
 from alto.exercises.base import Exercise
-from alto.exercises.library import KeySignatureConstruction, OrderOfKeys
+from alto.exercises.library import (
+    KeySignatureConstruction,
+    KeySignatures,
+    OrderOfKeys,
+)
 from alto.ui.appearance.icons import (
     SLIDERS,
     svg_icon,
@@ -107,6 +111,32 @@ KEY_CONSTRUCTION_OPTIONS = (
         text=NEXT_QUESTION.text + " Turn on <b>Submit on click</b> "
         "to answer by clicking a number or the natural sign.",
     ),
+)
+
+KEY_IDENTIFICATION_OPTIONS = (
+    OptionNote(
+        name="Clefs",
+        text="Choose the clefs you want to read. A clef changes where the "
+        "sharps and flats appear on the staff. The key stays the same.",
+    ),
+    OptionNote(
+        name="Scales",
+        text="Choose which scales and modes can appear in the caption. "
+        "For example, one flat gives F major or D minor.",
+    ),
+    OptionNote(
+        name="Key signatures",
+        text="Choose which signatures can appear, from seven flats to seven "
+        "sharps. Include the empty signature to practice reading a key "
+        "with no sharps or flats.",
+    ),
+    OptionNote(
+        name="Buttons",
+        text="<b>All</b> shows every tonic available for your selected "
+        "scales and signatures. Choose <b>Limited</b> and set "
+        "<b>Button count</b> to cap the number of answers per question.",
+    ),
+    NEXT_QUESTION,
 )
 
 ORDER_OF_KEYS_OPTIONS = (
@@ -218,6 +248,14 @@ class OptionsGuide(QWidget):
 
 # each exercise with a guide: its introduction and its settings
 _GUIDES: dict[type[Exercise], tuple[str, tuple[OptionNote, ...]]] = {
+    KeySignatures: (
+        (
+            "Open the exercise settings with the sliders button. With SM-2 "
+            "or FSRS scheduling, Daily Limits also lets you set the number "
+            "of new questions and reviews for each day."
+        ),
+        KEY_IDENTIFICATION_OPTIONS,
+    ),
     OrderOfKeys: (
         "Use the sliders button to change the settings for Order of Keys.",
         ORDER_OF_KEYS_OPTIONS,

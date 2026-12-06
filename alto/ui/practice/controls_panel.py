@@ -40,6 +40,7 @@ from alto.exercises.base import Exercise
 from alto.exercises.library import (
     ChordConstruction,
     KeySignatureConstruction,
+    KeySignatures,
     OrderOfKeys,
 )
 from alto.theory.pitch import Note
@@ -50,6 +51,7 @@ from alto.ui.appearance.icons import (
     svg_icon,
 )
 from alto.ui.appearance.zoom import px
+from alto.ui.notation.staff import StaffWidget
 from alto.ui.notation.staff_input import ScaleInput, SignatureInput
 from alto.ui.practice.key_fork import KeyFork
 from alto.ui.widgets import vertical_scroll_area
@@ -251,6 +253,38 @@ class SignatureStep:
             staff.show_note(second)
         prepare_staff_picture(staff, description=self.description)
         return staff
+
+
+class TonicStep:
+    """Show how to answer a major-key question with two sharps."""
+
+    stacked = False
+    mouse = (MOUSE_CLICK,)
+    text = (
+        "Click the tonic to submit your answer. Here the staff has two "
+        "sharps and the caption asks for major, so click <b>D</b>. "
+        "Hover over an answer button to see its keyboard shortcut."
+    )
+
+    @staticmethod
+    def picture() -> StaffWidget:
+        """
+        Draw the signature and caption the learner reads.
+
+        Returns
+        -------
+        StaffWidget
+            Treble staff with two sharps and a blank for the tonic.
+        """
+        # Leave room below the staff for the scale caption.
+        staff = StaffWidget(gap=12, margin=5, compact=True)
+        staff.show_notes([], key=2, caption="_ Major")
+        staff.fit_height("treble")
+        prepare_staff_picture(staff, description="Two sharps, labeled Major.")
+        return staff
+
+
+ControlStep = MouseStep | ForkStep | SignatureStep | TonicStep
 
 
 CHORD_MOUSE = (
@@ -484,14 +518,14 @@ def chord_picture(step: MouseStep) -> ScaleInput:
     return staff
 
 
-def prepare_staff_picture(staff: ScaleInput, *, description: str) -> None:
+def prepare_staff_picture(staff: StaffWidget, *, description: str) -> None:
     """
     Size and label a staff illustration for the Controls tab.
 
     Parameters
     ----------
-    staff : ScaleInput
-        Staff showing a placement or edit.
+    staff : StaffWidget
+        Staff illustrating the question or a placement.
     description : str
         Screen reader description of the example.
 
@@ -540,7 +574,7 @@ class ControlsPanel(QWidget):
 
     Attributes
     ----------
-    pictures : list of ScaleInput or KeyFork
+    pictures : list of StaffWidget or KeyFork
         The pictures of the mouse steps, in order.
     keycaps : list of QLabel
         The key caps of the keyboard list, in order.
@@ -560,7 +594,7 @@ class ControlsPanel(QWidget):
         self,
         intro: str,
         *,
-        mouse: tuple[MouseStep | ForkStep | SignatureStep, ...],
+        mouse: tuple[ControlStep, ...],
         keys: tuple[tuple[tuple[str, ...], str], ...],
     ) -> None:
         """
@@ -571,7 +605,7 @@ class ControlsPanel(QWidget):
         ----------
         intro : str
             A sentence or two above the lists.
-        mouse : tuple of MouseStep, ForkStep, or SignatureStep
+        mouse : tuple of ControlStep
             The mouse steps, each with a picture of the staff or of the
             key fork. Keyword-only.
         keys : tuple of (tuple of str, str)
@@ -582,7 +616,7 @@ class ControlsPanel(QWidget):
         The lists scroll under the introduction when the pane is short.
         """
         super().__init__()
-        self.pictures: list[ScaleInput | KeyFork] = []
+        self.pictures: list[StaffWidget | KeyFork] = []
         self.keycaps: list[QLabel] = []
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -604,7 +638,7 @@ class ControlsPanel(QWidget):
 
     def _mouse_row(
         self,
-        step: MouseStep | ForkStep | SignatureStep,
+        step: ControlStep,
     ) -> QWidget:
         """
         Put a step's picture beside its mouse pictures and text, or
@@ -612,7 +646,7 @@ class ControlsPanel(QWidget):
 
         Parameters
         ----------
-        step : MouseStep, ForkStep, or SignatureStep
+        step : ControlStep
             The step to show.
 
         Returns
@@ -706,10 +740,32 @@ _GUIDES: dict[
     type[Exercise],
     tuple[
         str,
-        tuple[MouseStep | ForkStep | SignatureStep, ...],
+        tuple[ControlStep, ...],
         tuple[tuple[tuple[str, ...], str], ...],
     ],
 ] = {
+    KeySignatures: (
+        "Read the signature together with the caption below the staff.",
+        (TonicStep(),),
+        (
+            (
+                ("1", "…", "9"),
+                "With up to nine answers, use the number in the tooltip.",
+            ),
+            (
+                ("A", "…", "G"),
+                "With ten or more answers, use the letter for a natural.",
+            ),
+            (
+                ("Shift+F",),
+                "In letter shortcuts, add Shift for a sharp, as in F♯.",
+            ),
+            (
+                ("Ctrl+B",),
+                "For a flat such as B♭, add Ctrl (Command on macOS).",
+            ),
+        ),
+    ),
     OrderOfKeys: (
         "Write the signs from left to right, then press Answer.",
         SIGNATURE_MOUSE,
