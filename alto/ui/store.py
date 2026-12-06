@@ -31,11 +31,7 @@ def store() -> QSettings:
     """
     Return the app's saved settings.
 
-    The first time it is opened under the name "alto" it brings across
-    anything saved under the old name ("mtheory"), so a
-    rename does not reset anyone's preferences. If `ALTO_HOME` is set
-    the settings are kept in a file in that folder instead,
-    and nothing is brought across from the system's own.
+    When `ALTO_HOME` is set, use its configuration folder for settings.
 
     Returns
     -------
@@ -51,7 +47,10 @@ def store() -> QSettings:
     'Ada'
     >>> settings.remove("demo")
     """
+    # Use Qt's default location unless ALTO_HOME supplies a folder.
     folder = settings_folder()
+
+    # Point Qt's per-user INI store at that folder before opening it.
     if folder is not None:
         QSettings.setPath(
             QSettings.Format.IniFormat,
@@ -64,14 +63,7 @@ def store() -> QSettings:
             "alto",
             "alto",
         )
-    s = QSettings("alto", "alto")
-    if not s.contains("migratedFromMtheory"):
-        old = QSettings("mtheory", "mtheory")
-        for key in old.allKeys():
-            if not s.contains(key):
-                s.setValue(key, old.value(key))
-        s.setValue("migratedFromMtheory", True)
-    return s
+    return QSettings("alto", "alto")
 
 
 def int_value(
@@ -505,13 +497,8 @@ def _plain(value: object) -> object:
 
 def import_settings(values: Mapping[str, object]) -> None:
     """
-    Replace every saved preference with the ones from a backup, so the
-    preferences are exactly as they were.
-
-    Preferences saved now that the backup does not have are removed. The
-    marker that stops old "mtheory" preferences being
-    brought across again is kept, so an old installation's leftovers
-    cannot leak back in.
+    Replace the current preferences with exactly the keys and values
+    saved in the backup.
 
     Parameters
     ----------
@@ -533,12 +520,8 @@ def import_settings(values: Mapping[str, object]) -> None:
     >>> store().remove("demo")
     >>> store().remove("")
     """
-    # first, so the one-time migration of old preferences has happened
-    # before everything is cleared
     saved = store()
     saved.clear()
     for key, value in values.items():
         saved.setValue(key, value)
-    if not saved.contains("migratedFromMtheory"):
-        saved.setValue("migratedFromMtheory", True)
     saved.sync()

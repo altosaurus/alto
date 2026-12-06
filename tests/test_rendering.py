@@ -11,7 +11,6 @@ from PySide6.QtCore import (
     QPoint,
     QPointF,
     QRect,
-    QSettings,
     Qt,
 )
 from PySide6.QtGui import (
@@ -1012,26 +1011,18 @@ def test_the_theme_is_saved_and_applied(app: QApplication) -> None:
     theme.apply_theme("system")
 
 
-def test_the_settings_store_brings_over_the_old_names_once(
+def test_reading_integer_settings(
     app: QApplication,
 ) -> None:
     """
-    Check that the settings store brings over the old names once.
+    Check how integer settings handle numeric text and invalid values.
 
     Parameters
     ----------
     app : QApplication
         The shared Qt application.
     """
-    old = QSettings("mtheory", "mtheory")
-    old.setValue("ui/theme", "light")
-    old.sync()
     saved = store()
-    assert saved.value("ui/theme") == "light" and saved.value(
-        "migratedFromMtheory",
-    ) in (True, "true")
-    old.clear()
-    old.sync()
     saved.setValue("number", "42")
     assert (
         int_value(saved, key="number", default=7) == 42

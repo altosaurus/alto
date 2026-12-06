@@ -26,7 +26,10 @@ from PySide6.QtCore import QStandardPaths
 HOME_VARIABLE = "ALTO_HOME"
 
 
-def alto_home(*, environ: Mapping[str, str] = os.environ) -> Path | None:
+def alto_home(
+    *,
+    environ: Mapping[str, str] = os.environ,
+) -> Path | None:
     """
     Give the folder named by `ALTO_HOME`, if there is one.
 
@@ -61,10 +64,14 @@ def alto_home(*, environ: Mapping[str, str] = os.environ) -> Path | None:
     True
     """
     named = environ.get(HOME_VARIABLE, "").strip()
+    # Turn the path into an absolute path.
     return Path(named).expanduser().absolute() if named else None
 
 
-def database_path(*, environ: Mapping[str, str] = os.environ) -> Path:
+def database_path(
+    *,
+    environ: Mapping[str, str] = os.environ,
+) -> Path:
     """
     Give the file that holds the practice history.
 
@@ -92,6 +99,8 @@ def database_path(*, environ: Mapping[str, str] = os.environ) -> Path:
     home = alto_home(environ=environ)
     if home is not None:
         return home / "data" / "alto.db"
+
+    # Without ALTO_HOME, use the platform's writable app data folder.
     return (
         Path(
             QStandardPaths.writableLocation(
@@ -102,7 +111,10 @@ def database_path(*, environ: Mapping[str, str] = os.environ) -> Path:
     )
 
 
-def settings_folder(*, environ: Mapping[str, str] = os.environ) -> Path | None:
+def settings_folder(
+    *,
+    environ: Mapping[str, str] = os.environ,
+) -> Path | None:
     """
     Give the folder that holds the settings when `ALTO_HOME` moves them.
 
@@ -134,7 +146,10 @@ def settings_folder(*, environ: Mapping[str, str] = os.environ) -> Path | None:
     return None if home is None else home / "config"
 
 
-def desktop_name(*, environ: Mapping[str, str] = os.environ) -> str:
+def desktop_name(
+    *,
+    environ: Mapping[str, str] = os.environ,
+) -> str:
     """
     Give the name the desktop uses to match Alto's window to its menu
     entry, and so to its icon in the dock.

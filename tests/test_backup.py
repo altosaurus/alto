@@ -444,23 +444,13 @@ def test_importing_preferences_makes_them_exactly_what_the_backup_had() -> (
     assert (
         export_settings() == exported and "only/here" not in export_settings()
     )
-    assert (
-        "migratedFromMtheory" in export_settings()
-    )  # the marker stays, so old preferences are not brought back
 
 
-def test_settings_that_a_backup_lacks_cannot_bring_back_old_preferences() -> (
-    None
-):
-    """
-    Check that importing a backup made without the migration marker
-    still records that migration is done.
-    """
-    import_settings({"ui/theme": "dark"})
-    assert (
-        store().contains("migratedFromMtheory")
-        and store().value("ui/theme") == "dark"
-    )
+def test_importing_empty_preferences_clears_the_store() -> None:
+    """Check that an empty backup leaves the settings store empty."""
+    store().setValue("ui/theme", "dark")
+    import_settings({})
+    assert export_settings() == {}
 
 
 def test_a_zip_of_the_wrong_kind_is_not_mistaken_for_a_backup(
