@@ -484,7 +484,10 @@ class MainWindow(QMainWindow):
         """
         self._replace_layout(WorkspaceSnapshot.capture(self.navigation))
 
-    def _replace_layout(self, state: WorkspaceSnapshot | None) -> None:
+    def _replace_layout(
+        self,
+        state: WorkspaceSnapshot | None,
+    ) -> None:
         """
         Replace the central widget and bind the new window controls.
 
@@ -497,9 +500,15 @@ class MainWindow(QMainWindow):
         --------
         Restoring defaults also restores the initial window size.
         """
+        # Stop the sidebar animation before removing its widgets.
         self.browser.splitter.stop_slide()
+
+        # Remove old shortcut bindings before installing the new ones.
         for action in self.actions():
             self.removeAction(action)
+
+        # On a zoom change, delete the old widgets before rescaling
+        # the theme. Otherwise, detach them for cleanup afterward.
         if (
             state is not None
             and self.window_zoom.layout_percent != zoom.percent()
@@ -512,15 +521,24 @@ class MainWindow(QMainWindow):
             apply_theme(saved_theme())
         else:
             old = self.takeCentralWidget()
+
+        # Install the new toolbar, navigation, and central widget.
         self._build_contents()
+
+        # Reset to the catalog and default size, or restore the saved
+        # page with the sidebar already in its final position.
         if state is None:
             self.resize(*default_size())
         else:
             state.restore(self.navigation)
             self.browser.splitter.finish_slide()
+
+        # Let Qt dispose of the detached widget and its children.
         if old is not None:
             old.deleteLater()
-        music_size.fit_window(self.height())  # the zoom may have changed
+
+        # Fit the notation to the final window height and zoom level.
+        music_size.fit_window(self.height())
 
     def open_glossary(self) -> None:
         """
