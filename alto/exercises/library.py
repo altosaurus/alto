@@ -1973,8 +1973,9 @@ class KeySignatures(ChoiceExercise):
             "The same signature can have different tonics. With no sharps "
             "or flats, choose <b>C</b> for “_ Major”, <b>A</b> for "
             "“_ minor”, or <b>D</b> for “_ Dorian”.<br><br>"
-            "<b>Controls</b> shows how to answer with the mouse or "
-            "keyboard. <b>Options</b> explains the exercise settings."
+            "Click an answer or press its number key (1 for the first "
+            "answer). See <b>Controls</b> for more shortcuts and "
+            "<b>Options</b> for exercise settings."
         )
 
     def refresh(self, question: Question) -> Question:
