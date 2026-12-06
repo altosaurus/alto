@@ -111,6 +111,7 @@ def test_the_keyboard_follows_restored_settings_and_quits(
     restore.assert_called_once_with()
     session.shutdown()
     disconnect.assert_called_once_with()
+    assert session.exporter is None
     session.deleteLater()
 
 

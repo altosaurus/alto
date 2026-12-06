@@ -4,7 +4,7 @@ parent: ui-controllers
 order: 0
 permalink: /developer-guide/ui-controllers/app-session/
 ---
-`AppSession` holds the active learner, optional MIDI input, and Anki exporter. At startup, `main()` creates the session with the Qt application as its parent and passes it to `MainWindow`. The line `app.aboutToQuit.connect(session.shutdown)` registers the session’s cleanup method. Later, just before Qt leaves its main event loop, it emits the `aboutToQuit` signal. Qt then calls `session.shutdown()`, which closes the Anki exporter and disconnects the MIDI input if one is present.
+`AppSession` holds the active learner and optional MIDI input. It creates the Anki exporter the first time the user chooses **Tools → Anki Exporter**. At startup, `main()` creates the session with the Qt application as its parent and passes it to `MainWindow`. The line `app.aboutToQuit.connect(session.shutdown)` registers the session’s cleanup method. Later, just before Qt leaves its main event loop, it emits the `aboutToQuit` signal. Qt then calls `session.shutdown()`, which closes any open exporter and disconnects any connected MIDI input.
 
 {% include source-listing.html path="alto/__main__.py" start="session = AppSession(" end="window = MainWindow(session)" %}
 

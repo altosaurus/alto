@@ -105,7 +105,7 @@
       </li>
       <li data-target="session">
         <span>Holds<small>SettingsSession → AppSession</small></span>
-        <p>SettingsSession calls restore_defaults(). When it opens AppSettingsDialog it passes the session’s learner and optional MIDI input. It also forwards theme selections to the exporter.</p>
+        <p>SettingsSession calls restore_defaults(). When it opens AppSettingsDialog it passes the session’s learner and optional MIDI input. It also passes theme selections to AppSession, which forwards them to an open exporter.</p>
       </li>
       <li data-target="session">
         <span>Reads via window<small>TopBar → AppSession</small></span>
@@ -121,7 +121,7 @@
       </li>
       <li data-target="exporter">
         <span>Creates<small>AppSession → ExporterSession</small></span>
-        <p>AppSession constructs ExporterSession. MainWindow can call session.exporter.show(). Changing profiles, importing a backup, and shutting down close the exporter.</p>
+        <p>When the user chooses Anki Exporter, MainWindow calls session.open_exporter(). The first request creates ExporterSession and later requests reuse it. Changing profiles, importing a backup, and shutting down close the exporter.</p>
       </li>
     </ul>
     <p class="session-sources">Related documentation

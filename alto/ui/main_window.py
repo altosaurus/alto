@@ -411,9 +411,8 @@ class MainWindow(QMainWindow):
         the exercise open.
         """
         page = self.navigation.exercise_page
-        self.session.exporter.show(
+        self.session.open_exporter(
             self,
-            learner=self.learner,
             exercise=page.controller.exercise if page is not None else None,
         )
 

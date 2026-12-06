@@ -60,7 +60,7 @@ class SettingsSession(QObject):
         self.window = window
         self.session = session
         self.dialog: AppSettingsDialog | None = None
-        self.theme_selected.connect(session.exporter.sync_theme)
+        self.theme_selected.connect(session.sync_exporter_theme)
         if on_scheduler_changed is not None:
             self.scheduler_changed.connect(on_scheduler_changed)
         if on_defaults_restored is not None:
