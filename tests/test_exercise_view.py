@@ -1199,6 +1199,45 @@ def test_in_a_wide_window_the_staff_is_capped_and_centered(
     view.hide()
 
 
+@pytest.mark.parametrize("width", [640, 1400])
+def test_note_identification_staff_width_stays_steady(
+    app: QApplication,
+    monkeypatch: pytest.MonkeyPatch,
+    width: int,
+) -> None:
+    """
+    Keep the paper width steady across clefs and written key signatures.
+
+    Parameters
+    ----------
+    app : QApplication
+        Processes layout changes between questions.
+    monkeypatch : pytest.MonkeyPatch
+        Selects the clef and staff key for each question.
+    width : int
+        Requested exercise page width.
+    """
+    view = view_of(NoteNames())
+    view.resize(width, 800)
+    view.show()
+    widths = set()
+    for clef, key in (
+        ("treble", 0),
+        ("bass", -7),
+        ("grand", -7),
+        ("grand", 7),
+    ):
+        monkeypatch.setattr(settings.note_names, "clefs", {clef})
+        monkeypatch.setattr(settings.note_names, "staff_keys", {key})
+        view.next_question()
+        app.processEvents()
+        staff = view.question_view.staff
+        assert staff is not None and (staff.clef, staff.key) == (clef, key)
+        widths.add((staff.width(), staff.sizeHint().width()))
+    assert len(widths) == 1
+    view.close()
+
+
 def test_the_staff_for_placing_a_note_is_capped_too(app: QApplication) -> None:
     """
     Check that the staff for placing a note is capped too.
