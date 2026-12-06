@@ -86,7 +86,8 @@ class _Signals(QObject):
     --------
     >>> seen = []
     >>> _ = signals.changed.connect(seen.append)
-    >>> _ = signals.changed.emit(110)
+    >>> signals.changed.emit(110)
+    True
     >>> seen
     [110]
     """
@@ -131,7 +132,7 @@ def factor() -> float:
     return _percent / 100
 
 
-def px(value: float) -> int:
+def px(value: float | int) -> int:
     """
     Scale a length in pixels by the zoom.
 
@@ -180,7 +181,7 @@ def css(text: str) -> str:
     ... )
     'QLabel { padding: 8px 12px; font-size: 14pt; margin: 0px; }'
     """
-    if _percent == DEFAULT:
+    if percent() == DEFAULT:
         return text
 
     def scale(match: re.Match[str]) -> str:
@@ -225,7 +226,7 @@ def _nearest(value: int) -> int:
     >>> _nearest(103), _nearest(1), _nearest(1000)
     (100, 50, 300)
     """
-    return min(STEPS, key=lambda step: abs(step - value))
+    return min(STEPS, key=lambda level: abs(level - value))
 
 
 def apply_font() -> None:
@@ -239,15 +240,25 @@ def apply_font() -> None:
     """
     global _base_font
     app = QApplication.instance()
+
+    # Only a running QApplication can set the font for all widgets.
     if not isinstance(app, QApplication):
         return
-    if _base_font is None:
-        _base_font = QFont(app.font())
-    font = QFont(_base_font)
-    if _base_font.pointSizeF() > 0:
-        font.setPointSizeF(_base_font.pointSizeF() * factor())
-    elif _base_font.pixelSize() > 0:
-        font.setPixelSize(px(_base_font.pixelSize()))
+    base_font = _base_font
+
+    # Keep the original font so each zoom starts from its 100% size.
+    if base_font is None:
+        base_font = QFont(app.font())
+        _base_font = base_font
+    font = QFont(base_font)
+
+    # Preserve fractional point sizes when scaling a font set in points.
+    if font.pointSizeF() > 0:
+        font.setPointSizeF(font.pointSizeF() * factor())
+
+    # For a font set in pixels, round the scaled size to a whole pixel.
+    elif font.pixelSize() > 0:
+        font.setPixelSize(px(font.pixelSize()))
     app.setFont(font)
 
 
@@ -355,7 +366,11 @@ def load() -> None:
     """
     global _percent
     try:
-        saved = int_value(store(), key=SETTING, default=DEFAULT)
+        saved = int_value(
+            settings=store(),
+            key=SETTING,
+            default=DEFAULT,
+        )
     except (TypeError, ValueError):
         saved = DEFAULT
     _percent = saved if saved in STEPS else DEFAULT
