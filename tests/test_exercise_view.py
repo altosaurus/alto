@@ -37,7 +37,7 @@ from alto.exercises.library import (
 )
 from alto.learning import Database, Learner
 from alto.theory.pitch import Note
-from alto.ui import motion
+from alto.ui import motion, notation
 from alto.ui.appearance.colors import CORRECT_ANSWER_COLOR
 from alto.ui.diagrams.pictures import ValuePictures
 from alto.ui.notation.staff_input import (
@@ -1235,6 +1235,63 @@ def test_note_identification_staff_width_stays_steady(
         assert staff is not None and (staff.clef, staff.key) == (clef, key)
         widths.add((staff.width(), staff.sizeHint().width()))
     assert len(widths) == 1
+    view.close()
+
+
+@pytest.mark.parametrize(
+    "clef, accidental, staff_key",
+    [("treble", 1, 0), ("treble", -1, 0), ("bass", 0, -7)],
+)
+def test_highest_note_accidental_fits_on_the_paper(
+    app: QApplication,
+    clef: str,
+    accidental: int,
+    staff_key: int,
+) -> None:
+    """
+    Check for white space above the top note's printed accidental.
+
+    Parameters
+    ----------
+    app : QApplication
+        The shared Qt application.
+    clef : str
+        Clef whose highest permitted note is displayed.
+    accidental : int
+        Alteration of the written note.
+    staff_key : int
+        Signature against which the accidental is printed.
+    """
+    view = view_of(NoteNames())
+    note = Note.from_diatonic(
+        settings.RANGE_LIMITS[clef][1],
+        accidental=accidental,
+    )
+    view.show_question(
+        replace(
+            asked(view),
+            staff=[[note]],
+            clef=clef,
+            staff_signature=staff_key,
+        ),
+    )
+    staff = view.question_view.staff
+    assert staff is not None
+    for style in notation.STYLES:
+        staff.notation_style = style
+        staff.resize(staff.sizeHint())
+        image = staff.grab().toImage().scaled(staff.size())
+        head = staff.note_points[0, note]
+        # Look for the accidental to the left of the notehead.
+        xs = range(int(head.x() - 3 * staff.GAP), int(head.x() - staff.GAP))
+        assert all(image.pixelColor(x, 0).lightness() > 200 for x in xs), (
+            style.key
+        )
+        assert any(
+            image.pixelColor(x, y).lightness() < 160
+            for y in range(1, int(head.y()))
+            for x in xs
+        ), style.key
     view.close()
 
 

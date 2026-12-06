@@ -379,7 +379,11 @@ class QuestionView(QWidget):
                 )
             self.staff.interval_voices = interval_voices
             self.staff.column_colors.clear()
-            self.staff.reserve_brace = isinstance(self.exercise, NoteNames)
+            if isinstance(self.exercise, NoteNames):
+                self.staff.reserve_brace = True
+                # Seven spaces reach the highest treble or bass note.
+                # Three more leave room for its accidental.
+                self.staff.margin = 10
             self.staff.key_room = (
                 MAX_ACCIDENTALS
                 if q.build_key
