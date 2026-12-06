@@ -20,6 +20,9 @@ permalink: /developer-guide/ui-controllers/window-zoom/
    - [MainWindow workspace rebuilds]({{ '/developer-guide/ui-components/main-window/#workspace-rebuilds' | relative_url }})
    :::
 
-## Timer settings
+## Zoom timers
 
-`ZOOM_SETTLE_MS` (120 ms) controls how long the preview waits before applying the new layout. `ZOOM_INDICATOR_MS` (1,200 ms) controls how long the percentage label stays visible. If the layout zooms correctly but the percentage disappears too soon, follow the indicator timer to `_hide_indicator()`.
+Both timers fire once. Starting either timer again restarts its countdown.
+
+- **Workspace rebuild.** Each zoom change restarts `_settle_timer`, as does the preview when it captures its first frame. If you zoom from 100% through 110% to 125% in quick succession, the preview responds to each change. After a pause of `ZOOM_SETTLE_MS` (120 ms), `_apply_zoom()` requests one rebuild at 125%. If you return to 100% before the timer fires, it clears the preview and keeps the existing layout.
+- **Toolbar percentage.** Each zoom change shows the percentage and restarts `_indicator_timer`. A zoom rebuild restarts it again so the final percentage stays visible in the new toolbar for `ZOOM_INDICATOR_MS` (1.2 seconds). When it fires, `_hide_indicator()` hides the label.
