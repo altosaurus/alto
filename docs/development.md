@@ -760,8 +760,10 @@ frozen program says `Alto <version>` and that it opens its window (under Qt's of
 real profile is never touched).
 
 The download is the program folder, which carries its own Python and Qt, so users need no Python. `install.sh install` copies it to
-`~/.local/opt/alto`, links `~/.local/bin/alto` and adds the menu entry; `uninstall` removes those and keeps the user's data, and
-`uninstall --purge` deletes that too. `tests/test_linux_install.py` runs the real script in a scratch home.
+`~/.local/opt/alto`, links `alto` and `alto-uninstall` in `~/.local/bin`, and adds the menu entry.
+`alto-uninstall` uses the paths recorded at installation to remove the program, both commands, and the menu entry.
+It keeps the user's data by default. Pass `--purge` to remove the data too.
+`tests/test_linux_install.py` runs the real script in a scratch home.
 
 Two things to know when building a release:
 

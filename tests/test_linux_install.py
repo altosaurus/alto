@@ -208,6 +208,7 @@ def test_installing_copies_program_links_and_adds_menu_entry_and(
     done = run(site, "install")
     assert done.returncode == 0, done.stderr
     assert "Installed Alto 9.9.9" in done.stdout
+    assert str(site.prefix / "bin" / "alto-uninstall") in done.stdout
     assert (site.opt / "alto").is_file() and os.access(
         site.opt / "alto",
         os.X_OK,
@@ -277,6 +278,7 @@ def test_uninstalling_removes_what_was_installed_and_keeps_the_data(
         and not site.entry.exists()
     )
     assert not any(icon.exists() for icon in site.icons)
+    assert not (site.prefix / "bin" / "alto-uninstall").is_symlink()
     assert database.read_text() == settings.read_text() == "precious"
     assert "were kept" in done.stdout and "--purge" in done.stdout
 
@@ -303,6 +305,75 @@ def test_uninstalling_with_purge_also_deletes_the_history_and_the_settings(
         str(database.parent) in done.stdout
         and str(settings.parent) in done.stdout
     )
+
+
+@pytest.mark.parametrize("purge", [False, True])
+def test_installed_uninstaller_works_after_the_download_is_deleted(
+    site: Site,
+    purge: bool,
+) -> None:
+    """
+    Run the installed command from PATH with the install overrides gone.
+
+    Parameters
+    ----------
+    site : Site
+        The scratch installation.
+    purge : bool
+        Whether to remove the practice history and settings.
+    """
+    prefix = site.prefix.with_name("Alto's test prefix")
+    site = site._replace(
+        prefix=prefix,
+        env={**site.env, "ALTO_PREFIX": str(prefix)},
+    )
+    done = run(site, "install")
+    assert done.returncode == 0, done.stderr
+    database, settings = keep_some_data(site)
+    shutil.rmtree(site.download)
+    env = {
+        "HOME": site.env["HOME"],
+        "PATH": f"{prefix}/bin:{site.env['PATH']}",
+    }
+    args = ["alto-uninstall"]
+    invalid = subprocess.run(
+        [*args, "--unknown"],
+        env=env,
+        capture_output=True,
+        check=False,
+    )
+    assert invalid.returncode == 2 and site.opt.exists()
+    if purge:
+        args.append("--purge")
+    done = subprocess.run(
+        args,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    assert not site.opt.exists() and not site.entry.exists()
+    assert not site.link.is_symlink()
+    assert not (prefix / "bin" / "alto-uninstall").is_symlink()
+    assert not any(icon.exists() for icon in site.icons)
+    assert database.exists() == settings.exists() == (not purge)
+
+
+def test_install_preserves_an_unrelated_uninstall_command(site: Site) -> None:
+    """
+    Refuse to replace a command the download does not own.
+
+    Parameters
+    ----------
+    site : Site
+        The scratch installation.
+    """
+    command = site.prefix / "bin" / "alto-uninstall"
+    command.parent.mkdir(parents=True)
+    command.write_text("another program")
+    assert run(site, "install").returncode == 1
+    assert command.read_text() == "another program" and not site.opt.exists()
 
 
 def test_uninstalling_when_nothing_is_installed_says_so_and_can_still_purge(

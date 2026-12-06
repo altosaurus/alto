@@ -7,21 +7,32 @@
 #
 # To update, unpack the newer download and run `sh install.sh install` again: it replaces the old files and keeps your data. The new
 # files are copied beside the old and swapped in, so an install that fails leaves the old copy as it was.
-# ALTO_PREFIX (default ~/.local) moves the program to $ALTO_PREFIX/opt/alto and the link to $ALTO_PREFIX/bin/alto.
+# ALTO_PREFIX (default ~/.local) moves the program to $ALTO_PREFIX/opt/alto and both commands to $ALTO_PREFIX/bin.
 set -eu
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PREFIX="${ALTO_PREFIX:-$HOME/.local}"
-OPT="$PREFIX/opt/alto"
-BIN="$PREFIX/bin"
+case "$PREFIX" in /*) ;; *) PREFIX="$PWD/$PREFIX" ;; esac
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
+if [ "${0##*/}" = alto-uninstall ]; then
+    case "$#:${1:-}" in
+    0:|1:--purge) ;;
+    *) echo "Usage: alto-uninstall [--purge]" >&2; exit 2 ;;
+    esac
+    # Use the paths recorded at installation even if the caller's environment has changed.
+    installed_script=$(readlink -f "$0")
+    . "${installed_script%/*}/uninstall-paths.sh"
+    set -- uninstall "$@"
+fi
+OPT="$PREFIX/opt/alto"
+BIN="$PREFIX/bin"
 DESKTOP_FILE="$DATA/applications/alto.desktop"
 ICONS="$DATA/icons/hicolor"
 
 # What is ours is told by where it points, so a copy installed another way (alto-install.sh makes the same names) is never touched.
 link_is_ours() {
-    [ -L "$BIN/alto" ] && [ "$(readlink "$BIN/alto")" = "$OPT/alto" ]
+    [ -L "$BIN/$1" ] && [ "$(readlink "$BIN/$1")" = "$OPT/$1" ]
 }
 
 entry_is_ours() {
@@ -33,6 +44,13 @@ refresh_desktop() {
     command -v gtk-update-icon-cache >/dev/null 2>&1 && [ -f "$ICONS/icon-theme.cache" ] && gtk-update-icon-cache -q -f -t "$ICONS" || true
 }
 
+# Quote a path as a shell literal, including spaces and single quotes.
+record_path() {
+    printf "%s='" "$1"
+    printf '%s' "$2" | sed "s/'/'\\\\''/g"
+    printf "'\n"
+}
+
 case "${1:-}" in
 install)
     [ -x "$HERE/alto/alto" ] || {
@@ -40,9 +58,15 @@ install)
         exit 1
     }
     if [ -e "$BIN/alto" ] || [ -L "$BIN/alto" ]; then
-        link_is_ours || {
+        link_is_ours alto || {
             echo "$BIN/alto already exists and is not from this download, so nothing was changed." >&2
             echo "If it is a copy installed with alto-install.sh, remove it first: sh alto-install.sh uninstall" >&2
+            exit 1
+        }
+    fi
+    if [ -e "$BIN/alto-uninstall" ] || [ -L "$BIN/alto-uninstall" ]; then
+        link_is_ours alto-uninstall || {
+            echo "$BIN/alto-uninstall already exists and is not from this download, so nothing was changed." >&2
             exit 1
         }
     fi
@@ -53,6 +77,12 @@ install)
         echo "The program could not be copied to $OPT.new, so nothing was changed." >&2
         exit 1
     }
+    install -m 755 "$HERE/install.sh" "$OPT.new/alto-uninstall"
+    {
+        record_path PREFIX "$PREFIX"
+        record_path DATA "$DATA"
+        record_path CONFIG "$CONFIG"
+    } >"$OPT.new/uninstall-paths.sh"
     if [ -e "$OPT" ]; then
         mv "$OPT" "$OPT.old" || {
             rm -rf "$OPT.new"
@@ -68,6 +98,7 @@ install)
     }
     rm -rf "$OPT.old"
     ln -sf "$OPT/alto" "$BIN/alto"
+    ln -sf "$OPT/alto-uninstall" "$BIN/alto-uninstall"
     cp "$HERE/icons/icon-256.png" "$ICONS/256x256/apps/alto.png"
     cp "$HERE/icons/icon.png" "$ICONS/512x512/apps/alto.png"
     cat >"$DESKTOP_FILE" <<EOT
@@ -86,12 +117,14 @@ EOT
     *":$BIN:"*) echo "Start it from the application menu, or with: alto" ;;
     *) echo "Start it from the application menu, or with: $OPT/alto  ($BIN is not on your PATH)" ;;
     esac
+    echo "To uninstall, run: $BIN/alto-uninstall"
     ;;
 uninstall)
-    if [ ! -d "$OPT" ] && ! link_is_ours; then
+    if [ ! -d "$OPT" ] && ! link_is_ours alto && ! link_is_ours alto-uninstall; then
         echo "Alto from this download is not installed in $PREFIX."
     else
-        link_is_ours && rm -f "$BIN/alto"
+        link_is_ours alto && rm -f "$BIN/alto"
+        link_is_ours alto-uninstall && rm -f "$BIN/alto-uninstall"
         if entry_is_ours; then
             rm -f "$DESKTOP_FILE" "$ICONS/256x256/apps/alto.png" "$ICONS/512x512/apps/alto.png"
             refresh_desktop
