@@ -178,12 +178,9 @@ class MainWindow(QMainWindow):
         """
         super().__init__()
 
-        self.session = AppSession.for_window(
-            self,
-            existing=session,
-            on_profile_changed=self._profile_changed,
-            on_restart_failed=self._restart_failed,
-        )
+        if session is None:
+            session = AppSession(parent=self)
+        self.session = session.attach_window(self)
 
         self.preferences = SettingsSession(
             self,
@@ -679,7 +676,7 @@ class MainWindow(QMainWindow):
         if chosen is not None and chosen != learner.profile:
             self.session.switch_profile(chosen)
 
-    def _profile_changed(
+    def show_active_profile(
         self,
         profile: Profile,
     ) -> None:
@@ -851,7 +848,7 @@ class MainWindow(QMainWindow):
         """
         self.session.restart(quit_on_failure=quit_on_failure)
 
-    def _restart_failed(
+    def show_restart_error(
         self,
         message: str,
     ) -> None:

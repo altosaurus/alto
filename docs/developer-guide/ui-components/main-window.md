@@ -13,7 +13,7 @@ permalink: /developer-guide/ui-components/main-window/
 
 ## Workspace construction
 
-Start in `MainWindow.__init__()`. The `self.session = AppSession.for_window(...)` assignment names the two handlers the session calls when a profile changes or a restart fails. The window also supplies commands to `SettingsSession` and `WindowZoom`, which connect their signals in their constructors. After restoring the saved geometry, `_build_contents()` assembles three objects. Their construction order explains how a control created in one place can act on a page managed elsewhere.
+Start in `MainWindow.__init__()`. The window attaches to its session with `session.attach_window(self)`. The session connects its signals to the window’s profile and restart error handlers. The window also supplies commands to `SettingsSession` and `WindowZoom`, which connect their signals in their constructors. After restoring the saved geometry, `_build_contents()` assembles three objects. Their construction order explains how a control created in one place can act on a page managed elsewhere.
 
 | Object | Responsibility | Example |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ For the objects that survive a rebuild, the [UI controllers guide]({{ '/develope
 Suppose Ada is practicing and chooses Ben in the profile menu. The window participates twice in that switch.
 
 1. **The menu command.** `MainWindow.open_profile_picker()` opens the picker with Ada preselected. When it receives Ben, it calls `self.session.switch_profile(chosen)`. The session updates the learner, remembers Ben’s ID, and emits `profile_changed`.
-2. **The window update.** `MainWindow._profile_changed()` receives Ben through that signal. It closes any open Settings dialog, refreshes the catalog counts, puts Ben’s name in the menu, and asks navigation to clear Ada’s activity pages and show the catalog.
+2. **The window update.** `MainWindow.show_active_profile()` receives Ben through that signal. It closes any open Settings dialog, refreshes the catalog counts, puts Ben’s name in the menu, and asks navigation to clear Ada’s activity pages and show the catalog.
 
 If the menu shows Ben but the catalog count looks wrong, start at `self.browser.home.refresh_counts()` in the second step. If the picker closes and the menu still shows Ada, first inspect `chosen` in the first step. Canceling or choosing Ada again keeps the current activity open.
 

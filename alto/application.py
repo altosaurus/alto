@@ -60,6 +60,8 @@ from alto.ui.tools.anki_exporter import ExporterSession
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from alto.ui.main_window import MainWindow
+
 
 def load_preferences() -> None:
     """
@@ -238,53 +240,26 @@ class AppSession(QObject):
         if on_restart_failed is not None:
             self.restart_failed.connect(on_restart_failed)
 
-    @classmethod
-    def for_window(
-        cls,
-        window: QObject,
-        *,
-        existing: AppSession | None,
-        on_profile_changed: Callable[[Profile], None],
-        on_restart_failed: Callable[[str], None],
+    def attach_window(
+        self,
+        window: MainWindow,
     ) -> AppSession:
         """
-        Attach a window's handlers to its application session.
+        Connect a window to this session.
 
         Parameters
         ----------
-        window : QObject
-            Parent of the empty session created when needed.
-        existing : AppSession or None
-            Running session to reuse with its current owner and learner.
-        on_profile_changed : callable
-            Update the window after a profile switch.
-        on_restart_failed : callable
-            Display the restart error in the window.
+        window : MainWindow
+            Window that displays profile changes and restart errors.
 
         Returns
         -------
         AppSession
-            The session this window observes.
-
-        Examples
-        --------
-        >>> session = AppSession()
-        >>> window = QObject()
-        >>> AppSession.for_window(
-        ...     window, existing=session,
-        ...     on_profile_changed=print, on_restart_failed=print,
-        ... ) is session
-        True
+            This session, ready for the window to store.
         """
-        if existing is None:
-            return cls(
-                parent=window,
-                on_profile_changed=on_profile_changed,
-                on_restart_failed=on_restart_failed,
-            )
-        existing.profile_changed.connect(on_profile_changed)
-        existing.restart_failed.connect(on_restart_failed)
-        return existing
+        self.profile_changed.connect(window.show_active_profile)
+        self.restart_failed.connect(window.show_restart_error)
+        return self
 
     @property
     def profile_name(self) -> str | None:

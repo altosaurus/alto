@@ -101,7 +101,7 @@
     <ul class="session-relationships">
       <li data-target="session">
         <span>Holds<small>MainWindow → AppSession</small></span>
-        <p>MainWindow stores the session, requests profile changes, backup reloads and restarts, and connects handlers for profile_changed and restart_failed. With no supplied session, for_window() creates one parented to the window.</p>
+        <p>MainWindow stores the session, requests profile changes, backup reloads and restarts, and attaches with session.attach_window(self). AppSession connects profile_changed and restart_failed to the window’s display methods.</p>
       </li>
       <li data-target="session">
         <span>Holds<small>SettingsSession → AppSession</small></span>

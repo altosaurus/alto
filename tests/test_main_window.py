@@ -61,6 +61,7 @@ from alto.exercises.library import (
 from alto.learning import (
     Database,
     Learner,
+    Profile,
 )
 from alto.learning.backup import app_version
 from alto.report import (
@@ -794,6 +795,43 @@ def test_building_the_window_opens_no_other_window(
     finally:
         app.removeEventFilter(spy)
     assert opened == []
+
+
+@pytest.mark.parametrize("reuse", [False, True])
+def test_window_handlers_receive_session_events_once(
+    app: QApplication,
+    reuse: bool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Bind both handlers and preserve the running session's owner.
+
+    Parameters
+    ----------
+    app : QApplication
+        Owner of the session supplied at startup.
+    reuse : bool
+        Whether the window was given a running session.
+    monkeypatch : pytest.MonkeyPatch
+        Replace the window slots before the session connects them.
+    """
+    existing = AppSession(parent=app) if reuse else None
+    changed, failed = Mock(), Mock()
+    monkeypatch.setattr(MainWindow, "show_active_profile", changed)
+    monkeypatch.setattr(MainWindow, "show_restart_error", failed)
+    window = MainWindow(existing)
+    session = window.session
+    if existing is not None:
+        assert session is existing
+        assert session.parent() is app
+    else:
+        assert session.parent() is window
+    profile = Profile(1, name="Ada")
+    session.profile_changed.emit(profile)
+    session.restart_failed.emit("Restart failed")
+    changed.assert_called_once_with(profile)
+    failed.assert_called_once_with("Restart failed")
+    window.close()
 
 
 def test_without_profile_nothing_recorded_and_history_buttons(

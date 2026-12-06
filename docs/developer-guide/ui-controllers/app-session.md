@@ -15,11 +15,13 @@ permalink: /developer-guide/ui-controllers/app-session/
 
 ## Window attachment
 
-When `main()` calls `MainWindow(session)`, the new `MainWindow` calls `AppSession.for_window()` from its constructor. This helper connects two signals from the session to methods on that `MainWindow` instance. When the session emits `profile_changed`, the main window runs `_profile_changed()`. When the session emits `restart_failed`, the main window runs `_restart_failed()`.
+When `main()` passes the application session to `MainWindow`, the window stores it as `self.session`. A standalone `MainWindow()` creates an empty session with itself as the Qt parent.
 
-{% include source-listing.html path="alto/ui/main_window.py" start="self.session = AppSession.for_window(" end=")" %}
+{% include source-listing.html path="alto/ui/main_window.py" start="if session is None:" end="self.session = session.attach_window(self)" %}
 
-`MainWindow` stores the returned session as `self.session` and reuses it when rebuilding the workspace. If a caller constructs `MainWindow()` without supplying a session, the helper creates one with that `MainWindow` as its parent.
+The window passes itself to `attach_window()`. The session connects its signals to the window’s display methods and returns itself. These connections last through workspace rebuilds.
+
+{% include source-listing.html path="alto/application.py" start="self.profile_changed.connect(window.show_active_profile)" end="return self" %}
 
 <div class="component-diagrams window-diagrams app-session-diagrams">
 <dialog id="session-overlay" aria-labelledby="session-overlay-title">
