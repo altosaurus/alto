@@ -1011,7 +1011,7 @@
 <h2>Install and run</h2>
 <div data-platforms="linux"><h3 class="no-toc rubric" id="linux-download">Linux download</h3>
 <ol class="arabic simple">
-<li><p><a class="reference external" href="https://github.com/altosaurus/alto/releases/download/v0.0.3/alto-0.0.3-linux-x86_64.tar.gz">Download Alto for Linux</a> for an x86-64 desktop. The archive includes Python and Qt.</p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/releases/download/v0.0.4/alto-0.0.4-linux-x86_64.tar.gz">Download Alto for Linux</a> for an x86-64 desktop. The archive includes Python and Qt.</p></li>
 <li><p>Extract the archive, open a terminal in the extracted folder, and run <code class="docutils literal notranslate"><span class="pre">sh</span> <span class="pre">install.sh</span> <span class="pre">install</span></code>.</p></li>
 <li><p>Open <strong>Alto</strong> from your application menu.</p></li>
 </ol>
@@ -1026,7 +1026,7 @@ right-click the downloaded file and open <strong>Properties → Digital Signatur
 </div></blockquote>
 </div>
 <ol class="arabic simple">
-<li><p><a class="reference external" href="https://github.com/altosaurus/alto/releases/download/v0.0.3/alto-0.0.3-windows-x64-setup.exe">Download the 64-bit Windows installer</a> for Windows 10 or 11.</p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/releases/download/v0.0.4/alto-0.0.4-windows-x64-setup.exe">Download the 64-bit Windows installer</a> for Windows 10 or 11.</p></li>
 <li><p>Open the downloaded <code class="docutils literal notranslate"><span class="pre">.exe</span></code> and follow the setup prompts.</p></li>
 <li><p>Open <strong>Alto</strong> from the Start menu.</p></li>
 </ol>
@@ -1034,7 +1034,7 @@ right-click the downloaded file and open <strong>Properties → Digital Signatur
 </div><div data-platforms="macos"><h3 class="no-toc rubric" id="apple-silicon-disk-image">Apple Silicon disk image</h3>
 <ol class="arabic simple">
 <li><p>In <strong>Apple menu → About This Mac</strong>, check the <strong>Chip</strong> field. The disk image runs on Macs with an Apple M-series chip.</p></li>
-<li><p><a class="reference external" href="https://github.com/altosaurus/alto/releases/download/v0.0.3/alto-0.0.3-macos-arm64.dmg">Download the disk image</a> and double-click it in Finder.</p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/releases/download/v0.0.4/alto-0.0.4-macos-arm64.dmg">Download the disk image</a> and double-click it in Finder.</p></li>
 <li><p>Drag <strong>Alto</strong> into <strong>Applications</strong>, eject the disk image, and open <strong>Alto</strong> from Applications.</p></li>
 </ol>
 <h3 class="no-toc rubric" id="mac-source-installation">Mac source installation</h3>
@@ -1055,9 +1055,9 @@ python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </
 </pre></div>
 </div>
 <p>Look for <code class="docutils literal notranslate"><span class="pre">OK</span></code> after the archive name.</p>
-</div><div data-platforms="macos"><p>In Terminal, run <code class="docutils literal notranslate"><span class="pre">shasum</span> <span class="pre">-a</span> <span class="pre">256</span> <span class="pre">&quot;alto-0.0.3-macos-arm64.dmg&quot;</span></code> in the download folder. Compare the result with the line for the disk image in <code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code>.</p>
+</div><div data-platforms="macos"><p>In Terminal, run <code class="docutils literal notranslate"><span class="pre">shasum</span> <span class="pre">-a</span> <span class="pre">256</span> <span class="pre">&quot;alto-0.0.4-macos-arm64.dmg&quot;</span></code> in the download folder. Compare the result with the line for the disk image in <code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code>.</p>
 </div><div data-platforms="windows"><p>Open PowerShell in the folder containing the installer. Use the exact name of the file you downloaded:</p>
-<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-FileHash</span> <span class="s2">".\alto-0.0.3-windows-x64-setup.exe"</span> <span class="n">-Algorithm</span> <span class="n">SHA256</span>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Get-FileHash</span> <span class="s2">".\alto-0.0.4-windows-x64-setup.exe"</span> <span class="n">-Algorithm</span> <span class="n">SHA256</span>
 </pre></div>
 </div>
 <p>Open <code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code> in Notepad and find the line naming that same <code class="docutils literal notranslate"><span class="pre">.exe</span></code>. Every character in its checksum should match
