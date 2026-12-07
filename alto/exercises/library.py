@@ -1966,19 +1966,16 @@ class KeySignatures(ChoiceExercise):
         True
         """
         return (
-            "<b>Key Signature Identification</b><br>A key signature is "
-            "drawn on a staff: press the tonic of the scale it "
-            "belongs to (the caption under the staff says whether it is a "
-            "major key, a minor key or a mode such as "
-            "Dorian).<br><br>"
-            "Sharp keys add sharps (G, D, A ...) and flat keys add flats "
-            "(F, B♭, E♭ ...). A mode uses the signature of a "
-            "major key, started from another degree: D Dorian has the "
-            "signature of C major, started from its second note."
-            "<br><br>You can press an answer's number instead of the "
-            "button: 1 is the first.<br><br>"
-            "Use the sliders button to choose the clefs, the scales and the"
-            " key signatures."
+            "<b>Key Signature Identification</b><br>Read the key signature "
+            "drawn on a staff. The caption gives the scale or mode. Choose "
+            "the note that fills the blank. This is the <b>tonic</b>, "
+            "the home note of the key.<br><br>"
+            "The same signature can have different tonics. With no sharps "
+            "or flats, choose <b>C</b> for “_ Major”, <b>A</b> for "
+            "“_ minor”, or <b>D</b> for “_ Dorian”.<br><br>"
+            "Click an answer or press its number key (1 for the first "
+            "answer). See <b>Controls</b> for more shortcuts and "
+            "<b>Options</b> for exercise settings."
         )
 
     def refresh(self, question: Question) -> Question:

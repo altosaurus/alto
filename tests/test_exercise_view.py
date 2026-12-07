@@ -37,7 +37,7 @@ from alto.exercises.library import (
 )
 from alto.learning import Database, Learner
 from alto.theory.pitch import Note
-from alto.ui import motion
+from alto.ui import motion, notation
 from alto.ui.appearance.colors import CORRECT_ANSWER_COLOR
 from alto.ui.diagrams.pictures import ValuePictures
 from alto.ui.notation.staff_input import (
@@ -1197,6 +1197,102 @@ def test_in_a_wide_window_the_staff_is_capped_and_centered(
     left, right = staff.x(), parent.width() - staff.x() - staff.width()
     assert left > 200 and abs(left - right) <= 2  # centered
     view.hide()
+
+
+@pytest.mark.parametrize("width", [640, 1400])
+def test_note_identification_staff_width_stays_steady(
+    app: QApplication,
+    monkeypatch: pytest.MonkeyPatch,
+    width: int,
+) -> None:
+    """
+    Keep the paper width steady across clefs and written key signatures.
+
+    Parameters
+    ----------
+    app : QApplication
+        Processes layout changes between questions.
+    monkeypatch : pytest.MonkeyPatch
+        Selects the clef and staff key for each question.
+    width : int
+        Requested exercise page width.
+    """
+    view = view_of(NoteNames())
+    view.resize(width, 800)
+    view.show()
+    widths = set()
+    for clef, key in (
+        ("treble", 0),
+        ("bass", -7),
+        ("grand", -7),
+        ("grand", 7),
+    ):
+        monkeypatch.setattr(settings.note_names, "clefs", {clef})
+        monkeypatch.setattr(settings.note_names, "staff_keys", {key})
+        view.next_question()
+        app.processEvents()
+        staff = view.question_view.staff
+        assert staff is not None and (staff.clef, staff.key) == (clef, key)
+        widths.add((staff.width(), staff.sizeHint().width()))
+    assert len(widths) == 1
+    view.close()
+
+
+@pytest.mark.parametrize(
+    "clef, accidental, staff_key",
+    [("treble", 1, 0), ("treble", -1, 0), ("bass", 0, -7)],
+)
+def test_highest_note_accidental_fits_on_the_paper(
+    app: QApplication,
+    clef: str,
+    accidental: int,
+    staff_key: int,
+) -> None:
+    """
+    Check for white space above the top note's printed accidental.
+
+    Parameters
+    ----------
+    app : QApplication
+        The shared Qt application.
+    clef : str
+        Clef whose highest permitted note is displayed.
+    accidental : int
+        Alteration of the written note.
+    staff_key : int
+        Signature against which the accidental is printed.
+    """
+    view = view_of(NoteNames())
+    note = Note.from_diatonic(
+        settings.RANGE_LIMITS[clef][1],
+        accidental=accidental,
+    )
+    view.show_question(
+        replace(
+            asked(view),
+            staff=[[note]],
+            clef=clef,
+            staff_signature=staff_key,
+        ),
+    )
+    staff = view.question_view.staff
+    assert staff is not None
+    for style in notation.STYLES:
+        staff.notation_style = style
+        staff.resize(staff.sizeHint())
+        image = staff.grab().toImage().scaled(staff.size())
+        head = staff.note_points[0, note]
+        # Look for the accidental to the left of the notehead.
+        xs = range(int(head.x() - 3 * staff.GAP), int(head.x() - staff.GAP))
+        assert all(image.pixelColor(x, 0).lightness() > 200 for x in xs), (
+            style.key
+        )
+        assert any(
+            image.pixelColor(x, y).lightness() < 160
+            for y in range(1, int(head.y()))
+            for x in xs
+        ), style.key
+    view.close()
 
 
 def test_the_staff_for_placing_a_note_is_capped_too(app: QApplication) -> None:

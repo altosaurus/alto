@@ -227,9 +227,13 @@ git pull
 ## Uninstalling Alto
 
 <div data-platforms="linux" markdown="1">
-For the Linux download, run `sh install.sh uninstall` from the extracted folder. For the uv installation, run
-`sh scripts/alto-install.sh uninstall` from the repository. Both commands remove the program and its menu entry
-and keep your practice history and settings. Add `--purge` to delete them too.
+For the Linux download, run `alto-uninstall` in a terminal. You can delete the extracted download after installation.
+If the command is outside your PATH, use the path printed by the installer (normally `~/.local/bin/alto-uninstall`).
+For an older installation without this command, run `sh install.sh uninstall` from the extracted download.
+
+For the uv installation, run `sh scripts/alto-install.sh uninstall` from the repository.
+These commands remove the program and its menu entry and keep your practice history and settings.
+Add `--purge` to delete the history and settings too.
 </div>
 
 <div data-platforms="windows" markdown="1">

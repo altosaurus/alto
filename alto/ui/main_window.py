@@ -178,12 +178,9 @@ class MainWindow(QMainWindow):
         """
         super().__init__()
 
-        self.session = AppSession.for_window(
-            self,
-            existing=session,
-            on_profile_changed=self._profile_changed,
-            on_restart_failed=self._restart_failed,
-        )
+        if session is None:
+            session = AppSession(parent=self)
+        self.session = session.attach_window(self)
 
         self.preferences = SettingsSession(
             self,
@@ -414,9 +411,8 @@ class MainWindow(QMainWindow):
         the exercise open.
         """
         page = self.navigation.exercise_page
-        self.session.exporter.show(
+        self.session.open_exporter(
             self,
-            learner=self.learner,
             exercise=page.controller.exercise if page is not None else None,
         )
 
@@ -488,7 +484,10 @@ class MainWindow(QMainWindow):
         """
         self._replace_layout(WorkspaceSnapshot.capture(self.navigation))
 
-    def _replace_layout(self, state: WorkspaceSnapshot | None) -> None:
+    def _replace_layout(
+        self,
+        state: WorkspaceSnapshot | None,
+    ) -> None:
         """
         Replace the central widget and bind the new window controls.
 
@@ -501,9 +500,15 @@ class MainWindow(QMainWindow):
         --------
         Restoring defaults also restores the initial window size.
         """
+        # Stop the sidebar animation before removing its widgets.
         self.browser.splitter.stop_slide()
+
+        # Remove old shortcut bindings before installing the new ones.
         for action in self.actions():
             self.removeAction(action)
+
+        # On a zoom change, delete the old widgets before rescaling
+        # the theme. Otherwise, detach them for cleanup afterward.
         if (
             state is not None
             and self.window_zoom.layout_percent != zoom.percent()
@@ -516,15 +521,24 @@ class MainWindow(QMainWindow):
             apply_theme(saved_theme())
         else:
             old = self.takeCentralWidget()
+
+        # Install the new toolbar, navigation, and central widget.
         self._build_contents()
+
+        # Reset to the catalog and default size, or restore the saved
+        # page with the sidebar already in its final position.
         if state is None:
             self.resize(*default_size())
         else:
             state.restore(self.navigation)
             self.browser.splitter.finish_slide()
+
+        # Let Qt dispose of the detached widget and its children.
         if old is not None:
             old.deleteLater()
-        music_size.fit_window(self.height())  # the zoom may have changed
+
+        # Fit the notation to the final window height and zoom level.
+        music_size.fit_window(self.height())
 
     def open_glossary(self) -> None:
         """
@@ -679,7 +693,7 @@ class MainWindow(QMainWindow):
         if chosen is not None and chosen != learner.profile:
             self.session.switch_profile(chosen)
 
-    def _profile_changed(
+    def show_active_profile(
         self,
         profile: Profile,
     ) -> None:
@@ -851,7 +865,7 @@ class MainWindow(QMainWindow):
         """
         self.session.restart(quit_on_failure=quit_on_failure)
 
-    def _restart_failed(
+    def show_restart_error(
         self,
         message: str,
     ) -> None:

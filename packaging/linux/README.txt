@@ -15,8 +15,11 @@ Unpack the newer download and run `sh install.sh install` again. It replaces the
 
 Uninstall
 
-    sh install.sh uninstall            removes Alto, and keeps your practice history and settings
-    sh install.sh uninstall --purge    removes those too
+    alto-uninstall            removes Alto and keeps your practice history and settings
+    alto-uninstall --purge    removes the history and settings too
+
+You can delete this download after installing. If the command is outside your PATH, use the path printed
+by the installer (normally ~/.local/bin/alto-uninstall).
 
 Your practice history is ~/.local/share/Alto/alto.db and your settings are in ~/.config/alto. Use "Export backup..." in Alto's menu
 first if you might want them back.

@@ -30,6 +30,7 @@ from alto import settings
 from alto.exercises import REGISTRY
 from alto.exercises.base import Question
 from alto.exercises.library import (
+    IntervalNames,
     KeySignatureConstruction,
     KeySignatures,
 )
@@ -782,7 +783,7 @@ def test_the_staff_keeps_its_width_whatever_signature_is_picked(
             ),
         )
     assert len(widths) == 1
-    other = ExercisePage(KeySignatures(), rng=random.Random(4))
+    other = ExercisePage(IntervalNames(), rng=random.Random(4))
     assert other.question_view.staff.key_room == 0
 
 

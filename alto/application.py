@@ -55,10 +55,15 @@ from alto.ui.store import (
     int_value,
     store,
 )
-from alto.ui.tools.anki_exporter import ExporterSession
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    from PySide6.QtWidgets import QWidget
+
+    from alto.exercises import Exercise
+    from alto.ui.main_window import MainWindow
+    from alto.ui.tools.anki_exporter import ExporterSession
 
 
 def load_preferences() -> None:
@@ -171,9 +176,9 @@ class AppSession(QObject):
         recording.
     midi_input : MidiInput or None
         The keyboard connection shared by the views, on Linux.
-    exporter : ExporterSession
-        The Anki Exporter's process, closed when the profile or its
-        history changes and when Alto quits.
+    exporter : ExporterSession or None
+        Created the first time the user opens the Anki Exporter.
+        Subsequent requests reuse it.
     profile_changed : Signal
         Emitted with the new `Profile` after a switch.
     settings_restored : Signal
@@ -229,7 +234,7 @@ class AppSession(QObject):
         super().__init__(parent)
         self.learner = learner
         self.midi_input = midi_input
-        self.exporter = ExporterSession()
+        self.exporter: ExporterSession | None = None
         load_preferences()
         if midi_input is not None:
             self.settings_restored.connect(midi_input.restore)
@@ -238,53 +243,26 @@ class AppSession(QObject):
         if on_restart_failed is not None:
             self.restart_failed.connect(on_restart_failed)
 
-    @classmethod
-    def for_window(
-        cls,
-        window: QObject,
-        *,
-        existing: AppSession | None,
-        on_profile_changed: Callable[[Profile], None],
-        on_restart_failed: Callable[[str], None],
+    def attach_window(
+        self,
+        window: MainWindow,
     ) -> AppSession:
         """
-        Attach a window's handlers to its application session.
+        Connect a window to this session.
 
         Parameters
         ----------
-        window : QObject
-            Parent of the empty session created when needed.
-        existing : AppSession or None
-            Running session to reuse with its current owner and learner.
-        on_profile_changed : callable
-            Update the window after a profile switch.
-        on_restart_failed : callable
-            Display the restart error in the window.
+        window : MainWindow
+            Window that displays profile changes and restart errors.
 
         Returns
         -------
         AppSession
-            The session this window observes.
-
-        Examples
-        --------
-        >>> session = AppSession()
-        >>> window = QObject()
-        >>> AppSession.for_window(
-        ...     window, existing=session,
-        ...     on_profile_changed=print, on_restart_failed=print,
-        ... ) is session
-        True
+            This session, ready for the window to store.
         """
-        if existing is None:
-            return cls(
-                parent=window,
-                on_profile_changed=on_profile_changed,
-                on_restart_failed=on_restart_failed,
-            )
-        existing.profile_changed.connect(on_profile_changed)
-        existing.restart_failed.connect(on_restart_failed)
-        return existing
+        self.profile_changed.connect(window.show_active_profile)
+        self.restart_failed.connect(window.show_restart_error)
+        return self
 
     @property
     def profile_name(self) -> str | None:
@@ -309,6 +287,52 @@ class AppSession(QObject):
         learner = self.learner
         return learner.profile.name if learner is not None else None
 
+    def open_exporter(
+        self,
+        parent: QWidget,
+        *,
+        exercise: Exercise | None,
+    ) -> None:
+        """
+        Open the active learner's Anki Exporter or raise its window.
+
+        Parameters
+        ----------
+        parent : QWidget
+            Window that displays any launch error.
+        exercise : Exercise or None
+            Current exercise to select when the exporter opens.
+        """
+        if self.exporter is None:
+            from alto.ui.tools.anki_exporter import ExporterSession  # noqa: PLC0415
+
+            self.exporter = ExporterSession()
+        self.exporter.show(
+            parent,
+            learner=self.learner,
+            exercise=exercise,
+        )
+
+    def sync_exporter_theme(
+        self,
+        key: str,
+    ) -> None:
+        """
+        Forward a theme change to an open exporter.
+
+        Parameters
+        ----------
+        key : str
+            Selected theme key.
+        """
+        if self.exporter is not None:
+            self.exporter.sync_theme(key)
+
+    def _close_exporter(self) -> None:
+        """Close the exporter if it has been used in this session."""
+        if self.exporter is not None:
+            self.exporter.close()
+
     def shutdown(self) -> None:
         """
         Release what the session holds outside Alto when the
@@ -319,7 +343,7 @@ class AppSession(QObject):
         --------
         >>> AppSession().shutdown()
         """
-        self.exporter.close()
+        self._close_exporter()
         if self.midi_input is not None:
             self.midi_input.disconnect_port()
 
@@ -346,7 +370,7 @@ class AppSession(QObject):
         """
         if self.learner is None:
             return
-        self.exporter.close()  # it shows the previous profile's reviews
+        self._close_exporter()  # it shows the previous profile's reviews
         self.learner.set_profile(profile)
         remember_profile(profile)
         self.profile_changed.emit(profile)
@@ -368,7 +392,7 @@ class AppSession(QObject):
         """
         if self.learner is None:
             return
-        self.exporter.close()  # it shows the replaced history
+        self._close_exporter()  # it shows the replaced history
         db = self.learner.db
         self.learner.set_profile(remembered_profile(db) or db.profiles()[0])
         load_preferences()  # the backup's

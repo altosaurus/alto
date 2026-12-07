@@ -302,6 +302,39 @@ def test_a_signature_is_drawn_and_a_right_answer_makes_no_sound(
     assert played == []  # neither a tone nor the ordinary chime
 
 
+@pytest.mark.parametrize("width", [640, 1400])
+def test_staff_width_stays_the_same_across_questions(
+    app: QApplication,
+    monkeypatch: pytest.MonkeyPatch,
+    width: int,
+) -> None:
+    """
+    Keep the staff width steady across signatures in a given window.
+
+    Parameters
+    ----------
+    app : QApplication
+        Processes layout updates after each question.
+    monkeypatch : pytest.MonkeyPatch
+        Selects the signature for each question.
+    width : int
+        Width of the exercise page in pixels.
+    """
+    view = ExercisePage(KeySignatures(), rng=random.Random(3))
+    view.resize(width, 800)
+    view.show()
+    widths = set()
+    for count in (0, 1, -3, 7, -7, 0):
+        monkeypatch.setattr(settings.key_signatures, "keys", {count})
+        view.next_question()
+        app.processEvents()
+        staff = view.question_view.staff
+        assert staff is not None and staff.key == count
+        widths.add((staff.width(), staff.sizeHint().width()))
+    assert len(widths) == 1
+    view.close()
+
+
 def test_the_sound_button_is_a_global_mute_that_works_in_every_exercise(
     app: QApplication,
     monkeypatch: pytest.MonkeyPatch,

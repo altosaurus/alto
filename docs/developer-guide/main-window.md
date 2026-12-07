@@ -13,9 +13,9 @@ permalink: /developer-guide/main-window/
 
 ## Construction
 
-In `MainWindow.__init__()`, follow the handlers passed to the application session, settings, and zoom components. These connections last for the lifetime of the window.
+In `MainWindow.__init__()`, follow how the window attaches to its session and supplies handlers for settings and zoom. These connections last for the lifetime of the window.
 
-- **Session.** The window passes its profile update and restart error handlers in the `AppSession.for_window()` call that assigns `self.session`. When `main()` supplies a session, that call connects the handlers to the running session. Otherwise, it creates a window-owned session with both handlers as constructor arguments.
+- **Session.** The window uses the supplied session or creates one with the window as its parent. Calling `session.attach_window(self)` connects the session’s profile and restart signals and returns the session for the window to store.
 - **Settings.** `MainWindow` passes its scheduler, layout reset, and rebuild handlers to `SettingsSession`. The settings constructor connects those handlers to its signals. It also connects theme selection to the session exporter so its window follows the chosen theme.
 
   :::{seealso}

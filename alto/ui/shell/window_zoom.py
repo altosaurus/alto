@@ -150,15 +150,20 @@ class WindowZoom(QObject):
         super().__init__(parent)
         if on_rebuild_requested is not None:
             self.rebuild_requested.connect(on_rebuild_requested)
+
         self.layout_percent = zoom.percent()
-        self._settle_timer = QTimer(self)
-        self._settle_timer.setSingleShot(True)
-        self._settle_timer.setInterval(ZOOM_SETTLE_MS)
-        self._settle_timer.timeout.connect(self._apply_zoom)
-        self._indicator_timer = QTimer(self)
-        self._indicator_timer.setSingleShot(True)
-        self._indicator_timer.setInterval(ZOOM_INDICATOR_MS)
-        self._indicator_timer.timeout.connect(self._hide_indicator)
+
+        # Wait for a pause so a burst of zoom input needs one rebuild.
+        self._settle_timer = self._single_shot_timer(
+            interval_ms=ZOOM_SETTLE_MS,
+            on_timeout=self._apply_zoom,
+        )
+        # Keep the final percentage visible after a zoom rebuild.
+        self._indicator_timer = self._single_shot_timer(
+            interval_ms=ZOOM_INDICATOR_MS,
+            on_timeout=self._hide_indicator,
+        )
+
         zoom.signals.changed.connect(self._zoom_changed)
         self.shortcuts: list[QAction] = []
         self._wheel = zoom.WheelZoom(self)
@@ -195,7 +200,37 @@ class WindowZoom(QObject):
             action.triggered.connect(change)
             self.shortcuts.append(action)
 
-    def attach(self, workspace: QWidget, *, indicator: QLabel) -> None:
+    def _single_shot_timer(
+        self,
+        interval_ms: int,
+        *,
+        on_timeout: Callable[[], None],
+    ) -> QTimer:
+        """
+        Create a timer owned by this controller.
+
+        Parameters
+        ----------
+        interval_ms : int
+            Milliseconds to wait after the most recent start.
+        on_timeout : callable
+            Handler to call once when the interval elapses.
+
+        Returns
+        -------
+        QTimer
+            Connected timer ready to start or restart.
+        """
+        timer = QTimer(self, singleShot=True, interval=interval_ms)
+        timer.timeout.connect(on_timeout)
+        return timer
+
+    def attach(
+        self,
+        workspace: QWidget,
+        *,
+        indicator: QLabel,
+    ) -> None:
         """
         Attach the new workspace and restore indicator visibility.
 
@@ -229,7 +264,10 @@ class WindowZoom(QObject):
             self.indicator.show()
             self._indicator_timer.start()
 
-    def _zoom_changed(self, percent: int) -> None:
+    def _zoom_changed(
+        self,
+        percent: int,
+    ) -> None:
         """
         Show the requested percentage and animate the workspace until
         input settles.

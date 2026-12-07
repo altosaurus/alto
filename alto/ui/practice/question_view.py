@@ -31,6 +31,7 @@ from alto.exercises.library import (
     BeatConstruction,
     BeatIdentification,
     IntervalConstruction,
+    KeySignatures,
     NoteNames,
     RythmicEquations,
     beat_meter,
@@ -378,7 +379,17 @@ class QuestionView(QWidget):
                 )
             self.staff.interval_voices = interval_voices
             self.staff.column_colors.clear()
-            self.staff.key_room = MAX_ACCIDENTALS if q.build_key else 0
+            if isinstance(self.exercise, NoteNames):
+                self.staff.reserve_brace = True
+                # Seven spaces reach the highest treble or bass note.
+                # Three more leave room for its accidental.
+                self.staff.margin = 10
+            self.staff.key_room = (
+                MAX_ACCIDENTALS
+                if q.build_key
+                or isinstance(self.exercise, (KeySignatures, NoteNames))
+                else 0
+            )
             self.staff.show_notes(
                 q.staff,
                 clef=q.clef,

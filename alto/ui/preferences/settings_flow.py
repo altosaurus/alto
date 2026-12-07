@@ -16,7 +16,31 @@ if TYPE_CHECKING:
 
 
 class SettingsSession(QObject):
-    """Keep one settings dialog for the lifetime of the main window."""
+    """
+    Manage the settings dialog for one main window.
+
+    Attributes
+    ----------
+    window : QWidget
+        Main window that owns the controller and its settings dialog.
+    session : AppSession
+        Supplies the learner and MIDI input and restores defaults.
+    dialog : AppSettingsDialog or None
+        The open dialog. Closing it clears this reference so the next
+        call to `open()` creates a new dialog.
+    theme_selected : Signal
+        Carries the selected theme key to an open exporter, including
+        `"system"` when defaults are restored.
+    scheduler_changed : Signal
+        Tells the window to refresh practice data when scheduling
+        preferences change.
+    defaults_restored : Signal
+        Tells the window to reset its layout after the session restores
+        defaults and the controller applies the system theme.
+    rebuild_requested : Signal
+        Requests a workspace rebuild when the dialog closes after a
+        theme or exercise range change.
+    """
 
     theme_selected = Signal(str)
     scheduler_changed = Signal()
@@ -60,7 +84,7 @@ class SettingsSession(QObject):
         self.window = window
         self.session = session
         self.dialog: AppSettingsDialog | None = None
-        self.theme_selected.connect(session.exporter.sync_theme)
+        self.theme_selected.connect(session.sync_exporter_theme)
         if on_scheduler_changed is not None:
             self.scheduler_changed.connect(on_scheduler_changed)
         if on_defaults_restored is not None:

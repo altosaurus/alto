@@ -8,7 +8,10 @@ from typing import TYPE_CHECKING
 from alto.exercises.library import (
     ChordConstruction,
     KeySignatureConstruction,
+    KeySignatures,
 )
+from alto.ui.notation.staff import StaffWidget
+from alto.ui.practice.controls_panel import ControlsPanel
 from alto.ui.practice.exercise_page import ExercisePage
 from alto.ui.practice.options_guide import (
     KEY_CONSTRUCTION_OPTIONS,
@@ -20,6 +23,44 @@ from alto.ui.widgets import HELP_TAB_SETTING
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QApplication
+
+
+def test_identification_help_matches_the_question_and_settings(
+    app: QApplication,
+) -> None:
+    """
+    Check the identification example and its guide to the settings.
+
+    Parameters
+    ----------
+    app : QApplication
+        The shared Qt application.
+    """
+    view = ExercisePage(KeySignatures())
+    help_panel = view.help_panel
+    switch = help_panel.switch
+    assert switch is not None
+    assert [button.text() for button in switch.buttons] == [
+        "About",
+        "Controls",
+        "Options",
+    ]
+    switch.buttons[1].click()
+    controls = help_panel.pages.currentWidget()
+    assert isinstance(controls, ControlsPanel)
+    (staff,) = controls.pictures
+    assert isinstance(staff, StaffWidget)
+    assert (staff.key, staff.caption) == (2, "_ Major")
+    switch.buttons[2].click()
+    options = help_panel.pages.currentWidget()
+    assert isinstance(options, OptionsGuide)
+    menu = view.settings_panel.stack.widget(0)
+    assert menu is not None
+    assert [name.text() for name in options.names] == [
+        row.title.text().removeprefix("<b>").removesuffix("</b>")
+        for row in menu.findChildren(MenuRow)
+    ]
+    view.close()
 
 
 def test_key_signature_construction_help_explains_each_setting(

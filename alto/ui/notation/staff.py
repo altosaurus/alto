@@ -208,6 +208,7 @@ _KEY_POSITIONS = {
 # sign
 KEY_OFFSET = 56.0
 KEY_STEP = 13.0  # horizontal spacing between key-signature accidentals
+BRACE_WIDTH = 18.0  # space before the clefs on a grand staff
 # A staff with few notes should not stretch across a wide window: each
 # column of notes gets at most this much width, and the
 # staff is never made narrower than MIN_COLUMNS columns would need.
@@ -603,6 +604,8 @@ class StaffWidget(QWidget):
         signature at least, so that a capped staff does not change
         width as the signature does. 0 keeps room only for the one
         drawn.
+    reserve_brace : bool
+        Reserve space for a grand staff brace even on a single staff.
     value : str
         The note value drawn.
     caption : str
@@ -727,6 +730,7 @@ class StaffWidget(QWidget):
         # sharps or flats' worth of room to keep for the signature, so
         # the width need not follow it
         self.key_room = 0
+        self.reserve_brace = False
         self.value = "whole"
         self.caption = ""  # text written under the staff, inside the paper
         self.bass_figures: tuple[str, ...] = ()  # single-note lesson diagrams
@@ -944,9 +948,9 @@ class StaffWidget(QWidget):
             return
         if self.max_step is None:
             return
-        left = self.side + (
-            18.0 * self.size_scale if self.clef == "grand" else 0.0
-        )  # the same left edge the drawing uses
+        left = self.side
+        if self.clef == "grand" or self.reserve_brace:
+            left += BRACE_WIDTH * self.size_scale
         columns = max(len(self.columns), MIN_COLUMNS)
         self.setMaximumWidth(
             round(
@@ -1808,7 +1812,7 @@ class StaffWidget(QWidget):
         gap = self.GAP
         w = self.width()
         grand = self.clef == "grand"
-        left = self.side + (18.0 * self.size_scale if grand else 0.0)
+        left = self.side + (BRACE_WIDTH * self.size_scale if grand else 0.0)
         right = w - self.side
 
         staves = row.bottoms if row else self.staff_bottoms()

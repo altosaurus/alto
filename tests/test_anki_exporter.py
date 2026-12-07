@@ -1075,21 +1075,19 @@ def test_modeless_session_reuses_the_window_and_recovers_a_closed_pipe(
         action = next(
             a for a in tools.actions() if a.text() == "Anki Exporter"
         )
-        action.trigger()
-        assert (
-            ctx.Process.call_args.kwargs["kwargs"]["selected"]
-            == "KeyboardNotes"
-        )
-        assert (
-            ctx.Process.call_args.kwargs["kwargs"]["desktop_id"] == "alto-dev"
-        )
-        action.trigger()
-        writer.send.assert_called_once_with("raise")
         window.open_settings()
         assert window.preferences.dialog is not None
         window.preferences.dialog.choose_theme("studio_dark")
-        writer.send.assert_called_with(("theme", "studio_dark", "[]"))
+        assert window.session.exporter is None
+        action.trigger()
+        launch = ctx.Process.call_args.kwargs["kwargs"]
+        assert launch["preferences"]["ui/theme"] == "studio_dark"
+        assert launch["selected"] == "KeyboardNotes"
+        assert launch["desktop_id"] == "alto-dev"
+        action.trigger()
+        writer.send.assert_called_once_with("raise")
         window.preferences.dialog.choose_theme("system")
+        writer.send.assert_called_with(("theme", "system", "[]"))
         window.preferences.dialog.close()
         assert ctx.Process.call_count == 1
         writer.send.side_effect = BrokenPipeError
@@ -1101,6 +1099,7 @@ def test_modeless_session_reuses_the_window_and_recovers_a_closed_pipe(
         action.trigger()
         assert "launch failed" in warning.call_args.args[-1]
         session = window.session
+        assert session.exporter is not None
         session.exporter.commands = writer
         session.exporter.sync_theme("studio")
         assert session.exporter.commands is None

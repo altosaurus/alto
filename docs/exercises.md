@@ -322,6 +322,11 @@ In the exercise settings you can choose:
 - **Clefs:** any of the seven clefs (treble, bass, alto, tenor, soprano, mezzo-soprano and baritone), for the signature that is drawn.
 - **Scales:** major (Ionian), Dorian, Phrygian, Lydian, Mixolydian, minor (Aeolian) and Locrian.
 - **Key signatures:** which of the fifteen signatures, from seven flats to seven sharps, can appear.
+- **Buttons:** show all eligible tonics or choose **Limited** and set the maximum **Button count**.
+- **Next Question:** advance immediately, wait for **Next**, or advance after the feedback animation.
+
+Open **? → Controls** for a worked example and the keyboard shortcuts. Hover over a tonic button to see its
+shortcut. **? → Options** explains the settings in the sliders menu.
 
 {% include shot.html src="key-signatures.png" alt="Key Signature Identification showing three flats on an alto clef staff, with the caption _ Major under the staff" %}
 
