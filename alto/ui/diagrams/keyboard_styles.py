@@ -151,7 +151,7 @@ STYLES = (
         ),
         white=("#fbfaf7", "#e9e6df"),
         white_edge="#b9b6ae",
-        black=("#34343a", "#0e0e10"),
+        black=("#2c2c31", "#0c0c0e"),
         black_edge="#000000",
         case="#0d0d0f",
         felt="#7d1f27",
