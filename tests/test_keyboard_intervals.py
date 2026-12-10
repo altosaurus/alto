@@ -61,7 +61,7 @@ def test_keyboard_intervals_cover_distances_with_one_unambiguous_answer() -> (
         3: "m3",
         4: "M3",
         5: "P4",
-        6: "A4 / d5",
+        6: "TT",
         7: "P5",
         8: "m6",
         9: "M6",
@@ -465,6 +465,9 @@ def test_compound_intervals_generate_and_reload_through_entire() -> None:
     assert found == set(expected)
     for distance in range(1, 88):
         name = settings.keyboard_interval_name(distance).split(" / ")[0]
+        if name == "TT":
+            assert distance == 6
+            continue
         interval = Interval(int(name[1:]), quality=name[0])
         assert interval.semitones == distance
 
@@ -972,7 +975,7 @@ def test_button_count_is_editable_saved_and_preserved_across_all_buttons_mode(
     view.close()
 
 
-@pytest.mark.parametrize("distance", [3, 6, 18, 87])
+@pytest.mark.parametrize("distance", [3, 18, 87])
 @pytest.mark.parametrize("number_first", [False, True])
 def test_compact_interval_answers_accept_two_clicks(
     app: QApplication,
@@ -1014,6 +1017,67 @@ def test_compact_interval_answers_accept_two_clicks(
         assert view.session.answered
         view.controller._advance.stop()
     view.close()
+
+
+@pytest.mark.parametrize("selected", [{6}, {5, 6}])
+def test_compact_tritone_is_a_complete_answer(
+    app: QApplication,
+    selected: set[int],
+) -> None:
+    """
+    Submit TT directly, including when a number was selected first.
+
+    Parameters
+    ----------
+    app : QApplication
+        The shared Qt application.
+    selected : set of int
+        Distances available for the answer buttons.
+    """
+    cfg = settings.keyboard_intervals
+    cfg.intervals = selected
+    cfg.compact_buttons = True
+    view = ExercisePage(KeyboardIntervals(), rng=random.Random(0))
+    assert view.question is not None and view.question.answer == "TT"
+    buttons = {b.text(): b for b in view.control_area.answers.buttons}
+    if selected == {6}:
+        assert set(buttons) == {"TT"}
+    else:
+        assert set(buttons) == {"P", "4", "TT"}
+        buttons["4"].click()
+        assert not view.session.answered
+    buttons["TT"].click()
+    assert view.session.answered and view.controller.attempts[-1].correct
+    assert not view.controller.pending
+    assert all(not button.isChecked() for button in buttons.values())
+    view.close()
+
+
+def test_stored_tritones_keep_their_review_identity() -> None:
+    """Refresh tritone answers and distractors on older cards."""
+    exercise = KeyboardIntervals()
+    settings.keyboard_intervals.intervals = {5, 6}
+    old = Question(
+        "",
+        choices=["P4", "A4 / d5"],
+        answer="A4 / d5",
+        keyboard_notes=[Note.parse("C4"), Note.parse("F#4")],
+        explanation="6 half steps apart: A4 / d5.",
+    )
+    updated = exercise.refresh(old)
+    assert updated.answer == "TT" and updated.choices == ["P4", "TT"]
+    assert updated.explanation.endswith("TT.")
+    assert updated.item_key() == old.item_key()
+    assert exercise.refresh(replace(old, answer="P4")).choices == ["P4", "TT"]
+    compact = replace(
+        old,
+        choices=["P", "A", "d"],
+        octaves=["4", "5"],
+        accept=("A4", "d5"),
+    )
+    updated = exercise.refresh(compact)
+    assert updated.choices == ["P", "TT"] and updated.octaves == ["4"]
+    assert updated.check("TT") and updated.item_key() == old.item_key()
 
 
 def test_compact_mode_is_saved_and_replaces_full_answer_buttons(

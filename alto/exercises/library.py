@@ -1624,6 +1624,55 @@ class IntervalConstruction(Exercise):
         )
 
 
+def _compact_keyboard_intervals(
+    question: Question,
+    *,
+    pool: Sequence[str],
+) -> Question:
+    """
+    Build compact answer buttons for a keyboard interval question.
+
+    Parameters
+    ----------
+    question : Question
+        The question with its complete answer.
+    pool : sequence of str
+        Interval labels available in this presentation.
+
+    Returns
+    -------
+    Question
+        A copy with quality and number buttons plus a single TT choice
+        when a tritone is available.
+
+    Examples
+    --------
+    >>> q = Question("", choices=[], answer="TT")
+    >>> _compact_keyboard_intervals(q, pool=["P5", "TT"]).choices
+    ['P', 'TT']
+    """
+    spellings = [
+        name
+        for interval in pool
+        if interval != "TT"
+        for name in interval.split(" / ")
+    ]
+    choices = [
+        quality
+        for quality in ("P", "M", "m", "A", "d")
+        if any(name.startswith(quality) for name in spellings)
+    ]
+    if "TT" in pool:
+        choices.append("TT")
+    return replace(
+        question,
+        choices=choices,
+        octaves=sorted({name[1:] for name in spellings}, key=int),
+        second_label="Number",
+        accept=tuple(question.answer.split(" / ")),
+    )
+
+
 @register
 class KeyboardIntervals(Exercise):
     """
@@ -1633,7 +1682,7 @@ class KeyboardIntervals(Exercise):
     ----------
     INTERVALS : tuple of str
         Conventional names for every distance on the piano, including
-        compound intervals and combined tritone answers.
+        compound intervals and the tritone (TT).
 
     Examples
     --------
@@ -1786,28 +1835,9 @@ class KeyboardIntervals(Exercise):
                 rng=rng,
             )
         )
-        numbers: list[str] | None = None
-        accepted: tuple[str, ...] = ()
-        if cfg.compact_buttons:
-            spellings = [
-                name for interval in pool for name in interval.split(" / ")
-            ]
-            choices = [
-                quality
-                for quality in ("P", "M", "m", "A", "d")
-                if any(name.startswith(quality) for name in spellings)
-            ]
-            numbers = sorted(
-                {name[1:] for name in spellings},
-                key=lambda number: int(number),
-            )
-            accepted = tuple(answer.split(" / "))
-        return Question(
+        question = Question(
             "",
             choices=choices,
-            octaves=numbers,
-            second_label="Number" if cfg.compact_buttons else "Octave",
-            accept=accepted,
             answer=answer,
             keyboard_notes=notes,
             keyboard_range=(lo, hi),
@@ -1821,6 +1851,55 @@ class KeyboardIntervals(Exercise):
                 "."
             ),
         )
+        if cfg.compact_buttons:
+            return _compact_keyboard_intervals(question, pool=pool)
+        return question
+
+    def refresh(self, question: Question) -> Question:
+        """
+        Update tritone labels on stored keyboard interval questions.
+
+        Parameters
+        ----------
+        question : Question
+            The stored question, including its original answer choices.
+
+        Returns
+        -------
+        Question
+            A playable question with the current tritone label.
+
+        Examples
+        --------
+        >>> q = Question("", choices=["A4 / d5"], answer="A4 / d5")
+        >>> KeyboardIntervals().refresh(q).answer
+        'TT'
+        """
+        old = "A4 / d5"
+        if old in question.choices or question.answer == old:
+            question = replace(
+                question,
+                answer="TT" if question.answer == old else question.answer,
+                choices=[
+                    "TT" if label == old else label
+                    for label in question.choices
+                ],
+                explanation=question.explanation.replace(old, "TT"),
+            )
+        # Older compact cards split the tritone into two possible pairs.
+        if (
+            question.octaves
+            and "TT" not in question.choices
+            and {"A", "d"} <= set(question.choices)
+            and {"4", "5"} <= set(question.octaves)
+        ):
+            intervals = settings.keyboard_intervals.active_intervals()
+            pool = [self.INTERVALS[value - 1] for value in intervals]
+            return _compact_keyboard_intervals(
+                question,
+                pool=[*pool, question.answer],
+            )
+        return question
 
 
 def _scale_name(mode: str) -> str:

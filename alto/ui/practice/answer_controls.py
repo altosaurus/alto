@@ -352,7 +352,11 @@ class AnswerControls(QWidget):
             "Tonic" if q.second_label == "Mode" else ""
         )  # questions stored before first_label existed
         scale_buttons = bool(q.octaves) and bool(first_label)
-        self.quality_label.setText(first_label or "Quality")
+        self.quality_label.setText(
+            "Quality or tritone"
+            if compact_intervals and "TT" in q.choices
+            else first_label or "Quality",
+        )
         self.quality_label.setVisible(compact_intervals or scale_buttons)
         self.interval_label.setText(
             "Interval" if compact_intervals else q.second_label,
@@ -384,7 +388,9 @@ class AnswerControls(QWidget):
                 b,
                 text=c,
                 key=keys[i],
-                part="name" if q.octaves else None,
+                part="name"
+                if q.octaves and not (compact_intervals and c == "TT")
+                else None,
             )
             row, col = q.grid[c] if q.grid else (0, i)
             if not interval_bank:

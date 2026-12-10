@@ -136,7 +136,7 @@ class KeyboardIntervalSettingsPanel(TwoKeyRangePanel):
                 "Compact",
                 (
                     "Choose a quality letter and an interval number, in "
-                    "either order"
+                    "either order, or choose TT for a tritone"
                 ),
             ),
         ):
