@@ -263,6 +263,40 @@ def test_the_line_chart_breaks_the_line_where_there_are_no_answers(
     assert ink(chart) > message_only
 
 
+def test_dotted_connections_only_span_interior_gaps(app: QApplication) -> None:
+    """
+    Only the interior gap gains a broken stroke when enabled.
+
+    Parameters
+    ----------
+    app : QApplication
+        Shared Qt application.
+    """
+    chart = charts.LineChart("Speed", fmt=str, fixed_top=100)
+    chart.resize(560, 260)
+    chart.set_data(
+        list("abcdefg"),
+        values=[None, 44, 44, None, None, 44, None],
+    )
+    ordinary = chart.grab().toImage()
+    chart.connect_gaps = True
+    bridged = chart.grab().toImage()
+
+    plot = chart._plot()
+    scale = bridged.devicePixelRatio()
+    y = round((plot.bottom() - plot.height() * 0.44) * scale)
+    centers = [round(x * scale) for x in chart._centers()]
+    changed = [
+        ordinary.pixel(x, y) != bridged.pixel(x, y)
+        for x in range(bridged.width())
+    ]
+    assert not any(changed[: centers[2]])
+    assert not any(changed[centers[5] + 1 :])
+    interior = changed[centers[3] : centers[4]]
+    assert any(interior) and not all(interior)
+    assert chart._item_at(QPointF(chart._centers()[3], y / scale)) is None
+
+
 def test_a_line_chart_point_names_itself_when_hovered(
     app: QApplication,
     monkeypatch: pytest.MonkeyPatch,

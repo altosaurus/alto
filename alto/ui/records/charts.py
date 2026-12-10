@@ -32,6 +32,7 @@ from datetime import (
     date,
     timedelta,
 )
+from itertools import pairwise
 
 from PySide6.QtCore import (
     QEasingCurve,
@@ -48,7 +49,6 @@ from PySide6.QtGui import (
     QFont,
     QMouseEvent,
     QPainter,
-    QPainterPath,
     QPaintEvent,
     QPalette,
     QPen,
@@ -1269,6 +1269,8 @@ class LineChart(_Chart):
     fixed_top : float or None
         The value at the top of the plot; the largest value, rounded up,
         if None.
+    connect_gaps : bool
+        Draw a dotted line across periods with no value.
     values : list of float or None
         The value of each period, or None for a gap.
 
@@ -1293,6 +1295,7 @@ class LineChart(_Chart):
         *,
         fmt: Callable[[float], str],
         fixed_top: float | None = None,
+        connect_gaps: bool = False,
         parent: QWidget | None = None,
     ) -> None:
         """
@@ -1308,6 +1311,8 @@ class LineChart(_Chart):
             The value at the top of the plot (such as 100 for a
             percentage); the largest value, rounded up, if None.
             Keyword-only.
+        connect_gaps : bool, default False
+            Draw dotted connections across missing values. Keyword-only.
         parent : QWidget or None, default None
             The widget that owns the chart. Keyword-only.
 
@@ -1320,6 +1325,7 @@ class LineChart(_Chart):
         """
         super().__init__(title, parent=parent)
         self.fmt, self.fixed_top = fmt, fixed_top
+        self.connect_gaps = connect_gaps
         self.values: list[float | None] = []
 
     def set_data(
@@ -1402,8 +1408,7 @@ class LineChart(_Chart):
 
     def paintEvent(self, _: QPaintEvent) -> None:
         """
-        Draw the axes, the line (one run at a time, so gaps show) and a
-        dot for each value.
+        Draw the axes, connections and a dot for each recorded value.
 
         Parameters
         ----------
@@ -1437,10 +1442,9 @@ class LineChart(_Chart):
         )
         plot, centers = self._plot(), self._centers()
         points = [
-            QPointF(cx, plot.bottom() - plot.height() * min(v, top) / top)
+            (i, QPointF(cx, plot.bottom() - plot.height() * min(v, top) / top))
+            for i, (cx, v) in enumerate(zip(centers, self.values))
             if v is not None
-            else None
-            for cx, v in zip(centers, self.values)
         ]
         accent = self.palette().color(QPalette.ColorRole.Highlight)
         faint = QColor(accent)
@@ -1448,41 +1452,31 @@ class LineChart(_Chart):
             faint.setAlphaF(
                 DIM_OPACITY,
             )  # the line steps back so the point being pointed at stands out
-        run: list[QPointF] = []
-        for pt in [
-            *points,
-            None,
-        ]:  # draw each unbroken run of points as one line
-            if pt is not None:
-                run.append(pt)
+        solid = QPen(
+            faint,
+            2.2,
+            Qt.PenStyle.SolidLine,
+            Qt.PenCapStyle.RoundCap,
+        )
+        dotted = QPen(solid)
+        dotted.setStyle(Qt.PenStyle.DotLine)
+        for (left, start), (right, end) in pairwise(points):
+            if right == left + 1:
+                p.setPen(solid)
+            elif self.connect_gaps:
+                p.setPen(dotted)
+            else:
                 continue
-            if len(run) > 1:
-                path = QPainterPath(run[0])
-                for q in run[1:]:
-                    path.lineTo(q)
-                p.setPen(
-                    QPen(
-                        faint,
-                        2.2,
-                        Qt.PenStyle.SolidLine,
-                        Qt.PenCapStyle.RoundCap,
-                        Qt.PenJoinStyle.RoundJoin,
-                    ),
-                )
-                p.setBrush(Qt.BrushStyle.NoBrush)
-                p.drawPath(path)
-            run = []
+            p.drawLine(start, end)
+
         p.setPen(QPen(self.palette().color(QPalette.ColorRole.Base), 1.5))
         radius = 3.6 if len(self.labels) <= 40 else 2.4
-        for i, pt in enumerate(points):
-            if pt is not None:
-                p.setBrush(self._tone(i, color=accent))
-                grown = (
-                    radius * 1.4
-                    if i in (self.hovered, self.selected)
-                    else radius
-                )  # the point being pointed at is larger
-                p.drawEllipse(pt, grown, grown)
+        for i, pt in points:
+            p.setBrush(self._tone(i, color=accent))
+            grown = (
+                radius * 1.4 if i in (self.hovered, self.selected) else radius
+            )
+            p.drawEllipse(pt, grown, grown)
         self._category_axis(p, centers=centers, labels=self.labels)
 
     def _item_at(self, pos: QPointF) -> int | None:
@@ -1563,11 +1557,12 @@ class LineChart(_Chart):
         ... )
         """
         self._track(event)
+        missing = "no plotted value" if self.connect_gaps else "no answers"
         self._hover(
             event,
             centers=self._centers(),
             texts=[
-                f"{lab}\n{self.fmt(v) if v is not None else 'no answers'}"
+                f"{lab}\n{self.fmt(v) if v is not None else missing}"
                 for lab, v in zip(self.labels, self.values)
             ],
         )

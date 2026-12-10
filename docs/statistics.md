@@ -27,7 +27,8 @@ Choose **Response-time distribution…** below the speed chart to see the recent
 - **Right on the first try:** your first-try accuracy over time. Days with no answers leave a gap.
 - **Typical time to first answer** shows the median for each period. With at least four first answers in the
   selection, the chart excludes times more than 1.5 interquartile ranges below the first quartile or above the
-  third quartile. A period with no remaining answers leaves a gap. The summary tile and answer history include all first-answer times.
+  third quartile. Solid lines connect consecutive medians. A dotted line spans one or more periods without a
+  plotted median. The summary tile and answer history include all first-answer times.
 - **By exercise:** accuracy, number of questions and typical time for each exercise.
 - **Reviews:** a calendar of the last 12 months, a square per day (weeks run left to right, Monday at the top), darker
   the more questions you answered. Use the outward diagonal arrows to separate the months and the inward arrows to close the gaps. Hover a square for the exact count. It follows the exercise filter but ignores the
