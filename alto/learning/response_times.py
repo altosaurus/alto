@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
+from statistics import NormalDist, fmean, pstdev
 
 from fsrs import Rating
 
@@ -80,6 +82,35 @@ class ResponseTimes:
             * remainder
             / 100
         )
+
+    def lognormal_fit(self) -> NormalDist | None:
+        """
+        Fit a normal distribution to the natural logs of seconds.
+
+        Use maximum-likelihood estimates for location and spread.
+
+        Returns
+        -------
+        NormalDist or None
+            The fitted distribution in log seconds. A fit needs
+            positive times with at least two distinct values.
+
+        Examples
+        --------
+        >>> fit = ResponseTimes((1000, 4000), 15, 15).lognormal_fit()
+        >>> fit is not None and round(math.exp(fit.mean), 2) == 2.0
+        True
+        """
+        if (
+            not self.times
+            or self.times[0] <= 0
+            or self.times[0] == self.times[-1]
+        ):
+            return None
+        logs = [math.log(ms / 1000) for ms in self.times]
+        mean = fmean(logs)
+        sigma = pstdev(logs, mu=mean)
+        return NormalDist(mean, sigma) if sigma else None
 
     def grade(self, milliseconds: int) -> Rating:
         """

@@ -33,6 +33,7 @@ from datetime import (
     timedelta,
 )
 from itertools import pairwise
+from statistics import NormalDist
 
 from PySide6.QtCore import (
     QEasingCurve,
@@ -49,6 +50,7 @@ from PySide6.QtGui import (
     QFont,
     QMouseEvent,
     QPainter,
+    QPainterPath,
     QPaintEvent,
     QPalette,
     QPen,
@@ -63,6 +65,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from alto.learning.response_times import ResponseTimes
 from alto.ui import motion
 from alto.ui.appearance import icons
 from alto.ui.appearance.colors import (
@@ -1565,6 +1568,147 @@ class LineChart(_Chart):
                 f"{lab}\n{self.fmt(v) if v is not None else missing}"
                 for lab, v in zip(self.labels, self.values)
             ],
+        )
+
+
+class ResponseTimeFitChart(_Chart):
+    """
+    Observed and fitted cumulative shares of first-answer times.
+
+    Examples
+    --------
+    >>> chart = ResponseTimeFitChart()
+    >>> chart.set_sample(ResponseTimes((1000, 2000), 15, 15))
+    >>> chart.fit is not None
+    True
+    """
+
+    RIGHT = 44
+
+    def __init__(self) -> None:
+        """
+        Create an empty cumulative plot with a percentage axis.
+
+        Examples
+        --------
+        >>> ResponseTimeFitChart().fit is None
+        True
+        """
+        super().__init__(
+            "Answers completed by time",
+            empty="A fit needs at least two different timed answers.",
+        )
+        self.times: tuple[int, ...] = ()
+        self.fit: NormalDist | None = None
+        self.setAccessibleName("Observed and fitted response times")
+
+    def set_sample(self, sample: ResponseTimes) -> None:
+        """
+        Fit the selected exercise's rolling sample and redraw it.
+
+        Parameters
+        ----------
+        sample : ResponseTimes
+            The exercise's eligible answer times, in milliseconds.
+
+        Examples
+        --------
+        >>> chart = ResponseTimeFitChart()
+        >>> chart.set_sample(ResponseTimes((3000, 3000), 15, 15))
+        >>> chart.times, chart.fit
+        ((3000, 3000), None)
+        """
+        self.times = sample.times
+        self.fit = sample.lognormal_fit()
+        self.update()
+
+    def paintEvent(self, _: QPaintEvent) -> None:
+        """
+        Draw the observed steps and fitted cumulative curve.
+
+        Parameters
+        ----------
+        _ : QPaintEvent
+            The paint request.
+
+        Examples
+        --------
+        >>> chart = ResponseTimeFitChart()
+        >>> chart.set_sample(ResponseTimes((1000, 2000), 15, 15))
+        >>> chart.grab().isNull()
+        False
+        """
+        painter = QPainter(self)
+        self._frame(painter)
+        if self.fit is None:
+            self._message(painter, text=self.empty)
+            return
+        self._value_axis(
+            painter,
+            ticks=(0, 25, 50, 75, 100),
+            top=100,
+            fmt=lambda v: f"{v:g}%",
+        )
+        plot = self._plot()
+        first = math.log(self.times[0] / 1000)
+        last = math.log(self.times[-1] / 1000)
+        padding = (last - first) * 0.08
+        low, high = first - padding, last + padding
+
+        def x_at(log_seconds: float) -> float:
+            """
+            Map log seconds to the chart.
+
+            Parameters
+            ----------
+            log_seconds : float
+                Natural logarithm of elapsed seconds.
+
+            Returns
+            -------
+            float
+                Horizontal position in widget coordinates.
+
+            Examples
+            --------
+            Equal time ratios span equal horizontal distances.
+            """
+            return plot.left() + plot.width() * (log_seconds - low) / (
+                high - low
+            )
+
+        y = plot.bottom()
+        observed = QPainterPath(plot.bottomLeft())
+        for i, ms in enumerate(self.times, start=1):
+            x = x_at(math.log(ms / 1000))
+            observed.lineTo(x, y)
+            y = plot.bottom() - plot.height() * i / len(self.times)
+            observed.lineTo(x, y)
+        observed.lineTo(plot.topRight())
+        painter.setPen(QPen(self._ink(), 1.5))
+        painter.drawPath(observed)
+
+        curve = QPainterPath()
+        steps = math.ceil(plot.width())
+        for i in range(steps + 1):
+            fraction = i / steps
+            log_seconds = low + (high - low) * fraction
+            point = QPointF(
+                plot.left() + fraction * plot.width(),
+                plot.bottom() - self.fit.cdf(log_seconds) * plot.height(),
+            )
+            if i == 0:
+                curve.moveTo(point)
+            else:
+                curve.lineTo(point)
+        accent = self.palette().color(QPalette.ColorRole.Highlight)
+        painter.setPen(QPen(accent, 2.2, Qt.PenStyle.DashLine))
+        painter.drawPath(curve)
+        ticks = (first, (first + last) / 2, last)
+        self._category_axis(
+            painter,
+            centers=[x_at(tick) for tick in ticks],
+            labels=[f"{math.exp(tick):.4g} s" for tick in ticks],
         )
 
 

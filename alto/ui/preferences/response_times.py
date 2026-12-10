@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QLabel,
     QSpinBox,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
@@ -23,7 +24,7 @@ from PySide6.QtWidgets import (
 from alto.exercises import REGISTRY
 from alto.learning import Learner
 from alto.learning.response_times import MINIMUM, WINDOW
-from alto.ui.records.charts import HBarChart
+from alto.ui.records.charts import HBarChart, ResponseTimeFitChart
 from alto.ui.widgets.dropdown import FieldComboBox
 
 
@@ -94,7 +95,18 @@ class ResponseTimeDialog(QDialog):
         layout.addWidget(self.summary)
         self.chart = HBarChart("Response time in seconds")
         self.chart.setAccessibleName("Distribution of correct first answers")
-        layout.addWidget(self.chart, 1)
+        self.fit_chart = ResponseTimeFitChart()
+        self.fit_summary = QLabel()
+        self.fit_summary.setWordWrap(True)
+        fitted_page = QWidget()
+        fitted_layout = QVBoxLayout(fitted_page)
+        fitted_layout.addWidget(self.fit_chart, 1)
+        fitted_layout.addWidget(self.fit_summary)
+        self.views = QTabWidget()
+        self.views.setAccessibleName("Response-time chart")
+        self.views.addTab(self.chart, "Histogram")
+        self.views.addTab(fitted_page, "Lognormal fit")
+        layout.addWidget(self.views, 1)
         close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         close.rejected.connect(self.close)
         layout.addWidget(close)
@@ -180,3 +192,14 @@ class ResponseTimeDialog(QDialog):
                 n = right - left
                 rows.append((label, 100 * n / count, str(n)))
         self.chart.set_data(rows)
+        self.fit_chart.set_sample(sample)
+        fit = self.fit_chart.fit
+        self.fit_summary.setText(
+            "Solid steps show recorded answers. The dashed curve shows the "
+            "lognormal fit. Time is shown on a logarithmic scale. "
+            f"Fitted median: {math.exp(fit.mean):.3f} s."
+            if fit is not None
+            else self.fit_chart.empty,
+        )
+        self.fit_chart.setAccessibleDescription(self.fit_summary.text())
+        self.fit_summary.setVisible(fit is not None)
