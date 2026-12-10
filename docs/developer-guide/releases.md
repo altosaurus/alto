@@ -66,7 +66,9 @@ The script uses `hdiutil` to create **`alto-<version>-macos-arm64.dmg`** contain
 
 ## Published release
 
-The candidate contains all three verified downloads, the corresponding Qt, PySide/Shiboken, and Linux source archives, the source commit, and each platform’s installed Python package versions. After review, a maintainer pushes an annotated version tag naming the candidate artifact ID and ZIP checksum. The publisher checks the tag, commit, and hashes, stages the files in a GitHub draft, and verifies the uploaded hashes before publishing. The release includes `SHA256SUMS` and its Ed25519 signature, `SHA256SUMS.sig`. Alto’s updater verifies the signature first, then uses the authenticated checksum to verify the download for the learner’s platform.
+The candidate contains all three verified downloads, the corresponding Qt, PySide/Shiboken, and Linux source archives, the source commit, and each platform’s installed Python package versions. After review, a maintainer pushes an annotated version tag naming the candidate artifact ID and ZIP checksum. The publisher checks the tag, commit, and hashes, stages the downloads in a GitHub draft, and verifies their hashes before publishing. The release includes `SHA256SUMS` and its Ed25519 signature, `SHA256SUMS.sig`. Alto’s updater verifies the signature first, then uses the authenticated checksum to verify the download for the learner’s platform.
+
+The release notes link directly to the Qt and PySide/Shiboken sources. For each archive, the publisher reuses the earliest published release asset with the same filename and SHA-256 digest. For example, releases using the original 6.12.0 archives link to v0.0.3. A new or changed archive is attached to the release that introduces it. Both source checksums remain in each release’s signed inventory. Keep these assets available for older installers.
 
 :::{seealso}
 - [Release downloads](https://github.com/altosaurus/alto/releases)
