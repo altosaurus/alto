@@ -1,6 +1,7 @@
 # Working preferences
 
 - Use American English spelling, grammar, vocabulary, and idioms in code, comments, docstrings, documentation, and user-facing text.
+- When sharing an image preview, include a browser-ready HTTP or HTTPS link and show the full URL so it can be opened or copied from a terminal.
 - Use branches in the existing Alto repository for new work.
 - Leave changes uncommitted until the user explicitly asks to commit the current work. Each request applies only
   to the work it covers.
