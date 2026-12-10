@@ -25,7 +25,9 @@ Choose **Response-time distribution…** below the speed chart to see the recent
   choose **Hour**, **Day**, **Week**, or **Month** for each bar. **Auto** picks a period based on the timeframe.
   If your choice produces more than 48 bars, scroll left beneath the chart to see earlier periods.
 - **Right on the first try:** your first-try accuracy over time. Days with no answers leave a gap.
-- **Typical time to first answer:** the median, over time, so a single slow answer does not distort it.
+- **Typical time to first answer** shows the median for each period. With at least four first answers in the
+  selection, the chart excludes times more than 1.5 interquartile ranges below the first quartile or above the
+  third quartile. A period with no remaining answers leaves a gap. The summary tile and answer history include all first-answer times.
 - **By exercise:** accuracy, number of questions and typical time for each exercise.
 - **Reviews:** a calendar of the last 12 months, a square per day (weeks run left to right, Monday at the top), darker
   the more questions you answered. Use the outward diagonal arrows to separate the months and the inward arrows to close the gaps. Hover a square for the exact count. It follows the exercise filter but ignores the

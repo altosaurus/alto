@@ -333,6 +333,46 @@ class Stats:
         return self.attempts / self.questions if self.questions else None
 
 
+def typical_time_series(buckets: list[Bucket]) -> list[float | None]:
+    """
+    Find each period's median after excluding first-answer outliers.
+
+    Parameters
+    ----------
+    buckets : list of Bucket
+        Chart periods for the selected profile, timeframe and exercises.
+
+    Returns
+    -------
+    list of float or None
+        Median seconds per period, with a gap if no times remain.
+        With fewer than four times in the selection, use all of them.
+
+    Examples
+    --------
+    >>> day = datetime(2026, 1, 5)
+    >>> typical_time_series([
+    ...     Bucket(day, label="Mon", times=[2, 3, 3, 4]),
+    ...     Bucket(day + timedelta(days=1), label="Tue", times=[90]),
+    ... ])
+    [3.0, None]
+    """
+    times = [seconds for bucket in buckets for seconds in bucket.times]
+    if len(times) < 4:
+        return [bucket.median_seconds for bucket in buckets]
+
+    q1, _, q3 = statistics.quantiles(times, n=4, method="inclusive")
+    margin = 1.5 * (q3 - q1)
+    lower, upper = q1 - margin, q3 + margin
+    medians: list[float | None] = []
+    for bucket in buckets:
+        kept = [
+            seconds for seconds in bucket.times if lower <= seconds <= upper
+        ]
+        medians.append(statistics.median(kept) if kept else None)
+    return medians
+
+
 def _granularity(span_days: float) -> str:
     """
     Choose the size of the chart periods for a span of time.

@@ -706,7 +706,7 @@ class StatsPage(QWidget):
         self.speed.title = f"Typical time to first answer, per {per}"
         self.speed.set_data(
             labels,
-            values=[b.median_seconds for b in s.buckets],
+            values=stats.typical_time_series(s.buckets),
         )
         self.by_exercise.set_data(
             [
