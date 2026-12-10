@@ -1,7 +1,6 @@
 """
 The controls guide on the help pane's Controls tab: how to answer an
-exercise with the mouse and the keyboard, with pictures of the staff at
-each step.
+exercise with the mouse and the keyboard, with illustrated examples.
 
 Examples
 --------
@@ -39,6 +38,7 @@ from PySide6.QtWidgets import (
 from alto.exercises.base import Exercise
 from alto.exercises.library import (
     ChordConstruction,
+    KeyboardIntervals,
     KeySignatureConstruction,
     KeySignatures,
     OrderOfKeys,
@@ -51,6 +51,7 @@ from alto.ui.appearance.icons import (
     svg_icon,
 )
 from alto.ui.appearance.zoom import px
+from alto.ui.diagrams.keyboard import KeyboardWidget
 from alto.ui.notation.staff import StaffWidget
 from alto.ui.notation.staff_input import ScaleInput, SignatureInput
 from alto.ui.practice.key_fork import KeyFork
@@ -284,7 +285,44 @@ class TonicStep:
         return staff
 
 
-ControlStep = MouseStep | ForkStep | SignatureStep | TonicStep
+class KeyboardIntervalStep:
+    """Show a tritone on the keyboard used in the exercise."""
+
+    stacked = True
+    mouse = (MOUSE_CLICK,)
+    text = (
+        "The highlighted keys are C and F♯, six half steps apart. "
+        "Click <b>TT</b> to submit the tritone in any layout. "
+        "In <b>Compact</b>, other intervals take two clicks. For a "
+        "major third, choose <b>M</b> and <b>3</b> in either order. "
+        "The second click submits the answer."
+    )
+
+    @staticmethod
+    def picture() -> KeyboardWidget:
+        """
+        Illustrate the six half steps from C to F sharp.
+
+        Returns
+        -------
+        KeyboardWidget
+            An octave with both ends of the tritone highlighted.
+
+        Examples
+        --------
+        >>> KeyboardIntervalStep.picture().additional_highlights
+        {66}
+        """
+        keyboard = KeyboardWidget()
+        keyboard.setFixedWidth(px(PICTURE_WIDTH))
+        keyboard.show_keys([60, 66], span=(60, 72))
+        keyboard.setAccessibleName("C and F sharp highlighted on the piano.")
+        return keyboard
+
+
+ControlStep = (
+    MouseStep | ForkStep | SignatureStep | TonicStep | KeyboardIntervalStep
+)
 
 
 CHORD_MOUSE = (
@@ -574,7 +612,7 @@ class ControlsPanel(QWidget):
 
     Attributes
     ----------
-    pictures : list of StaffWidget or KeyFork
+    pictures : list of StaffWidget, KeyFork or KeyboardWidget
         The pictures of the mouse steps, in order.
     keycaps : list of QLabel
         The key caps of the keyboard list, in order.
@@ -606,8 +644,7 @@ class ControlsPanel(QWidget):
         intro : str
             A sentence or two above the lists.
         mouse : tuple of ControlStep
-            The mouse steps, each with a picture of the staff or of the
-            key fork. Keyword-only.
+            The illustrated mouse steps. Keyword-only.
         keys : tuple of (tuple of str, str)
             The keys and what they do. Keyword-only.
 
@@ -616,7 +653,7 @@ class ControlsPanel(QWidget):
         The lists scroll under the introduction when the pane is short.
         """
         super().__init__()
-        self.pictures: list[StaffWidget | KeyFork] = []
+        self.pictures: list[StaffWidget | KeyFork | KeyboardWidget] = []
         self.keycaps: list[QLabel] = []
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -744,6 +781,36 @@ _GUIDES: dict[
         tuple[tuple[tuple[str, ...], str], ...],
     ],
 ] = {
+    KeyboardIntervals: (
+        (
+            "Answer with the buttons below the piano. Hover over a button "
+            "to see its shortcut when one is assigned."
+        ),
+        (KeyboardIntervalStep(),),
+        (
+            (
+                ("1", "…", "9", "0"),
+                (
+                    "Choose by button position. Use 1 for "
+                    "the first button and 0 for the tenth."
+                ),
+            ),
+            (
+                ("A", "S", "D", "…"),
+                (
+                    "In Compact mode, the first nine interval "
+                    "numbers use A, S, D, F, G, H, J, K, and L in order."
+                ),
+            ),
+            (
+                ("Tab", "Space"),
+                (
+                    "Press Tab to reach any answer button, then Space "
+                    "to choose it."
+                ),
+            ),
+        ),
+    ),
     KeySignatures: (
         "Read the signature together with the caption below the staff.",
         (TonicStep(),),

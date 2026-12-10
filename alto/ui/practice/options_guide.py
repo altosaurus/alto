@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
 
 from alto.exercises.base import Exercise
 from alto.exercises.library import (
+    KeyboardIntervals,
     KeySignatureConstruction,
     KeySignatures,
     OrderOfKeys,
@@ -248,6 +249,38 @@ class OptionsGuide(QWidget):
 
 # each exercise with a guide: its introduction and its settings
 _GUIDES: dict[type[Exercise], tuple[str, tuple[OptionNote, ...]]] = {
+    KeyboardIntervals: (
+        (
+            "Open the exercise settings with the sliders button. With SM-2 or "
+            "FSRS scheduling, Daily Limits sets how many new questions and "
+            "reviews you can see each day."
+        ),
+        (
+            OptionNote(
+                name="Range",
+                text="Drag across the piano or use the arrows to set the "
+                "lowest and highest keys. Both highlighted notes will fit "
+                "inside this range. <b>Entire keyboard</b> uses the full "
+                "available range. The default range is C3–C5.",
+            ),
+            OptionNote(
+                name="Intervals",
+                text="Check individual intervals, or use <b>From</b> and "
+                "<b>To</b> to select a span. Only distances that fit your "
+                "keyboard range are available. Widen the range to practice "
+                "intervals larger than an octave. <b>Select all</b> includes "
+                "all distances that fit. Turn it off to restore your choices.",
+            ),
+            OptionNote(
+                name="Buttons",
+                text="<b>Limited</b> shows up to the <b>Button count</b> "
+                "you set (six by default). <b>All</b> shows every selected "
+                "interval in order. <b>Compact</b> separates quality and "
+                "interval number into two groups. TT has its own button.",
+            ),
+            NEXT_QUESTION,
+        ),
+    ),
     KeySignatures: (
         (
             "Open the exercise settings with the sliders button. With SM-2 "

@@ -1758,26 +1758,21 @@ class KeyboardIntervals(Exercise):
 
         Examples
         --------
-        >>> "A4 / d5" in KeyboardIntervals().instructions()
+        >>> "TT" in KeyboardIntervals().instructions()
         True
         """
         return (
-            "<b>Keyboard Interval Identification</b><br>Two piano keys are "
-            "highlighted. Identify the interval from the "
-            "lower key to the higher key. Intervals beyond an octave are "
-            "included when they fit the selected range.<br><br>"
-            "Count the half steps between "
-            "the keys, including black keys: adjacent keys are one half "
-            "step apart. P means perfect, M means major, "
-            "and m means minor.<br><br>A keyboard shows pitches without "
-            "their written spellings. Use the standard "
-            "interval name for each distance. Six half steps form a "
-            "tritone, labeled <b>A4 / d5</b> because an augmented "
-            "fourth and a diminished fifth use the same keys.<br><br>Use "
-            "Settings to choose the keyboard range and "
-            "the intervals to practice. Only intervals that fit the "
-            "selected range are available. Click an answer or "
-            "press its number."
+            "<b>Keyboard Interval Identification</b><br>"
+            "Name the distance between the two highlighted piano keys. "
+            "Start at zero on the lower key. Count one half step each time "
+            "you move to the next key, including black keys.<br><br>"
+            "From C to E, you move through C♯, D, D♯, and E: four half "
+            "steps make a major third (<b>M3</b>). A lowercase <b>m</b> "
+            "means minor, and <b>P</b> means perfect. Six half steps make "
+            "a tritone (<b>TT</b>).<br><br>"
+            "Click an answer or use its keyboard shortcut. Open "
+            "<b>Controls</b> for a worked tritone example and shortcuts, "
+            "or <b>Options</b> to choose which intervals to practice."
         )
 
     def generate(self, rng: random.Random) -> Question:
