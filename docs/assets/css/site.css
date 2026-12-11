@@ -590,6 +590,58 @@ article:has(.os-picker input[value="macos"]:checked) [data-platforms]:not([data-
 .release-workflow .profile-captions > div { grid-area: 1 / 1; visibility: hidden; }
 .release-workflow .profile-captions > .selected { visibility: visible; }
 .release-workflow .profile-captions p { margin-top: .25rem; overflow-wrap: anywhere; }
+/* Linux archive contents, system boundaries, and installation paths. */
+.release-workflow [hidden] { display: none; }
+.release-workflow .diagram-options label { scroll-margin-block-start: 7rem; }
+.package-contents { container-type: inline-size; margin-block: var(--walkthrough-gap); }
+.package-contents h4 { margin-bottom: .25em; }
+.package-contents p { margin-top: 0; }
+.map-root { display: inline-flex; align-items: center; gap: .6rem; padding: .45em .7em; border: 1px solid var(--code-string); border-radius: 6px; background: color-mix(in srgb, var(--code-string) 14%, var(--bg)); }
+.map-icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.65; color: var(--code-string); }
+.package-contents .map-branches { list-style: none; margin: 0; padding-left: 1.35rem; }
+.map-branches li { position: relative; margin: 0; padding: 0 0 0 1.35rem; }
+.map-branches li::before, .map-branches li::after { content: ""; position: absolute; left: 0; }
+.map-branches li::before { top: 0; bottom: 0; border-left: 1px solid var(--muted); }
+.map-branches li:last-child::before { bottom: auto; height: 1.4rem; }
+.map-branches li::after { top: 1.4rem; width: 1.1rem; border-top: 1px solid var(--muted); }
+.map-row { display: grid; grid-template-columns: 22px minmax(12.5em, .9fr) minmax(0, 1.4fr); gap: .6rem; align-items: start; padding: .7rem 0; }
+.map-row .filename, .map-root code { background: transparent; padding: 0; color: var(--fg); }
+.map-row .file-role { overflow-wrap: anywhere; }
+.file-role small { display: block; color: var(--muted); }
+.file-role small code { font-size: inherit; }
+@container (max-width: 680px) {
+  .package-contents .map-branches { padding-left: .7rem; }
+  .map-branches li { padding-left: .85rem; }
+  .map-branches li::after { width: .65rem; }
+  .map-row { grid-template-columns: 22px minmax(0, 1fr); gap: .15rem .45rem; }
+  .file-role { grid-column: 2; }
+}
+
+#archive-system { container-type: inline-size; }
+#archive-system h4 { margin-bottom: .25rem; }
+#archive-system h4 + p { margin-top: 0; }
+#archive-system .system-boundary { fill: none; stroke: var(--muted); stroke-dasharray: 6 4; }
+#archive-system .system-icon { fill: none; stroke: var(--fg); stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+#archive-system .system-heading { font-weight: 650; font-size: 15px; }
+#archive-system .system-row, #archive-system .system-edge { font-size: 14px; }
+#archive-system .system-edge { fill: var(--muted); paint-order: stroke; stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; }
+#archive-system .system-narrow { display: none; max-width: 24rem; }
+@container (max-width: 675px) {
+  #archive-system .system-wide { display: none; }
+  #archive-system .system-narrow { display: block; }
+}
+
+#linux-archive-diagrams .install-graph { max-width: 50rem; }
+#linux-archive-diagrams .install-graph.compact { max-width: 23rem; }
+.install-graph .install-icon { fill: none; stroke: var(--fg); stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.install-graph .install-title { font-size: 16px; }
+.install-graph .install-detail, .install-graph .install-edge { font-size: 14px; }
+.install-graph .install-edge { fill: var(--muted); }
+.install-files dt { font-weight: 600; margin-top: .85em; }
+.install-files dd { margin: .15em 0 .75em; }
+.release-workflow code, .package-contents code, .install-files code, #installation-reference code { overflow-wrap: anywhere; }
+#installation-reference pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
 .component-graph .on-line { paint-order:stroke; stroke:var(--bg); stroke-width:5; stroke-linejoin:round; }
 
 /* AppSession relationship maps use the same component and lifetime colors as MainWindow. */

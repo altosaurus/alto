@@ -83,11 +83,23 @@ On Ubuntu 22.04, `build-linux.sh` produces an x86-64 folder with the `alto` exec
 - [Linux build script]({{ source }}/scripts/build-linux.sh)
 :::
 
-The script packs the folder, icons, notices, and `install.sh` into **`alto-<version>-linux-x86_64.tar.gz`**. After extraction, `sh install.sh install` copies the app to `~/.local/opt/alto` by default, links the command at `~/.local/bin/alto`, and adds Alto to the application menu.
+The script packs the folder, icons, notices, and `install.sh` into **`alto-<version>-linux-x86_64.tar.gz`**. After extraction, `sh install.sh install` copies the app to `~/.local/opt/alto` and creates a symbolic link at `~/.local/bin/alto` by default.
+
+To add Alto to the current user’s application menu, the installer writes a desktop entry named `alto.desktop` in `~/.local/share/applications/` (or `$XDG_DATA_HOME/applications/` if configured). The desktop environment reads `Name=Alto` as the menu label and `Icon=alto` to find the icon the installer copies into the user’s `hicolor` icon theme. When the user selects **Alto**, the desktop environment runs the installed executable specified in the entry’s `Exec` field.
 
 :::{seealso}
 - [Linux install script]({{ source }}/packaging/linux/install.sh)
 :::
+
+The build script unpacks the archive, installs it in a temporary directory, and runs the installed app’s self-test. The workflow then opens a learner profile from a previous release with that installed copy. It uploads the tested archive as the `linux` artifact, along with separate artifacts for the Python package inventory, Qt sources, and Linux system library sources. The candidate job collects all four.
+
+:::{seealso}
+- [Learner profile upgrade check]({{ source }}/packaging/linux/check_profile_upgrade.py)
+:::
+
+{% include package-icons.html %}
+
+{% include linux-archive.html %}
 
 ### Windows installer
 
