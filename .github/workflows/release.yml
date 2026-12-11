@@ -214,6 +214,9 @@ jobs:
           cat dist/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
 
   publish:
+    concurrency:
+      group: publish-alto-release
+      queue: max
     if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
@@ -239,7 +242,7 @@ jobs:
           - **Linux:** `alto-*-linux-x86_64.tar.gz`. Unpack it and run `sh install.sh install`. `sh install.sh uninstall` removes it and keeps your data; add `--purge` to delete that too.
           - **Windows:** `alto-*-windows-x64-setup.exe`. To inspect the publisher signature, right-click the installer and open **Properties → Digital Signatures**.
           - **macOS (Apple Silicon):** Open `alto-*-macos-arm64.dmg` and drag Alto into Applications.
-          - Qt and PySide/Shiboken source archives (`*-everywhere-src-*.tar.xz`) correspond to the Qt libraries in the installers. Versions and checksums are listed in the installed `licenses/Qt/README.txt`.
+          - The **Qt source downloads** below match the installers. The installed `licenses/Qt/README.txt` lists the Qt, PySide, and Shiboken versions and source checksums.
           - `alto-*-linux-x86_64-library-sources.tar` has the Ubuntu source packages of the LGPL and GPL system libraries in the Linux download. They are listed in the installed `licenses/Linux/README.txt`.
           - `SHA256SUMS` has the checksum of each file, and `SHA256SUMS.sig` is its signature. A copy of Alto that updates itself checks the signature first.
           NOTES

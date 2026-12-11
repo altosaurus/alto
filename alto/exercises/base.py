@@ -1131,12 +1131,16 @@ class Question:
             """
             return None if n is None else [n.octave, n.letter, n.accidental]
 
+        answer = self.answer
+        if self.identify_scale:
+            # Older Scale cards stored only the tonic as their answer.
+            answer = answer.partition(" ")[0]
+        elif self.keyboard_notes and answer == "TT":
+            # Preserve the original review key for keyboard tritones.
+            answer = "A4 / d5"
         data: list[object] = [
             self.prompt,
-            # Older Scale cards stored only the tonic as their answer.
-            self.answer.partition(" ")[0]
-            if self.identify_scale
-            else self.answer,
+            answer,
             self.clef,
             [[spelled(n) for n in col] for col in self.staff],
             self.key,

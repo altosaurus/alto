@@ -775,7 +775,7 @@ class PackKeyboardSettingsPanel(KeyboardRangePanel):
         --------
         The distance of a perfect fifth is 7.
         """
-        return settings.KEYBOARD_INTERVAL_NAMES.index(name) + 1
+        return settings.SIMPLE_KEYBOARD_INTERVAL_SPELLINGS.index(name) + 1
 
     def _refresh(self) -> None:
         """

@@ -841,7 +841,7 @@ _READING_HINTS = {
         "the next key, black or white. "
         "Choose m3 for three half steps, M3 for four, P4 for five, or P5 "
         "for seven. "
-        "At six half steps, use the combined A4 / d5 answer.</p>"
+        "At six half steps, choose TT for tritone.</p>"
     ),
     NotationIdentification: (
         "<p>Look at the shape and what it touches. The <b>notehead</b> is "

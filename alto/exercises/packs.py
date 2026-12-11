@@ -1231,7 +1231,7 @@ def _keyboard_cards(
             )
         boards.append(board)
     (low, high), _ = _keyboard_limits(exercise, where=where)
-    table = settings.KEYBOARD_INTERVAL_NAMES[:12]
+    table = settings.SIMPLE_KEYBOARD_INTERVAL_SPELLINGS
     wanted = exercise.get("intervals", list(table))
     if (
         not isinstance(wanted, list)
@@ -1752,7 +1752,7 @@ def _read_pack(path: Path) -> _PackContent:
             interval_names = tuple(
                 exercise.get(
                     "intervals",
-                    settings.KEYBOARD_INTERVAL_NAMES[:12],
+                    settings.SIMPLE_KEYBOARD_INTERVAL_SPELLINGS,
                 ),
             )
             manual_names = tuple(

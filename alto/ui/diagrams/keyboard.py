@@ -29,6 +29,7 @@ from PySide6.QtGui import (
     QColor,
     QFocusEvent,
     QKeyEvent,
+    QLinearGradient,
     QMouseEvent,
     QPainter,
     QPainterPath,
@@ -171,6 +172,65 @@ def _bottom_rounded(
     )
     path.closeSubpath()
     return path
+
+
+def _draw_modern_key_face(
+    painter: QPainter,
+    *,
+    key: QRectF,
+    highlight: QColor | None,
+) -> None:
+    """
+    Paint the rounded top and sloping front of a modern black key.
+
+    Parameters
+    ----------
+    painter : QPainter
+        Painter with the key outline already drawn.
+    key : QRectF
+        Outer bounds of the key.
+    highlight : QColor or None
+        Playback or answer color, when the key is highlighted.
+
+    Examples
+    --------
+    A highlighted sharp has the same hue on its darker front face.
+    """
+    depth = key.height() * 0.14
+    rim = min(key.width() * 0.12, depth / 2)
+    join = key.bottom() - depth
+    width = key.width() - 2 * rim
+    crown = _bottom_rounded(
+        key.left() + rim,
+        y=key.top(),
+        w=width,
+        h=join - key.top(),
+        r=min(width / 2, join - key.top()),
+    )
+    surface = QLinearGradient(key.topLeft(), QPointF(key.left(), join))
+    surface.setColorAt(
+        0,
+        highlight if highlight is not None else QColor("#333436"),
+    )
+    surface.setColorAt(
+        1,
+        highlight if highlight is not None else QColor("#404144"),
+    )
+    painter.fillPath(crown, surface)
+
+    front = QRectF(key.left() + rim, join, width, key.bottom() - rim - join)
+    face = QLinearGradient(front.topLeft(), front.bottomLeft())
+    face.setColorAt(
+        0,
+        highlight.darker(140) if highlight is not None else QColor("#292a2d"),
+    )
+    face.setColorAt(
+        1,
+        highlight.darker(165) if highlight is not None else QColor("#1e1f21"),
+    )
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(face)
+    painter.drawRoundedRect(front, rim, rim)
 
 
 class KeyboardWidget(QWidget):
@@ -1023,6 +1083,11 @@ class KeyboardWidget(QWidget):
 
         # black keys at their real positions
         bw, bh = kw * BLACK_WIDTH * style.narrow, kh * BLACK_LENGTH
+        rim_color = (
+            self.highlight_color.darker(180)
+            if style.key == "modern"
+            else self.highlight_color
+        )
         for midi in range(self.lo, self.hi + 1):
             if midi % 12 in WHITE_PITCH_CLASSES:
                 continue
@@ -1044,7 +1109,7 @@ class KeyboardWidget(QWidget):
                 width=edge,
             )
             p.setBrush(
-                self.highlight_color
+                rim_color
                 if on
                 else keyboard_styles.key_brush(
                     style,
@@ -1055,6 +1120,12 @@ class KeyboardWidget(QWidget):
                 ),
             )
             p.drawPath(path)
+            if style.key == "modern":
+                _draw_modern_key_face(
+                    p,
+                    key=QRectF(x, top - 1, bw, bh + 1),
+                    highlight=self.highlight_color if on else None,
+                )
             if style.cap:  # a bone cap over the darker wood
                 p.setPen(Qt.PenStyle.NoPen)
                 p.setBrush(self.highlight_color if on else QColor(style.cap))
@@ -1649,14 +1720,19 @@ class KeyboardSpan(QWidget):
                     height=(h - 8) * 0.6,
                 ),
             )
-            p.drawRect(
-                QRectF(
-                    4 + (index_of[midi - 1] + 1) * kw - kw * 0.3,
-                    4,
-                    kw * 0.6,
-                    (h - 8) * 0.6,
-                ),
+            key = QRectF(
+                4 + (index_of[midi - 1] + 1) * kw - kw * 0.3,
+                4,
+                kw * 0.6,
+                (h - 8) * 0.6,
             )
+            p.drawRect(key)
+            if style.key == "modern":
+                _draw_modern_key_face(
+                    p,
+                    key=key,
+                    highlight=accent.darker(150) if on else None,
+                )
         # the two edges of the span: a line, and (on the full-size one)
         # a round knob with a chevron to grab
         left_edge, right_edge = self._edges()

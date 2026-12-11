@@ -817,6 +817,9 @@ class ExerciseController(QObject):
             return
         ok = q.check(choice)
         if kind == "choice":
+            if self.pending:
+                self.pending.clear()
+                self.selection_changed.emit({})
             selected = (choice,)
             if not ok or q.required:
                 self._disabled_choices.add(choice)

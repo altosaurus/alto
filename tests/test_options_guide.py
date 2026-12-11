@@ -5,11 +5,15 @@ from __future__ import annotations
 import random
 from typing import TYPE_CHECKING
 
+import pytest
+
 from alto.exercises.library import (
     ChordConstruction,
+    KeyboardIntervals,
     KeySignatureConstruction,
     KeySignatures,
 )
+from alto.ui.diagrams.keyboard import KeyboardWidget
 from alto.ui.notation.staff import StaffWidget
 from alto.ui.practice.controls_panel import ControlsPanel
 from alto.ui.practice.exercise_page import ExercisePage
@@ -25,8 +29,10 @@ if TYPE_CHECKING:
     from PySide6.QtWidgets import QApplication
 
 
+@pytest.mark.parametrize("exercise", [KeySignatures, KeyboardIntervals])
 def test_identification_help_matches_the_question_and_settings(
     app: QApplication,
+    exercise: type[KeySignatures | KeyboardIntervals],
 ) -> None:
     """
     Check the identification example and its guide to the settings.
@@ -35,8 +41,10 @@ def test_identification_help_matches_the_question_and_settings(
     ----------
     app : QApplication
         The shared Qt application.
+    exercise : type
+        Identification exercise whose guide is displayed.
     """
-    view = ExercisePage(KeySignatures())
+    view = ExercisePage(exercise())
     help_panel = view.help_panel
     switch = help_panel.switch
     assert switch is not None
@@ -48,9 +56,13 @@ def test_identification_help_matches_the_question_and_settings(
     switch.buttons[1].click()
     controls = help_panel.pages.currentWidget()
     assert isinstance(controls, ControlsPanel)
-    (staff,) = controls.pictures
-    assert isinstance(staff, StaffWidget)
-    assert (staff.key, staff.caption) == (2, "_ Major")
+    (picture,) = controls.pictures
+    if exercise is KeyboardIntervals:
+        assert isinstance(picture, KeyboardWidget)
+        assert (picture.highlight, picture.additional_highlights) == (60, {66})
+    else:
+        assert isinstance(picture, StaffWidget)
+        assert (picture.key, picture.caption) == (2, "_ Major")
     switch.buttons[2].click()
     options = help_panel.pages.currentWidget()
     assert isinstance(options, OptionsGuide)

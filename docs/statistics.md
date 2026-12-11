@@ -14,7 +14,7 @@ profile's own answers. Use **← Back** or <kbd>Esc</kbd> to return to the page 
 
 {% include shot.html src="stats.png" alt="Statistics for the last 30 days with Week selected in the upper-right corner of the Questions answered chart" caption="Each bar counts a week of questions. The neighboring accuracy chart still shows one point per day." %}
 
-Choose **Response-time distribution…** below the speed chart to see the recent times used for automatic grading. The tool opens on the selected exercise and uses its latest 100 eligible answers across timeframes. [Response-time grading]({{ '/practice/' | relative_url }}#response-time-grading).
+Choose **Response-time distribution…** below the speed chart to see the recent times used for automatic grading. The tool opens on the selected exercise and uses its latest 100 eligible answers across timeframes. **Histogram** shows counts by time range. **Lognormal fit** compares the observed percentage of answers completed by each time (solid steps) with a fitted curve (dashes). For example, where the curve crosses 50% is the fitted median. The fit needs at least two distinct timings. Grading uses the observed percentiles. [Response-time grading]({{ '/practice/' | relative_url }}#response-time-grading).
 
 ## What you see
 
@@ -25,7 +25,10 @@ Choose **Response-time distribution…** below the speed chart to see the recent
   choose **Hour**, **Day**, **Week**, or **Month** for each bar. **Auto** picks a period based on the timeframe.
   If your choice produces more than 48 bars, scroll left beneath the chart to see earlier periods.
 - **Right on the first try:** your first-try accuracy over time. Days with no answers leave a gap.
-- **Typical time to first answer:** the median, over time, so a single slow answer does not distort it.
+- **Typical time to first answer** shows the median for each period. With at least four first answers in the
+  selection, the chart excludes times more than 1.5 interquartile ranges below the first quartile or above the
+  third quartile. Solid lines connect consecutive medians. A dotted line spans one or more periods without a
+  plotted median. The summary tile and answer history include all first-answer times.
 - **By exercise:** accuracy, number of questions and typical time for each exercise.
 - **Reviews:** a calendar of the last 12 months, a square per day (weeks run left to right, Monday at the top), darker
   the more questions you answered. Use the outward diagonal arrows to separate the months and the inward arrows to close the gaps. Hover a square for the exact count. It follows the exercise filter but ignores the

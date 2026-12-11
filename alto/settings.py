@@ -1235,7 +1235,7 @@ class KeyboardSettings(KeyChoice):
 keyboard = KeyboardSettings()
 
 
-_SIMPLE_KEYBOARD_INTERVAL_NAMES = (
+SIMPLE_KEYBOARD_INTERVAL_SPELLINGS = (
     "m2",
     "M2",
     "m3",
@@ -1264,7 +1264,7 @@ def keyboard_interval_name(distance: int) -> str:
     Returns
     -------
     str
-        A conventional interval name, with both spellings for tritones.
+        The keyboard answer label. TT denotes a six-half-step tritone.
 
     Raises
     ------
@@ -1286,10 +1286,12 @@ def keyboard_interval_name(distance: int) -> str:
         raise ValueError(
             "The interval must fit between two distinct piano keys.",
         )
+    if distance == 6:
+        return "TT"
     octaves, offset = divmod(distance - 1, 12)
     return " / ".join(
         f"{name[0]}{int(name[1:]) + 7 * octaves}"
-        for name in _SIMPLE_KEYBOARD_INTERVAL_NAMES[offset].split(" / ")
+        for name in SIMPLE_KEYBOARD_INTERVAL_SPELLINGS[offset].split(" / ")
     )
 
 

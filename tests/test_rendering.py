@@ -518,6 +518,49 @@ def test_a_keyboard_is_drawn_in_every_style(
     assert dark_pixels(span, size=(500, 64)) > 20
 
 
+def test_modern_piano_trim_and_highlighted_black_key(
+    app: QApplication,
+) -> None:
+    """
+    Check the piano trim, key shading, and clickable black key.
+
+    Parameters
+    ----------
+    app : QApplication
+        The shared Qt application.
+    """
+    keyboard = KeyboardWidget()
+    keyboard.style_override = keyboard_styles.BY_KEY["modern"]
+    keyboard.resize(590, 264)
+    keyboard.show_key(49, span=(48, 72))
+    accent = QColor("#28a856")
+    keyboard.set_highlight_color(accent)
+    left, top, width, height = keyboard._frame()
+    center = round(left + 0.93 * width)
+    image = keyboard.grab().toImage()
+    assert (
+        image.pixelColor(round(left / 2), round(top + 10)).name() == "#0d0d0f"
+    )
+    assert image.pixelColor(center, round(top - 3)).name() == "#7d1f27"
+    # The unlit D-sharp brightens toward the end of its rounded top,
+    # then drops into the darker front face.
+    sharp = round(left + 2.07 * width)
+    upper = image.pixelColor(sharp, round(top + height * 0.1))
+    lower = image.pixelColor(sharp, round(top + height * 0.45))
+    tip = image.pixelColor(sharp, round(top + height * 0.60))
+    assert tip.lightness() < upper.lightness() < lower.lightness()
+    assert image.pixelColor(center, round(top + height * 0.4)) == accent
+    front = QPoint(center, round(top + height * 0.60))
+    shade = image.pixelColor(front)
+    assert (
+        shade.green() > shade.red() and shade.lightness() < accent.lightness()
+    )
+    assert keyboard.key_at(QPointF(front)) == 49
+    # Just beyond the v0.0.4 tip and sides, clicks reach the white keys.
+    assert keyboard.key_at(QPointF(center, top + height * 0.64)) == 48
+    assert keyboard.key_at(QPointF(center + width * 0.31, top + 10)) == 50
+
+
 def test_choosing_a_keyboard_style_is_saved_and_redraws_open_keyboards(
     app: QApplication,
 ) -> None:

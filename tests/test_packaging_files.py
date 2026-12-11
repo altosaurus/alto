@@ -11,6 +11,7 @@ settings that must not change.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import runpy
@@ -186,6 +187,7 @@ def test_draft_is_published_only_with_reviewed_hashes(
     dist = tmp_path / "dist"
     dist.mkdir()
     (dist / "source.tar").write_bytes(contents)
+    (tmp_path / "notes.md").write_text("Downloads", encoding="utf-8")
     digest = hashlib.sha256(b"changed" if changed else contents).hexdigest()
     gh = tmp_path / "gh"
     gh.write_text(
@@ -194,8 +196,10 @@ case "$*" in
     *"--json isDraft"*) echo true ;;
     *"--json assets"*) echo source.tar ;;
     *"--json apiUrl"*) echo release-url ;;
+    "api --paginate repos/{owner}/{repo}/releases?per_page=100") echo '[]' ;;
     "api --paginate release-url/assets") echo "$ASSETS" ;;
-    "release edit v1.0.0 --draft=false --prerelease=false") touch public ;;
+    "release edit v1.0.0 --draft=false --prerelease=false --notes-file "*)
+        touch public ;;
     *) exit 2 ;;
 esac
 """,
@@ -216,6 +220,130 @@ esac
     )
     assert result.returncode == int(changed)
     assert (tmp_path / "public").exists() == (not changed)
+
+
+@pytest.mark.skipif(
+    os.name == "nt"
+    or any(shutil.which(tool) is None for tool in ("bash", "sha256sum", "jq")),
+    reason="The publisher runs on a Linux runner.",
+)
+@pytest.mark.parametrize("bindings_change", ["none", "digest", "version"])
+def test_release_reuses_matching_qt_sources(
+    tmp_path: Path,
+    bindings_change: str,
+) -> None:
+    """
+    Publish and recheck a release against paginated older assets.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Temporary release candidate and GitHub CLI fixture.
+    bindings_change : str
+        Whether the bindings have a new digest, version, or neither.
+    """
+    root_url = "https://github.com/altosaurus/alto/releases/download"
+    qt = "qt-everywhere-src-6.12.0.tar.xz"
+    old_bindings = "pyside-setup-everywhere-src-6.12.0.tar.xz"
+    version = "6.12.1" if bindings_change == "version" else "6.12.0"
+    bindings = f"pyside-setup-everywhere-src-{version}.tar.xz"
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    for name in (qt, bindings, "install.exe"):
+        (dist / name).write_bytes(name.encode())
+    manifest = "".join(
+        f"{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.name}\n"
+        for file in sorted(dist.iterdir())
+    )
+    (dist / "SHA256SUMS").write_text(manifest, encoding="utf-8")
+    (tmp_path / "notes.md").write_text("Downloads\n", encoding="utf-8")
+    releases = []
+    for tag in ("v4", "v3", "v2", "v1"):
+        assets = [
+            {
+                "name": name,
+                "browser_download_url": f"{root_url}/{tag}/{name}",
+                "state": "uploaded",
+                "digest": "sha256:"
+                + hashlib.sha256(
+                    b"older"
+                    if bindings_change == "digest" and name == old_bindings
+                    else name.encode(),
+                ).hexdigest(),
+            }
+            for name in (qt, old_bindings, "install.exe")
+        ]
+        releases.append(
+            {
+                "tag_name": tag,
+                "published_at": tag,
+                "draft": tag == "v1",
+                "prerelease": tag == "v2",
+                "assets": assets,
+            },
+        )
+    (tmp_path / "pages").write_text(
+        "\n".join(json.dumps([release]) for release in releases),
+        encoding="utf-8",
+    )
+    # Resume a partial draft with its installer already uploaded.
+    (tmp_path / "uploaded").write_text(
+        next(
+            line for line in manifest.splitlines(True) if "install.exe" in line
+        ),
+        encoding="utf-8",
+    )
+    gh = tmp_path / "gh"
+    gh.write_text(
+        """#!/bin/sh
+set -eu
+case "$*" in
+    *"--json isDraft"*)
+        if test -f public; then echo false; else echo true; fi ;;
+    *"--json assets"*) cut -c67- uploaded ;;
+    *"--json apiUrl"*) echo release-url ;;
+    *"--json body"*) cat public ;;
+    "api --paginate repos/{owner}/{repo}/releases?per_page=100") cat pages ;;
+    "release upload v5 "*) (cd dist && sha256sum "${4#dist/}") >> uploaded ;;
+    "api --paginate release-url/assets")
+        jq -Rn '[inputs | {name: .[66:], digest: ("sha256:" + .[:64])}]' \
+            < uploaded ;;
+    "release edit v5 --draft=false --prerelease=false --notes-file "*)
+        cp "$7" public ;;
+    *) exit 2 ;;
+esac
+""",
+        encoding="utf-8",
+    )
+    gh.chmod(0o755)
+    runner_temp = tmp_path / "runner"
+    runner_temp.mkdir()
+    env = {
+        **os.environ,
+        "PATH": str(tmp_path) + os.pathsep + os.environ["PATH"],
+        "GITHUB_REF_NAME": "v5",
+        "GITHUB_REPOSITORY": "altosaurus/alto",
+        "GITHUB_SERVER_URL": "https://github.com",
+        "RUNNER_TEMP": str(runner_temp),
+    }
+    command = ["bash", ROOT / "scripts/publish-candidate.sh"]
+    for _ in range(2):
+        subprocess.run(command, cwd=tmp_path, env=env, check=True)
+    notes = (tmp_path / "public").read_text(encoding="utf-8")
+    assert f"({root_url}/v3/{qt})" in notes
+    changed_bindings = bindings_change != "none"
+    owner = "v5" if changed_bindings else "v3"
+    assert f"({root_url}/{owner}/{bindings})" in notes
+    uploaded = (tmp_path / "uploaded").read_text(encoding="utf-8")
+    assert qt not in uploaded and (bindings in uploaded) == changed_bindings
+    assert (dist / "SHA256SUMS").read_text(encoding="utf-8") == manifest
+    (tmp_path / "public").write_text("Missing source link", encoding="utf-8")
+    assert subprocess.run(
+        command,
+        cwd=tmp_path,
+        env=env,
+        check=False,
+    ).returncode
 
 
 def test_release_checks_tag_against_version_and_changelog_before() -> None:

@@ -207,6 +207,34 @@ def test_buckets_run_without_gaps_from_first_answer_to_now() -> None:
     ]  # two days ago, yesterday (empty), today
 
 
+def test_typical_time_series_keeps_fence_values() -> None:
+    """Filter both tails across days and preserve raw times."""
+    buckets = [
+        stats.Bucket(datetime(2026, 1, 1), label="Thu", times=[4, 7, 10]),
+        stats.Bucket(datetime(2026, 1, 2), label="Fri", times=[16]),
+        stats.Bucket(datetime(2026, 1, 3), label="Sat", times=[15]),
+        stats.Bucket(
+            datetime(2026, 1, 4),
+            label="Sun",
+            times=[10, 11, 12, 12],
+        ),
+    ]
+    # The quartiles are 10 and 12 seconds, so 7 and 15 are included.
+    assert stats.typical_time_series(buckets) == [8.5, None, 15, 11.5]
+    assert buckets[0].times == [4, 7, 10]
+    assert buckets[1].median_seconds == 16
+
+
+def test_typical_time_series_handles_small_and_constant_samples() -> None:
+    """Cover sparse selections, repeated times and empty periods."""
+    bucket = stats.Bucket(datetime(2026, 1, 1), label="Thu")
+    assert stats.typical_time_series([bucket]) == [None]
+    bucket.times = [1, 90]
+    assert stats.typical_time_series([bucket]) == [45.5]
+    bucket.times = [2, 2, 2, 2, 90]
+    assert stats.typical_time_series([bucket]) == [2]
+
+
 def test_long_spans_use_coarser_buckets() -> None:
     """
     Check that long spans use coarser buckets.

@@ -460,6 +460,7 @@ class StatsPage(QWidget):
         )
         self.speed = LineChart(
             "Typical time to first answer",
+            connect_gaps=True,
             fmt=lambda v: f"{v:.1f} s",
         )
         self.by_exercise = HBarChart("Right on the first try, by exercise")
@@ -706,7 +707,7 @@ class StatsPage(QWidget):
         self.speed.title = f"Typical time to first answer, per {per}"
         self.speed.set_data(
             labels,
-            values=[b.median_seconds for b in s.buckets],
+            values=stats.typical_time_series(s.buckets),
         )
         self.by_exercise.set_data(
             [

@@ -62,7 +62,7 @@ Three built-ins accept button answers and implement their own choice layouts dir
 | Exercise | How it builds the choices |
 | --- | --- |
 | Interval Identification (`IntervalNames`) | The written-interval generator builds the answer pool for the active question, such as interval number, quality, or consonance. Interval Construction shares this generator for its staff material. |
-| Keyboard Interval Identification (`KeyboardIntervals`) | The generator finds intervals that fit the keyboard range. Its compact layout splits quality and number into separate groups and accepts alternative spellings. |
+| Keyboard Interval Identification (`KeyboardIntervals`) | The generator finds intervals that fit the keyboard range. Its compact layout offers **TT** as a complete tritone answer. Other intervals use quality and number buttons. |
 | Scale Identification (`ScaleIdentification`) | The generator can ask for the tonic, the mode, or both. For a combined question, **All** offers separate tonic and mode groups, while **Limited** offers complete scale names. |
 
 **Chord Identification** and **Keyboard Chord Identification** share their answers and settings. The chords they ask come

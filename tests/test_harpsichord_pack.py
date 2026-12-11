@@ -260,7 +260,9 @@ def test_interval_cards_are_correct(app: QApplication) -> None:
         assert 1 <= high.midi - low.midi <= 12
         assert (
             card.answer
-            == settings.KEYBOARD_INTERVAL_NAMES[high.midi - low.midi - 1]
+            == settings.SIMPLE_KEYBOARD_INTERVAL_SPELLINGS[
+                high.midi - low.midi - 1
+            ]
         )
         assert card.answer in card.choices and len(card.choices) == 12
         model = model or exercise.pack_instrument

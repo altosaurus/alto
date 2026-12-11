@@ -3,6 +3,7 @@ Speed-based grading, rolling exercise samples, and their Practice
 settings.
 """
 
+import math
 import random
 import time
 from unittest.mock import Mock
@@ -178,6 +179,17 @@ def test_rolling_window_and_adjustable_cutoffs() -> None:
     assert ResponseTimes((1000,) * 40, 0, 0).grade(1) == Rating.Good
 
 
+def test_lognormal_fit_uses_seconds_and_population_spread() -> None:
+    """Recover the fitted location and spread from known log times."""
+    fit = ResponseTimes((1000, 2000, 4000), 15, 15).lognormal_fit()
+    assert fit is not None
+    assert fit.mean == pytest.approx(math.log(2))
+    assert fit.stdev == pytest.approx(math.log(2) * math.sqrt(2 / 3))
+    assert fit.cdf(math.log(2)) == pytest.approx(0.5)
+    for times in ((), (1000,), (3000,) * 9, (0, 1000)):
+        assert ResponseTimes(times, 15, 15).lognormal_fit() is None
+
+
 def test_distribution_tool_and_timed_feedback(app: QApplication) -> None:
     """
     Edit the bands, inspect two exercises, and see the assigned interval
@@ -203,6 +215,11 @@ def test_distribution_tool_and_timed_feedback(app: QApplication) -> None:
     assert tool is not None
     tool.exercise.setCurrentText(NoteNames.name)
     assert sum(int(row[2]) for row in tool.chart.rows) == 100
+    assert tool.views.currentWidget() == tool.chart
+    tool.views.setCurrentIndex(1)
+    assert tool.fit_chart.isVisible() and tool.fit_chart.fit is not None
+    assert "Fitted median" in tool.fit_summary.text()
+    assert not tool.fit_chart.grab().isNull()
     tool.easy.setValue(25)
     tool.hard.setValue(5)
     assert tool.good.text() == "70%" and "25.750 s" in tool.summary.text()
@@ -212,6 +229,8 @@ def test_distribution_tool_and_timed_feedback(app: QApplication) -> None:
     assert "All correct answers earn Good" in tool.summary.text()
     tool.exercise.setCurrentText(KeyboardNotes.name)
     assert not tool.chart.rows and "40 more needed" in tool.summary.text()
+    assert tool.views.currentIndex() == 1 and tool.fit_chart.fit is None
+    assert not tool.fit_chart.grab().isNull()
     # One very fast and one slow answer fall outside the tightly
     # clustered central bins.
     for i, ms in enumerate([100, *([10000] * 40), 80000]):
@@ -228,6 +247,11 @@ def test_distribution_tool_and_timed_feedback(app: QApplication) -> None:
     tool.exercise.setCurrentText(NoteNames.name)
     tool.exercise.setCurrentText(KeyboardNotes.name)
     assert [row[2] for row in tool.chart.rows] == ["1", "40", "1"]
+    assert (
+        tool.fit_chart.times == learner.response_times("KeyboardNotes").times
+    )
+    tool.views.setCurrentIndex(0)
+    assert tool.chart.isVisible()
     tool.close()
     settings.close()
     assert (

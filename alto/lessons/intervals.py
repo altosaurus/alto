@@ -206,8 +206,8 @@ INTERVALS = Lesson(
                 "From C to G is a perfect fifth. Lower G to G♭ and you get "
                 "a diminished fifth (d5). "
                 "F♯ and G♭ are two names for the same black key. The "
-                "keyboard exercise accepts this distance "
-                "with the combined label <b>A4 / d5</b>. On the staff the "
+                "keyboard exercise calls this six-half-step distance a "
+                "<b>tritone (TT)</b>. On the staff the "
                 "letter names tell you which one to choose.</p>"
             ),
             hear=(("C4",), ("F#4",)),

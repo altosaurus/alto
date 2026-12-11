@@ -276,8 +276,7 @@ number of interval buttons (six by default), show every selected interval, or an
 The full answer bank stays in interval order and scrolls when needed.
 
 Count the half steps between the highlighted keys, including black keys. P means perfect, M means major, and m means minor.
-Six half steps form a tritone, shown as **A4 / d5**: the keyboard cannot distinguish an augmented fourth from a diminished fifth
-without written note spellings. The other distances use their standard interval names.
+Six half steps form a **tritone (TT)**. An augmented fourth and a diminished fifth use the same keys. The other distances use their standard interval names.
 
 A correct answer plays both notes together. Open the exercise settings to choose:
 
@@ -300,8 +299,8 @@ Open **Buttons** to choose one answer mode:
 - **Limited:** use **Button count**, directly below this option, to choose the maximum number of answers (six by default).
   Type a count or use its arrows. The count includes the correct answer; fewer buttons appear when fewer intervals are selected.
 - **All:** show every selected interval in a fixed, scrollable answer bank.
-- **Compact:** click a quality letter and an interval number, in either order. **Quality** and **Interval** label the two groups
-  above their buttons. Both A4 and d5 are accepted for a tritone, including corresponding compound spellings.
+- **Compact:** click a quality letter and an interval number, in either order. For a six-half-step tritone, click **TT** on its own.
+  Compound intervals such as A11 and d12 still accept either spelling.
 
 The mode, limited button count, range, and interval selections are saved.
 
