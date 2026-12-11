@@ -130,6 +130,10 @@ The script uses `hdiutil` to create **`alto-<version>-macos-arm64.dmg`** contain
 - [macOS packaging workflow]({{ source }}/.github/workflows/package.yml)
 :::
 
+{% include package-walkthrough.html platform="macos" name="macOS" %}
+
+{% include macos-package-files.html %}
+
 ## Published release
 
 The candidate contains all three verified downloads, the corresponding Qt, PySide/Shiboken, and Linux source archives, the source commit, and each platform’s installed Python package versions. After review, a maintainer pushes an annotated version tag naming the candidate artifact ID and ZIP checksum. The publisher checks the tag, commit, and hashes, stages the downloads in a GitHub draft, and verifies their hashes before publishing. The release includes `SHA256SUMS` and its Ed25519 signature, `SHA256SUMS.sig`. Alto’s updater verifies the signature first, then uses the authenticated checksum to verify the download for the learner’s platform.

@@ -640,7 +640,7 @@ article:has(.os-picker input[value="macos"]:checked) [data-platforms]:not([data-
 .install-files dt { font-weight: 600; margin-top: .85em; }
 .install-files dd { margin: .15em 0 .75em; }
 .release-workflow code, .package-contents code, .install-files code, #windows-compiler code, #installation-reference code { overflow-wrap: anywhere; }
-#installation-reference pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+#installation-reference pre, #macos-compiler pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .component-graph .on-line { paint-order:stroke; stroke:var(--bg); stroke-width:5; stroke-linejoin:round; }
 

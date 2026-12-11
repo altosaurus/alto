@@ -1,0 +1,88 @@
+<section id="macos-files" class="package-contents" aria-label="Inside the mounted Alto volume" hidden>
+  <h4>Inside the mounted Alto volume</h4>
+  <p>The release image opens as a volume named Alto. Finder presents the app bundle as one item. Choose Show Package Contents on Alto.app to see the folders inside. The filename uses version 0.0.4 as an example.</p>
+  <div class="map-root">
+    <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-archive"/></svg>
+    <code>alto-0.0.4-macos-arm64.dmg</code>
+  </div>
+  <ul class="map-branches">
+    <li>
+      <div class="map-row">
+        <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-app"/></svg>
+        <code class="filename">Alto.app/</code>
+        <span class="file-role">Signed application bundle produced by PyInstaller.</span>
+      </div>
+      <ul class="map-branches">
+        <li>
+          <div class="map-row">
+            <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-folder"/></svg>
+            <code class="filename">Contents/</code>
+            <span class="file-role">The bundle metadata, executable, libraries, and resources travel together.</span>
+          </div>
+          <ul class="map-branches">
+            <li>
+              <div class="map-row">
+                <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-notice"/></svg>
+                <code class="filename">Info.plist</code>
+                <span class="file-role">Names the executable and identifies the bundle as io.github.altosaurus.alto.</span>
+              </div>
+            </li>
+            <li>
+              <div class="map-row">
+                <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-app"/></svg>
+                <code class="filename">MacOS/alto</code>
+                <span class="file-role">Native arm64 executable that starts Alto.</span>
+              </div>
+            </li>
+            <li>
+              <div class="map-row">
+                <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-runtime"/></svg>
+                <code class="filename">Frameworks/</code>
+                <span class="file-role">Bundled native dependencies, including Python and Qt libraries.</span>
+              </div>
+            </li>
+            <li>
+              <div class="map-row">
+                <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-folder"/></svg>
+                <code class="filename">Resources/</code>
+                <span class="file-role">Includes Alto assets, the app icon, LICENSE, THIRD_PARTY_NOTICES.md, and the licenses directory.</span>
+              </div>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li>
+      <div class="map-row">
+        <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-folder"/></svg>
+        <code class="filename">Applications → /Applications</code>
+        <span class="file-role">A symbolic link created by the build. Dropping the app here copies it into the Mac’s Applications folder.</span>
+      </div>
+    </li>
+  </ul>
+</section>
+<section id="macos-compiler" aria-label="Disk image creation command" hidden>
+  <h4>Disk image creation command</h4>
+  <pre><code>hdiutil create -volname Alto -srcfolder "$STAGE" -fs HFS+ -format UDZO "$WORK/$DMG"</code></pre>
+  <p><code>$STAGE</code> contains the checked app bundle and Applications link. The script writes the compressed image into its temporary work directory, signs and verifies it, then moves it to <code>dist/</code>.</p>
+</section>
+<section id="macos-install-paths" aria-label="Installation details" hidden>
+  <h4>macOS installation and launch</h4>
+  <p>Open the DMG, drag <strong>Alto</strong> onto <strong>Applications</strong>, wait for the copy to finish, and eject the Alto volume. Open the installed copy in Finder or search for it with Spotlight.</p>
+  <dl class="install-files">
+    <dt>Mounted download · <code>/Volumes/Alto/</code></dt>
+    <dd>This is the usual mount location when the name is available. The Applications link points outside the read-only volume to <code>/Applications</code>.</dd>
+    <dt>Installed app · <code>/Applications/Alto.app</code></dt>
+    <dd>Finder copies the whole bundle, preserving its internal layout. Its libraries, icon, recordings, and notices stay inside the app after the image is ejected.</dd>
+    <dt>Application identity · <code>Contents/Info.plist</code></dt>
+    <dd>Launch Services discovers application bundles through Finder and standard locations such as Applications. <code>CFBundleIdentifier</code> identifies Alto as <code>io.github.altosaurus.alto</code>. <code>CFBundleExecutable</code> names <code>alto</code>, so opening the bundle launches <code>/Applications/Alto.app/Contents/MacOS/alto</code>.</dd>
+  </dl>
+  <aside class="admonition seealso">
+    <p class="admonition-title">See also</p>
+    <ul>
+      <li><a href="{{ source }}/scripts/build-macos.sh">Alto’s disk-image build</a></li>
+      <li><a href="https://developer.apple.com/library/archive/documentation/CoreFoundation/Conceptual/CFBundles/BundleTypes/BundleTypes.html">Apple’s bundle structure guide</a></li>
+      <li><a href="https://developer.apple.com/library/archive/documentation/Carbon/Conceptual/LaunchServicesConcepts/LSCConcepts/LSCConcepts.html">Apple’s Launch Services guide</a></li>
+    </ul>
+  </aside>
+</section>
