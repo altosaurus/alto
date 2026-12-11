@@ -11,7 +11,7 @@
 </script>
   
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../_static/site.css?v=83161999" />
+    <link rel="stylesheet" type="text/css" href="../../_static/site.css?v=24f5fcdf" />
     <link rel="stylesheet" type="text/css" href="../../_static/api.css?v=25e21200" />
     <link rel="stylesheet" type="text/css" href="../../_static/navigation.css?v=547812f5" />
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -1000,50 +1000,759 @@
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/5932fc47f51f9c4e654c7e1e1df30e558f51d40a/.github/workflows/release.yml">Release workflow</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/.github/workflows/release.yml">Release workflow</a></p></li>
 </ul>
 </div>
 <p>To trace which workflow builds each platform and how the tag selects the reviewed downloads, see <a class="reference external" href="../ci-workflows/#package-checks-and-release-candidates">Package checks and release candidates</a>.</p>
-<section id="shared-pyinstaller-build">
-<h2>Shared PyInstaller build</h2>
-<p>Each build script uses uv and the committed lockfile to install the runtime libraries and packaging tools in a fresh environment. The runners share the CPython patch specified in <code class="docutils literal notranslate"><span class="pre">packaging/python-version</span></code>. Each script builds Alto with the locked setuptools backend, then runs PyInstaller with the same recipe, <code class="docutils literal notranslate"><span class="pre">packaging/alto.spec</span></code>. The recipe starts at <code class="docutils literal notranslate"><span class="pre">packaging/launcher.py</span></code>, which calls <code class="docutils literal notranslate"><span class="pre">alto.__main__.main()</span></code>, the same function that starts the app when you run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">alto</span></code>.</p>
+<section id="release-workflow">
+<h2>Release workflow</h2>
+<figure class="component-diagrams release-workflow" id="release-diagrams" data-source="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b" aria-label="Release workflow diagrams" hidden>
+  <fieldset class="diagram-picker">
+    <legend>Choose a diagram</legend>
+    <div class="diagram-options"></div>
+  </fieldset>
+  <div class="diagram-legend">
+    <ul aria-label="Diagram legend">
+      <li><svg width="18" height="16" aria-hidden="true"><rect class="node action" x="1" y="1" width="16" height="14" rx="3"/></svg>Workflow action</li>
+      <li><svg width="18" height="16" aria-hidden="true"><rect class="node artifact" x="1" y="1" width="16" height="14" rx="3"/></svg>Release artifact</li>
+    </ul>
+  </div>
+  <svg class="component-graph" role="group" aria-labelledby="release-graph-title release-graph-desc"></svg>
+  <div class="release-step-controls" role="group" aria-label="Walkthrough controls">
+    <div class="profile-step-pair">
+      <button type="button" data-action="back"><span aria-hidden="true">←</span> Back</button>
+      <button type="button" data-action="next">Next <span aria-hidden="true">→</span></button>
+    </div>
+    <span data-step-count></span>
+  </div>
+  <figcaption class="profile-captions" aria-live="polite" aria-atomic="true"></figcaption>
+</figure><p><noscript><p>The three native builds run in parallel. A maintainer reviews their release candidate and pushes an annotated tag. The publishing workflow verifies the candidate before making its downloads available.</p></noscript></p>
+<script type="module" src="../../assets/js/release-workflow.js"></script>
+</section>
+<section id="preflight">
+<h2>Preflight</h2>
+<p>When a maintainer starts a release on <code class="docutils literal notranslate"><span class="pre">main</span></code>, the <code class="docutils literal notranslate"><span class="pre">check</span></code> job in <code class="docutils literal notranslate"><span class="pre">release.yml</span></code> verifies that the version has release notes and that Alto can sign an update. Both checks must pass before the native builds start.</p>
+<section id="release-notes-from-the-changelog">
+<h3>Release notes from the changelog</h3>
+<p><code class="docutils literal notranslate"><span class="pre">release.yml</span></code> calls <code class="docutils literal notranslate"><span class="pre">scripts/changelog_section.py</span></code> twice. The script reads <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code> and prints the Markdown for one version. For example, both <code class="docutils literal notranslate"><span class="pre">0.0.4</span></code> and <code class="docutils literal notranslate"><span class="pre">v0.0.4</span></code> select the entry headed <code class="docutils literal notranslate"><span class="pre">##</span> <span class="pre">[0.0.4]</span> <span class="pre">-</span> <span class="pre">2026-12-03</span></code>. The output starts below that heading, keeps subheadings such as <code class="docutils literal notranslate"><span class="pre">###</span> <span class="pre">Added</span></code> and their bullets, and stops at the next version heading or the changelog’s link definitions.</p>
+<ol class="arabic simple">
+<li><p><strong>Before the native builds</strong>, the <strong>Check release notes</strong> step reads the version from <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> and runs <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">scripts/changelog_section.py</span> <span class="pre">&quot;$version&quot;</span> <span class="pre">&gt;</span> <span class="pre">/dev/null</span></code>. The workflow discards the text and uses the script’s exit status. If the entry is missing or empty, the script writes the reason to the job log and exits with status 1, stopping the build.</p></li>
+<li><p><strong>After tag verification</strong>, the <strong>Prepare release notes</strong> step runs <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">scripts/changelog_section.py</span> <span class="pre">&quot;${GITHUB_REF_NAME}&quot;</span> <span class="pre">&gt;</span> <span class="pre">notes.md</span></code>. Here the argument is the tag name, such as <code class="docutils literal notranslate"><span class="pre">v0.0.4</span></code>, and the output becomes the opening of the GitHub release notes. The workflow appends download instructions, then passes the notes to the publishing script.</p></li>
+</ol>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/5932fc47f51f9c4e654c7e1e1df30e558f51d40a/packaging/launcher.py">Launcher</a></p></li>
-<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/5932fc47f51f9c4e654c7e1e1df30e558f51d40a/packaging/alto.spec">PyInstaller recipe</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/.github/workflows/release.yml">Release workflow</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/scripts/changelog_section.py">Changelog extraction script</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/CHANGELOG.md">Alto changelog</a></p></li>
+</ul>
+</div>
+</section>
+<section id="update-signing-key">
+<h3>Update signing key</h3>
+<p>Alto uses an Ed25519 key pair so an installed copy can verify a release before installing an update. GitHub Actions holds the <strong>private key</strong> in the repository secret <code class="docutils literal notranslate"><span class="pre">ALTO_SIGNING_KEY</span></code>. Each packaged copy of Alto carries the <strong>public keys</strong> it trusts in <code class="docutils literal notranslate"><span class="pre">UPDATE_PUBLIC_KEYS</span></code> in <code class="docutils literal notranslate"><span class="pre">alto/updates.py</span></code>.</p>
+<p>During preflight, the workflow calls <code class="docutils literal notranslate"><span class="pre">scripts/sign_release.py</span></code> to sign a temporary file. The script checks the signature against the public keys in the checkout. A missing, invalid, or mismatched private key stops the workflow here. Later, the candidate job uses the same script to sign <code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code>, the list of release file checksums. Alto’s updater verifies <code class="docutils literal notranslate"><span class="pre">SHA256SUMS.sig</span></code> with a public key it already trusts, then checks the downloaded package against its entry in the signed list.</p>
+<p>For a planned key change, existing installations need a release that introduces the new public key before the workflow switches to the new private key.</p>
+<ol class="arabic simple">
+<li><p>Generate a replacement pair locally with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/make_signing_key.py</span></code>. It prints both keys. Keep the new private key in secure offline storage and add only the new public key to <code class="docutils literal notranslate"><span class="pre">UPDATE_PUBLIC_KEYS</span></code>, alongside the current one.</p></li>
+<li><p>Publish a transition release with both public keys, using the <strong>current private key</strong>. Existing installations can verify this release and, once updated, trust the replacement key too.</p></li>
+<li><p>After users have had time to install the transition release, replace <code class="docutils literal notranslate"><span class="pre">ALTO_SIGNING_KEY</span></code> under the repository’s <strong>Settings → Secrets and variables → Actions</strong>. The next release runs preflight with the new private key. Installations that skipped the transition need to install the transition release or a newer version manually. A later release can remove the retired public key.</p></li>
+</ol>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/scripts/make_signing_key.py">Signing key generator</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/scripts/sign_release.py">Release signing script</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/alto/updates.py">Trusted update keys</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/alto/selfupdate.py">Update download verification</a></p></li>
+</ul>
+</div>
+</section>
+</section>
+<section id="build-packages">
+<h2>Build packages</h2>
+<p>After preflight passes, the <code class="docutils literal notranslate"><span class="pre">build</span></code> job in <code class="docutils literal notranslate"><span class="pre">release.yml</span></code> calls <code class="docutils literal notranslate"><span class="pre">.github/workflows/build-packages.yml</span></code>. Its <code class="docutils literal notranslate"><span class="pre">linux</span></code> and <code class="docutils literal notranslate"><span class="pre">windows</span></code> jobs run in parallel, each building and testing a package on its own operating system. Each job uploads its results as GitHub Actions artifacts for later jobs in the same release run. A separate <code class="docutils literal notranslate"><span class="pre">macos</span></code> job in <code class="docutils literal notranslate"><span class="pre">release.yml</span></code> calls <code class="docutils literal notranslate"><span class="pre">package.yml</span></code> to build the <a class="reference external" href="#macos-disk-image">macOS disk image</a> alongside them.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/.github/workflows/build-packages.yml">Build packages workflow</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/.github/workflows/release.yml">Calling release workflow</a></p></li>
+</ul>
+</div>
+<section id="shared-pyinstaller-build">
+<h3>Shared PyInstaller build</h3>
+<p>Both runners use the CPython version pinned in <code class="docutils literal notranslate"><span class="pre">packaging/python-version</span></code>. Each build script calls <code class="docutils literal notranslate"><span class="pre">scripts/build_environment.py</span></code>, which uses uv and the committed lockfile to install the runtime libraries and packaging tools, builds Alto with the locked setuptools backend, and records the installed versions. Each script then runs PyInstaller with the same recipe, <code class="docutils literal notranslate"><span class="pre">packaging/alto.spec</span></code>. The recipe starts at <code class="docutils literal notranslate"><span class="pre">packaging/launcher.py</span></code>, which calls <code class="docutils literal notranslate"><span class="pre">alto.__main__.main()</span></code>, the same function that starts the app when you run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">alto</span></code>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/scripts/build_environment.py">Build environment script</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/packaging/launcher.py">Launcher</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/packaging/alto.spec">PyInstaller recipe</a></p></li>
 </ul>
 </div>
 <p>PyInstaller follows the launcher’s imports and bundles Alto’s Python bytecode into a native executable that starts the bundled interpreter. The recipe collects the libraries and data the program loads at runtime, including PySide6, Qt plugins, notation fonts, and sound recordings. A learner can run the resulting bundle without installing Python or Qt. The last packaging step determines how that bundle reaches the learner.</p>
 </section>
 <section id="linux-archive">
-<h2>Linux archive</h2>
+<h3>Linux archive</h3>
 <p>On Ubuntu 22.04, <code class="docutils literal notranslate"><span class="pre">build-linux.sh</span></code> produces an x86-64 folder with the <code class="docutils literal notranslate"><span class="pre">alto</span></code> executable beside an <code class="docutils literal notranslate"><span class="pre">_internal/</span></code> directory containing its runtime. Building on this Ubuntu version sets the minimum glibc version the executable needs. The script launches the frozen app offscreen and checks that Qt’s X11 plugin can find its shared libraries.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/5932fc47f51f9c4e654c7e1e1df30e558f51d40a/scripts/build-linux.sh">Linux build script</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/scripts/build-linux.sh">Linux build script</a></p></li>
 </ul>
 </div>
-<p>The script packs the folder, icons, notices, and <code class="docutils literal notranslate"><span class="pre">install.sh</span></code> into <strong><code class="docutils literal notranslate"><span class="pre">alto-&lt;version&gt;-linux-x86_64.tar.gz</span></code></strong>. After extraction, <code class="docutils literal notranslate"><span class="pre">sh</span> <span class="pre">install.sh</span> <span class="pre">install</span></code> copies the app to <code class="docutils literal notranslate"><span class="pre">~/.local/opt/alto</span></code> by default, links the command at <code class="docutils literal notranslate"><span class="pre">~/.local/bin/alto</span></code>, and adds Alto to the application menu.</p>
+<p>The script packs the folder, icons, notices, and <code class="docutils literal notranslate"><span class="pre">install.sh</span></code> into <strong><code class="docutils literal notranslate"><span class="pre">alto-&lt;version&gt;-linux-x86_64.tar.gz</span></code></strong>. After extraction, <code class="docutils literal notranslate"><span class="pre">sh</span> <span class="pre">install.sh</span> <span class="pre">install</span></code> copies the app to <code class="docutils literal notranslate"><span class="pre">~/.local/opt/alto</span></code> and creates a symbolic link at <code class="docutils literal notranslate"><span class="pre">~/.local/bin/alto</span></code> by default.</p>
+<p>To add Alto to the current user’s application menu, the installer writes a desktop entry named <code class="docutils literal notranslate"><span class="pre">alto.desktop</span></code> in <code class="docutils literal notranslate"><span class="pre">~/.local/share/applications/</span></code> (or <code class="docutils literal notranslate"><span class="pre">$XDG_DATA_HOME/applications/</span></code> if configured). The desktop environment reads <code class="docutils literal notranslate"><span class="pre">Name=Alto</span></code> as the menu label and <code class="docutils literal notranslate"><span class="pre">Icon=alto</span></code> to find the icon the installer copies into the user’s <code class="docutils literal notranslate"><span class="pre">hicolor</span></code> icon theme. When the user selects <strong>Alto</strong>, the desktop environment runs the installed executable specified in the entry’s <code class="docutils literal notranslate"><span class="pre">Exec</span></code> field.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/5932fc47f51f9c4e654c7e1e1df30e558f51d40a/packaging/linux/install.sh">Linux install script</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/packaging/linux/install.sh">Linux install script</a></p></li>
 </ul>
 </div>
+<p>The build script unpacks the archive, installs it in a temporary directory, and runs the installed app’s self-test. The workflow then opens a learner profile from a previous release with that installed copy. It uploads the tested archive as the <code class="docutils literal notranslate"><span class="pre">linux</span></code> artifact, along with separate artifacts for the Python package inventory, Qt sources, and Linux system library sources. The candidate job collects all four.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/packaging/linux/check_profile_upgrade.py">Learner profile upgrade check</a></p></li>
+</ul>
+</div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <symbol id="file-map-archive" viewBox="0 0 24 24">
+      <path d="M3 7h18v4H3z M5 11v9h14v-9 M9 15h6 M4 7l2-4h12l2 4"/>
+    </symbol>
+    <symbol id="file-map-folder" viewBox="0 0 24 24">
+      <path d="M2 6h7l2 3h11l-3 11H3z M3 9V4h7l2 2h7v3"/>
+    </symbol>
+    <symbol id="file-map-shell" viewBox="0 0 24 24">
+      <rect x="2" y="3" width="20" height="18" rx="3"/>
+      <path d="M2 8h20 M6 12l3 3-3 3 M12 18h4"/>
+    </symbol>
+    <symbol id="file-map-book" viewBox="0 0 24 24">
+      <path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1z M12 6v14"/>
+    </symbol>
+    <symbol id="file-map-app" viewBox="0 0 24 24">
+      <rect x="2" y="3" width="20" height="15" rx="2"/>
+      <path d="M8 21h8 M12 18v3 M10 7l5 3-5 3z"/>
+    </symbol>
+    <symbol id="file-map-runtime" viewBox="0 0 24 24">
+      <path d="m12 2 9 5-9 5-9-5z M3 12l9 5 9-5 M3 17l9 5 9-5"/>
+    </symbol>
+    <symbol id="file-map-notice" viewBox="0 0 24 24">
+      <path d="M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h8"/>
+    </symbol>
+    <symbol id="file-map-license" viewBox="0 0 24 24">
+      <path d="M12 3v17 M5 6h14 M4 20h16 M5 6l-3 7h6z M19 6l-3 7h6z"/>
+    </symbol>
+    <symbol id="file-map-image" viewBox="0 0 24 24">
+      <rect x="2" y="3" width="20" height="18" rx="2"/>
+      <circle cx="8" cy="9" r="2"/>
+      <path d="m3 18 5-5 3 3 4-6 7 9"/>
+    </symbol>
+  </defs>
+</svg><figure class="component-diagrams release-workflow" id="linux-archive-diagrams" data-source="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b" aria-label="Linux archive diagrams" hidden>
+  <fieldset class="diagram-picker">
+    <legend>Choose a Linux archive diagram</legend>
+    <div class="diagram-options"></div>
+  </fieldset>
+  <section class="package-contents" id="linux-archive-contents" aria-labelledby="archive-map-title" hidden>
+    <h4 id="archive-map-title">Inside the Linux download</h4>
+    <p>Extracting the archive produces one folder. Here is its layout for version 0.0.4 on x86-64.</p>
+    <div class="map-root">
+      <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-archive"/></svg>
+      <code>alto-0.0.4-linux-x86_64/</code>
+    </div>
+    <ul class="map-branches">
+      <li>
+        <div class="map-row">
+          <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-shell"/></svg>
+          <code class="filename">install.sh</code>
+          <span class="file-role">Shell script. Run <code>sh install.sh install</code> after extraction to install Alto for the current user.<small>From <code>packaging/linux/install.sh</code></small></span>
+        </div>
+      </li>
+      <li>
+        <div class="map-row">
+          <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-book"/></svg>
+          <code class="filename">README.txt</code>
+          <span class="file-role">Instructions for installing, updating, and removing Alto.<small>From <code>packaging/linux/README.txt</code></small></span>
+        </div>
+      </li>
+      <li>
+        <div class="map-row">
+          <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-folder"/></svg>
+          <code class="filename">alto/</code>
+          <span class="file-role">The build moves this application folder into the archive as a unit.<small>From <code>$WORK/dist/alto/</code></small></span>
+        </div>
+        <ul class="map-branches">
+          <li>
+            <div class="map-row">
+              <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-app"/></svg>
+              <code class="filename">alto</code>
+              <span class="file-role">Executable that launches the music trainer.</span>
+            </div>
+          </li>
+          <li>
+            <div class="map-row">
+              <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-runtime"/></svg>
+              <code class="filename">_internal/</code>
+              <span class="file-role">Python runtime, Qt libraries and plugins, fonts, and recordings.</span>
+            </div>
+          </li>
+          <li>
+            <div class="map-row">
+              <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-folder"/></svg>
+              <code class="filename">licenses/</code>
+              <span class="file-role">Notices collected for the bundled dependencies.</span>
+            </div>
+          </li>
+          <li>
+            <div class="map-row">
+              <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-license"/></svg>
+              <code class="filename">LICENSE</code>
+              <span class="file-role">Alto’s license, kept with the installed program.</span>
+            </div>
+          </li>
+          <li>
+            <div class="map-row">
+              <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-notice"/></svg>
+              <code class="filename">THIRD_PARTY_NOTICES.md</code>
+              <span class="file-role">Third-party credits, kept with the installed program.</span>
+            </div>
+          </li>
+        </ul>
+      </li>
+      <li>
+        <div class="map-row">
+          <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-folder"/></svg>
+          <code class="filename">icons/</code>
+          <span class="file-role">The installer copies these images into the user’s icon theme.</span>
+        </div>
+        <ul class="map-branches">
+          <li>
+            <div class="map-row">
+              <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-image"/></svg>
+              <code class="filename">icon-256.png</code>
+              <span class="file-role">256 × 256 application menu icon.<small>From <code>alto/assets/icon-256.png</code></small></span>
+            </div>
+          </li>
+          <li>
+            <div class="map-row">
+              <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-image"/></svg>
+              <code class="filename">icon.png</code>
+              <span class="file-role">512 × 512 application menu icon.<small>From <code>alto/assets/icon.png</code></small></span>
+            </div>
+          </li>
+        </ul>
+      </li>
+      <li>
+        <div class="map-row">
+          <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-license"/></svg>
+          <code class="filename">LICENSE</code>
+          <span class="file-role">Alto’s license at the archive root.<small>From <code>LICENSE</code></small></span>
+        </div>
+      </li>
+      <li>
+        <div class="map-row">
+          <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-notice"/></svg>
+          <code class="filename">THIRD_PARTY_NOTICES.md</code>
+          <span class="file-role">Third-party credits at the archive root.<small>From <code>THIRD_PARTY_NOTICES.md</code></small></span>
+        </div>
+      </li>
+    </ul>
+  </section>
+  <div class="diagram-legend">
+    <ul aria-label="Diagram legend">
+      <li><svg width="18" height="16" aria-hidden="true"><rect class="node action" x="1" y="1" width="16" height="14" rx="3"/></svg>Build action</li>
+      <li><svg width="18" height="16" aria-hidden="true"><rect class="node artifact" x="1" y="1" width="16" height="14" rx="3"/></svg>Build artifact</li>
+    </ul>
+  </div>
+  <section id="archive-system" aria-labelledby="archive-system-label" hidden>
+    <h4 id="archive-system-label">Linux archive assembly</h4>
+    <p>The arrows trace files from their producers to the release download. The dashed boundary groups the work that <code>scripts/build-linux.sh</code> coordinates.</p>
+    <div class="diagram-legend">
+      <ul aria-label="System diagram legend">
+        <li><svg width="18" height="16" aria-hidden="true"><rect class="node artifact" x="1" y="1" width="16" height="14" rx="3"/></svg>Files or directories</li>
+        <li><svg width="18" height="16" aria-hidden="true"><rect class="node action" x="1" y="1" width="16" height="14" rx="3"/></svg>Packaging tool</li>
+      </ul>
+    </div>
+    <svg class="component-graph system-wide" viewBox="0 0 800 588" role="img" aria-labelledby="system-title-wide system-desc-wide">
+      <title id="system-title-wide">Linux archive assembly</title>
+      <desc id="system-desc-wide">The build script copies the repository’s installer, instructions, notices, and menu icons into a staging folder and moves the checked application bundle under alto/. Tar reads the staging folder and writes a gzip-compressed archive under dist/.</desc>
+      <defs>
+        <marker id="system-arrow-wide" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 0L10 5L0 10Z" fill="var(--muted)"/>
+        </marker>
+      </defs>
+      <rect class="system-boundary" x="4" y="266" width="792" height="207" rx="8"/>
+      <text x="16" y="289" class="system-heading" text-anchor="start">scripts/build-linux.sh</text>
+      <g class="system-component">
+        <rect class="node artifact" x="8" y="5" width="362" height="198" rx="6"/>
+        <svg x="20" y="15" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="47" y="30" class="system-heading" text-anchor="start">Repository checkout</text>
+        <path class="link" d="M8 42h362"/>
+        <svg x="20" y="51" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-shell"/></svg>
+        <text x="47" y="65" class="system-row" text-anchor="start">packaging/linux/install.sh</text>
+        <svg x="20" y="75" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-book"/></svg>
+        <text x="47" y="89" class="system-row" text-anchor="start">packaging/linux/README.txt</text>
+        <svg x="20" y="99" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-license"/></svg>
+        <text x="47" y="113" class="system-row" text-anchor="start">LICENSE</text>
+        <svg x="20" y="123" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+        <text x="47" y="137" class="system-row" text-anchor="start">THIRD_PARTY_NOTICES.md</text>
+        <svg x="20" y="147" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-image"/></svg>
+        <text x="47" y="161" class="system-row" text-anchor="start">alto/assets/icon-256.png</text>
+        <svg x="20" y="171" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-image"/></svg>
+        <text x="47" y="185" class="system-row" text-anchor="start">alto/assets/icon.png</text>
+      </g>
+      <g class="system-component">
+        <rect class="node artifact" x="430" y="5" width="362" height="174" rx="6"/>
+        <svg x="442" y="15" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+        <text x="469" y="30" class="system-heading" text-anchor="start">Checked app bundle · $WORK/dist/alto/</text>
+        <path class="link" d="M430 42h362"/>
+        <svg x="442" y="51" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+        <text x="469" y="65" class="system-row" text-anchor="start">alto  ·  executable</text>
+        <svg x="442" y="75" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-runtime"/></svg>
+        <text x="469" y="89" class="system-row" text-anchor="start">_internal/  ·  Python, Qt, assets</text>
+        <svg x="442" y="99" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="469" y="113" class="system-row" text-anchor="start">licenses/  ·  dependency notices</text>
+        <svg x="442" y="123" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-license"/></svg>
+        <text x="469" y="137" class="system-row" text-anchor="start">LICENSE</text>
+        <svg x="442" y="147" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+        <text x="469" y="161" class="system-row" text-anchor="start">THIRD_PARTY_NOTICES.md</text>
+      </g>
+      <path d="M152 203V311" class="overview-edge" marker-end="url(#system-arrow-wide)"/>
+      <path d="M611 179V236H320V311" class="overview-edge" marker-end="url(#system-arrow-wide)"/>
+      <text x="164" y="240" class="system-edge" text-anchor="start">copy files</text>
+      <text x="452" y="226" class="system-edge" text-anchor="start">move folder</text>
+      <g class="system-component">
+        <rect class="node artifact" x="19" y="311" width="344" height="150" rx="6"/>
+        <svg x="31" y="321" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="58" y="336" class="system-heading" text-anchor="start">Staging folder · $WORK/$NAME/</text>
+        <path class="link" d="M19 348h344"/>
+        <svg x="31" y="357" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="58" y="371" class="system-row" text-anchor="start">alto/  ·  complete app bundle</text>
+        <svg x="31" y="381" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="58" y="395" class="system-row" text-anchor="start">icons/  ·  both PNGs</text>
+        <svg x="31" y="405" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-shell"/></svg>
+        <text x="58" y="419" class="system-row" text-anchor="start">install.sh and README.txt</text>
+        <svg x="31" y="429" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+        <text x="58" y="443" class="system-row" text-anchor="start">LICENSE and third-party notices</text>
+      </g>
+      <path d="M363 389H493" class="overview-edge" marker-end="url(#system-arrow-wide)"/>
+      <text x="428" y="379" class="system-edge" text-anchor="middle">read folder</text>
+      <g class="system-component">
+        <rect class="node action" x="493" y="339" width="286" height="100" rx="6"/>
+        <svg x="505" y="349" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-runtime"/></svg>
+        <text x="532" y="364" class="system-heading" text-anchor="start">tar + gzip</text>
+        <path class="link" d="M493 376h286"/>
+        <text x="506" y="399" class="system-row" text-anchor="start">tar -c collects paths and files.</text>
+        <text x="506" y="423" class="system-row" text-anchor="start">gzip (-z) compresses the stream.</text>
+      </g>
+      <path d="M636 439V501" class="overview-edge" marker-end="url(#system-arrow-wide)"/>
+      <text x="649" y="492" class="system-edge" text-anchor="start">write file</text>
+      <g class="system-component">
+        <rect class="node artifact" x="482" y="501" width="308" height="75" rx="6"/>
+        <svg x="494" y="511" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-archive"/></svg>
+        <text x="521" y="526" class="system-heading" text-anchor="start">Linux download</text>
+        <path class="link" d="M482 538h308"/>
+        <text x="495" y="561" class="system-row" text-anchor="start">dist/alto-0.0.4-linux-x86_64.tar.gz</text>
+      </g>
+    </svg>
+    <svg class="component-graph system-narrow" viewBox="0 0 320 930" role="img" aria-labelledby="system-title-narrow system-desc-narrow">
+      <title id="system-title-narrow">Linux archive assembly</title>
+      <desc id="system-desc-narrow">The build script copies the repository’s installer, instructions, notices, and menu icons into a staging folder and moves the checked application bundle under alto/. Tar reads the staging folder and writes a gzip-compressed archive under dist/.</desc>
+      <defs>
+        <marker id="system-arrow-narrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 0L10 5L0 10Z" fill="var(--muted)"/>
+        </marker>
+      </defs>
+      <rect class="system-boundary" x="4" y="479" width="312" height="324" rx="8"/>
+      <text x="16" y="502" class="system-heading" text-anchor="start">scripts/build-linux.sh</text>
+      <path d="M40 103H13V567H27" class="overview-edge" marker-end="url(#system-arrow-narrow)"/>
+      <path d="M169 403V514H169V530" class="overview-edge" marker-end="url(#system-arrow-narrow)"/>
+      <path d="M169 681V715" class="overview-edge" marker-end="url(#system-arrow-narrow)"/>
+      <path d="M169 789V844" class="overview-edge" marker-end="url(#system-arrow-narrow)"/>
+      <g class="system-component">
+        <rect class="node artifact" x="40" y="4" width="275" height="198" rx="6"/>
+        <svg x="52" y="14" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="79" y="29" class="system-heading" text-anchor="start">Repository checkout</text>
+        <path class="link" d="M40 41h275"/>
+        <svg x="52" y="50" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-shell"/></svg>
+        <text x="79" y="64" class="system-row" text-anchor="start">packaging/linux/install.sh</text>
+        <svg x="52" y="74" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-book"/></svg>
+        <text x="79" y="88" class="system-row" text-anchor="start">packaging/linux/README.txt</text>
+        <svg x="52" y="98" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-license"/></svg>
+        <text x="79" y="112" class="system-row" text-anchor="start">LICENSE</text>
+        <svg x="52" y="122" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+        <text x="79" y="136" class="system-row" text-anchor="start">THIRD_PARTY_NOTICES.md</text>
+        <svg x="52" y="146" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-image"/></svg>
+        <text x="79" y="160" class="system-row" text-anchor="start">alto/assets/icon-256.png</text>
+        <svg x="52" y="170" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-image"/></svg>
+        <text x="79" y="184" class="system-row" text-anchor="start">alto/assets/icon.png</text>
+      </g>
+      <g class="system-component">
+        <rect class="node artifact" x="40" y="229" width="275" height="174" rx="6"/>
+        <svg x="52" y="239" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+        <text x="79" y="254" class="system-heading" text-anchor="start">Checked app bundle</text>
+        <path class="link" d="M40 266h275"/>
+        <svg x="52" y="275" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+        <text x="79" y="289" class="system-row" text-anchor="start">alto  ·  executable</text>
+        <svg x="52" y="299" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-runtime"/></svg>
+        <text x="79" y="313" class="system-row" text-anchor="start">_internal/  ·  Python, Qt, assets</text>
+        <svg x="52" y="323" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="79" y="337" class="system-row" text-anchor="start">licenses/  ·  dependency notices</text>
+        <svg x="52" y="347" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-license"/></svg>
+        <text x="79" y="361" class="system-row" text-anchor="start">LICENSE</text>
+        <svg x="52" y="371" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+        <text x="79" y="385" class="system-row" text-anchor="start">THIRD_PARTY_NOTICES.md</text>
+      </g>
+      <text x="180" y="452" class="system-edge" text-anchor="start">move folder</text>
+      <text x="21" y="466" class="system-edge" text-anchor="start">copy files</text>
+      <g class="system-component">
+        <rect class="node artifact" x="27" y="530" width="280" height="151" rx="6"/>
+        <svg x="39" y="540" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="66" y="555" class="system-heading" text-anchor="start">Staging folder · $WORK/$NAME/</text>
+        <path class="link" d="M27 567h280"/>
+        <svg x="39" y="576" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="66" y="590" class="system-row" text-anchor="start">alto/  ·  complete app bundle</text>
+        <svg x="39" y="600" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="66" y="614" class="system-row" text-anchor="start">icons/  ·  both PNGs</text>
+        <svg x="39" y="624" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-shell"/></svg>
+        <text x="66" y="638" class="system-row" text-anchor="start">install.sh and README.txt</text>
+        <svg x="39" y="648" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+        <text x="66" y="662" class="system-row" text-anchor="start">LICENSE and third-party notices</text>
+      </g>
+      <g class="system-component">
+        <rect class="node action" x="27" y="715" width="280" height="74" rx="6"/>
+        <svg x="39" y="725" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-runtime"/></svg>
+        <text x="66" y="740" class="system-heading" text-anchor="start">tar + gzip</text>
+        <path class="link" d="M27 752h280"/>
+        <text x="40" y="775" class="system-row" text-anchor="start">Create and compress the archive.</text>
+      </g>
+      <text x="180" y="829" class="system-edge" text-anchor="start">write file</text>
+      <g class="system-component">
+        <rect class="node artifact" x="27" y="844" width="280" height="74" rx="6"/>
+        <svg x="39" y="854" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-archive"/></svg>
+        <text x="66" y="869" class="system-heading" text-anchor="start">Linux download</text>
+        <path class="link" d="M27 881h280"/>
+        <text x="40" y="904" class="system-row" text-anchor="start">dist/alto-0.0.4-linux-x86_64.tar.gz</text>
+      </g>
+    </svg>
+    <p>The checked bundle already contains its license and credits. The two copies at the archive root come from the checkout. The download name shown uses version 0.0.4 on x86-64.</p>
+  </section>
+  <svg class="component-graph" role="group" aria-labelledby="linux-archive-graph-title linux-archive-graph-desc"></svg>
+  <div class="release-step-controls" role="group" aria-label="Walkthrough controls">
+    <div class="profile-step-pair">
+      <button type="button" data-action="back"><span aria-hidden="true">←</span> Back</button>
+      <button type="button" data-action="next">Next <span aria-hidden="true">→</span></button>
+    </div>
+    <span data-step-count=""></span>
+  </div>
+  <figcaption class="profile-captions" aria-live="polite" aria-atomic="true"></figcaption>
+</figure><p id="archive-command" hidden><code>tar -C "$WORK" -czf "$ROOT/dist/$NAME.tar.gz" "$NAME"</code></p>
+<section id="installation-reference" hidden aria-label="Linux installation details">
+  <h4>Extraction and installation commands</h4>
+  <p>For version 0.0.4 on x86-64, run these commands in the directory containing the download.</p>
+  <pre><code>tar -xzf alto-0.0.4-linux-x86_64.tar.gz
+cd alto-0.0.4-linux-x86_64
+sh install.sh install</code></pre>
+  <h4>Installed files</h4>
+  <p>These are the defaults for the current user. <code>ALTO_PREFIX</code> sets the base for the program and command links. <code>XDG_DATA_HOME</code> sets the base for the desktop entry and icons.</p>
+  <dl class="install-files">
+    <dt><code>alto/</code> → <code>~/.local/opt/alto/</code></dt>
+    <dd>The installer copies the whole bundle, including the executable <code>alto</code>, <code>_internal/</code>, <code>licenses/</code>, <code>LICENSE</code>, and <code>THIRD_PARTY_NOTICES.md</code>.</dd>
+    <dt><code>install.sh</code> → <code>~/.local/opt/alto/alto-uninstall</code></dt>
+    <dd>The installer also writes <code>uninstall-paths.sh</code> alongside it to record the paths used during installation.</dd>
+    <dt><code>~/.local/bin/alto</code> and <code>~/.local/bin/alto-uninstall</code></dt>
+    <dd>These symbolic links point to the corresponding executables in <code>~/.local/opt/alto/</code>.</dd>
+    <dt><code>icons/icon-256.png</code> and <code>icons/icon.png</code></dt>
+    <dd>The installer copies these to <code>~/.local/share/icons/hicolor/256x256/apps/alto.png</code> and <code>~/.local/share/icons/hicolor/512x512/apps/alto.png</code>, respectively.</dd>
+    <dt><code>README.txt</code>, <code>LICENSE</code>, and <code>THIRD_PARTY_NOTICES.md</code> at the archive root</dt>
+    <dd>These copies stay in the extracted folder. The installed bundle carries its own license and notices.</dd>
+  </dl>
+  <h4>The launcher entry</h4>
+  <p>The installer creates <code>~/.local/share/applications/alto.desktop</code>. Here is the entry for a user whose home directory is <code>/home/sam</code>. The installer writes that user’s full executable path into <code>Exec</code>.</p>
+  <pre><code>[Desktop Entry]
+Type=Application
+Name=Alto
+Comment=Music theory trainer
+Exec="/home/sam/.local/opt/alto/alto"
+Icon=alto
+Terminal=false
+Categories=Education;Music;</code></pre>
+  <p>The launcher shows <strong>Alto</strong> using the named icon. When the user selects it, the desktop runs the <code>Exec</code> command without opening a terminal. <code>Categories</code> lets menus group the entry under education or music.</p>
+  <aside class="admonition seealso">
+    <p class="admonition-title">See also</p>
+    <ul>
+      <li>
+        <a href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/packaging/linux/install.sh">Alto’s Linux installer</a>
+      </li>
+      <li>
+        <a href="https://specifications.freedesktop.org/menu/latest/paths.html">Desktop menu file locations</a>
+      </li>
+      <li>
+        <a href="https://specifications.freedesktop.org/desktop-entry/latest/recognized-keys.html">Desktop entry fields</a>
+      </li>
+    </ul>
+  </aside>
+</section><template id="install-graph-wide">
+  <svg xmlns="http://www.w3.org/2000/svg">
+    <title id="linux-archive-graph-title">From the Linux download to the application launcher</title>
+    <desc id="linux-archive-graph-desc">Extract the archive, run the installer, and follow its two outputs: the installed app and the desktop files. The launcher reads the desktop entry and runs the installed executable.</desc>
+    <defs>
+      <marker id="install-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0L10 5L0 10Z" fill="var(--muted)"/>
+      </marker>
+    </defs>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M220 55H279"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M509 55H564"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M681 102V139H181V183"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M681 102V183"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M620 299V364"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M436 412H181V299"/>
+    <text x="249" y="45" text-anchor="middle" class="install-edge">extract</text>
+    <text x="536" y="45" text-anchor="middle" class="install-edge">run</text>
+    <text x="202" y="172" text-anchor="start" class="install-edge">copy bundle and link commands</text>
+    <text x="666" y="171" text-anchor="end" class="install-edge">write entry and icons</text>
+    <text x="633" y="337" text-anchor="start" class="install-edge">desktop discovers entry</text>
+    <text x="307" y="400" text-anchor="middle" class="install-edge">launch via Exec</text>
+    <g class="install-node" data-step="1">
+      <rect class="node artifact" x="4" y="9" width="216" height="93" rx="6"/>
+      <svg x="14" y="18" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-archive"/></svg>
+      <text x="40" y="34" text-anchor="start" class="install-title step-title">1 · Linux download</text>
+      <path class="link" d="M4 45h216"/>
+      <text x="16" y="67" text-anchor="start" class="install-detail">Versioned .tar.gz file</text>
+      <text x="16" y="88" text-anchor="start" class="install-detail">in the download directory</text>
+    </g>
+    <g class="install-node" data-step="2">
+      <rect class="node artifact" x="279" y="9" width="230" height="93" rx="6"/>
+      <svg x="289" y="18" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+      <text x="315" y="34" text-anchor="start" class="install-title step-title">2 · Extracted folder</text>
+      <path class="link" d="M279 45h230"/>
+      <text x="291" y="67" text-anchor="start" class="install-detail">alto/ and icons/</text>
+      <text x="291" y="88" text-anchor="start" class="install-detail">install.sh, README.txt, notices</text>
+    </g>
+    <g class="install-node" data-step="3">
+      <rect class="node action" x="564" y="9" width="229" height="93" rx="6"/>
+      <svg x="574" y="18" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-shell"/></svg>
+      <text x="600" y="34" text-anchor="start" class="install-title step-title">3 · User installer</text>
+      <path class="link" d="M564 45h229"/>
+      <text x="576" y="67" text-anchor="start" class="install-detail">sh install.sh install</text>
+      <text x="576" y="88" text-anchor="start" class="install-detail">Run in the extracted folder.</text>
+    </g>
+    <g class="install-node" data-step="4">
+      <rect class="node artifact" x="12" y="183" width="337" height="116" rx="6"/>
+      <svg x="22" y="192" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+      <text x="48" y="208" text-anchor="start" class="install-title step-title">4 · Installed program</text>
+      <path class="link" d="M12 219h337"/>
+      <text x="24" y="241" text-anchor="start" class="install-detail">~/.local/opt/alto/alto</text>
+      <text x="24" y="262" text-anchor="start" class="install-detail">_internal/ and licenses/ stay beside it.</text>
+      <text x="24" y="283" text-anchor="start" class="install-detail">~/.local/bin/ holds the command links.</text>
+    </g>
+    <g class="install-node" data-step="5">
+      <rect class="node artifact" x="436" y="183" width="357" height="116" rx="6"/>
+      <svg x="446" y="192" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+      <text x="472" y="208" text-anchor="start" class="install-title step-title">5 · Desktop files</text>
+      <path class="link" d="M436 219h357"/>
+      <text x="448" y="241" text-anchor="start" class="install-detail">~/.local/share/applications/alto.desktop</text>
+      <text x="448" y="262" text-anchor="start" class="install-detail">Two alto.png sizes under icons/hicolor/</text>
+      <text x="448" y="283" text-anchor="start" class="install-detail">Name, Icon, and Exec describe the app.</text>
+    </g>
+    <g class="install-node" data-step="6">
+      <rect class="node action" x="436" y="364" width="357" height="91" rx="6"/>
+      <svg x="446" y="373" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+      <text x="472" y="389" text-anchor="start" class="install-title step-title">6 · Desktop launcher</text>
+      <path class="link" d="M436 400h357"/>
+      <text x="448" y="422" text-anchor="start" class="install-detail">Displays Alto with its icon.</text>
+      <text x="448" y="443" text-anchor="start" class="install-detail">Selecting Alto runs the installed executable.</text>
+    </g>
+  </svg>
+</template><template id="install-graph-narrow">
+  <svg xmlns="http://www.w3.org/2000/svg">
+    <title id="linux-archive-graph-title">From the Linux download to the application launcher</title>
+    <desc id="linux-archive-graph-desc">Extract the archive, run the installer, and follow its two outputs: the installed app and the desktop files. The launcher reads the desktop entry and runs the installed executable.</desc>
+    <defs>
+      <marker id="install-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0L10 5L0 10Z" fill="var(--muted)"/>
+      </marker>
+    </defs>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M158 92v34"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M158 218v34"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M158 344V390"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M282 305H305V594H282"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M158 654V711"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M32 752H12V454H32"/>
+    <text x="169" y="115" text-anchor="start" class="install-edge">extract</text>
+    <text x="169" y="240" text-anchor="start" class="install-edge">run</text>
+    <text x="165" y="375" text-anchor="start" class="install-edge">copy and link</text>
+    <text x="169" y="694" text-anchor="start" class="install-edge">discover entry</text>
+    <g class="install-node" data-step="1">
+      <rect class="node artifact" x="32" y="4" width="250" height="88" rx="6"/>
+      <svg x="42" y="13" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-archive"/></svg>
+      <text x="68" y="29" text-anchor="start" class="install-title step-title">1 · Linux download</text>
+      <path class="link" d="M32 40h250"/>
+      <text x="44" y="62" text-anchor="start" class="install-detail">Versioned .tar.gz file</text>
+      <text x="44" y="83" text-anchor="start" class="install-detail">in the download directory</text>
+    </g>
+    <g class="install-node" data-step="2">
+      <rect class="node artifact" x="32" y="126" width="250" height="92" rx="6"/>
+      <svg x="42" y="135" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+      <text x="68" y="151" text-anchor="start" class="install-title step-title">2 · Extracted folder</text>
+      <path class="link" d="M32 162h250"/>
+      <text x="44" y="184" text-anchor="start" class="install-detail">alto/ and icons/</text>
+      <text x="44" y="205" text-anchor="start" class="install-detail">install.sh, README.txt, notices</text>
+    </g>
+    <g class="install-node" data-step="3">
+      <rect class="node action" x="32" y="252" width="250" height="92" rx="6"/>
+      <svg x="42" y="261" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-shell"/></svg>
+      <text x="68" y="277" text-anchor="start" class="install-title step-title">3 · User installer</text>
+      <path class="link" d="M32 288h250"/>
+      <text x="44" y="310" text-anchor="start" class="install-detail">sh install.sh install</text>
+      <text x="44" y="331" text-anchor="start" class="install-detail">Writes program and desktop files.</text>
+    </g>
+    <g class="install-node" data-step="4">
+      <rect class="node artifact" x="32" y="390" width="250" height="114" rx="6"/>
+      <svg x="42" y="399" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+      <text x="68" y="415" text-anchor="start" class="install-title step-title">4 · Installed program</text>
+      <path class="link" d="M32 426h250"/>
+      <text x="44" y="448" text-anchor="start" class="install-detail">~/.local/opt/alto/alto</text>
+      <text x="44" y="469" text-anchor="start" class="install-detail">_internal/ and licenses/ beside it</text>
+      <text x="44" y="490" text-anchor="start" class="install-detail">Command links in ~/.local/bin/</text>
+    </g>
+    <g class="install-node" data-step="5">
+      <rect class="node artifact" x="32" y="540" width="250" height="114" rx="6"/>
+      <svg x="42" y="549" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+      <text x="68" y="565" text-anchor="start" class="install-title step-title">5 · Desktop files</text>
+      <path class="link" d="M32 576h250"/>
+      <text x="44" y="598" text-anchor="start" class="install-detail">applications/alto.desktop</text>
+      <text x="44" y="619" text-anchor="start" class="install-detail">icons/hicolor/ holds two PNGs.</text>
+      <text x="44" y="640" text-anchor="start" class="install-detail">Both under ~/.local/share/</text>
+    </g>
+    <g class="install-node" data-step="6">
+      <rect class="node action" x="32" y="711" width="250" height="92" rx="6"/>
+      <svg x="42" y="720" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+      <text x="68" y="736" text-anchor="start" class="install-title step-title">6 · Desktop launcher</text>
+      <path class="link" d="M32 747h250"/>
+      <text x="44" y="769" text-anchor="start" class="install-detail">Displays Alto with its icon.</text>
+      <text x="44" y="790" text-anchor="start" class="install-detail">Selection runs the Exec path.</text>
+    </g>
+  </svg>
+</template><script type="module" src="../../assets/js/linux-archive.js"></script>
 </section>
 <section id="windows-installer">
-<h2>Windows installer</h2>
+<h3>Windows installer</h3>
 <p>On Windows, <code class="docutils literal notranslate"><span class="pre">build-windows.ps1</span></code> freezes the app into a folder containing <code class="docutils literal notranslate"><span class="pre">alto.exe</span></code> and its runtime. Inno Setup reads <code class="docutils literal notranslate"><span class="pre">packaging/windows/alto.iss</span></code> and compresses that folder into <strong><code class="docutils literal notranslate"><span class="pre">alto-&lt;version&gt;-windows-x64-setup.exe</span></code></strong>. Running the installer places the app under <code class="docutils literal notranslate"><span class="pre">%LOCALAPPDATA%\Programs\Alto</span></code> by default and creates a Start menu shortcut to <code class="docutils literal notranslate"><span class="pre">alto.exe</span></code>. If the required Visual C++ runtime is missing or too old, the installer downloads Microsoft’s redistributable and verifies its signature before running it.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/5932fc47f51f9c4e654c7e1e1df30e558f51d40a/scripts/build-windows.ps1">Windows build script</a></p></li>
-<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/5932fc47f51f9c4e654c7e1e1df30e558f51d40a/packaging/windows/alto.iss">Inno Setup recipe</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/scripts/build-windows.ps1">Windows build script</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/packaging/windows/alto.iss">Inno Setup recipe</a></p></li>
 </ul>
 </div>
-<p>The build tests installation, launch, and removal. The release workflow then signs the finished installer with Microsoft Artifact Signing and verifies its timestamped Authenticode signature.</p>
+<p>The build script tests installation, launch, an in-place update, and removal both with and without the learner’s data. The workflow uploads the tested installer as the <code class="docutils literal notranslate"><span class="pre">windows</span></code> artifact, alongside separate artifacts for the Python package inventory and Qt sources. The <code class="docutils literal notranslate"><span class="pre">sign-windows</span></code> job in <code class="docutils literal notranslate"><span class="pre">release.yml</span></code> takes that installer, signs it with Microsoft Artifact Signing, verifies its timestamped Authenticode signature, and uploads it as <code class="docutils literal notranslate"><span class="pre">windows-signed</span></code> for the candidate.</p>
+<figure class="component-diagrams release-workflow" id="windows-diagrams" data-source="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b" aria-label="Windows package diagrams" hidden>
+  <fieldset class="diagram-picker">
+    <legend>Choose a Windows diagram</legend>
+    <div class="diagram-options"></div>
+  </fieldset>
+  <div class="diagram-legend">
+    <ul aria-label="Diagram legend">
+      <li><svg width="18" height="16" aria-hidden="true"><rect class="node action" x="1" y="1" width="16" height="14" rx="3"/></svg>Build or installation action</li>
+      <li><svg width="18" height="16" aria-hidden="true"><rect class="node artifact" x="1" y="1" width="16" height="14" rx="3"/></svg>File or directory</li>
+    </ul>
+  </div>
+  <svg class="component-graph" role="group" aria-labelledby="windows-graph-title windows-graph-desc"></svg>
+  <div class="release-step-controls" role="group" aria-label="Walkthrough controls">
+    <div class="profile-step-pair">
+      <button type="button" data-action="back"><span aria-hidden="true">←</span> Back</button>
+      <button type="button" data-action="next">Next <span aria-hidden="true">→</span></button>
+    </div>
+    <span data-step-count></span>
+  </div>
+  <figcaption class="profile-captions" aria-live="polite" aria-atomic="true"></figcaption>
+</figure><script type="module" src="../../assets/js/windows-package.js"></script>
+<section id="windows-files" class="package-contents" aria-label="Files embedded in Setup" hidden>
+  <h4>Files embedded in Setup</h4>
+  <p>The tree shows the payload by its destination inside the chosen Alto folder. Setup also embeds the wizard and its license text. The filename uses version 0.0.4 as an example.</p>
+  <div class="map-root">
+    <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-archive"/></svg>
+    <code>alto-0.0.4-windows-x64-setup.exe</code>
+  </div>
+  <ul class="map-branches">
+    <li>
+      <div class="map-row">
+        <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-app"/></svg>
+        <code class="filename">alto.exe</code>
+        <span class="file-role">The PyInstaller executable contains Alto’s launcher and the multi-size Windows icon.</span>
+      </div>
+    </li>
+    <li>
+      <div class="map-row">
+        <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-runtime"/></svg>
+        <code class="filename">_internal/</code>
+        <span class="file-role">Python and Qt libraries, plugins, and Alto’s bundled data, including fonts and recordings.</span>
+      </div>
+    </li>
+    <li>
+      <div class="map-row">
+        <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-license"/></svg>
+        <code class="filename">licenses/</code>
+        <span class="file-role">Notices collected from the bundled dependencies.</span>
+      </div>
+      <ul class="map-branches">
+        <li>
+          <div class="map-row">
+            <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-notice"/></svg>
+            <code class="filename">Qt\README.txt</code>
+            <span class="file-role">Identifies the Qt sources corresponding to the installed libraries.</span>
+          </div>
+        </li>
+        <li>
+          <div class="map-row">
+            <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-notice"/></svg>
+            <code class="filename">Microsoft\microsoft-components.txt</code>
+            <span class="file-role">Terms supplied by the Inno Setup recipe for Microsoft code in the compiled program.</span>
+          </div>
+        </li>
+      </ul>
+    </li>
+    <li>
+      <div class="map-row">
+        <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-license"/></svg>
+        <code class="filename">LICENSE</code>
+        <span class="file-role">Alto’s license, copied from the checkout root.</span>
+      </div>
+    </li>
+    <li>
+      <div class="map-row">
+        <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-notice"/></svg>
+        <code class="filename">THIRD_PARTY_NOTICES.md</code>
+        <span class="file-role">Third-party credits, copied from the checkout root.</span>
+      </div>
+    </li>
+  </ul>
+</section><section id="windows-compiler" aria-label="Inno Setup compiler inputs" hidden>
+  <h4>Inno Setup compiler inputs</h4>
+  <p><code>scripts/build-windows.ps1</code> invokes <code>ISCC.exe</code> with <code>packaging\windows\alto.iss</code>. It passes the frozen folder as <code>/DSourceDir</code>, the release directory as <code>/DOutputDir</code>, and the version as <code>/DAppVersion</code>. The recipe sets <code>Compression=lzma2</code> and <code>SolidCompression=yes</code>. For version 0.0.4, the result is <code>dist\alto-0.0.4-windows-x64-setup.exe</code>.</p>
+</section><section id="windows-install-paths" aria-label="Installation details" hidden>
+  <h4>Windows installation and launch</h4>
+  <p>Run the downloaded setup executable and follow the wizard. These paths assume the default installation for the current Windows account.</p>
+  <dl class="install-files">
+    <dt>Program · <code>%LOCALAPPDATA%\Programs\Alto\alto.exe</code></dt>
+    <dd>Setup extracts the application, its <code>_internal</code> folder, and the license files here. If required, Setup downloads <code>vc_redist.x64.exe</code> separately from Microsoft and verifies its signature before running it.</dd>
+    <dt>Start menu · <code>%APPDATA%\Microsoft\Windows\Start Menu\Programs\Alto.lnk</code></dt>
+    <dd>The <code>[Icons]</code> rule creates a shortcut in the current user’s Programs folder. Start lists it as Alto. Selecting it runs the installed <code>alto.exe</code>, whose embedded icon represents the app. Choosing the optional desktop shortcut adds another link to the same target.</dd>
+    <dt>Installed apps · <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall</code></dt>
+    <dd>Inno Setup creates an entry under Alto’s stable application ID and records how to run the uninstaller. Settings uses this entry for removal. On a fresh install the uninstaller is typically <code>unins000.exe</code> in Alto’s program folder.</dd>
+  </dl>
+  <aside class="admonition seealso">
+    <p class="admonition-title">See also</p>
+    <ul>
+      <li><a href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/packaging/windows/alto.iss">Alto’s Inno Setup recipe</a></li>
+      <li><a href="https://jrsoftware.org/inno-setup/documentation/topic_consts.htm">Inno Setup directory constants</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/windows/win32/shell/knownfolderid">Windows known folders</a></li>
+    </ul>
+  </aside>
+</section></section>
 </section>
 <section id="macos-disk-image">
 <h2>macOS disk image</h2>
@@ -1051,17 +1760,123 @@
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/5932fc47f51f9c4e654c7e1e1df30e558f51d40a/scripts/build-macos.sh">macOS build script</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/scripts/build-macos.sh">macOS build script</a></p></li>
 </ul>
 </div>
 <p>The script uses <code class="docutils literal notranslate"><span class="pre">hdiutil</span></code> to create <strong><code class="docutils literal notranslate"><span class="pre">alto-&lt;version&gt;-macos-arm64.dmg</span></code></strong> containing <code class="docutils literal notranslate"><span class="pre">Alto.app</span></code> and a shortcut to Applications, then signs the disk image. The workflow submits the image to Apple for notarization, attaches the returned ticket, and checks that Gatekeeper accepts both the image and the app inside it. The learner opens the image and drags Alto into Applications.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/5932fc47f51f9c4e654c7e1e1df30e558f51d40a/.github/workflows/package.yml">macOS packaging workflow</a></p></li>
+<li><p><a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/.github/workflows/package.yml">macOS packaging workflow</a></p></li>
 </ul>
 </div>
-</section>
+<figure class="component-diagrams release-workflow" id="macos-diagrams" data-source="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b" aria-label="macOS package diagrams" hidden>
+  <fieldset class="diagram-picker">
+    <legend>Choose a macOS diagram</legend>
+    <div class="diagram-options"></div>
+  </fieldset>
+  <div class="diagram-legend">
+    <ul aria-label="Diagram legend">
+      <li><svg width="18" height="16" aria-hidden="true"><rect class="node action" x="1" y="1" width="16" height="14" rx="3"/></svg>Build or installation action</li>
+      <li><svg width="18" height="16" aria-hidden="true"><rect class="node artifact" x="1" y="1" width="16" height="14" rx="3"/></svg>File or directory</li>
+    </ul>
+  </div>
+  <svg class="component-graph" role="group" aria-labelledby="macos-graph-title macos-graph-desc"></svg>
+  <div class="release-step-controls" role="group" aria-label="Walkthrough controls">
+    <div class="profile-step-pair">
+      <button type="button" data-action="back"><span aria-hidden="true">←</span> Back</button>
+      <button type="button" data-action="next">Next <span aria-hidden="true">→</span></button>
+    </div>
+    <span data-step-count></span>
+  </div>
+  <figcaption class="profile-captions" aria-live="polite" aria-atomic="true"></figcaption>
+</figure><script type="module" src="../../assets/js/macos-package.js"></script>
+<section id="macos-files" class="package-contents" aria-label="Inside the mounted Alto volume" hidden>
+  <h4>Inside the mounted Alto volume</h4>
+  <p>The release image opens as a volume named Alto. Finder presents the app bundle as one item. Choose Show Package Contents on Alto.app to see the folders inside. The filename uses version 0.0.4 as an example.</p>
+  <div class="map-root">
+    <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-archive"/></svg>
+    <code>alto-0.0.4-macos-arm64.dmg</code>
+  </div>
+  <ul class="map-branches">
+    <li>
+      <div class="map-row">
+        <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-app"/></svg>
+        <code class="filename">Alto.app/</code>
+        <span class="file-role">Signed application bundle produced by PyInstaller.</span>
+      </div>
+      <ul class="map-branches">
+        <li>
+          <div class="map-row">
+            <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-folder"/></svg>
+            <code class="filename">Contents/</code>
+            <span class="file-role">The bundle metadata, executable, libraries, and resources travel together.</span>
+          </div>
+          <ul class="map-branches">
+            <li>
+              <div class="map-row">
+                <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-notice"/></svg>
+                <code class="filename">Info.plist</code>
+                <span class="file-role">Names the executable and identifies the bundle as io.github.altosaurus.alto.</span>
+              </div>
+            </li>
+            <li>
+              <div class="map-row">
+                <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-app"/></svg>
+                <code class="filename">MacOS/alto</code>
+                <span class="file-role">Native arm64 executable that starts Alto.</span>
+              </div>
+            </li>
+            <li>
+              <div class="map-row">
+                <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-runtime"/></svg>
+                <code class="filename">Frameworks/</code>
+                <span class="file-role">Bundled native dependencies, including Python and Qt libraries.</span>
+              </div>
+            </li>
+            <li>
+              <div class="map-row">
+                <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-folder"/></svg>
+                <code class="filename">Resources/</code>
+                <span class="file-role">Includes Alto assets, the app icon, LICENSE, THIRD_PARTY_NOTICES.md, and the licenses directory.</span>
+              </div>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li>
+      <div class="map-row">
+        <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-folder"/></svg>
+        <code class="filename">Applications → /Applications</code>
+        <span class="file-role">A symbolic link created by the build. Dropping the app here copies it into the Mac’s Applications folder.</span>
+      </div>
+    </li>
+  </ul>
+</section><section id="macos-compiler" aria-label="Disk image creation command" hidden>
+  <h4>Disk image creation command</h4>
+  <pre><code>hdiutil create -volname Alto -srcfolder "$STAGE" -fs HFS+ -format UDZO "$WORK/$DMG"</code></pre>
+  <p><code>$STAGE</code> contains the checked app bundle and Applications link. The script writes the compressed image into its temporary work directory, signs and verifies it, then moves it to <code>dist/</code>.</p>
+</section><section id="macos-install-paths" aria-label="Installation details" hidden>
+  <h4>macOS installation and launch</h4>
+  <p>Open the DMG, drag <strong>Alto</strong> onto <strong>Applications</strong>, wait for the copy to finish, and eject the Alto volume. Open the installed copy in Finder or search for it with Spotlight.</p>
+  <dl class="install-files">
+    <dt>Mounted download · <code>/Volumes/Alto/</code></dt>
+    <dd>This is the usual mount location when the name is available. The Applications link points outside the read-only volume to <code>/Applications</code>.</dd>
+    <dt>Installed app · <code>/Applications/Alto.app</code></dt>
+    <dd>Finder copies the whole bundle, preserving its internal layout. Its libraries, icon, recordings, and notices stay inside the app after the image is ejected.</dd>
+    <dt>Application identity · <code>Contents/Info.plist</code></dt>
+    <dd>Launch Services discovers application bundles through Finder and standard locations such as Applications. <code>CFBundleIdentifier</code> identifies Alto as <code>io.github.altosaurus.alto</code>. <code>CFBundleExecutable</code> names <code>alto</code>, so opening the bundle launches <code>/Applications/Alto.app/Contents/MacOS/alto</code>.</dd>
+  </dl>
+  <aside class="admonition seealso">
+    <p class="admonition-title">See also</p>
+    <ul>
+      <li><a href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/scripts/build-macos.sh">Alto’s disk-image build</a></li>
+      <li><a href="https://developer.apple.com/library/archive/documentation/CoreFoundation/Conceptual/CFBundles/BundleTypes/BundleTypes.html">Apple’s bundle structure guide</a></li>
+      <li><a href="https://developer.apple.com/library/archive/documentation/Carbon/Conceptual/LaunchServicesConcepts/LSCConcepts/LSCConcepts.html">Apple’s Launch Services guide</a></li>
+    </ul>
+  </aside>
+</section></section>
 <section id="published-release">
 <h2>Published release</h2>
 <p>The candidate contains all three verified downloads, the corresponding Qt, PySide/Shiboken, and Linux source archives, the source commit, and each platform’s installed Python package versions. After review, a maintainer pushes an annotated version tag naming the candidate artifact ID and ZIP checksum. The publisher checks the tag, commit, and hashes, stages the downloads in a GitHub draft, and verifies their hashes before publishing. The release includes <code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code> and its Ed25519 signature, <code class="docutils literal notranslate"><span class="pre">SHA256SUMS.sig</span></code>. Alto’s updater verifies the signature first, then uses the authenticated checksum to verify the download for the learner’s platform.</p>
