@@ -46,11 +46,13 @@ export function mountReleaseDiagrams(figure, views, fileRoles) {
                           : [[395,45],[120,155],[395,155],[670,155],[395,265]];
     } else if (compact) {
       positions = view.steps.map((_, index) => [172, 39 + index * 88]);
+    } else if (view.pairedInputs) {
+      positions = [[120,55],[120,189],[395,122],[670,122],[670,273],[395,273]];
     } else {
       positions = [[120,80],[395,80],[670,80],[670,228],[395,228],[120,228]];
     }
 
-    graph.setAttribute("viewBox", compact ? "0 0 344 523" : "0 0 790 310");
+    graph.setAttribute("viewBox", compact ? "0 0 344 523" : `0 0 790 ${view.pairedInputs ? 328 : 310}`);
     const marker = svgElement("marker", {
       id: figure.id + "-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5,
       markerWidth: 6, markerHeight: 6, orient: "auto",
@@ -81,8 +83,19 @@ export function mountReleaseDiagrams(figure, views, fileRoles) {
         }
       }
     } else {
-      positions.slice(1).forEach(([x, y], index) => {
-        const [previousX, previousY] = positions[index];
+      let chain = positions;
+      if (view.pairedInputs) {
+        if (compact) {
+          edge("M63 39 H35 V215 H63");
+          edge("M172 164 V178");
+        } else {
+          edge("M227 55 H251 V107 H288");
+          edge("M227 189 H251 V137 H288");
+        }
+        chain = positions.slice(2);
+      }
+      chain.slice(1).forEach(([x, y], index) => {
+        const [previousX, previousY] = chain[index];
         const dx = Math.sign(x - previousX) * width / 2;
         const dy = Math.sign(y - previousY) * height / 2;
         edge(`M${previousX + dx} ${previousY + dy} L${x - dx} ${y - dy}`);
@@ -105,11 +118,16 @@ export function mountReleaseDiagrams(figure, views, fileRoles) {
       );
       group.append(
         svgElement("rect", { class: "node " + item.kind, x: left, y: y - height / 2, width, height, rx: 6 }),
-        svgElement("text", { class: "step-title", x, y: y - (compact ? 18 : 16), "text-anchor": "middle" }, item.number + " · " + item.title),
+        svgElement("text", { class: "step-title", x: item.icon ? left + 33 : x, y: y - (compact ? 18 : 16), "text-anchor": item.icon ? "start" : "middle" }, item.number + " · " + item.title),
         svgElement("path", { class: "link", d: `M${left} ${y - 7} h${width}` }),
         svgElement("text", { class: "step-detail", x, y: y + (compact ? 8 : 11), "text-anchor": "middle" }, item.detail),
         fileLink,
       );
+      if (item.icon) {
+        const icon = svgElement("svg", { x: left + 8, y: y - (compact ? 34 : 32), width: 19, height: 19, class: "map-icon", "aria-hidden": "true" });
+        icon.append(svgElement("use", { href: "#file-map-" + item.icon }));
+        group.append(icon);
+      }
       graph.append(group);
     });
     showStep();

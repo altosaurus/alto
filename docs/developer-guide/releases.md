@@ -110,7 +110,11 @@ On Windows, `build-windows.ps1` freezes the app into a folder containing `alto.e
 - [Inno Setup recipe]({{ source }}/packaging/windows/alto.iss)
 :::
 
-The build tests installation, launch, and removal. The release workflow then signs the finished installer with Microsoft Artifact Signing and verifies its timestamped Authenticode signature.
+The build script tests installation, launch, an in-place update, and removal both with and without the learner’s data. The workflow uploads the tested installer as the `windows` artifact, alongside separate artifacts for the Python package inventory and Qt sources. The `sign-windows` job in `release.yml` takes that installer, signs it with Microsoft Artifact Signing, verifies its timestamped Authenticode signature, and uploads it as `windows-signed` for the candidate.
+
+{% include package-walkthrough.html platform="windows" name="Windows" %}
+
+{% include windows-package-files.html %}
 
 ## macOS disk image
 

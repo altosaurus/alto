@@ -1,0 +1,85 @@
+<section id="windows-files" class="package-contents" aria-label="Files embedded in Setup" hidden>
+  <h4>Files embedded in Setup</h4>
+  <p>The tree shows the payload by its destination inside the chosen Alto folder. Setup also embeds the wizard and its license text. The filename uses version 0.0.4 as an example.</p>
+  <div class="map-root">
+    <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-archive"/></svg>
+    <code>alto-0.0.4-windows-x64-setup.exe</code>
+  </div>
+  <ul class="map-branches">
+    <li>
+      <div class="map-row">
+        <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-app"/></svg>
+        <code class="filename">alto.exe</code>
+        <span class="file-role">The PyInstaller executable contains Alto’s launcher and the multi-size Windows icon.</span>
+      </div>
+    </li>
+    <li>
+      <div class="map-row">
+        <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-runtime"/></svg>
+        <code class="filename">_internal/</code>
+        <span class="file-role">Python and Qt libraries, plugins, and Alto’s bundled data, including fonts and recordings.</span>
+      </div>
+    </li>
+    <li>
+      <div class="map-row">
+        <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-license"/></svg>
+        <code class="filename">licenses/</code>
+        <span class="file-role">Notices collected from the bundled dependencies.</span>
+      </div>
+      <ul class="map-branches">
+        <li>
+          <div class="map-row">
+            <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-notice"/></svg>
+            <code class="filename">Qt\README.txt</code>
+            <span class="file-role">Identifies the Qt sources corresponding to the installed libraries.</span>
+          </div>
+        </li>
+        <li>
+          <div class="map-row">
+            <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-notice"/></svg>
+            <code class="filename">Microsoft\microsoft-components.txt</code>
+            <span class="file-role">Terms supplied by the Inno Setup recipe for Microsoft code in the compiled program.</span>
+          </div>
+        </li>
+      </ul>
+    </li>
+    <li>
+      <div class="map-row">
+        <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-license"/></svg>
+        <code class="filename">LICENSE</code>
+        <span class="file-role">Alto’s license, copied from the checkout root.</span>
+      </div>
+    </li>
+    <li>
+      <div class="map-row">
+        <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-notice"/></svg>
+        <code class="filename">THIRD_PARTY_NOTICES.md</code>
+        <span class="file-role">Third-party credits, copied from the checkout root.</span>
+      </div>
+    </li>
+  </ul>
+</section>
+<section id="windows-compiler" aria-label="Inno Setup compiler inputs" hidden>
+  <h4>Inno Setup compiler inputs</h4>
+  <p><code>scripts/build-windows.ps1</code> invokes <code>ISCC.exe</code> with <code>packaging\windows\alto.iss</code>. It passes the frozen folder as <code>/DSourceDir</code>, the release directory as <code>/DOutputDir</code>, and the version as <code>/DAppVersion</code>. The recipe sets <code>Compression=lzma2</code> and <code>SolidCompression=yes</code>. For version 0.0.4, the result is <code>dist\alto-0.0.4-windows-x64-setup.exe</code>.</p>
+</section>
+<section id="windows-install-paths" aria-label="Installation details" hidden>
+  <h4>Windows installation and launch</h4>
+  <p>Run the downloaded setup executable and follow the wizard. These paths assume the default installation for the current Windows account.</p>
+  <dl class="install-files">
+    <dt>Program · <code>%LOCALAPPDATA%\Programs\Alto\alto.exe</code></dt>
+    <dd>Setup extracts the application, its <code>_internal</code> folder, and the license files here. If required, Setup downloads <code>vc_redist.x64.exe</code> separately from Microsoft and verifies its signature before running it.</dd>
+    <dt>Start menu · <code>%APPDATA%\Microsoft\Windows\Start Menu\Programs\Alto.lnk</code></dt>
+    <dd>The <code>[Icons]</code> rule creates a shortcut in the current user’s Programs folder. Start lists it as Alto. Selecting it runs the installed <code>alto.exe</code>, whose embedded icon represents the app. Choosing the optional desktop shortcut adds another link to the same target.</dd>
+    <dt>Installed apps · <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall</code></dt>
+    <dd>Inno Setup creates an entry under Alto’s stable application ID and records how to run the uninstaller. Settings uses this entry for removal. On a fresh install the uninstaller is typically <code>unins000.exe</code> in Alto’s program folder.</dd>
+  </dl>
+  <aside class="admonition seealso">
+    <p class="admonition-title">See also</p>
+    <ul>
+      <li><a href="{{ source }}/packaging/windows/alto.iss">Alto’s Inno Setup recipe</a></li>
+      <li><a href="https://jrsoftware.org/inno-setup/documentation/topic_consts.htm">Inno Setup directory constants</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/windows/win32/shell/knownfolderid">Windows known folders</a></li>
+    </ul>
+  </aside>
+</section>
