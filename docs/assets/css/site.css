@@ -539,15 +539,15 @@ article:has(.os-picker input[value="macos"]:checked) [data-platforms]:not([data-
 .window-diagrams:has(input[value="rebuild"]:checked) [data-view="rebuild"] { visibility: visible; }
 .window-diagram-panels .component-graph { max-width: 36rem; margin-inline: auto; }
 
-#alto-step-controls:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-block: 1.25rem .5rem; border-top: 1px solid var(--line); }
+:is(#alto-step-controls, .release-step-controls):not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-block: 1.25rem .5rem; border-top: 1px solid var(--line); }
 .profile-step-pair { display: inline-flex; }
-#alto-step-controls button { display: inline-flex; align-items: center; justify-content: center; gap: .4em; min-height: 44px; padding: .55em .8em; font: inherit; font-weight: 600; line-height: 1.2; color: var(--fg); cursor: pointer; }
+:is(#alto-step-controls, .release-step-controls) button { display: inline-flex; align-items: center; justify-content: center; gap: .4em; min-height: 44px; padding: .55em .8em; font: inherit; font-weight: 600; line-height: 1.2; color: var(--fg); cursor: pointer; }
 .profile-step-pair button { background: var(--panel); border: 1px solid var(--muted); }
 .profile-step-pair [data-action="back"] { border-radius: 6px 0 0 6px; }
 .profile-step-pair [data-action="next"] { border-radius: 0 6px 6px 0; border-inline-start: 0; }
 #alto-step-controls [data-action="play"] { min-width: 4.5em; font-size: .9em; color: var(--muted); background: transparent; border: 0; border-radius: 6px; }
-#alto-step-controls button:hover { color: var(--accent); background: var(--accent-soft); }
-#alto-step-controls button:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--accent); outline-offset: 2px; }
+:is(#alto-step-controls, .release-step-controls) button:hover { color: var(--accent); background: var(--accent-soft); }
+:is(#alto-step-controls, .release-step-controls) button:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--accent); outline-offset: 2px; }
 #alto-profiles .profile-overview { max-width: 100%; height: auto; }
 #alto-profiles [hidden] { display: none; }
 .diagram-title { margin: var(--walkthrough-gap) 0 0; font-weight: 600; }
@@ -574,6 +574,22 @@ article:has(.os-picker input[value="macos"]:checked) [data-platforms]:not([data-
 .diagram-legend li { display: flex; align-items: center; gap: .45rem; }
 .diagram-legend svg { flex: none; }
 .component-graph .featured { fill:color-mix(in srgb,var(--accent) 10%,var(--bg)); }
+/* Release workflow actions and artifacts use the same colors as their legend. */
+.release-workflow .node.action { fill: color-mix(in srgb, var(--accent) 12%, var(--bg)); stroke: var(--accent); }
+.release-workflow .node.artifact { fill: color-mix(in srgb, var(--code-string) 14%, var(--bg)); stroke: var(--code-string); }
+.release-workflow .current .node { stroke-width: 3.5; }
+.release-workflow .current .step-title { font-weight: 800; }
+.release-workflow .step-title { font-size: 17px; font-weight: 600; }
+.release-workflow .step-detail { font-size: 15px; }
+.release-workflow .step-file { fill: var(--accent); font-size: 14px; text-decoration: underline; }
+.release-workflow .component-graph a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.release-workflow .step-files { margin: .5rem 0 0; padding-inline-start: 1.25rem; }
+.release-workflow .step-files a { overflow-wrap: anywhere; }
+.release-workflow .component-graph { margin-inline: auto; max-width: 48rem; }
+.release-workflow .compact { max-width: 23rem; }
+.release-workflow .profile-captions > div { grid-area: 1 / 1; visibility: hidden; }
+.release-workflow .profile-captions > .selected { visibility: visible; }
+.release-workflow .profile-captions p { margin-top: .25rem; overflow-wrap: anywhere; }
 .component-graph .on-line { paint-order:stroke; stroke:var(--bg); stroke-width:5; stroke-linejoin:round; }
 
 /* AppSession relationship maps use the same component and lifetime colors as MainWindow. */
