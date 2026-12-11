@@ -1,0 +1,23 @@
+<figure class="component-diagrams release-workflow" id="release-diagrams" data-source="{{ source }}" aria-label="Release workflow diagrams" hidden>
+  <fieldset class="diagram-picker">
+    <legend>Choose a diagram</legend>
+    <div class="diagram-options"></div>
+  </fieldset>
+  <div class="diagram-legend">
+    <ul aria-label="Diagram legend">
+      <li><svg width="18" height="16" aria-hidden="true"><rect class="node action" x="1" y="1" width="16" height="14" rx="3"/></svg>Workflow action</li>
+      <li><svg width="18" height="16" aria-hidden="true"><rect class="node artifact" x="1" y="1" width="16" height="14" rx="3"/></svg>Release artifact</li>
+    </ul>
+  </div>
+  <svg class="component-graph" role="group" aria-labelledby="release-graph-title release-graph-desc"></svg>
+  <div class="release-step-controls" role="group" aria-label="Walkthrough controls">
+    <div class="profile-step-pair">
+      <button type="button" data-action="back"><span aria-hidden="true">←</span> Back</button>
+      <button type="button" data-action="next">Next <span aria-hidden="true">→</span></button>
+    </div>
+    <span data-step-count></span>
+  </div>
+  <figcaption class="profile-captions" aria-live="polite" aria-atomic="true"></figcaption>
+</figure>
+<noscript><p>The three native builds run in parallel. A maintainer reviews their release candidate and pushes an annotated tag. The publishing workflow verifies the candidate before making its downloads available.</p></noscript>
+<script type="module" src="{{ '/assets/js/release-workflow.js' | relative_url }}"></script>

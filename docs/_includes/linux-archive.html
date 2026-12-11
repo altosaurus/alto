@@ -1,0 +1,491 @@
+<figure class="component-diagrams release-workflow" id="linux-archive-diagrams" data-source="{{ source }}" aria-label="Linux archive diagrams" hidden>
+  <fieldset class="diagram-picker">
+    <legend>Choose a Linux archive diagram</legend>
+    <div class="diagram-options"></div>
+  </fieldset>
+  <section class="package-contents" id="linux-archive-contents" aria-labelledby="archive-map-title" hidden>
+    <h4 id="archive-map-title">Inside the Linux download</h4>
+    <p>Extracting the archive produces one folder. Here is its layout for version 0.0.4 on x86-64.</p>
+    <div class="map-root">
+      <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-archive"/></svg>
+      <code>alto-0.0.4-linux-x86_64/</code>
+    </div>
+    <ul class="map-branches">
+      <li>
+        <div class="map-row">
+          <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-shell"/></svg>
+          <code class="filename">install.sh</code>
+          <span class="file-role">Shell script. Run <code>sh install.sh install</code> after extraction to install Alto for the current user.<small>From <code>packaging/linux/install.sh</code></small></span>
+        </div>
+      </li>
+      <li>
+        <div class="map-row">
+          <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-book"/></svg>
+          <code class="filename">README.txt</code>
+          <span class="file-role">Instructions for installing, updating, and removing Alto.<small>From <code>packaging/linux/README.txt</code></small></span>
+        </div>
+      </li>
+      <li>
+        <div class="map-row">
+          <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-folder"/></svg>
+          <code class="filename">alto/</code>
+          <span class="file-role">The build moves this application folder into the archive as a unit.<small>From <code>$WORK/dist/alto/</code></small></span>
+        </div>
+        <ul class="map-branches">
+          <li>
+            <div class="map-row">
+              <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-app"/></svg>
+              <code class="filename">alto</code>
+              <span class="file-role">Executable that launches the music trainer.</span>
+            </div>
+          </li>
+          <li>
+            <div class="map-row">
+              <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-runtime"/></svg>
+              <code class="filename">_internal/</code>
+              <span class="file-role">Python runtime, Qt libraries and plugins, fonts, and recordings.</span>
+            </div>
+          </li>
+          <li>
+            <div class="map-row">
+              <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-folder"/></svg>
+              <code class="filename">licenses/</code>
+              <span class="file-role">Notices collected for the bundled dependencies.</span>
+            </div>
+          </li>
+          <li>
+            <div class="map-row">
+              <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-license"/></svg>
+              <code class="filename">LICENSE</code>
+              <span class="file-role">Alto’s license, kept with the installed program.</span>
+            </div>
+          </li>
+          <li>
+            <div class="map-row">
+              <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-notice"/></svg>
+              <code class="filename">THIRD_PARTY_NOTICES.md</code>
+              <span class="file-role">Third-party credits, kept with the installed program.</span>
+            </div>
+          </li>
+        </ul>
+      </li>
+      <li>
+        <div class="map-row">
+          <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-folder"/></svg>
+          <code class="filename">icons/</code>
+          <span class="file-role">The installer copies these images into the user’s icon theme.</span>
+        </div>
+        <ul class="map-branches">
+          <li>
+            <div class="map-row">
+              <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-image"/></svg>
+              <code class="filename">icon-256.png</code>
+              <span class="file-role">256 × 256 application menu icon.<small>From <code>alto/assets/icon-256.png</code></small></span>
+            </div>
+          </li>
+          <li>
+            <div class="map-row">
+              <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-image"/></svg>
+              <code class="filename">icon.png</code>
+              <span class="file-role">512 × 512 application menu icon.<small>From <code>alto/assets/icon.png</code></small></span>
+            </div>
+          </li>
+        </ul>
+      </li>
+      <li>
+        <div class="map-row">
+          <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-license"/></svg>
+          <code class="filename">LICENSE</code>
+          <span class="file-role">Alto’s license at the archive root.<small>From <code>LICENSE</code></small></span>
+        </div>
+      </li>
+      <li>
+        <div class="map-row">
+          <svg class="map-icon" aria-hidden="true" focusable="false"><use href="#file-map-notice"/></svg>
+          <code class="filename">THIRD_PARTY_NOTICES.md</code>
+          <span class="file-role">Third-party credits at the archive root.<small>From <code>THIRD_PARTY_NOTICES.md</code></small></span>
+        </div>
+      </li>
+    </ul>
+  </section>
+  <div class="diagram-legend">
+    <ul aria-label="Diagram legend">
+      <li><svg width="18" height="16" aria-hidden="true"><rect class="node action" x="1" y="1" width="16" height="14" rx="3"/></svg>Build action</li>
+      <li><svg width="18" height="16" aria-hidden="true"><rect class="node artifact" x="1" y="1" width="16" height="14" rx="3"/></svg>Build artifact</li>
+    </ul>
+  </div>
+  <section id="archive-system" aria-labelledby="archive-system-label" hidden>
+    <h4 id="archive-system-label">Linux archive assembly</h4>
+    <p>The arrows trace files from their producers to the release download. The dashed boundary groups the work that <code>scripts/build-linux.sh</code> coordinates.</p>
+    <div class="diagram-legend">
+      <ul aria-label="System diagram legend">
+        <li><svg width="18" height="16" aria-hidden="true"><rect class="node artifact" x="1" y="1" width="16" height="14" rx="3"/></svg>Files or directories</li>
+        <li><svg width="18" height="16" aria-hidden="true"><rect class="node action" x="1" y="1" width="16" height="14" rx="3"/></svg>Packaging tool</li>
+      </ul>
+    </div>
+    <svg class="component-graph system-wide" viewBox="0 0 800 588" role="img" aria-labelledby="system-title-wide system-desc-wide">
+      <title id="system-title-wide">Linux archive assembly</title>
+      <desc id="system-desc-wide">The build script copies the repository’s installer, instructions, notices, and menu icons into a staging folder and moves the checked application bundle under alto/. Tar reads the staging folder and writes a gzip-compressed archive under dist/.</desc>
+      <defs>
+        <marker id="system-arrow-wide" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 0L10 5L0 10Z" fill="var(--muted)"/>
+        </marker>
+      </defs>
+      <rect class="system-boundary" x="4" y="266" width="792" height="207" rx="8"/>
+      <text x="16" y="289" class="system-heading" text-anchor="start">scripts/build-linux.sh</text>
+      <g class="system-component">
+        <rect class="node artifact" x="8" y="5" width="362" height="198" rx="6"/>
+        <svg x="20" y="15" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="47" y="30" class="system-heading" text-anchor="start">Repository checkout</text>
+        <path class="link" d="M8 42h362"/>
+        <svg x="20" y="51" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-shell"/></svg>
+        <text x="47" y="65" class="system-row" text-anchor="start">packaging/linux/install.sh</text>
+        <svg x="20" y="75" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-book"/></svg>
+        <text x="47" y="89" class="system-row" text-anchor="start">packaging/linux/README.txt</text>
+        <svg x="20" y="99" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-license"/></svg>
+        <text x="47" y="113" class="system-row" text-anchor="start">LICENSE</text>
+        <svg x="20" y="123" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+        <text x="47" y="137" class="system-row" text-anchor="start">THIRD_PARTY_NOTICES.md</text>
+        <svg x="20" y="147" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-image"/></svg>
+        <text x="47" y="161" class="system-row" text-anchor="start">alto/assets/icon-256.png</text>
+        <svg x="20" y="171" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-image"/></svg>
+        <text x="47" y="185" class="system-row" text-anchor="start">alto/assets/icon.png</text>
+      </g>
+      <g class="system-component">
+        <rect class="node artifact" x="430" y="5" width="362" height="174" rx="6"/>
+        <svg x="442" y="15" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+        <text x="469" y="30" class="system-heading" text-anchor="start">Checked app bundle · $WORK/dist/alto/</text>
+        <path class="link" d="M430 42h362"/>
+        <svg x="442" y="51" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+        <text x="469" y="65" class="system-row" text-anchor="start">alto  ·  executable</text>
+        <svg x="442" y="75" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-runtime"/></svg>
+        <text x="469" y="89" class="system-row" text-anchor="start">_internal/  ·  Python, Qt, assets</text>
+        <svg x="442" y="99" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="469" y="113" class="system-row" text-anchor="start">licenses/  ·  dependency notices</text>
+        <svg x="442" y="123" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-license"/></svg>
+        <text x="469" y="137" class="system-row" text-anchor="start">LICENSE</text>
+        <svg x="442" y="147" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+        <text x="469" y="161" class="system-row" text-anchor="start">THIRD_PARTY_NOTICES.md</text>
+      </g>
+      <path d="M152 203V311" class="overview-edge" marker-end="url(#system-arrow-wide)"/>
+      <path d="M611 179V236H320V311" class="overview-edge" marker-end="url(#system-arrow-wide)"/>
+      <text x="164" y="240" class="system-edge" text-anchor="start">copy files</text>
+      <text x="452" y="226" class="system-edge" text-anchor="start">move folder</text>
+      <g class="system-component">
+        <rect class="node artifact" x="19" y="311" width="344" height="150" rx="6"/>
+        <svg x="31" y="321" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="58" y="336" class="system-heading" text-anchor="start">Staging folder · $WORK/$NAME/</text>
+        <path class="link" d="M19 348h344"/>
+        <svg x="31" y="357" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="58" y="371" class="system-row" text-anchor="start">alto/  ·  complete app bundle</text>
+        <svg x="31" y="381" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="58" y="395" class="system-row" text-anchor="start">icons/  ·  both PNGs</text>
+        <svg x="31" y="405" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-shell"/></svg>
+        <text x="58" y="419" class="system-row" text-anchor="start">install.sh and README.txt</text>
+        <svg x="31" y="429" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+        <text x="58" y="443" class="system-row" text-anchor="start">LICENSE and third-party notices</text>
+      </g>
+      <path d="M363 389H493" class="overview-edge" marker-end="url(#system-arrow-wide)"/>
+      <text x="428" y="379" class="system-edge" text-anchor="middle">read folder</text>
+      <g class="system-component">
+        <rect class="node action" x="493" y="339" width="286" height="100" rx="6"/>
+        <svg x="505" y="349" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-runtime"/></svg>
+        <text x="532" y="364" class="system-heading" text-anchor="start">tar + gzip</text>
+        <path class="link" d="M493 376h286"/>
+        <text x="506" y="399" class="system-row" text-anchor="start">tar -c collects paths and files.</text>
+        <text x="506" y="423" class="system-row" text-anchor="start">gzip (-z) compresses the stream.</text>
+      </g>
+      <path d="M636 439V501" class="overview-edge" marker-end="url(#system-arrow-wide)"/>
+      <text x="649" y="492" class="system-edge" text-anchor="start">write file</text>
+      <g class="system-component">
+        <rect class="node artifact" x="482" y="501" width="308" height="75" rx="6"/>
+        <svg x="494" y="511" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-archive"/></svg>
+        <text x="521" y="526" class="system-heading" text-anchor="start">Linux download</text>
+        <path class="link" d="M482 538h308"/>
+        <text x="495" y="561" class="system-row" text-anchor="start">dist/alto-0.0.4-linux-x86_64.tar.gz</text>
+      </g>
+    </svg>
+    <svg class="component-graph system-narrow" viewBox="0 0 320 930" role="img" aria-labelledby="system-title-narrow system-desc-narrow">
+      <title id="system-title-narrow">Linux archive assembly</title>
+      <desc id="system-desc-narrow">The build script copies the repository’s installer, instructions, notices, and menu icons into a staging folder and moves the checked application bundle under alto/. Tar reads the staging folder and writes a gzip-compressed archive under dist/.</desc>
+      <defs>
+        <marker id="system-arrow-narrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 0L10 5L0 10Z" fill="var(--muted)"/>
+        </marker>
+      </defs>
+      <rect class="system-boundary" x="4" y="479" width="312" height="324" rx="8"/>
+      <text x="16" y="502" class="system-heading" text-anchor="start">scripts/build-linux.sh</text>
+      <path d="M40 103H13V567H27" class="overview-edge" marker-end="url(#system-arrow-narrow)"/>
+      <path d="M169 403V514H169V530" class="overview-edge" marker-end="url(#system-arrow-narrow)"/>
+      <path d="M169 681V715" class="overview-edge" marker-end="url(#system-arrow-narrow)"/>
+      <path d="M169 789V844" class="overview-edge" marker-end="url(#system-arrow-narrow)"/>
+      <g class="system-component">
+        <rect class="node artifact" x="40" y="4" width="275" height="198" rx="6"/>
+        <svg x="52" y="14" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="79" y="29" class="system-heading" text-anchor="start">Repository checkout</text>
+        <path class="link" d="M40 41h275"/>
+        <svg x="52" y="50" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-shell"/></svg>
+        <text x="79" y="64" class="system-row" text-anchor="start">packaging/linux/install.sh</text>
+        <svg x="52" y="74" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-book"/></svg>
+        <text x="79" y="88" class="system-row" text-anchor="start">packaging/linux/README.txt</text>
+        <svg x="52" y="98" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-license"/></svg>
+        <text x="79" y="112" class="system-row" text-anchor="start">LICENSE</text>
+        <svg x="52" y="122" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+        <text x="79" y="136" class="system-row" text-anchor="start">THIRD_PARTY_NOTICES.md</text>
+        <svg x="52" y="146" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-image"/></svg>
+        <text x="79" y="160" class="system-row" text-anchor="start">alto/assets/icon-256.png</text>
+        <svg x="52" y="170" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-image"/></svg>
+        <text x="79" y="184" class="system-row" text-anchor="start">alto/assets/icon.png</text>
+      </g>
+      <g class="system-component">
+        <rect class="node artifact" x="40" y="229" width="275" height="174" rx="6"/>
+        <svg x="52" y="239" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+        <text x="79" y="254" class="system-heading" text-anchor="start">Checked app bundle</text>
+        <path class="link" d="M40 266h275"/>
+        <svg x="52" y="275" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+        <text x="79" y="289" class="system-row" text-anchor="start">alto  ·  executable</text>
+        <svg x="52" y="299" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-runtime"/></svg>
+        <text x="79" y="313" class="system-row" text-anchor="start">_internal/  ·  Python, Qt, assets</text>
+        <svg x="52" y="323" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="79" y="337" class="system-row" text-anchor="start">licenses/  ·  dependency notices</text>
+        <svg x="52" y="347" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-license"/></svg>
+        <text x="79" y="361" class="system-row" text-anchor="start">LICENSE</text>
+        <svg x="52" y="371" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+        <text x="79" y="385" class="system-row" text-anchor="start">THIRD_PARTY_NOTICES.md</text>
+      </g>
+      <text x="180" y="452" class="system-edge" text-anchor="start">move folder</text>
+      <text x="21" y="466" class="system-edge" text-anchor="start">copy files</text>
+      <g class="system-component">
+        <rect class="node artifact" x="27" y="530" width="280" height="151" rx="6"/>
+        <svg x="39" y="540" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="66" y="555" class="system-heading" text-anchor="start">Staging folder · $WORK/$NAME/</text>
+        <path class="link" d="M27 567h280"/>
+        <svg x="39" y="576" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="66" y="590" class="system-row" text-anchor="start">alto/  ·  complete app bundle</text>
+        <svg x="39" y="600" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+        <text x="66" y="614" class="system-row" text-anchor="start">icons/  ·  both PNGs</text>
+        <svg x="39" y="624" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-shell"/></svg>
+        <text x="66" y="638" class="system-row" text-anchor="start">install.sh and README.txt</text>
+        <svg x="39" y="648" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+        <text x="66" y="662" class="system-row" text-anchor="start">LICENSE and third-party notices</text>
+      </g>
+      <g class="system-component">
+        <rect class="node action" x="27" y="715" width="280" height="74" rx="6"/>
+        <svg x="39" y="725" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-runtime"/></svg>
+        <text x="66" y="740" class="system-heading" text-anchor="start">tar + gzip</text>
+        <path class="link" d="M27 752h280"/>
+        <text x="40" y="775" class="system-row" text-anchor="start">Create and compress the archive.</text>
+      </g>
+      <text x="180" y="829" class="system-edge" text-anchor="start">write file</text>
+      <g class="system-component">
+        <rect class="node artifact" x="27" y="844" width="280" height="74" rx="6"/>
+        <svg x="39" y="854" width="18" height="18" class="system-icon" aria-hidden="true"><use href="#file-map-archive"/></svg>
+        <text x="66" y="869" class="system-heading" text-anchor="start">Linux download</text>
+        <path class="link" d="M27 881h280"/>
+        <text x="40" y="904" class="system-row" text-anchor="start">dist/alto-0.0.4-linux-x86_64.tar.gz</text>
+      </g>
+    </svg>
+    <p>The checked bundle already contains its license and credits. The two copies at the archive root come from the checkout. The download name shown uses version 0.0.4 on x86-64.</p>
+  </section>
+  <svg class="component-graph" role="group" aria-labelledby="linux-archive-graph-title linux-archive-graph-desc"></svg>
+  <div class="release-step-controls" role="group" aria-label="Walkthrough controls">
+    <div class="profile-step-pair">
+      <button type="button" data-action="back"><span aria-hidden="true">←</span> Back</button>
+      <button type="button" data-action="next">Next <span aria-hidden="true">→</span></button>
+    </div>
+    <span data-step-count=""></span>
+  </div>
+  <figcaption class="profile-captions" aria-live="polite" aria-atomic="true"></figcaption>
+</figure>
+<p id="archive-command" hidden><code>tar -C "$WORK" -czf "$ROOT/dist/$NAME.tar.gz" "$NAME"</code></p>
+<section id="installation-reference" hidden aria-label="Linux installation details">
+  <h4>Extraction and installation commands</h4>
+  <p>For version 0.0.4 on x86-64, run these commands in the directory containing the download.</p>
+  <pre><code>tar -xzf alto-0.0.4-linux-x86_64.tar.gz
+cd alto-0.0.4-linux-x86_64
+sh install.sh install</code></pre>
+  <h4>Installed files</h4>
+  <p>These are the defaults for the current user. <code>ALTO_PREFIX</code> sets the base for the program and command links. <code>XDG_DATA_HOME</code> sets the base for the desktop entry and icons.</p>
+  <dl class="install-files">
+    <dt><code>alto/</code> → <code>~/.local/opt/alto/</code></dt>
+    <dd>The installer copies the whole bundle, including the executable <code>alto</code>, <code>_internal/</code>, <code>licenses/</code>, <code>LICENSE</code>, and <code>THIRD_PARTY_NOTICES.md</code>.</dd>
+    <dt><code>install.sh</code> → <code>~/.local/opt/alto/alto-uninstall</code></dt>
+    <dd>The installer also writes <code>uninstall-paths.sh</code> alongside it to record the paths used during installation.</dd>
+    <dt><code>~/.local/bin/alto</code> and <code>~/.local/bin/alto-uninstall</code></dt>
+    <dd>These symbolic links point to the corresponding executables in <code>~/.local/opt/alto/</code>.</dd>
+    <dt><code>icons/icon-256.png</code> and <code>icons/icon.png</code></dt>
+    <dd>The installer copies these to <code>~/.local/share/icons/hicolor/256x256/apps/alto.png</code> and <code>~/.local/share/icons/hicolor/512x512/apps/alto.png</code>, respectively.</dd>
+    <dt><code>README.txt</code>, <code>LICENSE</code>, and <code>THIRD_PARTY_NOTICES.md</code> at the archive root</dt>
+    <dd>These copies stay in the extracted folder. The installed bundle carries its own license and notices.</dd>
+  </dl>
+  <h4>The launcher entry</h4>
+  <p>The installer creates <code>~/.local/share/applications/alto.desktop</code>. Here is the entry for a user whose home directory is <code>/home/sam</code>. The installer writes that user’s full executable path into <code>Exec</code>.</p>
+  <pre><code>[Desktop Entry]
+Type=Application
+Name=Alto
+Comment=Music theory trainer
+Exec="/home/sam/.local/opt/alto/alto"
+Icon=alto
+Terminal=false
+Categories=Education;Music;</code></pre>
+  <p>The launcher shows <strong>Alto</strong> using the named icon. When the user selects it, the desktop runs the <code>Exec</code> command without opening a terminal. <code>Categories</code> lets menus group the entry under education or music.</p>
+  <aside class="admonition seealso">
+    <p class="admonition-title">See also</p>
+    <ul>
+      <li>
+        <a href="{{ source }}/packaging/linux/install.sh">Alto’s Linux installer</a>
+      </li>
+      <li>
+        <a href="https://specifications.freedesktop.org/menu/latest/paths.html">Desktop menu file locations</a>
+      </li>
+      <li>
+        <a href="https://specifications.freedesktop.org/desktop-entry/latest/recognized-keys.html">Desktop entry fields</a>
+      </li>
+    </ul>
+  </aside>
+</section>
+<template id="install-graph-wide">
+  <svg xmlns="http://www.w3.org/2000/svg">
+    <title id="linux-archive-graph-title">From the Linux download to the application launcher</title>
+    <desc id="linux-archive-graph-desc">Extract the archive, run the installer, and follow its two outputs: the installed app and the desktop files. The launcher reads the desktop entry and runs the installed executable.</desc>
+    <defs>
+      <marker id="install-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0L10 5L0 10Z" fill="var(--muted)"/>
+      </marker>
+    </defs>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M220 55H279"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M509 55H564"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M681 102V139H181V183"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M681 102V183"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M620 299V364"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M436 412H181V299"/>
+    <text x="249" y="45" text-anchor="middle" class="install-edge">extract</text>
+    <text x="536" y="45" text-anchor="middle" class="install-edge">run</text>
+    <text x="202" y="172" text-anchor="start" class="install-edge">copy bundle and link commands</text>
+    <text x="666" y="171" text-anchor="end" class="install-edge">write entry and icons</text>
+    <text x="633" y="337" text-anchor="start" class="install-edge">desktop discovers entry</text>
+    <text x="307" y="400" text-anchor="middle" class="install-edge">launch via Exec</text>
+    <g class="install-node" data-step="1">
+      <rect class="node artifact" x="4" y="9" width="216" height="93" rx="6"/>
+      <svg x="14" y="18" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-archive"/></svg>
+      <text x="40" y="34" text-anchor="start" class="install-title step-title">1 · Linux download</text>
+      <path class="link" d="M4 45h216"/>
+      <text x="16" y="67" text-anchor="start" class="install-detail">Versioned .tar.gz file</text>
+      <text x="16" y="88" text-anchor="start" class="install-detail">in the download directory</text>
+    </g>
+    <g class="install-node" data-step="2">
+      <rect class="node artifact" x="279" y="9" width="230" height="93" rx="6"/>
+      <svg x="289" y="18" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+      <text x="315" y="34" text-anchor="start" class="install-title step-title">2 · Extracted folder</text>
+      <path class="link" d="M279 45h230"/>
+      <text x="291" y="67" text-anchor="start" class="install-detail">alto/ and icons/</text>
+      <text x="291" y="88" text-anchor="start" class="install-detail">install.sh, README.txt, notices</text>
+    </g>
+    <g class="install-node" data-step="3">
+      <rect class="node action" x="564" y="9" width="229" height="93" rx="6"/>
+      <svg x="574" y="18" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-shell"/></svg>
+      <text x="600" y="34" text-anchor="start" class="install-title step-title">3 · User installer</text>
+      <path class="link" d="M564 45h229"/>
+      <text x="576" y="67" text-anchor="start" class="install-detail">sh install.sh install</text>
+      <text x="576" y="88" text-anchor="start" class="install-detail">Run in the extracted folder.</text>
+    </g>
+    <g class="install-node" data-step="4">
+      <rect class="node artifact" x="12" y="183" width="337" height="116" rx="6"/>
+      <svg x="22" y="192" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+      <text x="48" y="208" text-anchor="start" class="install-title step-title">4 · Installed program</text>
+      <path class="link" d="M12 219h337"/>
+      <text x="24" y="241" text-anchor="start" class="install-detail">~/.local/opt/alto/alto</text>
+      <text x="24" y="262" text-anchor="start" class="install-detail">_internal/ and licenses/ stay beside it.</text>
+      <text x="24" y="283" text-anchor="start" class="install-detail">~/.local/bin/ holds the command links.</text>
+    </g>
+    <g class="install-node" data-step="5">
+      <rect class="node artifact" x="436" y="183" width="357" height="116" rx="6"/>
+      <svg x="446" y="192" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+      <text x="472" y="208" text-anchor="start" class="install-title step-title">5 · Desktop files</text>
+      <path class="link" d="M436 219h357"/>
+      <text x="448" y="241" text-anchor="start" class="install-detail">~/.local/share/applications/alto.desktop</text>
+      <text x="448" y="262" text-anchor="start" class="install-detail">Two alto.png sizes under icons/hicolor/</text>
+      <text x="448" y="283" text-anchor="start" class="install-detail">Name, Icon, and Exec describe the app.</text>
+    </g>
+    <g class="install-node" data-step="6">
+      <rect class="node action" x="436" y="364" width="357" height="91" rx="6"/>
+      <svg x="446" y="373" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+      <text x="472" y="389" text-anchor="start" class="install-title step-title">6 · Desktop launcher</text>
+      <path class="link" d="M436 400h357"/>
+      <text x="448" y="422" text-anchor="start" class="install-detail">Displays Alto with its icon.</text>
+      <text x="448" y="443" text-anchor="start" class="install-detail">Selecting Alto runs the installed executable.</text>
+    </g>
+  </svg>
+</template>
+<template id="install-graph-narrow">
+  <svg xmlns="http://www.w3.org/2000/svg">
+    <title id="linux-archive-graph-title">From the Linux download to the application launcher</title>
+    <desc id="linux-archive-graph-desc">Extract the archive, run the installer, and follow its two outputs: the installed app and the desktop files. The launcher reads the desktop entry and runs the installed executable.</desc>
+    <defs>
+      <marker id="install-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0L10 5L0 10Z" fill="var(--muted)"/>
+      </marker>
+    </defs>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M158 92v34"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M158 218v34"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M158 344V390"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M282 305H305V594H282"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M158 654V711"/>
+    <path class="overview-edge" marker-end="url(#install-arrow)" d="M32 752H12V454H32"/>
+    <text x="169" y="115" text-anchor="start" class="install-edge">extract</text>
+    <text x="169" y="240" text-anchor="start" class="install-edge">run</text>
+    <text x="165" y="375" text-anchor="start" class="install-edge">copy and link</text>
+    <text x="169" y="694" text-anchor="start" class="install-edge">discover entry</text>
+    <g class="install-node" data-step="1">
+      <rect class="node artifact" x="32" y="4" width="250" height="88" rx="6"/>
+      <svg x="42" y="13" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-archive"/></svg>
+      <text x="68" y="29" text-anchor="start" class="install-title step-title">1 · Linux download</text>
+      <path class="link" d="M32 40h250"/>
+      <text x="44" y="62" text-anchor="start" class="install-detail">Versioned .tar.gz file</text>
+      <text x="44" y="83" text-anchor="start" class="install-detail">in the download directory</text>
+    </g>
+    <g class="install-node" data-step="2">
+      <rect class="node artifact" x="32" y="126" width="250" height="92" rx="6"/>
+      <svg x="42" y="135" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-folder"/></svg>
+      <text x="68" y="151" text-anchor="start" class="install-title step-title">2 · Extracted folder</text>
+      <path class="link" d="M32 162h250"/>
+      <text x="44" y="184" text-anchor="start" class="install-detail">alto/ and icons/</text>
+      <text x="44" y="205" text-anchor="start" class="install-detail">install.sh, README.txt, notices</text>
+    </g>
+    <g class="install-node" data-step="3">
+      <rect class="node action" x="32" y="252" width="250" height="92" rx="6"/>
+      <svg x="42" y="261" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-shell"/></svg>
+      <text x="68" y="277" text-anchor="start" class="install-title step-title">3 · User installer</text>
+      <path class="link" d="M32 288h250"/>
+      <text x="44" y="310" text-anchor="start" class="install-detail">sh install.sh install</text>
+      <text x="44" y="331" text-anchor="start" class="install-detail">Writes program and desktop files.</text>
+    </g>
+    <g class="install-node" data-step="4">
+      <rect class="node artifact" x="32" y="390" width="250" height="114" rx="6"/>
+      <svg x="42" y="399" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+      <text x="68" y="415" text-anchor="start" class="install-title step-title">4 · Installed program</text>
+      <path class="link" d="M32 426h250"/>
+      <text x="44" y="448" text-anchor="start" class="install-detail">~/.local/opt/alto/alto</text>
+      <text x="44" y="469" text-anchor="start" class="install-detail">_internal/ and licenses/ beside it</text>
+      <text x="44" y="490" text-anchor="start" class="install-detail">Command links in ~/.local/bin/</text>
+    </g>
+    <g class="install-node" data-step="5">
+      <rect class="node artifact" x="32" y="540" width="250" height="114" rx="6"/>
+      <svg x="42" y="549" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-notice"/></svg>
+      <text x="68" y="565" text-anchor="start" class="install-title step-title">5 · Desktop files</text>
+      <path class="link" d="M32 576h250"/>
+      <text x="44" y="598" text-anchor="start" class="install-detail">applications/alto.desktop</text>
+      <text x="44" y="619" text-anchor="start" class="install-detail">icons/hicolor/ holds two PNGs.</text>
+      <text x="44" y="640" text-anchor="start" class="install-detail">Both under ~/.local/share/</text>
+    </g>
+    <g class="install-node" data-step="6">
+      <rect class="node action" x="32" y="711" width="250" height="92" rx="6"/>
+      <svg x="42" y="720" width="19" height="19" class="install-icon" aria-hidden="true"><use href="#file-map-app"/></svg>
+      <text x="68" y="736" text-anchor="start" class="install-title step-title">6 · Desktop launcher</text>
+      <path class="link" d="M32 747h250"/>
+      <text x="44" y="769" text-anchor="start" class="install-detail">Displays Alto with its icon.</text>
+      <text x="44" y="790" text-anchor="start" class="install-detail">Selection runs the Exec path.</text>
+    </g>
+  </svg>
+</template>
+<script type="module" src="{{ '/assets/js/linux-archive.js' | relative_url }}"></script>
