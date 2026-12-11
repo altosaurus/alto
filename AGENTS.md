@@ -1,7 +1,10 @@
 # Working preferences
 
 - Use American English spelling, grammar, vocabulary, and idioms in code, comments, docstrings, documentation, and user-facing text.
-- When sharing an image preview, include a browser-ready HTTP or HTTPS link and show the full URL so it can be opened or copied from a terminal.
+- When sharing a diagram, visualization, image preview, or web artifact, always include a clickable HTTP or HTTPS link
+  in the response. Show the full URL as the link text so it can be opened in a browser or copied from a terminal.
+  Include the link even when the preview is also embedded in chat. For local previews, start or reuse a local server
+  and verify that the URL serves the intended content before sharing it.
 - Use branches in the existing Alto repository for new work.
 - Leave changes uncommitted until the user explicitly asks to commit the current work. Each request applies only
   to the work it covers.
@@ -62,6 +65,10 @@
 
 ## Developer guide diagrams
 
+- Apply the guide’s diagram styles to proposals and previews from the first draft, including standalone web
+  artifacts and diagrams shared in chat. Start from the closest walkthrough in the docs and reuse its markup,
+  stylesheet, and controls. For build and packaging diagrams, use the Releases walkthrough’s action and artifact
+  nodes, legend, and step captions. Check the actual preview at narrow and wide widths in light and dark themes.
 - Use the [ProfileDialog walkthrough](docs/developer-guide/ui-components/profile-dialog.md#profile-switch-walkthrough)
   as the visual reference for component diagrams. Reuse `.component-graph` and its node, edge, and label styles
   in `docs/assets/css/site.css`. Draw class names above a divider and fields or methods below it. Connect arrows
