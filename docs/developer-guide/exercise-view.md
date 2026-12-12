@@ -66,10 +66,10 @@ The numbered region shows the answer controls inside `view.control_area`. In Not
 
 {% include exercise-view-source.html name="answer" %}
 
-Construction questions can ask the learner to place an answer in the music. The active control is available as `view.question_view.editor`. For example, a Key Signature Construction question requests a fork for choosing the number of sharps or flats. The question view creates it on demand and resets it for the next key signature.
+Construction questions can ask the learner to place an answer in the music. The active control is available as `view.question_view.editor`. For example, Key Signature Construction uses a two-row picker for the number of sharps or flats. The question view creates the picker on demand and resets it for the next key signature.
 
 :::{seealso}
-- [KeyFork]({{ '/api/alto.ui.practice.key_fork/class-keyfork/' | relative_url }})
+- [KeySignatureButtons]({{ '/api/alto.ui.practice.key_signature_buttons/class-keysignaturebuttons/' | relative_url }})
 :::
 
 For construction questions, the same answer area displays its `PlacementControls` row. In Scale Construction, **Place note** enters each note and **Answer** submits the completed scale. In Beat Construction, marking the first beat enables **Undo** and **Answer**. The Answer button asks QuestionView to read its active editor. The controller connects each submission to its matching grading method.

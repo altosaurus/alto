@@ -242,7 +242,7 @@ Open the [Code Review checklist]({{ '/roadmap/code-review/' | relative_url }}) t
 | `   │  ├─` [`exercise_page.py`]({{ source }}/alto/ui/practice/exercise_page.py) | Connects the exercise view, practice controller, and audio playback. | Planned |
 | `   │  ├─` [`exercise_toolbar.py`]({{ source }}/alto/ui/practice/exercise_toolbar.py) | Displays practice progress and provides access to exercise tools and settings. | Planned |
 | `   │  ├─` [`exercise_view.py`]({{ source }}/alto/ui/practice/exercise_view.py) | Arranges the exercise widgets, displays practice updates, and forwards learner input. | Planned |
-| `   │  ├─` [`key_fork.py`]({{ source }}/alto/ui/practice/key_fork.py) | Lets learners select the number of sharps or flats on a fork-shaped control. | Planned |
+| `   │  ├─` [`key_signature_buttons.py`]({{ source }}/alto/ui/practice/key_signature_buttons.py) | Lets learners select the number of sharps or flats on a two-row button control. | Planned |
 | `   │  ├─` [`options_guide.py`]({{ source }}/alto/ui/practice/options_guide.py) | Explains on the help pane what each of an exercise's settings does. | Planned |
 | `   │  ├─` [`placement_controls.py`]({{ source }}/alto/ui/practice/placement_controls.py) | Provides buttons for placing, undoing, and submitting construction answers. | Planned |
 | `   │  ├─` [`question_view.py`]({{ source }}/alto/ui/practice/question_view.py) | Displays the prompt and music and accepts input on the question’s editor. | Planned |
