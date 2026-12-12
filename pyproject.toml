@@ -98,6 +98,8 @@ alto = [
 ]
 
 [tool.setuptools.packages.find]
+# Local preview folders can contain symlinks back to the checkout.
+exclude = ["work.*"]
 include = [
     "alto*",
 ]
