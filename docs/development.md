@@ -620,11 +620,11 @@ the tutorial pages when they have been brought in.
 
 ### Sphinx documentation preview
 
-From the repository root, import the plugin tutorials, build the preview with the locked documentation dependencies, and serve it locally. Repeat the import to refresh the tutorial sources.
+From the repository root, import the plugin tutorials, build the preview with the locked app and documentation dependencies, and serve it locally. Repeat the import to refresh the tutorial sources.
 
 ```bash
 python scripts/tutorial_docs.py all
-uv run --isolated --locked --only-group docs sphinx-build -W -b dirhtml \
+uv run --isolated --locked --group docs --python 3.13 sphinx-build -W -b dirhtml \
   -d work/sphinx-preview/doctrees -c docs/_sphinx docs work/sphinx-preview/www/alto/dev
 python -m http.server 43220 --bind 127.0.0.1 --directory work/sphinx-preview/www
 ```
@@ -642,37 +642,30 @@ page uses the `source-listing.html` include with a repository-relative `path` an
 `start` and `end`. Choose text that identifies the first and last lines of the excerpt in that file.
 The build reads those lines from the source and renders the file header, line links, and highlighted code.
 
-## Keeping the docs and screenshots current
+<span id="keeping-the-docs-and-screenshots-current"></span>
 
-The current app screenshots in `docs/assets/img/` come in light and dark pairs. Regenerate them with `scripts/screenshots.py`:
+## Documentation screenshots
+
+Each HTML build runs `scripts/screenshots.py` against the checked-out app and writes light and dark PNGs to
+`assets/img/` in the built site. This covers local previews, pull requests, and new releases.
+The README loads its screenshots from the published development docs. Historical UI references live in
+`docs/assets/ui-reference/` and are maintained separately.
+
+To add a screenshot, define its capture in `scripts/screenshots.py`, add its name to `SHOTS`, and use
+`shot.html` or `component-shot.html` in the guide. Commit the capture and the guide. Review the result in
+both themes in the PR preview. To inspect individual screens locally, run:
 
 ```bash
-.venv/bin/python scripts/screenshots.py                    # every picture, both themes
-.venv/bin/python scripts/screenshots.py --only home stats  # just these
-.venv/bin/python scripts/screenshots.py --out /tmp/shots   # somewhere else, to look before replacing
+uv run --locked --isolated --group docs --python 3.13 python scripts/screenshots.py --only home stats
 ```
 
-For a release, start with `.venv/bin/python scripts/screenshots.py --review /tmp/alto-shot-review` using an empty directory.
-The script compares decoded pixels with the checked-in PNGs. It writes new or resized captures and those where at least
-0.5% of pixels differ by more than 16 levels in any 8-bit color channel. Each line reports the changed percentage.
-Review the candidates beside the existing screenshots and copy only those that show a change readers need to see.
-A different sample question, chart value, or row of practice data can cross the threshold without changing the instructions.
-For a small important detail, such as the version in Settings, use `--only settings-updates --force` to capture it regardless
-of the percentage. An empty `--out` folder gives you every capture for inspection.
-
-The sample profile uses fixed random seeds, a fixed date, and UTC. Each theme gets its own temporary settings folder. The script
-renders with Qt's offscreen platform, so a high-density display doesn't double the pictures; set `QT_QPA_PLATFORM` to use another. Fonts render slightly differently on each machine, so regenerate on the
-machine you normally use and look at the pictures before committing them. To add a picture, include it in a docs page
-with `shot.html`, and add its name to `SHOTS` in the script. `tests/test_docs.py` checks that both match and that both themes
-exist.
+This writes to `work/screenshots/`. The generator runs Qt offscreen with a seeded sample profile, a fixed
+date, and temporary settings. The docs jobs use the same Ubuntu release, fonts, and locked Qt version.
 
 The Quickstart uses `component-shot.html` for clickable screenshots. Give the include the capture’s width and
 height. In `docs/_data/launch_components.json`, each region records its label, class, destination, and rectangle
 (left, top, width, height as percentages of the image). The screenshot and its numbered key share those destinations.
 After a recapture, check that each region still covers its component in both themes.
-
-The pre-push hook runs `scripts/check-docs.sh`, which warns when the interface (`alto/ui`) has changed since the pictures
-were last updated. It only warns; set `ALTO_DOCS_STRICT=1` to make it fail.
 
 ## The API reference
 
@@ -696,13 +689,11 @@ fixed bug) adds a line under **Unreleased** in the same pull request. Internal t
 4. Check that every user-facing feature in the release has a guide entry explaining where to find it and how to use it.
    Compare the changes since the previous release tag with the changelog to catch any omissions. For each new or changed
    feature, follow the documented steps in the release candidate and add or correct instructions in the release PR.
-5. With the release candidate installed in `.venv`, run the [screenshot comparison](#keeping-the-docs-and-screenshots-current) for both themes.
-   Review the changed images against their captions and alt text, including small release-specific details such as the displayed version.
-   Exclude the [UI style guide]({{ '/developer-guide/ui-style-guide/' | relative_url }}) and its versioned screenshots in
-   `docs/assets/ui-reference/` from this check. Update that baseline only for an explicitly requested visual change.
-   For screenshots using `component-shot.html`, check that the image dimensions match the captures and each clickable region covers its component.
-   Run `sh scripts/run-tests.sh tests/test_docs.py tests/test_docs_site.py` and include the
-   updated images and any caption or region corrections in the release PR.
+5. Review the [documentation screenshots](#documentation-screenshots) in both themes in the release PR preview.
+   Check their captions, alt text, and release-specific details such as the version shown in Settings.
+   For clickable screenshots, check that each region covers its component. Include any capture, caption, or
+   region corrections in the release PR. The [UI style guide]({{ '/developer-guide/ui-style-guide/' | relative_url }})
+   uses versioned reference images. Update that baseline only for an explicitly requested visual change.
    Confirm that the [upgrade fixture](https://github.com/altosaurus/alto/tree/main/tests/fixtures)
    comes from the previous stable desktop release. The Linux package job opens it, answers its due card, and reopens it.
 6. After merging the release PR, run **Release** manually on the versioned `main` commit. Download the

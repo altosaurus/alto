@@ -98,6 +98,8 @@ alto = [
 ]
 
 [tool.setuptools.packages.find]
+# Local preview folders can contain symlinks back to the checkout.
+exclude = ["work.*"]
 include = [
     "alto*",
 ]
@@ -267,6 +269,7 @@ reportOptionalSubscript = false
 [dependency-groups]
 signing = ["pynacl>=1.5", "certifi>=2024.2.2"]
 docs = [
+    "numpy>=1.26",  # compare the rendered UI screenshots
     "myst-parser>=4",
     "python-liquid>=2,<3",
     "sphinx>=8.2",

@@ -52,6 +52,8 @@ def test_interactive_pages(tmp_path: Path) -> None:
         subprocess.run(
             [
                 sphinx,
+                "-D",
+                "alto_capture_screenshots=0",
                 "-W",
                 "-b",
                 "dirhtml",
@@ -88,6 +90,8 @@ def test_interactive_pages(tmp_path: Path) -> None:
     subprocess.run(
         [
             sphinx,
+            "-D",
+            "alto_capture_screenshots=0",
             "-W",
             "-b",
             "dirhtml",

@@ -9,6 +9,7 @@ import json
 import posixpath
 import re
 import subprocess
+import sys
 import tomllib
 import xml.etree.ElementTree as ET
 from functools import partial
@@ -313,6 +314,17 @@ def copy_assets(app: Sphinx, exception: Exception | None) -> None:
     if exception is not None or app.builder.format != "html":
         return
     copy_asset(app.srcdir / "assets", app.outdir / "assets", force=True)
+    if app.config.alto_capture_screenshots:
+        subprocess.run(
+            [
+                sys.executable,
+                str(app.srcdir.parent / "scripts" / "screenshots.py"),
+                "--force",
+                "--out",
+                str(app.outdir / "assets" / "img"),
+            ],
+            check=True,
+        )
     for package, filename in (
         ("Sphinx", "LICENSE.rst"),
         ("Pygments", "LICENSE"),
@@ -364,6 +376,7 @@ def setup(app: Sphinx) -> dict:
     dict
         Sphinx extension metadata.
     """
+    app.add_config_value("alto_capture_screenshots", True, "html")
     repo = app.confdir.parents[1]
     project = tomllib.loads(
         (repo / "pyproject.toml").read_text(encoding="utf-8"),

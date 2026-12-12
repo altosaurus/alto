@@ -41,6 +41,8 @@ def test_incremental_reference(tmp_path: Path) -> None:
     out = tmp_path / "html"
     build = [
         sphinx,
+        "-D",
+        "alto_capture_screenshots=0",
         "-W",
         "-b",
         "dirhtml",

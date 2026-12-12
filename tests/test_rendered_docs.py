@@ -9,6 +9,9 @@ import re
 import unittest
 from pathlib import Path
 
+from PySide6.QtGui import QImage
+from scripts.screenshots import SHOTS
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -130,6 +133,17 @@ class RenderedDocsTest(unittest.TestCase):
             article = self.article(route)
             for fragment in fragments:
                 assert f'id="{fragment}"' in article
+
+    def test_generated_screenshots(self) -> None:
+        """Check the size and theme of each screenshot pair."""
+        images = Path(os.environ["ALTO_DOCS_HTML"]) / "assets" / "img"
+        for name in SHOTS:
+            light = QImage(str(images / f"{name}.png"))
+            dark = QImage(str(images / f"{name}-dark.png"))
+            assert not light.isNull() and not dark.isNull(), name
+            assert light.size() == dark.size(), name
+            assert light.pixelColor(10, 10).lightness() >= 128, name
+            assert dark.pixelColor(10, 10).lightness() < 128, name
 
     def test_launch_screenshot_links(self) -> None:
         """Verify each hotspot's API page or guide section."""

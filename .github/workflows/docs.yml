@@ -48,8 +48,8 @@ jobs:
           build=true
           if [ "${GITHUB_EVENT_NAME}" = "push" ] && [ "${GITHUB_REF_TYPE}" = "branch" ]; then
             if git cat-file -e "${BEFORE}^{commit}" 2> /dev/null && git diff --quiet "${BEFORE}" "${GITHUB_SHA}" -- \
-              docs ':(glob)alto/**/*.py' CHANGELOG.md pyproject.toml uv.lock \
-              scripts/{docs_site,check_plugin_registry,tutorial_docs}.py .github/workflows/docs.yml; then
+              docs alto CHANGELOG.md pyproject.toml uv.lock \
+              scripts/{docs_site,check_plugin_registry,tutorial_docs,screenshots}.py .github/workflows/docs.yml; then
               build=false
             fi
           fi
@@ -59,7 +59,7 @@ jobs:
   build:
     needs: changed
     if: needs.changed.outputs.build == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       SITE_URL: https://altosaurus.github.io/alto
@@ -136,6 +136,12 @@ jobs:
         working-directory: source
         run: python scripts/tutorial_docs.py all
 
+      - name: Install screenshot fonts and Qt system libraries
+        if: steps.archive.outputs.exists == 'false'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 libpulse0 libpulse-mainloop-glib0 libva2 libva-drm2
+
       - name: Build the version
         if: steps.archive.outputs.exists == 'false'
         env:
@@ -145,7 +151,7 @@ jobs:
           stage=$(mktemp -d "$RUNNER_TEMP/alto-docs.XXXXXXXX")
           build() (
             cd source
-            uv run --isolated --locked --only-group docs --python 3.13 sphinx-build -W -b dirhtml \
+            uv run --isolated --locked --group docs --python 3.13 sphinx-build -W -b dirhtml \
               -d "$stage/doctrees-$1" -c docs/_sphinx -D version="$1" -D alto_app_version="$app_version" \
               -D alto_source_revision="$revision" -D alto_site_root="$SITE_PATH" -D html_baseurl="$SITE_URL/" \
               docs "$stage/$1"

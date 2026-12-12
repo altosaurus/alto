@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -40,6 +40,11 @@ jobs:
       - name: Install uv
         run: python -m pip install uv==0.11.11
 
+      - name: Install screenshot fonts and Qt system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 libpulse0 libpulse-mainloop-glib0 libva2 libva-drm2
+
       - name: Build the docs
         env:
           PR: ${{ github.event.pull_request.number }}
@@ -48,7 +53,7 @@ jobs:
           repository=$(cat .github/docs-preview-repository)
           site_url="https://${repository%/*}.github.io/${repository#*/}/pr-$PR"
           release=$(python scripts/docs_site.py latest $(git tag --list 'v*'))
-          uv run --isolated --locked --only-group docs --python 3.13 sphinx-build -W -b dirhtml \
+          uv run --locked --group docs --python 3.13 sphinx-build -W -b dirhtml \
             -d "$RUNNER_TEMP/doctrees" -c docs/_sphinx \
             -D html_context.preview_pr="$PR" -D alto_source_revision="$GITHUB_SHA" \
             -D alto_app_version="${release#v}" docs site/dev
@@ -57,7 +62,7 @@ jobs:
 
       - name: Check the rendered preview
         run: |
-          ALTO_DOCS_HTML=site/dev python -m unittest discover -s tests -p test_rendered_docs.py
+          ALTO_DOCS_HTML=site/dev uv run --locked --group docs --python 3.13 python -m unittest discover -s tests -p test_rendered_docs.py
           for page in index.html getting-started/index.html release-notes/index.html \
             developer-guide/exercise-view/index.html api/alto.ui.practice.exercise_view/class-exerciseview/index.html \
             search/index.html searchindex.js; do test -s "site/dev/$page"; done
