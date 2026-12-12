@@ -76,9 +76,9 @@ from alto.ui.notation.staff_input import (
     SignatureInput,
     StaffInput,
 )
-from alto.ui.practice.key_fork import (
+from alto.ui.practice.key_signature_buttons import (
     MAX_ACCIDENTALS,
-    KeyFork,
+    KeySignatureButtons,
 )
 
 if TYPE_CHECKING:
@@ -106,7 +106,7 @@ class QuestionView(QWidget):
     note_submitted = Signal(object)
     scale_submitted = Signal(object, object)
     clef_submitted = Signal(str, int)
-    fork_submitted = Signal(int)
+    key_count_submitted = Signal(int)
     signature_submitted = Signal(object)
     beats_submitted = Signal(object)
     keys_submitted = Signal(object)
@@ -199,7 +199,7 @@ class QuestionView(QWidget):
         self.key_staff: StaffWidget | None = None
         self.circle: FifthsCircle | None = None
         self.fingerboard: FingerboardWidget | None = None
-        self.editor: StaffInput | ClefInput | KeyFork | None = None
+        self.editor: StaffInput | ClefInput | KeySignatureButtons | None = None
         if exercise is not None:
             self._build_placement_controls(exercise)
             self._build_rhythm_display(exercise)
@@ -354,7 +354,7 @@ class QuestionView(QWidget):
 
         Examples
         --------
-        Key Signature Construction shows both the staff and a key fork.
+        Key Signature Construction shows a staff and count buttons.
         """
         self.displayed_question = q
         self._queue_notice = empty_queue
@@ -597,9 +597,9 @@ class QuestionView(QWidget):
         --------
         A scale question uses a ScaleInput and a clef uses a ClefInput.
         """
-        kind: type[StaffInput | KeyFork | ClefInput] | None = None
+        kind: type[StaffInput | KeySignatureButtons | ClefInput] | None = None
         if q.build_key:
-            kind = KeyFork
+            kind = KeySignatureButtons
         elif q.place_clef:
             kind = ClefInput
         elif q.place_signature:
@@ -636,14 +636,15 @@ class QuestionView(QWidget):
                     self.editor.step_selected.connect(self.show_step)
                     self.editor.target_changed.connect(self.show_sign)
                     self.editor.sign_changed.connect(self.sound_note)
-            elif isinstance(self.editor, KeyFork):
-                self.editor.changed.connect(self.fork_changed)
+            elif isinstance(self.editor, KeySignatureButtons):
+                self.editor.changed.connect(self.key_count_changed)
+                self.editor.clicked.connect(self.submit_placement)
             if isinstance(self.editor, ScaleInput):
                 self.editor.notes_changed.connect(self._scale_changed)
             elif isinstance(self.editor, ClefInput):
                 self.editor.changed.connect(self.update_placement)
-            if isinstance(self.editor, KeyFork):
-                # the fork is narrower than the staff: center it below
+            if isinstance(self.editor, KeySignatureButtons):
+                # the picker is narrower than the staff: center it below
                 self.grid.addWidget(
                     self.editor,
                     2,
@@ -655,7 +656,7 @@ class QuestionView(QWidget):
             self.widget_created.emit(self.editor)
             self.editor.show()
         editor = self.editor
-        if isinstance(editor, KeyFork):
+        if isinstance(editor, KeySignatureButtons):
             editor.reset()
         elif isinstance(editor, ClefInput):
             editor.reset(list(settings.CLEF_SYMBOLS), caption=q.caption)
@@ -1838,7 +1839,7 @@ class QuestionView(QWidget):
         Do what an arrow key or Page Up or Page Down asks, which depends
         on what is being answered.
 
-        On the fork Up and Right add a sharp, Down and Left a flat, and
+        Up and Right add a sharp, Down and Left add a flat, and
         Home goes back to none. On the staff Up and Down
         move the note a line or space and Page Up and Page Down an
         octave, and Left and Right step through the signs. While
@@ -1863,14 +1864,15 @@ class QuestionView(QWidget):
         ...     rng=random.Random(2),
         ... )
         >>> view.question_view.key_action("up")
-        >>> assert isinstance(view.question_view.editor, KeyFork)
+        >>> editor = view.question_view.editor
+        >>> assert isinstance(editor, KeySignatureButtons)
         >>> view.question_view.editor.value
         1
         """
         q = self.interactive_question
         if q is None or self.progress.answered or self.busy:
             return
-        if isinstance(self.editor, KeyFork):
+        if isinstance(self.editor, KeySignatureButtons):
             self.editor.move_selection(name)
             return
         if q.place_clef:
@@ -2132,9 +2134,9 @@ class QuestionView(QWidget):
         self.keyboard.show_keys(sorted(self.pressed_keys))
         self.update_placement()
 
-    def fork_changed(self, count: int) -> None:
+    def key_count_changed(self, count: int) -> None:
         """
-        Show the signature picked on the fork on the staff.
+        Show the signature selected by the buttons on the staff.
 
         Parameters
         ----------
@@ -2153,7 +2155,8 @@ class QuestionView(QWidget):
         ...     KeySignatureConstruction(),
         ...     rng=random.Random(2),
         ... )
-        >>> assert isinstance(view.question_view.editor, KeyFork)
+        >>> editor = view.question_view.editor
+        >>> assert isinstance(editor, KeySignatureButtons)
         >>> view.question_view.editor.set_value(-3)
         >>> view.question_view.staff.key
         -3
@@ -2263,8 +2266,8 @@ class QuestionView(QWidget):
         elif kind == "clef":
             self.clef_input.locked = False
             self.clef_input.clear_placed()
-        elif kind == "fork" and isinstance(self.editor, KeyFork):
-            self.editor.reset(slide=True)
+        elif kind == "fork" and isinstance(self.editor, KeySignatureButtons):
+            self.editor.reset()
         elif kind == "scale" and q.construct_scale is not None:
             self.scale_input.reset_scale(
                 q.clef,
@@ -2331,7 +2334,7 @@ class QuestionView(QWidget):
         Returns
         -------
         callable or None
-            Paints the placed note, clef, or fork marker for a fade
+            Paints the placed note or clef for a fade
             position from 0 to 1, or None when the answer was not
             placed in an editor.
 
@@ -2346,8 +2349,6 @@ class QuestionView(QWidget):
                 self.note_input.set_note_color,
                 target=target,
             )
-        if kind == "fork" and isinstance(self.editor, KeyFork):
-            return self.editor.marker_fade(target)
         if kind == "clef":
             return self._ink_fade(
                 self.clef_input.set_clef_color,
@@ -2437,8 +2438,8 @@ class QuestionView(QWidget):
             return None
         if q.place_clef:
             return self.answer_fade("clef")
-        if isinstance(self.editor, KeyFork):
-            return self.answer_fade("fork")
+        if isinstance(self.editor, KeySignatureButtons):
+            return None  # The selected button already shows feedback.
         if q.construct is not None or q.places_sequence:
             return self.answer_fade("note")
         return self.music_fade()
@@ -2503,12 +2504,11 @@ class QuestionView(QWidget):
 
     def submit_placement(self) -> None:
         """
-        Read the active editor when the learner presses Answer.
+        Submit the answer from the active editor.
 
         Examples
         --------
-        A key fork submits its signed count. A completed scale
-        submits its pitches and the steps marked between them.
+        A completed scale submits its pitches and marked steps.
         """
         q = self.interactive_question
         if q is None:
@@ -2519,8 +2519,8 @@ class QuestionView(QWidget):
                 self.keys_submitted.emit(sorted(self.pressed_keys))
         elif isinstance(self.exercise, BeatConstruction):
             self.beats_submitted.emit(list(self.beat_placement.marks))
-        elif isinstance(editor, KeyFork):
-            self.fork_submitted.emit(editor.value)
+        elif isinstance(editor, KeySignatureButtons):
+            self.key_count_submitted.emit(editor.value)
         elif isinstance(editor, ClefInput):
             editor.place_caret()
         elif isinstance(editor, SignatureInput):

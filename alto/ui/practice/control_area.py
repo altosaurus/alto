@@ -137,6 +137,6 @@ class ControlArea(QWidget):
         placement = self.answers.placement
         if result.kind == "note":
             return [placement.place_button]
-        if result.kind in ("fork", "clef", "beats", "scale", "signature"):
+        if result.kind in ("clef", "beats", "scale", "signature"):
             return [placement.answer_button]
         return self.answers.buttons_for(q, selected=result.selected)

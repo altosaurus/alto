@@ -74,8 +74,8 @@ from alto.ui.practice.controls_panel import (
     controls_panel_for,
 )
 from alto.ui.practice.exercise_toolbar import ExerciseToolbar
-from alto.ui.practice.key_fork import (
-    KeyFork,
+from alto.ui.practice.key_signature_buttons import (
+    KeySignatureButtons,
 )
 from alto.ui.practice.options_guide import options_guide_for
 from alto.ui.practice.question_view import QuestionView
@@ -476,6 +476,10 @@ class ExerciseView(QWidget):
         --------
         Pressing G moves the staff caret to the letter G.
         """
+        self._submit_key_count = self._bind(
+            "Return",
+            action=self.question_view.submit_placement,
+        )
         self._arrow_keys = [
             self._bind(
                 sequence,
@@ -717,7 +721,7 @@ class ExerciseView(QWidget):
 
     def _connect_music_widget(self, widget: QWidget) -> None:
         """
-        Connect wheel input on the staff and clicks on the key fork.
+        Forward staff scrolling to the active placement editor.
 
         Parameters
         ----------
@@ -726,24 +730,10 @@ class ExerciseView(QWidget):
 
         Examples
         --------
-        Scrolling over the written staff turns the key fork.
+        Scrolling over the written staff changes the selected count.
         """
         if isinstance(widget, StaffWidget):
             widget.installEventFilter(self)
-        elif isinstance(widget, KeyFork):
-            widget.clicked.connect(self._fork_clicked)
-
-    def _fork_clicked(self) -> None:
-        """
-        Submit the selected signature when click submission is on.
-
-        Examples
-        --------
-        Clicking the natural sign submits zero sharps or flats.
-        """
-        submit = self.settings_panel.submit_on_fork_click
-        if submit is not None and submit.isChecked():
-            self.control_area.answers.placement.answer_button.click()
 
     def _request_fade(self, step: Callable[[float], None]) -> None:
         """
@@ -769,8 +759,7 @@ class ExerciseView(QWidget):
         keys on for the questions that use them.
 
         Place does the next thing, and Answer takes over from it once
-        everything is placed. For a key signature on the fork only
-        Answer shows.
+        everything is placed.
 
         Examples
         --------
@@ -798,6 +787,7 @@ class ExerciseView(QWidget):
             beats=music.active_beat_editor,
             keys=music.pressed_keys if q.construct_keys else None,
         )
+        self._submit_key_count.setEnabled(q.build_key and music.accepts_input)
         for key in self._arrow_keys:
             key.setEnabled(music.editor is not None)
         for key in self._letter_keys:
@@ -844,10 +834,10 @@ class ExerciseView(QWidget):
         ...     Qt.ScrollPhase.NoScrollPhase,
         ...     False,
         ... )
-        >>> answer = view.control_area.answers.placement.answer_button
-        >>> view.eventFilter(answer, turn)
+        >>> view.eventFilter(view.question_view.staff, turn)
         True
-        >>> assert isinstance(view.question_view.editor, KeyFork)
+        >>> editor = view.question_view.editor
+        >>> assert isinstance(editor, KeySignatureButtons)
         >>> view.question_view.editor.value
         1
         """
@@ -856,7 +846,10 @@ class ExerciseView(QWidget):
             self.control_area.answers.placement.answer_button,
         ):
             editor = self.question_view.editor
-            if isinstance(editor, (KeyFork, ClefInput)) and editor.isVisible():
+            if (
+                isinstance(editor, (KeySignatureButtons, ClefInput))
+                and editor.isVisible()
+            ):
                 editor.wheelEvent(event)
                 return True
         return super().eventFilter(watched, event)
@@ -945,7 +938,11 @@ class ExerciseView(QWidget):
             return
         kind = result.kind
         answers = self.control_area.answers
-        buttons = self.control_area.feedback_buttons(result, q=q)
+        editor = self.question_view.editor
+        if kind == "fork" and isinstance(editor, KeySignatureButtons):
+            buttons = [editor.buttons[editor.value]]
+        else:
+            buttons = self.control_area.feedback_buttons(result, q=q)
         self.question_view.show_result(result)
         if result.correct:
             if kind == "choice" and q.required:
@@ -1005,7 +1002,7 @@ class ExerciseView(QWidget):
             self._request_fade(fade)
         elif result.kind == "signature":
             self.question_view.scale_input.set_note_color(QColor("#c62828"))
-        elif result.kind == "pair":
+        elif result.kind in ("pair", "fork"):
             for button in buttons:
                 self._request_fade(
                     self.control_area.answers.fade(

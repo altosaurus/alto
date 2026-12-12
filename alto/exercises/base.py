@@ -223,7 +223,7 @@ class Question:
         the prompt above it. Keyword-only.
     build_key : bool, default False
         The learner builds the key signature `key` on a blank staff with
-        the fork widget, instead of pressing a button.
+        the sharp and flat count buttons.
         Keyword-only.
     place_signature : bool, default False
         Place each accidental of the named key on the staff.
@@ -367,8 +367,7 @@ class Question:
     # text written on the staff itself, under the music, in place of the
     # prompt above it
     caption: str = ""
-    # the learner builds the key signature `key` with the fork, on a
-    # staff that starts blank
+    # build the key signature on a blank staff by choosing its count
     build_key: bool = False
     place_signature: bool = False
     starting_slots: list[int] = field(default_factory=list)
@@ -850,8 +849,7 @@ class Question:
 
     def check_built(self, count: int) -> bool:
         """
-        Report whether a key signature built with the fork is the one
-        asked for.
+        Check the selected accidental count against the named key.
 
         Parameters
         ----------

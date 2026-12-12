@@ -59,7 +59,7 @@ from alto.ui.practice.answer_controls import (
     second_row_keys,
 )
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.practice.key_fork import KeyFork
+from alto.ui.practice.key_signature_buttons import KeySignatureButtons
 from alto.ui.shell.home import ExerciseCard
 from keys import (
     opened,
@@ -902,7 +902,7 @@ def test_the_arrow_keys_switch_the_step_while_steps_are_marked(
     assert view.question_view.step_buttons["H"].isChecked()
 
 
-# -- the fork
+# -- the picker
 # ----------------------------------------------------------------------
 
 
@@ -910,7 +910,7 @@ def test_the_key_signature_is_built_and_answered_with_the_keyboard_alone(
     app: QApplication,
 ) -> None:
     """
-    Check that the arrows move along the fork wherever the keyboard is
+    Check that the arrows move along the picker wherever the keyboard is
     on the screen, Home goes back, and Return answers.
 
     Parameters
@@ -919,8 +919,8 @@ def test_the_key_signature_is_built_and_answered_with_the_keyboard_alone(
         The shared Qt application.
     """
     view = opened(KeySignatureConstruction())
-    fork = view.question_view.editor
-    assert isinstance(fork, KeyFork)
+    picker = view.question_view.editor
+    assert isinstance(picker, KeySignatureButtons)
     for _ in range(10):
         q = view.question
         assert q is not None
@@ -928,7 +928,7 @@ def test_the_key_signature_is_built_and_answered_with_the_keyboard_alone(
         key = {True: "Up", False: "Down"}[q.key > 0]
         for _ in range(abs(q.key)):
             press(view, key)
-        assert fork.value == q.key and view.question_view.staff.key == q.key
+        assert picker.value == q.key and view.question_view.staff.key == q.key
         press(view, "Return")
         assert view.session.answered and not view.session.missed, q.caption
         view.controller._advance.stop()
@@ -936,7 +936,7 @@ def test_the_key_signature_is_built_and_answered_with_the_keyboard_alone(
     assert view.session.correct == 10
 
 
-def test_the_fork_arrows_all_work_and_the_buttons_are_right(
+def test_the_picker_arrows_all_work_and_the_buttons_are_right(
     app: QApplication,
 ) -> None:
     """
@@ -949,8 +949,8 @@ def test_the_fork_arrows_all_work_and_the_buttons_are_right(
         The shared Qt application.
     """
     view = opened(KeySignatureConstruction())
-    fork = view.question_view.editor
-    assert isinstance(fork, KeyFork)
+    picker = view.question_view.editor
+    assert isinstance(picker, KeySignatureButtons)
     for key, expected in (
         ("Right", 1),
         ("Right", 2),
@@ -960,14 +960,9 @@ def test_the_fork_arrows_all_work_and_the_buttons_are_right(
         ("Home", 0),
     ):
         press(view, key)
-        assert fork.value == expected, key
-    assert (
-        view.control_area.answers.placement.answer_button.isVisibleTo(view)
-        and view.control_area.answers.placement.answer_button.isEnabled()
-        and not view.control_area.answers.placement.place_button.isVisibleTo(
-            view,
-        )
-    )
+        assert picker.value == expected, key
+    assert not view.control_area.answers.placement.isVisibleTo(view)
+    assert view.session.total == 0
 
 
 # -- where the keys work
@@ -1035,9 +1030,9 @@ def test_the_staff_keys_are_off_in_the_exercises_that_do_not_use_them(
     assert all(k.isEnabled() for k in view2._arrow_keys) and all(
         k.isEnabled() for k in view2._letter_keys
     )
-    fork = opened(KeySignatureConstruction())
-    assert all(k.isEnabled() for k in fork._arrow_keys) and not any(
-        k.isEnabled() for k in fork._letter_keys
+    picker = opened(KeySignatureConstruction())
+    assert all(k.isEnabled() for k in picker._arrow_keys) and not any(
+        k.isEnabled() for k in picker._letter_keys
     )
 
 

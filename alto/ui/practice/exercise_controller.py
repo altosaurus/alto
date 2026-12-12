@@ -252,7 +252,7 @@ class ExerciseController(QObject):
         view.question_view.note_submitted.connect(self.place_note)
         view.question_view.scale_submitted.connect(self.submit_scale)
         view.question_view.clef_submitted.connect(self.submit_clef)
-        view.question_view.fork_submitted.connect(self.submit_fork)
+        view.question_view.key_count_submitted.connect(self.submit_key_count)
         view.question_view.signature_submitted.connect(
             self.submit_signature,
         )
@@ -988,7 +988,7 @@ class ExerciseController(QObject):
                 ),
             )
 
-    def submit_fork(self, count: int) -> None:
+    def submit_key_count(self, count: int) -> None:
         """
         Check the signed number of accidentals.
 

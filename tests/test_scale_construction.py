@@ -55,7 +55,7 @@ from alto.ui.notation.staff import (
 )
 from alto.ui.notation.staff_input import ScaleInput
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.practice.key_fork import KeyFork
+from alto.ui.practice.key_signature_buttons import KeySignatureButtons
 from alto.ui.practice.settings import exercise_settings as es
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.records.question_preview import QuestionPreview
@@ -606,7 +606,7 @@ def test_the_screen_shows_a_blank_staff_with_the_scale_name_and_the_buttons(
     assert (
         view.question_view.staff is None
         and view.question_view.editor is view.question_view.scale_input
-        and view.findChild(KeyFork) is None
+        and view.findChild(KeySignatureButtons) is None
     )
     assert (
         view.question_view.accidental_row.isVisibleTo(view)

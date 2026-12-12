@@ -6,8 +6,8 @@ answers (`exercise_feedback`).
 
 Around them are the question display (`question_view`), the answer
 area (`control_area`, `answer_controls`, `answer_bank`,
-`placement_controls`, `rating_controls`, `key_fork`), the toolbar
-(`exercise_toolbar`), the side pane it opens (`side_pane`) with its
-help tabs (`controls_panel`, `options_guide`), and the exercises'
-settings panels (`settings`).
+`placement_controls`, `rating_controls`,
+`key_signature_buttons`), the toolbar (`exercise_toolbar`), its side
+pane (`side_pane`) and help tabs (`controls_panel`, `options_guide`),
+and the exercise settings panels (`settings`).
 """

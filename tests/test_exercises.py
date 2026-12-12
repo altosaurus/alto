@@ -171,7 +171,7 @@ def test_every_exercise_generates_valid_questions() -> None:
                     and q.caption
                 ), (cls.name, q)
                 continue
-            # answered by building a key signature with the fork, so
+            # answered by building a key signature with the picker, so
             # there are no buttons
             if q.build_key:
                 assert (

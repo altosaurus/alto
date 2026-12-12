@@ -92,8 +92,7 @@ class PlacementControls(QWidget):
         """
         place = question.construct is not None or sequence is not None
         answer = (
-            question.build_key
-            or bool(question.place_clef)
+            bool(question.place_clef)
             or sequence is not None
             or beats is not None
             or keys is not None
@@ -132,10 +131,7 @@ class PlacementControls(QWidget):
         else:
             can_undo = sequence is not None and sequence.can_undo
             can_answer = (
-                question.build_key
-                or bool(question.place_clef)
-                or question.place_signature
-                or done
+                bool(question.place_clef) or question.place_signature or done
             )
         self.undo_button.setEnabled(live and can_undo)
         self.answer_button.setEnabled(live and can_answer)

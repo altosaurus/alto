@@ -30,7 +30,7 @@ from alto.ui.notation.staff import (
 )
 from alto.ui.notation.staff_input import ClefInput
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.practice.key_fork import KeyFork
+from alto.ui.practice.key_signature_buttons import KeySignatureButtons
 from alto.ui.practice.settings import exercise_settings as es
 from alto.ui.practice.settings import settings_panel as sp
 from alto.ui.practice.settings.clef_basics import ClefBasicsSettingsPanel
@@ -495,7 +495,7 @@ def test_screen_shows_clef_staff_buttons_and_question_under(
     )  # always the three symbols
     assert (
         view.question_view.staff is None
-        and view.findChild(KeyFork) is None
+        and view.findChild(KeySignatureButtons) is None
         and view.question_view.editor is view.question_view.clef_input
     )
     assert [

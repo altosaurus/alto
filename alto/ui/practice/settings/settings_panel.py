@@ -30,7 +30,6 @@ from collections.abc import (
 
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import (
-    QCheckBox,
     QGridLayout,
     QLabel,
     QSpinBox,
@@ -118,7 +117,6 @@ from alto.ui.practice.settings.settings_menu import (
     subpage,
 )
 from alto.ui.store import (
-    bool_value,
     save_bool,
     store,
     text_value,
@@ -278,20 +276,6 @@ def settings_panel_for(
         selected=panel.next_question_mode,
         changed=select,
     )
-    if isinstance(exercise, KeySignatureConstruction):
-        click_key = "keyConstruction/submitOnForkClick"
-        submit = panel.submit_on_fork_click = QCheckBox("Submit on click")
-        submit.setToolTip(
-            "Submits answer immediately after selecting the number of "
-            "sharps or flats.",
-        )
-        submit.setChecked(bool_value(store(), key=click_key, default=False))
-        submit.toggled.connect(
-            lambda on: save_bool(store(), key=click_key, value=on),
-        )
-        choices_layout = panel.next_question_choices.layout()
-        assert isinstance(choices_layout, QVBoxLayout)
-        choices_layout.addWidget(submit)
     if learner is not None:
         panel.limits_editor = DailyLimitsEditor(
             learner,
