@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>route · Alto</title>
+<title>KeySignatureButtons · Alto</title>
   <script>
   // Apply a remembered choice before the page paints, so there is no flash of the other theme.
   try { var saved = localStorage.getItem("alto-docs-theme"); if (saved === "light" || saved === "dark") { document.documentElement.setAttribute("data-theme", saved); } } catch (e) {}
@@ -19,20 +19,20 @@
     <script src="../../../_static/documentation_options.js?v=a5603611"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.practice.key_fork/function-route/" />
+    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.practice.key_signature_buttons/class-keysignaturebuttons/" />
     <link rel="icon" href="../../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../../about/" />
     <link rel="search" title="Search" href="../../../search/" />
-    <link rel="next" title="path_between" href="../function-path_between/" />
-    <link rel="prev" title="node_position" href="../function-node_position/" />
+    <link rel="next" title="alto.ui.practice.options_guide" href="../../alto.ui.practice.options_guide/" />
+    <link rel="prev" title="alto.ui.practice.key_signature_buttons" href="../" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Alto">
-  <meta property="og:title" content="route · Alto">
+  <meta property="og:title" content="KeySignatureButtons · Alto">
   <meta property="og:description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
-  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.practice.key_fork/function-route/">
+  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.practice.key_signature_buttons/class-keysignaturebuttons/">
   <meta property="og:image" content="https://altosaurus.github.io/alto/assets/img/note-identification.png">
   <meta name="twitter:card" content="summary_large_image">
   
@@ -617,7 +617,7 @@
       <button type="button" class="nav-toggle" data-category="controls_panel" aria-controls="nav-api/alto.ui.practice.controls_panel" aria-expanded="true" aria-label="Collapse controls_panel" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.practice.controls_panel"><li><a class="row" href="../../alto.ui.practice.controls_panel/class-mousestep/">MouseStep</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/class-forkstep/">ForkStep</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/class-signaturestep/">SignatureStep</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/class-tonicstep/">TonicStep</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/class-keyboardintervalstep/">KeyboardIntervalStep</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/function-chord_picture/">chord_picture</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/function-prepare_staff_picture/">prepare_staff_picture</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/function-keycap/">keycap</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/class-controlspanel/">ControlsPanel</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/function-controls_panel_for/">controls_panel_for</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.practice.controls_panel"><li><a class="row" href="../../alto.ui.practice.controls_panel/class-mousestep/">MouseStep</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/class-keycountstep/">KeyCountStep</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/class-signaturestep/">SignatureStep</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/class-tonicstep/">TonicStep</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/class-keyboardintervalstep/">KeyboardIntervalStep</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/function-chord_picture/">chord_picture</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/function-prepare_staff_picture/">prepare_staff_picture</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/function-keycap/">keycap</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/class-controlspanel/">ControlsPanel</a></li><li><a class="row" href="../../alto.ui.practice.controls_panel/function-controls_panel_for/">controls_panel_for</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.practice.exercise_controller/">exercise_controller</a>
       <button type="button" class="nav-toggle" data-category="exercise_controller" aria-controls="nav-api/alto.ui.practice.exercise_controller" aria-expanded="true" aria-label="Collapse exercise_controller" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -643,11 +643,11 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.practice.exercise_view"><li><a class="row" href="../../alto.ui.practice.exercise_view/class-exerciseview/">ExerciseView</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="../">key_fork</a>
-      <button type="button" class="nav-toggle" data-category="key_fork" aria-controls="nav-api/alto.ui.practice.key_fork" aria-expanded="true" aria-label="Collapse key_fork" hidden>
+      <a class="row" href="../">key_signature_buttons</a>
+      <button type="button" class="nav-toggle" data-category="key_signature_buttons" aria-controls="nav-api/alto.ui.practice.key_signature_buttons" aria-expanded="true" aria-label="Collapse key_signature_buttons" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.practice.key_fork"><li><a class="row" href="../function-node_position/">node_position</a></li><li><a class="row" href="#" aria-current="page">route</a></li><li><a class="row" href="../function-path_between/">path_between</a></li><li><a class="row" href="../function-point_along/">point_along</a></li><li><a class="row" href="../function-nearest_on_fork/">nearest_on_fork</a></li><li><a class="row" href="../function-fork_path/">fork_path</a></li><li><a class="row" href="../function-draw_natural/">draw_natural</a></li><li><a class="row" href="../class-keyfork/">KeyFork</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.practice.key_signature_buttons"><li><a class="row" href="#" aria-current="page">KeySignatureButtons</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../../alto.ui.practice.options_guide/">options_guide</a>
       <button type="button" class="nav-toggle" data-category="options_guide" aria-controls="nav-api/alto.ui.practice.options_guide" aria-expanded="true" aria-label="Collapse options_guide" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -988,20 +988,63 @@
           <nav class="breadcrumbs" aria-label="Breadcrumb">
             <ol>
               <li><a href="../../../">Home</a></li>
-              <li><a href="../../../development/">Developer Guide</a></li><li><a href="../../">API reference</a></li><li><a href="../../alto/">alto</a></li><li><a href="../../alto.ui/">alto.ui</a></li><li><a href="../../alto.ui.practice/">alto.ui.practice</a></li><li><a href="../">alto.ui.practice.key_fork</a></li>
-              <li aria-current="page">route</li>
+              <li><a href="../../../development/">Developer Guide</a></li><li><a href="../../">API reference</a></li><li><a href="../../alto/">alto</a></li><li><a href="../../alto.ui/">alto.ui</a></li><li><a href="../../alto.ui.practice/">alto.ui.practice</a></li><li><a href="../">alto.ui.practice.key_signature_buttons</a></li>
+              <li aria-current="page">KeySignatureButtons</li>
             </ol>
           </nav>
           
           
-  <section id="route">
-<h1>route</h1>
-<dl class="py function">
-<dt class="sig sig-object py" id="alto.ui.practice.key_fork.route">
-<span id="route"></span><span class="sig-prename descclassname"><span class="pre">alto.ui.practice.key_fork.</span></span><span class="sig-name descname"><span class="pre">route</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">PySide6.QtCore.QPointF</span><span class="p"><span class="pre">]</span></span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/c34a8a24c780d6235d422bd0a3129fcafafd5d7b/alto/ui/practice/key_fork.py#L124"><span class="pre">Source</span></a></dt>
-<dd><p>Return the way along the fork from the end of the stem to a
-signature.</p>
+  <section id="keysignaturebuttons">
+<h1>KeySignatureButtons</h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="alto.ui.practice.key_signature_buttons.KeySignatureButtons">
+<span id="keysignaturebuttons"></span><span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">alto.ui.practice.key_signature_buttons.</span></span><span class="sig-name descname"><span class="pre">KeySignatureButtons</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/3f5695843a31ab07bd5edea722cb1debc85cfaa4/alto/ui/practice/key_signature_buttons.py#L24"><span class="pre">Source</span></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">PySide6.QtWidgets.QWidget</span></code></p>
+<p>Choose zero, one to seven sharps, or one to seven flats.</p>
+<p><strong>Constructor</strong></p>
+<p>Arrange both rows around the shared natural button.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.practice.key_signature_buttons.KeySignatureButtons.sizeHint">
+<span id="keysignaturebuttonssizehint"></span><span class="sig-name descname"><span class="pre">sizeHint</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">PySide6.QtCore.QSize</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/3f5695843a31ab07bd5edea722cb1debc85cfaa4/alto/ui/practice/key_signature_buttons.py#L90"><span class="pre">Source</span></a></dt>
+<dd><p>Return the preferred size of the two rows.</p>
 <table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Returns</span></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">QSize</span></code></p></td>
+<td><p>Standard exercise width and the layout’s preferred height.</p></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="alto.ui.practice.key_signature_buttons.KeySignatureButtons.locked">
+<span id="keysignaturebuttonslocked"></span><span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">locked</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/3f5695843a31ab07bd5edea722cb1debc85cfaa4/alto/ui/practice/key_signature_buttons.py#L102"><span class="pre">Source</span></a></dt>
+<dd><p>Whether grading has suspended input.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.practice.key_signature_buttons.KeySignatureButtons.set_value">
+<span id="keysignaturebuttonsset_value"></span><span class="sig-name descname"><span class="pre">set_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/3f5695843a31ab07bd5edea722cb1debc85cfaa4/alto/ui/practice/key_signature_buttons.py#L115"><span class="pre">Source</span></a></dt>
+<dd><p>Update the staff when the selected count changes.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.practice.key_signature_buttons.KeySignatureButtons.reset">
+<span id="keysignaturebuttonsreset"></span><span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/3f5695843a31ab07bd5edea722cb1debc85cfaa4/alto/ui/practice/key_signature_buttons.py#L123"><span class="pre">Source</span></a></dt>
+<dd><p>Clear feedback and select the natural button.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.practice.key_signature_buttons.KeySignatureButtons.move_selection">
+<span id="keysignaturebuttonsmove_selection"></span><span class="sig-name descname"><span class="pre">move_selection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/3f5695843a31ab07bd5edea722cb1debc85cfaa4/alto/ui/practice/key_signature_buttons.py#L130"><span class="pre">Source</span></a></dt>
+<dd><p>Adjust the selection with an arrow key or Home.</p>
+<table class="docutils align-default" id="id2">
 <caption><span class="caption-text">Parameters</span></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Parameter</p></th>
@@ -1010,13 +1053,13 @@ signature.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">value</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
-<td><p>The signature, as for <code class="docutils literal notranslate"><span class="pre">node_position</span></code>.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p>Lowercase name of the pressed key.</p></td>
 </tr>
 </tbody>
 </table>
-<table class="docutils align-default" id="id2">
+<table class="docutils align-default" id="id3">
 <caption><span class="caption-text">Returns</span></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Type</p></th>
@@ -1024,27 +1067,25 @@ signature.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">of</span> <span class="pre">QPointF</span></code></p></td>
-<td><p>The points to pass through: the stem’s end, around the bend of the U to the tine and then each number up to the one asked.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
+<td><p>Whether the picker handled the key.</p></td>
 </tr>
 </tbody>
 </table>
-<p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="p">(</span>
-<span class="gp">... </span>    <span class="nb">len</span><span class="p">(</span><span class="n">route</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span>
-<span class="gp">... </span>    <span class="nb">len</span><span class="p">(</span><span class="n">route</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
-<span class="gp">... </span>    <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">route</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
-<span class="gp">... </span>    <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">route</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span>
-<span class="gp">... </span><span class="p">)</span>
-<span class="go">(1, True)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">route</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">node_position</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
-<span class="go">True</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="n">route</span><span class="p">(</span><span class="mi">3</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">x</span><span class="p">())</span> <span class="o">==</span> <span class="nb">round</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">APEX_X</span>
-<span class="gp">... </span><span class="p">)</span>  <span class="c1"># it leaves the stem at the apex of the U</span>
-<span class="go">True</span>
-</pre></div>
-</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.practice.key_signature_buttons.KeySignatureButtons.keyPressEvent">
+<span id="keysignaturebuttonskeypressevent"></span><span class="sig-name descname"><span class="pre">keyPressEvent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtGui.QKeyEvent</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/3f5695843a31ab07bd5edea722cb1debc85cfaa4/alto/ui/practice/key_signature_buttons.py#L156"><span class="pre">Source</span></a></dt>
+<dd><p>Handle the same selection keys as the exercise shortcuts.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="alto.ui.practice.key_signature_buttons.KeySignatureButtons.wheelEvent">
+<span id="keysignaturebuttonswheelevent"></span><span class="sig-name descname"><span class="pre">wheelEvent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PySide6.QtGui.QWheelEvent</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span> <a class="reference external" href="https://github.com/altosaurus/alto/blob/3f5695843a31ab07bd5edea722cb1debc85cfaa4/alto/ui/practice/key_signature_buttons.py#L162"><span class="pre">Source</span></a></dt>
+<dd><p>Move one accidental per full wheel notch.</p>
+</dd></dl>
+
 </dd></dl>
 
 </section>
@@ -1053,20 +1094,20 @@ signature.</p>
           
           <nav class="page-nav" aria-label="Previous and next pages">
             
-            <a class="prev" rel="prev" href="../function-node_position/">
+            <a class="prev" rel="prev" href="../">
               <span class="np-label">Previous</span>
               <span class="np-title">
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-prev"/></svg>
-                node_position
+                alto.ui.practice.key_signature_buttons
                 
               </span>
             </a>
             
-            <a class="next" rel="next" href="../function-path_between/">
+            <a class="next" rel="next" href="../../alto.ui.practice.options_guide/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                path_between
+                alto.ui.practice.options_guide
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>

@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>alto.ui.practice.key_fork · Alto</title>
+<title>alto.ui.practice.key_signature_buttons · Alto</title>
   <script>
   // Apply a remembered choice before the page paints, so there is no flash of the other theme.
   try { var saved = localStorage.getItem("alto-docs-theme"); if (saved === "light" || saved === "dark") { document.documentElement.setAttribute("data-theme", saved); } } catch (e) {}
@@ -19,20 +19,20 @@
     <script src="../../_static/documentation_options.js?v=a5603611"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.practice.key_fork/" />
+    <link rel="canonical" href="https://altosaurus.github.io/alto/api/alto.ui.practice.key_signature_buttons/" />
     <link rel="icon" href="../../_static/icon.png"/>
     <link rel="author" title="About these documents" href="../../about/" />
     <link rel="search" title="Search" href="../../search/" />
-    <link rel="next" title="node_position" href="function-node_position/" />
+    <link rel="next" title="KeySignatureButtons" href="class-keysignaturebuttons/" />
     <link rel="prev" title="ExerciseView" href="../alto.ui.practice.exercise_view/class-exerciseview/" />
    
   <meta name="description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Alto">
-  <meta property="og:title" content="alto.ui.practice.key_fork · Alto">
+  <meta property="og:title" content="alto.ui.practice.key_signature_buttons · Alto">
   <meta property="og:description" content="Alto is a free desktop music theory trainer for Linux, Windows, and Apple Silicon Macs. Its exercises use spaced repetition to schedule review of notes, intervals, chords, scales, and key signatures.">
-  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.practice.key_fork/">
+  <meta property="og:url" content="https://altosaurus.github.io/alto/api/alto.ui.practice.key_signature_buttons/">
   <meta property="og:image" content="https://altosaurus.github.io/alto/assets/img/note-identification.png">
   <meta name="twitter:card" content="summary_large_image">
   
@@ -617,7 +617,7 @@
       <button type="button" class="nav-toggle" data-category="controls_panel" aria-controls="nav-api/alto.ui.practice.controls_panel" aria-expanded="true" aria-label="Collapse controls_panel" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.practice.controls_panel"><li><a class="row" href="../alto.ui.practice.controls_panel/class-mousestep/">MouseStep</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/class-forkstep/">ForkStep</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/class-signaturestep/">SignatureStep</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/class-tonicstep/">TonicStep</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/class-keyboardintervalstep/">KeyboardIntervalStep</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/function-chord_picture/">chord_picture</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/function-prepare_staff_picture/">prepare_staff_picture</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/function-keycap/">keycap</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/class-controlspanel/">ControlsPanel</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/function-controls_panel_for/">controls_panel_for</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.practice.controls_panel"><li><a class="row" href="../alto.ui.practice.controls_panel/class-mousestep/">MouseStep</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/class-keycountstep/">KeyCountStep</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/class-signaturestep/">SignatureStep</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/class-tonicstep/">TonicStep</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/class-keyboardintervalstep/">KeyboardIntervalStep</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/function-chord_picture/">chord_picture</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/function-prepare_staff_picture/">prepare_staff_picture</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/function-keycap/">keycap</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/class-controlspanel/">ControlsPanel</a></li><li><a class="row" href="../alto.ui.practice.controls_panel/function-controls_panel_for/">controls_panel_for</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.practice.exercise_controller/">exercise_controller</a>
       <button type="button" class="nav-toggle" data-category="exercise_controller" aria-controls="nav-api/alto.ui.practice.exercise_controller" aria-expanded="true" aria-label="Collapse exercise_controller" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -643,11 +643,11 @@
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
     </div><ul class="kids" id="nav-api/alto.ui.practice.exercise_view"><li><a class="row" href="../alto.ui.practice.exercise_view/class-exerciseview/">ExerciseView</a></li></ul></li><li><div class="nav-row">
-      <a class="row" href="#" aria-current="page">key_fork</a>
-      <button type="button" class="nav-toggle" data-category="key_fork" aria-controls="nav-api/alto.ui.practice.key_fork" aria-expanded="true" aria-label="Collapse key_fork" hidden>
+      <a class="row" href="#" aria-current="page">key_signature_buttons</a>
+      <button type="button" class="nav-toggle" data-category="key_signature_buttons" aria-controls="nav-api/alto.ui.practice.key_signature_buttons" aria-expanded="true" aria-label="Collapse key_signature_buttons" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
       </button>
-    </div><ul class="kids" id="nav-api/alto.ui.practice.key_fork"><li><a class="row" href="function-node_position/">node_position</a></li><li><a class="row" href="function-route/">route</a></li><li><a class="row" href="function-path_between/">path_between</a></li><li><a class="row" href="function-point_along/">point_along</a></li><li><a class="row" href="function-nearest_on_fork/">nearest_on_fork</a></li><li><a class="row" href="function-fork_path/">fork_path</a></li><li><a class="row" href="function-draw_natural/">draw_natural</a></li><li><a class="row" href="class-keyfork/">KeyFork</a></li></ul></li><li><div class="nav-row">
+    </div><ul class="kids" id="nav-api/alto.ui.practice.key_signature_buttons"><li><a class="row" href="class-keysignaturebuttons/">KeySignatureButtons</a></li></ul></li><li><div class="nav-row">
       <a class="row" href="../alto.ui.practice.options_guide/">options_guide</a>
       <button type="button" class="nav-toggle" data-category="options_guide" aria-controls="nav-api/alto.ui.practice.options_guide" aria-expanded="true" aria-label="Collapse options_guide" hidden>
         <svg class="i chev" width="14" height="14" aria-hidden="true"><use href="#i-chev-r"/></svg>
@@ -989,46 +989,20 @@
             <ol>
               <li><a href="../../">Home</a></li>
               <li><a href="../../development/">Developer Guide</a></li><li><a href="../">API reference</a></li><li><a href="../alto/">alto</a></li><li><a href="../alto.ui/">alto.ui</a></li><li><a href="../alto.ui.practice/">alto.ui.practice</a></li>
-              <li aria-current="page">alto.ui.practice.key_fork</li>
+              <li aria-current="page">alto.ui.practice.key_signature_buttons</li>
             </ol>
           </nav>
           
           
-  <section id="module-alto.ui.practice.key_fork">
-<span id="alto-ui-practice-key-fork"></span><h1>alto.ui.practice.key_fork</h1>
-<p>The fork: a picker for a key signature, shaped like a tuning fork lying
-on its side.</p>
+  <section id="module-alto.ui.practice.key_signature_buttons">
+<span id="alto-ui-practice-key-signature-buttons"></span><h1>alto.ui.practice.key_signature_buttons</h1>
+<p>Choose a key signature by accidental count.</p>
 <section id="classes">
 <h2>Classes</h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="class-keyfork/"><span class="doc">KeyFork</span></a> — A tuning fork on its side, for choosing how many sharps or flats a key signature has.</p></li>
+<li><p><a class="reference internal" href="class-keysignaturebuttons/"><span class="doc">KeySignatureButtons</span></a> — Choose zero, one to seven sharps, or one to seven flats.</p></li>
 </ul>
-</section>
-<section id="functions">
-<h2>Functions</h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="function-node_position/"><span class="doc">node_position</span></a> — Return where a signature sits on the fork.</p></li>
-<li><p><a class="reference internal" href="function-route/"><span class="doc">route</span></a> — Return the way along the fork from the end of the stem to a signature.</p></li>
-<li><p><a class="reference internal" href="function-path_between/"><span class="doc">path_between</span></a> — Return the way along the fork from one signature to another.</p></li>
-<li><p><a class="reference internal" href="function-point_along/"><span class="doc">point_along</span></a> — Return the point a fraction of the way along a path made of short straight pieces.</p></li>
-<li><p><a class="reference internal" href="function-nearest_on_fork/"><span class="doc">nearest_on_fork</span></a> — Return the point on the fork’s line that is closest to a point.</p></li>
-<li><p><a class="reference internal" href="function-fork_path/"><span class="doc">fork_path</span></a> — Return the outline of the fork: the stem, a half circle for the U, and the two tines.</p></li>
-<li><p><a class="reference internal" href="function-draw_natural/"><span class="doc">draw_natural</span></a> — Draw a natural sign: two upright lines joined by two slanting bars.</p></li>
-</ul>
-<details><summary>Module notes and examples</summary><p>The stem on the left ends in a natural sign (no sharps or flats, C
-major). At the right the stem opens into two tines:
-the top one has the sharps, 1 to 7, and the bottom one the flats, 1 to
-7. A circle marks the chosen signature. Click a
-number to choose it, drag the circle along the fork, or turn the mouse
-wheel to move it.</p>
-<p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">fork</span> <span class="o">=</span> <span class="n">KeyFork</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">fork</span><span class="o">.</span><span class="n">set_value</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">fork</span><span class="o">.</span><span class="n">value</span>
-<span class="go">-3</span>
-</pre></div>
-</div>
-</details><script type="application/json" id="api-fragments">{"node_position": "function-node_position/", "route": "function-route/", "path_between": "function-path_between/", "point_along": "function-point_along/", "nearest_on_fork": "function-nearest_on_fork/", "fork_path": "function-fork_path/", "draw_natural": "function-draw_natural/", "keyfork": "class-keyfork/", "keyforklight": "class-keyfork/#keyforklight", "keyforkreset": "class-keyfork/#keyforkreset", "keyforkmove_selection": "class-keyfork/#keyforkmove_selection", "keyforkmarker_fade": "class-keyfork/#keyforkmarker_fade", "keyforkflash": "class-keyfork/#keyforkflash", "keyforkset_value": "class-keyfork/#keyforkset_value", "keyforkset_marker_color": "class-keyfork/#keyforkset_marker_color", "keyforkvalue_at": "class-keyfork/#keyforkvalue_at", "keyforkmousepressevent": "class-keyfork/#keyforkmousepressevent", "keyforkmousemoveevent": "class-keyfork/#keyforkmousemoveevent", "keyforkmousereleaseevent": "class-keyfork/#keyforkmousereleaseevent", "keyforkleaveevent": "class-keyfork/#keyforkleaveevent", "keyforkwheelevent": "class-keyfork/#keyforkwheelevent", "keyforkkeypressevent": "class-keyfork/#keyforkkeypressevent", "keyforkpaintevent": "class-keyfork/#keyforkpaintevent"}</script><script>
+<script type="application/json" id="api-fragments">{"keysignaturebuttons": "class-keysignaturebuttons/", "keysignaturebuttonssizehint": "class-keysignaturebuttons/#keysignaturebuttonssizehint", "keysignaturebuttonslocked": "class-keysignaturebuttons/#keysignaturebuttonslocked", "keysignaturebuttonsset_value": "class-keysignaturebuttons/#keysignaturebuttonsset_value", "keysignaturebuttonsreset": "class-keysignaturebuttons/#keysignaturebuttonsreset", "keysignaturebuttonsmove_selection": "class-keysignaturebuttons/#keysignaturebuttonsmove_selection", "keysignaturebuttonskeypressevent": "class-keysignaturebuttons/#keysignaturebuttonskeypressevent", "keysignaturebuttonswheelevent": "class-keysignaturebuttons/#keysignaturebuttonswheelevent"}</script><script>
   // Follow bookmarks to the class, function or method on its component page.
   function followApiFragment() {
     const key = location.hash.slice(1);
@@ -1057,11 +1031,11 @@ wheel to move it.</p>
               </span>
             </a>
             
-            <a class="next" rel="next" href="function-node_position/">
+            <a class="next" rel="next" href="class-keysignaturebuttons/">
               <span class="np-label">Next</span>
               <span class="np-title">
                 
-                node_position
+                KeySignatureButtons
                 <svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-next"/></svg>
               </span>
             </a>
