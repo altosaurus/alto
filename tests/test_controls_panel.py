@@ -20,16 +20,16 @@ from alto.ui.notation.staff_input import (
 from alto.ui.practice.controls_panel import (
     CHORD_KEYS,
     CHORD_MOUSE,
-    FORK_KEYS,
-    FORK_MOUSE,
-    FORK_SCALE,
+    KEY_COUNT_KEYS,
+    KEY_COUNT_MOUSE,
+    KEY_COUNT_SCALE,
     ControlsPanel,
     controls_panel_for,
 )
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.practice.key_fork import (
-    FORK_W,
-    KeyFork,
+from alto.ui.practice.key_signature_buttons import (
+    PICKER_WIDTH,
+    KeySignatureButtons,
 )
 from alto.ui.store import store
 from alto.ui.widgets import HELP_TAB_SETTING
@@ -165,13 +165,13 @@ def test_chord_construction_help_points_to_the_controls_tab() -> None:
     assert "Right click" not in text and "Page Up" not in text
 
 
-def test_key_signature_construction_shows_the_fork_in_its_controls(
+def test_key_signature_construction_shows_the_picker_in_its_controls(
     app: QApplication,
 ) -> None:
     """
-    Check that the guide draws each mouse step on a smaller fork that
+    Check that the guide draws each mouse step on a smaller picker that
     takes neither the mouse nor the keyboard, puts the words under it,
-    and lists the fork's keys; and that the real fork has no tooltip.
+    and lists its shortcuts. The exercise picker has no tooltip.
 
     Parameters
     ----------
@@ -182,21 +182,23 @@ def test_key_signature_construction_shows_the_fork_in_its_controls(
     panel = view.help_panel.pages.widget(1)
     assert isinstance(panel, ControlsPanel)
     assert [cap.text() for cap in panel.keycaps] == [
-        name for keys, _ in FORK_KEYS for name in keys
+        name for keys, _ in KEY_COUNT_KEYS for name in keys
     ]
-    forks = [p for p in panel.pictures if isinstance(p, KeyFork)]
-    assert [fork.value for fork in forks] == [s.value for s in FORK_MOUSE]
-    for fork in forks:
-        assert fork.locked and fork.width() < FORK_W
-        assert fork.width() == round(FORK_W * FORK_SCALE)
-        assert fork.testAttribute(
+    pickers = [p for p in panel.pictures if isinstance(p, KeySignatureButtons)]
+    assert [picker.value for picker in pickers] == [
+        s.value for s in KEY_COUNT_MOUSE
+    ]
+    for picker in pickers:
+        assert picker.locked and picker.width() < PICKER_WIDTH
+        assert picker.width() == round(PICKER_WIDTH * KEY_COUNT_SCALE)
+        assert picker.testAttribute(
             Qt.WidgetAttribute.WA_TransparentForMouseEvents,
         )
-        assert fork.focusPolicy() == Qt.FocusPolicy.NoFocus
-        assert fork.accessibleName() and not fork.accessibleDescription()
-        assert not fork.grab().isNull()
+        assert picker.focusPolicy() == Qt.FocusPolicy.NoFocus
+        assert picker.accessibleName() and not picker.accessibleDescription()
+        assert not picker.grab().isNull()
     real = view.question_view.editor
-    assert isinstance(real, KeyFork)
+    assert isinstance(real, KeySignatureButtons)
     assert not real.toolTip() and real.accessibleDescription()
     text = KeySignatureConstruction().instructions()
     assert "<b>Controls</b> shows how to pick" in text

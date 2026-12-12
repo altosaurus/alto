@@ -79,7 +79,7 @@ from alto.ui.practice.answer_controls import (
     choice_keys,
 )
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.practice.key_fork import KeyFork
+from alto.ui.practice.key_signature_buttons import KeySignatureButtons
 from alto.ui.practice.settings import exercise_settings as es
 from alto.ui.practice.settings.circle_of_fifths import CircleSettingsPanel
 from alto.ui.records.question_preview import QuestionPreview
@@ -1138,7 +1138,7 @@ def test_the_screen_shows_the_circle_for_each_kind_with_its_buttons_under_it(
     assert view.question_view.circle.target == (q.circle_ring, q.circle)
     assert (
         view.question_view.staff is None
-        and view.findChild(KeyFork) is None
+        and view.findChild(KeySignatureButtons) is None
         and view.question_view.prompt.isHidden()
     )
     assert [b.text() for b in view.control_area.answers.buttons] == q.choices

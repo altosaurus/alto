@@ -45,7 +45,7 @@ from alto.ui.notation.staff_input import (
     StaffInput,
 )
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.practice.key_fork import KeyFork
+from alto.ui.practice.key_signature_buttons import KeySignatureButtons
 from alto.ui.practice.settings.exercise_settings import load_exercise_settings
 from alto.ui.practice.settings.settings_menu import (
     ChoiceChecklist,
@@ -372,11 +372,10 @@ def test_next_question_on_construction_and_staff_clicks(
     """
     store().setValue("nextQuestion/KeySignatureConstruction", mode)
     view = view_of(KeySignatureConstruction())
-    fork = view.question_view.editor
-    assert isinstance(fork, KeyFork)
+    picker = view.question_view.editor
+    assert isinstance(picker, KeySignatureButtons)
     q = asked(view)
-    fork.set_value(q.key, slide=False)
-    view.control_area.answers.placement.answer_button.click()
+    picker.buttons[q.key].click()
     assert view.session.answered
     if mode == "Wait":
         assert (
@@ -385,20 +384,12 @@ def test_next_question_on_construction_and_staff_clicks(
         )
         for animation in view.controller.animations.tracked:
             animation.setCurrentTime(animation.duration())
-        assert (
-            CORRECT_ANSWER_COLOR
-            in view.control_area.answers.placement.answer_button.styleSheet()
-        )
+        assert CORRECT_ANSWER_COLOR in picker.buttons[q.key].styleSheet()
         view.control_area.next_button.click()
-        assert (
-            not view.control_area.answers.placement.answer_button.styleSheet()
-        )
+        assert not picker.buttons[q.key].styleSheet()
     else:
-        assert (
-            not view.controller.animations.tracked
-            and CORRECT_ANSWER_COLOR
-            in view.control_area.answers.placement.answer_button.styleSheet()
-        )
+        assert not view.controller.animations.tracked
+        assert CORRECT_ANSWER_COLOR in picker.buttons[q.key].styleSheet()
 
     settings.notation.question_type = "staff"
     store().setValue("nextQuestion/NotationIdentification", mode)
@@ -468,11 +459,12 @@ def test_only_an_exercise_with_a_reference_has_a_book_button(
     # the help button sits directly to the left of the settings
     assert (
         toolbar.copy_btn.geometry().right()
-        < book.geometry().left()
         < toolbar.sound_btn.geometry().left()
+        < book.geometry().left()
         < toolbar.help_btn.geometry().left()
         < toolbar.gear.geometry().left()
     )
+    assert toolbar.sound_btn.nextInFocusChain() is book
     assert toolbar.help_btn.nextInFocusChain() is toolbar.gear
 
 

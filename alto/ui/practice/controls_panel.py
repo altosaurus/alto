@@ -15,9 +15,9 @@ True
 >>> assert panel is not None
 >>> len(panel.pictures), len(panel.keycaps) > 0
 (3, True)
->>> fork = controls_panel_for(KeySignatureConstruction())
->>> assert fork is not None
->>> len(fork.pictures)
+>>> picker = controls_panel_for(KeySignatureConstruction())
+>>> assert picker is not None
+>>> len(picker.pictures)
 3
 """
 
@@ -54,12 +54,12 @@ from alto.ui.appearance.zoom import px
 from alto.ui.diagrams.keyboard import KeyboardWidget
 from alto.ui.notation.staff import StaffWidget
 from alto.ui.notation.staff_input import ScaleInput, SignatureInput
-from alto.ui.practice.key_fork import KeyFork
+from alto.ui.practice.key_signature_buttons import KeySignatureButtons
 from alto.ui.widgets import vertical_scroll_area
 
 CONTROLS_WIDTH = 420  # width of the open help pane with a guide, at 100% zoom
 PICTURE_WIDTH = 190  # width of a staff picture at 100% zoom
-FORK_SCALE = 0.75  # a picture of the key fork, beside the real one
+KEY_COUNT_SCALE = 0.75  # compact copies in the help pane
 MOUSE_SIZE = 28  # size of a mouse picture at 100% zoom
 # lines and spaces kept above and below a picture's staff, in gaps
 PICTURE_MARGIN = 3
@@ -136,9 +136,9 @@ class MouseStep:
 
 
 @dataclass(frozen=True)
-class ForkStep:
+class KeyCountStep:
     """
-    One thing to do with the mouse, shown on a picture of the key fork.
+    Illustrate a mouse action on the signature buttons.
 
     Attributes
     ----------
@@ -151,53 +151,43 @@ class ForkStep:
         way to do it.
     description : str
         The picture in words, for a screen reader.
-    hover : int or None, default None
-        The number the pointer is over, lit a little.
 
     Examples
     --------
-    >>> ForkStep(
-    ...     value=2,
-    ...     text="Click.",
-    ...     mouse=(MOUSE_CLICK,),
-    ...     description="A fork.",
-    ... ).hover is None
-    True
+    >>> KEY_COUNT_MOUSE[0].picture().value
+    3
     """
 
     value: int
     text: str
     mouse: tuple[str, ...]
     description: str
-    hover: int | None = None
 
-    stacked: ClassVar[bool] = True  # the fork is wide: words go below
+    stacked: ClassVar[bool] = True  # the picker is wide: words go below
 
-    def picture(self) -> KeyFork:
+    def picture(self) -> KeySignatureButtons:
         """
-        Draw this step on a smaller key fork that only shows, and does
-        not take, the mouse or the keyboard.
+        Show a compact, read-only copy of the signature buttons.
 
         Returns
         -------
-        KeyFork
-            The fork, drawn as the exercise draws it.
+        KeySignatureButtons
+            The same buttons used in the exercise.
 
         Examples
         --------
-        >>> picture = FORK_MOUSE[0].picture()
+        >>> picture = KEY_COUNT_MOUSE[0].picture()
         >>> picture.value, picture.locked
-        (0, True)
+        (3, True)
         """
-        fork = KeyFork(scale=FORK_SCALE)
-        fork.set_value(self.value, slide=False)
-        fork.light(self.hover)
-        fork.locked = True
-        fork.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        fork.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        fork.setAccessibleName(self.description)
-        fork.setAccessibleDescription("")
-        return fork
+        picker = KeySignatureButtons(scale=KEY_COUNT_SCALE)
+        picker.set_value(self.value)
+        picker.locked = True
+        picker.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        picker.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        picker.setAccessibleName(self.description)
+        picker.setAccessibleDescription("")
+        return picker
 
 
 @dataclass(frozen=True)
@@ -321,7 +311,7 @@ class KeyboardIntervalStep:
 
 
 ControlStep = (
-    MouseStep | ForkStep | SignatureStep | TonicStep | KeyboardIntervalStep
+    MouseStep | KeyCountStep | SignatureStep | TonicStep | KeyboardIntervalStep
 )
 
 
@@ -414,44 +404,35 @@ CHORD_KEYS = (
 )
 
 
-FORK_MOUSE = (
-    ForkStep(
-        value=0,
-        hover=3,
+KEY_COUNT_MOUSE = (
+    KeyCountStep(
+        value=3,
         text=(
-            "<b>Click</b> a number to move the circle there. The top row "
-            "counts sharps and the bottom row flats. The natural sign at "
-            "the left is none, as in C major."
+            "<b>Click</b> a number in the ♯ row for sharps or the ♭ row "
+            "for flats. Your click submits the answer."
         ),
         mouse=(MOUSE_CLICK,),
-        description=(
-            "The key fork with its circle on the natural sign and the "
-            "pointer over 3 on the sharp row."
-        ),
+        description="The 3 button in the sharp row is selected.",
     ),
-    ForkStep(
+    KeyCountStep(
+        value=0,
+        text="<b>Click ♮</b> on the left for no sharps or flats.",
+        mouse=(MOUSE_CLICK,),
+        description="The natural button is selected.",
+    ),
+    KeyCountStep(
         value=-2,
         text=(
-            "Or <b>drag</b> the circle along the fork. It settles on the "
-            "nearest number when you let go."
-        ),
-        mouse=(MOUSE_CLICK,),
-        description="The key fork with its circle on 2 flats.",
-    ),
-    ForkStep(
-        value=1,
-        text=(
-            "Or <b>turn the wheel</b> over the fork or the staff: up for "
-            "one more sharp, down for one more flat. The staff shows the "
-            "signature you have picked. Press <b>Answer</b> when it is "
-            "right."
+            "<b>Scroll</b> over the buttons or staff to adjust the count. "
+            "Scroll up toward sharps or down toward flats. Press "
+            "<b>Return</b> to submit."
         ),
         mouse=(MOUSE_WHEEL,),
-        description="The key fork with its circle on 1 sharp.",
+        description="The 2 button in the flat row is selected.",
     ),
 )
 
-FORK_KEYS = (
+KEY_COUNT_KEYS = (
     (
         ("↑", "→"),
         "One sharp more, or one flat fewer.",
@@ -612,7 +593,7 @@ class ControlsPanel(QWidget):
 
     Attributes
     ----------
-    pictures : list of StaffWidget, KeyFork or KeyboardWidget
+    pictures : list of QWidget
         The pictures of the mouse steps, in order.
     keycaps : list of QLabel
         The key caps of the keyboard list, in order.
@@ -653,7 +634,9 @@ class ControlsPanel(QWidget):
         The lists scroll under the introduction when the pane is short.
         """
         super().__init__()
-        self.pictures: list[StaffWidget | KeyFork | KeyboardWidget] = []
+        self.pictures: list[
+            StaffWidget | KeySignatureButtons | KeyboardWidget
+        ] = []
         self.keycaps: list[QLabel] = []
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -693,8 +676,8 @@ class ControlsPanel(QWidget):
 
         Examples
         --------
-        A staff is on the left and the words wrap beside it; a fork is
-        on top, with the words under it.
+        Staff pictures have captions alongside them. The signature
+        buttons have captions underneath.
         """
         row = QWidget()
         lay = QVBoxLayout(row) if step.stacked else QHBoxLayout(row)
@@ -845,11 +828,11 @@ _GUIDES: dict[
     ),
     KeySignatureConstruction: (
         (
-            "Pick the number of sharps or flats on the fork under the "
+            "Pick the number of sharps or flats using the buttons under the "
             "staff, with the mouse or the keyboard."
         ),
-        FORK_MOUSE,
-        FORK_KEYS,
+        KEY_COUNT_MOUSE,
+        KEY_COUNT_KEYS,
     ),
 }
 

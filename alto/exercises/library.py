@@ -2235,8 +2235,7 @@ class KeySignatures(ChoiceExercise):
 @register
 class KeySignatureConstruction(Exercise):
     """
-    Build the key signature of a named key on a blank staff, with the
-    fork.
+    Build a named key signature by choosing its accidental count.
 
     Examples
     --------
@@ -2290,12 +2289,11 @@ class KeySignatureConstruction(Exercise):
         """
         return (
             "<b>Key Signature Construction</b><br>The key under the staff "
-            "is the one to build. Pick how many sharps (top) "
-            "or flats (bottom) it has on the fork under the staff, then "
-            "press Answer (or Return). The staff shows what you "
-            "have picked. The "
-            "natural sign at the end of the stem is C major, with no sharps"
-            " or flats.<br><br>"
+            "is the one to build. Choose a number in the upper ♯ row for "
+            "sharps or the lower ♭ row for flats. Choose ♮ on the left "
+            "for no sharps or flats. Clicking a button submits your answer. "
+            "You can also select with the arrow keys and press Return."
+            "<br><br>"
             "A mode uses the signature of a major key, started from another"
             " degree: D Dorian has the signature of C "
             "major.<br><br><b>Controls</b> shows how to pick a signature "

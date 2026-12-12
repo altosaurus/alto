@@ -331,31 +331,17 @@ shortcut. **? → Options** explains the settings in the sliders menu.
 
 ## Key Signature Construction
 
-The reverse of the exercise above. A blank staff is shown with the name of a key under it, such as "D Major", "A♯ minor" or
-"E Dorian". Build that key's signature with the fork under the staff, then press **Answer** (or <kbd>Return</kbd>).
+A blank staff shows the name of a key, such as D major, A♯ minor, or E Dorian. Choose a number from **1–7**
+in the upper **♯** row for sharps or the lower **♭** row for flats. Choose **♮** on the left for a signature with
+no accidentals. Clicking any of these buttons submits the answer immediately.
 
-The fork is shaped like a tuning fork lying on its side. Its stem, on the left, ends in a natural sign: no sharps or flats,
-C major. The stem opens into two tines: the top one has the sharps, 1 to 7, and the bottom one the flats, 1 to 7. A circle
-marks what you have chosen, and the staff shows that many sharps or flats as you move it. To choose:
+To preview a signature before submitting, scroll over the buttons or staff, or use the arrow keys.
+Scroll up or press <kbd>↑</kbd> or <kbd>→</kbd> to move toward sharps. Scroll down or press <kbd>↓</kbd> or
+<kbd>←</kbd> to move toward flats. <kbd>Home</kbd> selects **♮**. Press <kbd>Return</kbd> to submit the selection.
 
-- **Click** a number, or the natural sign. A number lights up a little as the mouse passes over it.
-- **Drag the circle** along the fork. It follows the mouse, around the bend and out along either tine, and slides to the
-  nearest number when you let go.
-- **Turn the mouse wheel** to move the circle along the fork, one number for each notch: up toward more sharps, down
-  toward more flats, passing through the natural sign on the way from one side to the other. The wheel works over the
-  staff and the Answer button too.
-- **Press the arrow keys** (<kbd>↑</kbd> or <kbd>→</kbd> for a sharp, <kbd>↓</kbd> or <kbd>←</kbd> for a flat) wherever
-  the keyboard is on the exercise screen, and <kbd>Home</kbd> to go back to the natural sign. Then press <kbd>Return</kbd>.
-
-Under **Next Question**, turn on **Submit on click** to answer with one click on a number or the natural sign.
-Dragging, scrolling, and arrow keys still let you adjust the signature before pressing **Answer**. The selected pace
-controls when the next question appears after a correct answer.
-
-In the help pane (**?**), the **Controls** tab sums up these mouse and keyboard controls, with a picture of the fork for
-each.
-
-A wrong signature turns the circle red and puts it back on the natural sign so you can try again; only your first try
-counts toward your score. Like Key Signature Identification, this exercise makes no sound.
+A wrong answer highlights the selected button and returns the selection to **♮** for another try.
+Only your first try counts toward your score. This exercise is silent.
+Open **? → Controls** for illustrated examples.
 
 In the exercise settings you can choose:
 

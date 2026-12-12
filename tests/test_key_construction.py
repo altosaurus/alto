@@ -1,8 +1,8 @@
 """
 The key signature construction exercise.
 
-Building the key signature of a named key with the fork: the question,
-the fork widget, the exercise screen and the settings.
+Building the key signature of a named key with buttons: the question,
+the button picker, the exercise screen and the settings.
 """
 
 from __future__ import annotations
@@ -18,13 +18,11 @@ from PySide6.QtCore import (
     Qt,
 )
 from PySide6.QtGui import (
-    QColor,
     QKeyEvent,
-    QMouseEvent,
     QWheelEvent,
 )
-from PySide6.QtTest import QSignalSpy, QTest
-from PySide6.QtWidgets import QLabel, QRadioButton
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QCheckBox, QLabel
 
 from alto import settings
 from alto.exercises import REGISTRY
@@ -40,21 +38,8 @@ from alto.learning import (
 )
 from alto.theory.scales import format_key_signature
 from alto.ui import motion
-from alto.ui.appearance.colors import CORRECT_ANSWER_COLOR
 from alto.ui.practice.exercise_page import ExercisePage
-from alto.ui.practice.key_fork import (
-    APEX_X,
-    BOTTOM_Y,
-    JOINT_X,
-    MID_Y,
-    STEM_X,
-    TOP_Y,
-    KeyFork,
-    fork_path,
-    node_position,
-    path_between,
-    route,
-)
+from alto.ui.practice.key_signature_buttons import KeySignatureButtons
 from alto.ui.practice.settings import exercise_settings as es
 from alto.ui.practice.settings.key_signatures import KeySignatureSettingsPanel
 from alto.ui.records.question_preview import QuestionPreview
@@ -97,50 +82,23 @@ def questions(
     return [KeySignatureConstruction().generate(rng) for _ in range(n)]
 
 
-def press(
-    fork: KeyFork,
-    *,
-    at: QPointF,
-) -> None:
-    """
-    Click the fork with the left button.
-
-    Parameters
-    ----------
-    fork : KeyFork
-        The fork.
-    at : QPointF
-        Where to click, in the fork's coordinates.
-    """
-    fork.mousePressEvent(
-        QMouseEvent(
-            QEvent.Type.MouseButtonPress,
-            at,
-            at,
-            Qt.MouseButton.LeftButton,
-            Qt.MouseButton.LeftButton,
-            Qt.KeyboardModifier.NoModifier,
-        ),
-    )
-
-
 def roll(
-    fork: KeyFork,
+    picker: KeySignatureButtons,
     *,
     delta: int,
 ) -> None:
     """
-    Turn the mouse wheel over the fork.
+    Turn the mouse wheel over the picker.
 
     Parameters
     ----------
-    fork : KeyFork
-        The fork.
+    picker : KeySignatureButtons
+        The picker.
     delta : int
         The wheel's angle delta: 120 is one notch up.
     """
     here = QPointF(100, 50)
-    fork.wheelEvent(
+    picker.wheelEvent(
         QWheelEvent(
             here,
             here,
@@ -257,15 +215,15 @@ def test_the_preview_shows_the_signature_to_build(app: QApplication) -> None:
     )  # the key's name is on the staff, not above it
 
 
-# -- the fork
+# -- the picker
 # ----------------------------------------------------------------------
 
 
-def test_fork_starts_at_natural_sign_and_keeps_to_seven_sharps(
+def test_picker_starts_at_natural_sign_and_keeps_to_seven_sharps(
     app: QApplication,
 ) -> None:
     """
-    Check that the fork starts at no sharps or flats and cannot go
+    Check that the picker starts at no sharps or flats and cannot go
     beyond seven of either.
 
     Parameters
@@ -273,64 +231,58 @@ def test_fork_starts_at_natural_sign_and_keeps_to_seven_sharps(
     app : QApplication
         The shared Qt application.
     """
-    fork = KeyFork()
-    assert fork.value == 0
-    fork.set_value(12)
-    assert fork.value == 7
-    fork.set_value(-12)
-    assert fork.value == -7
+    picker = KeySignatureButtons()
+    assert picker.value == 0
+    picker.set_value(12)
+    assert picker.value == 7
+    picker.set_value(-12)
+    assert picker.value == -7
 
 
-def test_sharps_on_top_tine_flats_on_bottom_and_natural_sign_on(
+def test_signature_button_layout_and_accessible_names(
     app: QApplication,
 ) -> None:
     """
-    Check where the numbers sit on the fork.
+    Check the symbol alignment and all fifteen accessible buttons.
 
     Parameters
     ----------
     app : QApplication
         The shared Qt application.
     """
-    assert node_position(0).x() < min(
-        node_position(v).x() for v in (-1, 1)
-    )  # the stem sticks out on the left
-    assert node_position(0).y() == pytest.approx(
-        (node_position(1).y() + node_position(-1).y()) / 2,
-    )  # level with the fork
-    assert all(
-        node_position(v).y() < node_position(0).y() for v in range(1, 8)
+    picker = KeySignatureButtons()
+    picker.resize(picker.sizeHint())
+    picker.show()
+    buttons = picker.buttons
+    labels = {label.text(): label for label in picker.findChildren(QLabel)}
+    natural = buttons[0].geometry()
+    sharp = buttons[1].geometry()
+    flat = buttons[-1].geometry()
+    assert buttons[0].text() == "♮" and natural.right() < sharp.left()
+    assert (
+        abs(natural.center().y() * 2 - sharp.center().y() - flat.center().y())
+        <= 1
     )
-    assert all(
-        node_position(-v).y() > node_position(0).y() for v in range(1, 8)
-    )
-    assert [node_position(v).x() for v in range(1, 8)] == sorted(
-        node_position(v).x() for v in range(1, 8)
-    )  # 1 nearest the stem
+    for sign, symbol in [(1, "♯"), (-1, "♭")]:
+        row = [buttons[sign * n] for n in range(1, 8)]
+        assert [b.text() for b in row] == list("1234567")
+        assert all(
+            a.geometry().right() < b.x()
+            for a, b in zip(row, row[1:], strict=False)
+        )
+        assert row[-1].geometry().right() < labels[symbol].x()
+        assert (
+            row[-1].geometry().center().y()
+            == labels[symbol].geometry().center().y()
+        )
+    for count, button in buttons.items():
+        assert button.accessibleName() == format_key_signature(count)
+        QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+        assert picker.value == count and button.isChecked()
+        assert sum(b.isChecked() for b in buttons.values()) == 1
 
 
-def test_clicking_a_number_chooses_it(app: QApplication) -> None:
-    """
-    Check that clicking a number on either tine, or the natural sign,
-    chooses it.
-
-    Parameters
-    ----------
-    app : QApplication
-        The shared Qt application.
-    """
-    fork = KeyFork()
-    changes: list[int] = []
-    fork.changed.connect(changes.append)
-    for value in (5, -3, 0, 7, -7):
-        press(fork, at=node_position(value))
-        assert fork.value == value
-    assert changes == [5, -3, 0, 7, -7]
-    press(fork, at=QPointF(5, 135))  # nowhere near a number
-    assert fork.value == -7
-
-
-def test_the_mouse_wheel_moves_along_the_fork_through_the_natural_sign(
+def test_the_mouse_wheel_moves_along_the_picker_through_the_natural_sign(
     app: QApplication,
 ) -> None:
     """
@@ -342,144 +294,27 @@ def test_the_mouse_wheel_moves_along_the_fork_through_the_natural_sign(
     app : QApplication
         The shared Qt application.
     """
-    fork = KeyFork()
+    picker = KeySignatureButtons()
     seen: list[int] = []
-    fork.changed.connect(seen.append)
+    picker.changed.connect(seen.append)
     for _ in range(2):
-        roll(fork, delta=120)
+        roll(picker, delta=120)
     for _ in range(4):
-        roll(fork, delta=-120)
+        roll(picker, delta=-120)
     assert seen == [1, 2, 1, 0, -1, -2]
-    roll(fork, delta=60)  # half a notch is saved up, not lost
-    assert fork.value == -2
-    roll(fork, delta=60)
-    assert fork.value == -1
-    roll(fork, delta=120 * 30)
-    assert fork.value == 7  # and it stops at the end of the tine
+    roll(picker, delta=60)  # half a notch is saved up, not lost
+    assert picker.value == -2
+    roll(picker, delta=60)
+    assert picker.value == -1
+    roll(picker, delta=120 * 30)
+    assert picker.value == 7  # and it stops at seven sharps
 
 
-def mouse(
-    kind: QEvent.Type,
-    *,
-    point: QPointF,
-    button: Qt.MouseButton,
-    held: Qt.MouseButton,
-) -> QMouseEvent:
-    """
-    Make a mouse event at a point of the fork.
-
-    Parameters
-    ----------
-    kind : QEvent.Type
-        Press, move or release.
-    point : QPointF
-        Where the mouse is. Keyword-only.
-    button : Qt.MouseButton
-        The button that changed. Keyword-only.
-    held : Qt.MouseButton
-        The buttons held down. Keyword-only.
-
-    Returns
-    -------
-    QMouseEvent
-        The event.
-    """
-    return QMouseEvent(
-        kind,
-        point,
-        point,
-        button,
-        held,
-        Qt.KeyboardModifier.NoModifier,
-    )
-
-
-def test_the_circle_can_be_dragged_along_the_fork_and_settles_on_a_number(
+def test_the_wheel_over_the_music_changes_the_count(
     app: QApplication,
 ) -> None:
     """
-    Check that holding the circle and moving the mouse carries it along
-    the fork, and that letting go slides it to a number.
-
-    Parameters
-    ----------
-    app : QApplication
-        The shared Qt application.
-    """
-    fork = KeyFork()
-    seen: list[int] = []
-    fork.changed.connect(seen.append)
-    clicks = QSignalSpy(fork.clicked)
-    start = node_position(0)
-    left = Qt.MouseButton.LeftButton
-    none = Qt.MouseButton.NoButton
-    fork.mousePressEvent(
-        mouse(
-            QEvent.Type.MouseButtonPress,
-            point=start,
-            button=left,
-            held=left,
-        ),
-    )
-    for target in (
-        node_position(2) + QPointF(6, -4),
-        node_position(-3) + QPointF(2, 5),
-    ):
-        fork.mouseMoveEvent(
-            mouse(QEvent.Type.MouseMove, point=target, button=none, held=left),
-        )
-    assert fork.value == -3 and seen[-1] == -3 and 2 in seen
-    assert fork._marker != node_position(
-        -3,
-    )  # it follows the mouse, off the number, while held
-    fork.mouseReleaseEvent(
-        mouse(
-            QEvent.Type.MouseButtonRelease,
-            point=start,
-            button=left,
-            held=none,
-        ),
-    )
-    fork._slide.setCurrentTime(fork._slide.duration())
-    assert fork._marker == node_position(-3)
-    assert clicks.count() == 0
-
-
-def test_a_number_lights_up_under_the_mouse_and_a_locked_fork_does_not(
-    app: QApplication,
-) -> None:
-    """
-    Check that the number under the mouse is lit, that leaving puts it
-    out, and that a locked fork lights nothing.
-
-    Parameters
-    ----------
-    app : QApplication
-        The shared Qt application.
-    """
-    fork = KeyFork()
-    none = Qt.MouseButton.NoButton
-    move = mouse(
-        QEvent.Type.MouseMove,
-        point=node_position(4),
-        button=none,
-        held=none,
-    )
-    fork.mouseMoveEvent(move)
-    assert fork._hover == 4
-    fork.leaveEvent(QEvent(QEvent.Type.Leave))
-    assert fork._hover is None
-    fork.locked = True
-    fork.mouseMoveEvent(move)
-    assert fork._hover is None
-
-
-def test_the_wheel_over_the_music_or_the_answer_button_moves_the_circle(
-    app: QApplication,
-) -> None:
-    """
-    Check that turning the wheel over the staff or the Answer button
-    moves the fork, and that it does nothing without a fork.
+    Check that scrolling the staff adjusts its active picker.
 
     Parameters
     ----------
@@ -487,8 +322,8 @@ def test_the_wheel_over_the_music_or_the_answer_button_moves_the_circle(
         The shared Qt application.
     """
     view = ExercisePage(KeySignatureConstruction(), rng=random.Random(1))
-    fork = view.question_view.editor
-    assert isinstance(fork, KeyFork)
+    picker = view.question_view.editor
+    assert isinstance(picker, KeySignatureButtons)
     view.show()
     here = QPointF(5, 5)
     turn = QWheelEvent(
@@ -502,23 +337,18 @@ def test_the_wheel_over_the_music_or_the_answer_button_moves_the_circle(
         False,
     )
     assert view.question_view.staff is not None
-    assert view.eventFilter(view.question_view.staff, turn) and fork.value == 1
     assert (
-        view.eventFilter(
-            view.control_area.answers.placement.answer_button,
-            turn,
-        )
-        and fork.value == 2
+        view.eventFilter(view.question_view.staff, turn) and picker.value == 1
     )
-    fork.hide()
+    picker.hide()
     assert (
         not view.eventFilter(view.question_view.staff, turn)
-        and fork.value == 2
+        and picker.value == 1
     )
     view.close()
 
 
-def test_the_arrow_keys_move_the_circle_too(app: QApplication) -> None:
+def test_the_arrow_keys_change_the_count_too(app: QApplication) -> None:
     """
     Check that up and right add a sharp, and down and left a flat.
 
@@ -527,7 +357,7 @@ def test_the_arrow_keys_move_the_circle_too(app: QApplication) -> None:
     app : QApplication
         The shared Qt application.
     """
-    fork = KeyFork()
+    picker = KeySignatureButtons()
     for key in (
         Qt.Key.Key_Up,
         Qt.Key.Key_Right,
@@ -535,112 +365,49 @@ def test_the_arrow_keys_move_the_circle_too(app: QApplication) -> None:
         Qt.Key.Key_Left,
         Qt.Key.Key_Left,
     ):
-        fork.keyPressEvent(
+        picker.keyPressEvent(
             QKeyEvent(
                 QEvent.Type.KeyPress,
                 key,
                 Qt.KeyboardModifier.NoModifier,
             ),
         )
-    assert fork.value == -1
-    assert not fork.move_selection("pageup")
-    assert fork.value == -1
+    assert picker.value == -1
+    assert not picker.move_selection("pageup")
+    assert picker.value == -1
 
 
-def test_a_locked_fork_ignores_the_mouse_the_wheel_and_the_keys(
+def test_a_locked_picker_ignores_the_mouse_the_wheel_and_the_keys(
     app: QApplication,
 ) -> None:
     """
-    Check that a locked fork does not change.
+    Check that a locked picker does not change.
 
     Parameters
     ----------
     app : QApplication
         The shared Qt application.
     """
-    fork = KeyFork()
-    fork.locked = True
-    press(fork, at=node_position(4))
-    roll(fork, delta=120)
-    fork.keyPressEvent(
+    picker = KeySignatureButtons()
+    picker.locked = True
+    QTest.mouseClick(picker.buttons[4], Qt.MouseButton.LeftButton)
+    roll(picker, delta=120)
+    picker.keyPressEvent(
         QKeyEvent(
             QEvent.Type.KeyPress,
             Qt.Key.Key_Up,
             Qt.KeyboardModifier.NoModifier,
         ),
     )
-    assert fork.value == 0
+    assert picker.value == 0
 
 
-def test_the_circle_travels_along_the_fork_never_across_the_gap(
-    app: QApplication,
-) -> None:
-    """
-    Check that the circle's way from a sharp to a flat goes through the
-    base of the fork, and that it slides there.
-
-    Parameters
-    ----------
-    app : QApplication
-        The shared Qt application.
-    """
-    way = path_between(2, b=-2)
-    assert way[0] == node_position(2) and way[-1] == node_position(-2)
-    xs = {p.x() for p in way}
-    assert min(xs) == pytest.approx(
-        APEX_X,
-    )  # it goes around the U, through its apex
-    fork = KeyFork()
-    fork.set_value(2)
-    QTest.qWait(40)
-    assert fork._marker != node_position(0)  # on its way
-    QTest.qWait(300)
-    assert fork._marker == node_position(2)
-
-
-def test_the_bend_of_the_fork_is_curved_and_so_is_the_circles_way_round_it(
-    app: QApplication,
-) -> None:
-    """
-    Check that the circle goes around the U of the fork on a curve, in
-    small steps, with no corner.
-
-    Parameters
-    ----------
-    app : QApplication
-        The shared Qt application.
-    """
-    way = route(7)
-    bend = [p for p in way if p.x() < JOINT_X and p != node_position(0)]
-    assert (
-        len(bend) > 8
-    )  # a curve is made of many short pieces, not one corner
-    assert any(
-        p.y() not in {MID_Y, TOP_Y} for p in bend
-    )  # it leaves both the stem's row and the tine's
-    steps = [
-        (b - a).manhattanLength() for a, b in zip(bend, bend[1:], strict=False)
-    ]
-    assert max(steps) < 10 and min(steps) > 0
-    path = fork_path()
-    start, end = path.pointAtPercent(0.0), path.pointAtPercent(1.0)
-    assert (start.x(), start.y()) == (
-        STEM_X,
-        MID_Y,
-    )  # it starts at the end of the stem
-    assert end.y() == pytest.approx(BOTTOM_Y)  # and ends on a tine
-
-
-# -- the exercise screen
-# ----------------------------------------------------------------------
-
-
-def test_the_screen_shows_a_blank_staff_with_the_key_name_and_the_fork(
+def test_the_screen_shows_a_blank_staff_with_the_key_name_and_the_picker(
     app: QApplication,
 ) -> None:
     """
     Check that the screen shows a staff with no signature, the key's
-    name on it, the fork and the answer button.
+    name on it, and the picker for submitting a signature.
 
     Parameters
     ----------
@@ -648,8 +415,8 @@ def test_the_screen_shows_a_blank_staff_with_the_key_name_and_the_fork(
         The shared Qt application.
     """
     view = ExercisePage(KeySignatureConstruction(), rng=random.Random(4))
-    fork = view.question_view.editor
-    assert isinstance(fork, KeyFork)
+    picker = view.question_view.editor
+    assert isinstance(picker, KeySignatureButtons)
     view.resize(900, 700)
     view.show()
     q = view.question
@@ -664,27 +431,27 @@ def test_the_screen_shows_a_blank_staff_with_the_key_name_and_the_fork(
         and view.question_view.prompt.isHidden()
     )  # the name is in the music, not above it
     assert (
-        fork.isVisibleTo(view)
-        and fork.value == 0
-        and view.control_area.answers.placement.answer_button.isVisibleTo(view)
+        picker.isVisibleTo(view)
+        and picker.value == 0
+        and not view.control_area.answers.placement.isVisibleTo(view)
     )
-    assert view.control_area.answers.placement.answer_button.text() == "Answer"
     staff = view.question_view.staff
-    # the fork is centered under the staff, not at its left edge
+    # the picker is centered under the staff, not at its left edge
     assert (
-        abs(fork.geometry().center().x() - staff.geometry().center().x()) <= 1
+        abs(picker.geometry().center().x() - staff.geometry().center().x())
+        <= 1
     )
-    assert fork.x() > staff.x()
+    assert picker.x() > staff.x()
     assert (
         view.control_area.answers.buttons == []
         and view.question_view.editor is not None
     )
 
 
-def test_other_exercises_do_not_show_the_fork(app: QApplication) -> None:
+def test_other_exercises_do_not_show_the_picker(app: QApplication) -> None:
     """
     Check that an exercise that is not about building a key signature
-    has no fork or answer button.
+    has no picker or answer button.
 
     Parameters
     ----------
@@ -693,18 +460,18 @@ def test_other_exercises_do_not_show_the_fork(app: QApplication) -> None:
     """
     view = ExercisePage(KeySignatures(), rng=random.Random(4))
     view.show()
-    assert view.findChild(KeyFork) is None
+    assert view.findChild(KeySignatureButtons) is None
     assert not view.control_area.answers.placement.answer_button.isVisibleTo(
         view,
     )
 
 
-def test_fork_follows_the_question_type(
+def test_picker_follows_the_question_type(
     app: QApplication,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
-    Add and retire the fork when one view switches question types.
+    Add and retire the picker when one view switches question types.
 
     Parameters
     ----------
@@ -715,25 +482,25 @@ def test_fork_follows_the_question_type(
     """
     view = ExercisePage(KeySignatures(), rng=random.Random(4))
     choice = view.question
-    assert choice is not None and view.findChild(KeyFork) is None
+    assert choice is not None and view.findChild(KeySignatureButtons) is None
     build = KeySignatureConstruction().generate(random.Random(1))
     questions = iter((build, choice, build))
     monkeypatch.setattr(view.controller, "_pick_question", questions.__next__)
     view.next_question()
-    fork = view.question_view.editor
-    assert isinstance(fork, KeyFork)
+    picker = view.question_view.editor
+    assert isinstance(picker, KeySignatureButtons)
     view.next_question()
-    assert view.question_view.editor is None and fork.isHidden()
+    assert view.question_view.editor is None and picker.isHidden()
     app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
-    assert view.findChild(KeyFork) is None
+    assert view.findChild(KeySignatureButtons) is None
     view.next_question()
-    assert isinstance(view.question_view.editor, KeyFork)
+    assert isinstance(view.question_view.editor, KeySignatureButtons)
     assert view.question_view.editor.value == 0
 
 
-def test_the_staff_follows_the_fork(app: QApplication) -> None:
+def test_the_staff_follows_the_picker(app: QApplication) -> None:
     """
-    Check that the signature on the staff is the one picked on the fork.
+    Check that the staff shows the selected signature.
 
     Parameters
     ----------
@@ -741,12 +508,12 @@ def test_the_staff_follows_the_fork(app: QApplication) -> None:
         The shared Qt application.
     """
     view = ExercisePage(KeySignatureConstruction(), rng=random.Random(4))
-    fork = view.question_view.editor
-    assert isinstance(fork, KeyFork)
+    picker = view.question_view.editor
+    assert isinstance(picker, KeySignatureButtons)
     q = view.question
     assert q is not None
     for value in (3, -5, 0, 7):
-        fork.set_value(value)
+        picker.set_value(value)
         assert (
             view.question_view.staff.key == value
             and view.question_view.staff.caption == q.caption
@@ -767,13 +534,13 @@ def test_the_staff_keeps_its_width_whatever_signature_is_picked(
         The shared Qt application.
     """
     view = ExercisePage(KeySignatureConstruction(), rng=random.Random(4))
-    fork = view.question_view.editor
-    assert isinstance(fork, KeyFork)
+    picker = view.question_view.editor
+    assert isinstance(picker, KeySignatureButtons)
     view.resize(1400, 800)
     view.show()
     widths = set()
     for value in (0, 3, -7, 7, 1, -1, 0):
-        fork.set_value(value, slide=False)
+        picker.set_value(value)
         app.processEvents()
         widths.add(
             (
@@ -789,7 +556,7 @@ def test_the_staff_keeps_its_width_whatever_signature_is_picked(
 
 @pytest.mark.usefixtures("app")
 @pytest.mark.parametrize("count", [-3, 0, 4])
-def test_submit_on_fork_click(
+def test_submit_on_signature_click(
     count: int,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -807,71 +574,49 @@ def test_submit_on_fork_click(
     view = ExercisePage(KeySignatureConstruction())
     panel = view.settings_panel
     panel.next_question_mode = "Wait"
-    submit = panel.submit_on_fork_click
-    assert submit is not None and not submit.isChecked()
-    assert panel.next_question_choices.isAncestorOf(submit)
-    fork = view.question_view.editor
-    assert isinstance(fork, KeyFork)
-    left = Qt.MouseButton.LeftButton
-    correct = node_position(count).toPoint()
-    QTest.mouseClick(fork, left, pos=correct)
-    assert view.session.total == 0
-    submit.click()
-    assert view.session.total == 0
-    panel.refresh_limits("SM-2", self_grading=True)
-    assert submit.isEnabled() and panel.next_question_row.isEnabled()
-    assert not any(
-        radio.isEnabled()
-        for radio in panel.next_question_choices.findChildren(QRadioButton)
+    assert all(
+        box.text() != "Submit on click"
+        for box in panel.findChildren(QCheckBox)
     )
-    panel.refresh_limits("ASRS")
+    picker = view.question_view.editor
+    assert isinstance(picker, KeySignatureButtons)
+    left = Qt.MouseButton.LeftButton
+    correct = picker.buttons[count]
     q = view.question
     assert q is not None and q.key == count
-    fork.reset()
-    roll(fork, delta=120)
-    fork.move_selection("home")
-    QTest.mouseClick(fork, left, pos=QPoint(5, 135))
-    QTest.mouseClick(fork, Qt.MouseButton.RightButton, pos=correct)
+    picker.reset()
+    roll(picker, delta=120)
+    picker.move_selection("home")
+    QTest.mouseClick(picker, left, pos=QPoint(5, 135))
+    QTest.mouseClick(correct, Qt.MouseButton.RightButton)
     assert view.session.total == 0
-    QTest.mouseClick(fork, left, pos=correct)
+    QTest.mouseClick(correct, left)
     assert view.session.answered and view.session.correct == 1
-    assert view.question is q and fork.locked
-    QTest.mouseClick(fork, left, pos=correct)
+    assert view.question is q and picker.locked
+    QTest.mouseClick(correct, left)
     assert view.session.total == 1
-    restored = ExercisePage(KeySignatureConstruction()).settings_panel
-    assert restored.submit_on_fork_click is not None
-    assert restored.submit_on_fork_click.isChecked()
-    assert (
-        ExercisePage(KeySignatures()).settings_panel.submit_on_fork_click
-        is None
-    )
 
 
 @pytest.mark.usefixtures("app")
-def test_wrong_fork_click_allows_a_retry() -> None:
+def test_wrong_picker_click_allows_a_retry() -> None:
     """Retry a wrong click with the Immediately pace."""
     view = ExercisePage(KeySignatureConstruction())
     panel = view.settings_panel
     panel.next_question_mode = "Immediately"
-    submit = panel.submit_on_fork_click
-    assert submit is not None
-    submit.setChecked(True)
-    fork = view.question_view.editor
-    assert isinstance(fork, KeyFork)
+    picker = view.question_view.editor
+    assert isinstance(picker, KeySignatureButtons)
     q = view.question
     assert q is not None
     wrong = -1 if q.key == 1 else 1
     QTest.mouseClick(
-        fork,
+        picker.buttons[wrong],
         Qt.MouseButton.LeftButton,
-        pos=node_position(wrong).toPoint(),
     )
-    assert view.session.missed and fork.locked
+    assert view.session.missed and picker.locked
     motion.settle()
     QTest.mouseClick(
-        fork,
+        picker.buttons[q.key],
         Qt.MouseButton.LeftButton,
-        pos=node_position(q.key).toPoint(),
     )
     motion.settle()
     assert view.question is not q
@@ -906,37 +651,36 @@ def test_a_right_signature_is_scored_and_moves_on_with_no_sound(
         lambda streak: played.append(streak),
     )
     view = ExercisePage(KeySignatureConstruction(), rng=random.Random(4))
-    fork = view.question_view.editor
-    assert isinstance(fork, KeyFork)
+    picker = view.question_view.editor
+    assert isinstance(picker, KeySignatureButtons)
     first = view.question
     assert first is not None
-    fork.set_value(first.key)
-    view.control_area.answers.placement.answer_button.click()
+    picker.buttons[first.key].click()
     assert (
         view.session.answered
         and (view.session.correct, view.session.total, view.session.streak)
         == (1, 1, 1)
-        and fork.locked
+        and picker.locked
     )
     # A second press does not score again.
-    view.control_area.answers.placement.answer_button.click()
+    picker.buttons[first.key].click()
     assert view.session.total == 1
     view.controller._advance.stop()
     view.next_question()
     assert (
         view.question is not first
-        and not fork.locked
-        and fork.value == 0
+        and not picker.locked
+        and picker.value == 0
         and view.question_view.staff.key == 0
     )
     assert played == []
 
 
-def test_wrong_signature_counts_against_first_try_and_fork(
+def test_wrong_signature_counts_against_first_try_and_picker(
     app: QApplication,
 ) -> None:
     """
-    Check that a wrong signature fails the question, and then the fork
+    Check that a wrong signature fails the question, and then the picker
     goes back to the natural sign and can be tried again.
 
     Parameters
@@ -945,12 +689,11 @@ def test_wrong_signature_counts_against_first_try_and_fork(
         The shared Qt application.
     """
     view = ExercisePage(KeySignatureConstruction(), rng=random.Random(4))
-    fork = view.question_view.editor
-    assert isinstance(fork, KeyFork)
+    picker = view.question_view.editor
+    assert isinstance(picker, KeySignatureButtons)
     q = view.question
     assert q is not None
-    fork.set_value(q.key + 1 if q.key < 7 else q.key - 1)
-    view.control_area.answers.placement.answer_button.click()
+    picker.buttons[q.key + 1 if q.key < 7 else q.key - 1].click()
     assert (
         view.session.missed
         and not view.session.answered
@@ -958,15 +701,14 @@ def test_wrong_signature_counts_against_first_try_and_fork(
         and view.session.correct == 0
         and view.session.streak == 0
     )
-    assert fork.locked
+    assert picker.locked
     motion.settle()
     assert (
-        not fork.locked
-        and fork.value == 0
+        not picker.locked
+        and picker.value == 0
         and view.question_view.staff.key == 0
     )
-    fork.set_value(q.key)
-    view.control_area.answers.placement.answer_button.click()
+    picker.buttons[q.key].click()
     assert (
         view.session.answered
         and view.session.total == 1
@@ -994,16 +736,14 @@ def test_every_try_is_recorded_with_the_signature_that_was_built(
         rng=random.Random(4),
         learner=learner,
     )
-    fork = view.question_view.editor
-    assert isinstance(fork, KeyFork)
+    picker = view.question_view.editor
+    assert isinstance(picker, KeySignatureButtons)
     q = view.question
     assert q is not None
     wrong = q.key + 1 if q.key < 7 else q.key - 1
-    fork.set_value(wrong)
-    view.control_area.answers.placement.answer_button.click()
+    picker.buttons[wrong].click()
     motion.settle()
-    fork.set_value(q.key)
-    view.control_area.answers.placement.answer_button.click()
+    picker.buttons[q.key].click()
     view.controller._advance.stop()
     rows = db.conn.execute(
         "SELECT answer, correct FROM attempts ORDER BY id",
@@ -1019,7 +759,7 @@ def test_a_changed_setting_gives_a_fresh_blank_question(
 ) -> None:
     """
     Check that changing a setting replaces the question and puts the
-    fork back to the natural sign.
+    picker back to the natural sign.
 
     Parameters
     ----------
@@ -1027,11 +767,11 @@ def test_a_changed_setting_gives_a_fresh_blank_question(
         The shared Qt application.
     """
     view = ExercisePage(KeySignatureConstruction(), rng=random.Random(4))
-    fork = view.question_view.editor
-    assert isinstance(fork, KeyFork)
-    fork.set_value(5)
+    picker = view.question_view.editor
+    assert isinstance(picker, KeySignatureButtons)
+    picker.set_value(5)
     view.settings_panel.changed.emit()
-    assert fork.value == 0 and view.question_view.staff.key == 0
+    assert picker.value == 0 and view.question_view.staff.key == 0
 
 
 # -- the home page and the settings
@@ -1094,12 +834,3 @@ def test_the_settings_pane_saves_under_its_own_name(app: QApplication) -> None:
         and -6 not in settings.key_construction.keys
     )
     assert settings.key_signatures.keys == set(range(-7, 8))
-
-
-@pytest.mark.usefixtures("app")
-def test_standalone_fork_flash_reaches_feedback_color() -> None:
-    """Finish the fade on the feedback color."""
-    fork = KeyFork()
-    animation = fork.flash()
-    animation.setCurrentTime(animation.duration())
-    assert fork._marker_color == QColor(CORRECT_ANSWER_COLOR)

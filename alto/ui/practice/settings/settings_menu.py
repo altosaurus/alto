@@ -1754,7 +1754,6 @@ class ExerciseSettingsPanel(QWidget):
     PANE_WIDTH = 290
 
     stack: SlideStack
-    submit_on_fork_click: QCheckBox | None = None
     next_question_choices: QWidget
     next_question_row: MenuRow
     _next_question_mode = "After Animation"
@@ -1900,13 +1899,8 @@ class ExerciseSettingsPanel(QWidget):
         --------
         Switching to ASRS hides the row and leaves its submenu.
         """
-        if self.submit_on_fork_click is None:
-            self.next_question_row.setEnabled(not self_grading)
-            self.next_question_choices.setEnabled(not self_grading)
-        else:
-            # Click submission also works with self-grading.
-            for radio in self.next_question_choices.findChildren(QRadioButton):
-                radio.setEnabled(not self_grading)
+        self.next_question_row.setEnabled(not self_grading)
+        self.next_question_choices.setEnabled(not self_grading)
         if self.limits_row is None:
             return
         enabled = mode in CALENDAR_SCHEDULERS
