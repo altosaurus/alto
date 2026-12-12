@@ -1,8 +1,7 @@
 """
 The docs and their screenshots stay in step.
 
-Every picture a page shows exists in both themes, and each one can be
-regenerated with scripts/screenshots.py.
+Each screenshot used by a guide has a capture in scripts/screenshots.py.
 """
 
 from __future__ import annotations
@@ -25,7 +24,6 @@ from docs._sphinx.docs_excerpts import excerpts
 from PySide6.QtGui import QColor, QImage
 
 ROOT = Path(__file__).resolve().parent.parent
-IMG = ROOT / "docs" / "assets" / "img"
 
 
 def script() -> ModuleType:
@@ -118,18 +116,13 @@ def shown() -> set[str]:
 
 def test_launch_screens_link_visible_regions_to_their_code() -> None:
     """
-    Check the paired images, region bounds, and destination of each link
-    in the launch guide.
+    Check region bounds and link destinations in the launch guide.
     """
     screens = json.loads(
         (ROOT / "docs" / "_data" / "launch_components.json").read_text(),
     )
     assert set(screens) == developer_guide_screens()
     for screen, regions in screens.items():
-        assert (
-            QImage(str(IMG / f"{screen}.png")).size()
-            == QImage(str(IMG / f"{screen}-dark.png")).size()
-        )
         assert regions
         for region in regions:
             x, y, width, height = region["rect"]
@@ -160,23 +153,6 @@ def test_launch_screens_link_visible_regions_to_their_code() -> None:
                 isinstance(node, ast.ClassDef) and node.name == name
                 for node in ast.parse(source.read_text(encoding="utf-8")).body
             )
-
-
-def test_every_picture_a_page_shows_exists_in_both_themes() -> None:
-    """
-    Check the app window color in every light and dark screenshot.
-    """
-    assert shown()
-    for name in shown():
-        for suffix in ("", "-dark"):
-            path = IMG / f"{name}{suffix}.png"
-            image = QImage(str(path))
-            assert not image.isNull(), path.name
-            # Sample the window background, clear of the white notation
-            # paper and piano keys.
-            assert (image.pixelColor(10, 10).lightness() < 128) == (
-                suffix == "-dark"
-            ), path.name
 
 
 def test_screenshot_comparison_uses_decoded_pixels_and_dimensions() -> None:

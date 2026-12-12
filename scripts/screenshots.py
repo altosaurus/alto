@@ -1,13 +1,10 @@
 #!/usr/bin/env python
 """
-Regenerate the screenshots in docs/assets/img, in the light and the dark
-theme.
+Render the documentation screenshots in the light and dark themes.
 
-    .venv/bin/python scripts/screenshots.py              # every
-    picture, both themes
+    .venv/bin/python scripts/screenshots.py  # all screens
     .venv/bin/python scripts/screenshots.py --only home stats
-    .venv/bin/python scripts/screenshots.py --theme dark --out
-    /tmp/shots
+    .venv/bin/python scripts/screenshots.py --theme dark --out shots
 
 Each picture is written as name.png (light) and name-dark.png. The docs
 page picks the right one with the theme
@@ -18,8 +15,8 @@ history or settings.
 
 It renders with Qt's offscreen platform, so the pictures come out the
 same size on any display; set QT_QPA_PLATFORM to use another. Fonts are
-rendered a little differently on each machine, so regenerate on the
-machine you normally use and check the pictures before committing them.
+rendered a little differently on each machine. Review the CI captures
+in the rendered docs preview.
 
 The exercise-view anatomy capture opens the settings pane so developers
 can see how it fits beside the staff and controls.
@@ -82,7 +79,7 @@ from alto.ui.tools.anki_exporter import AnkiExporter
 from alto.ui.tools.profile_dialog import ProfileDialog
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "docs" / "assets" / "img"
+OUT = ROOT / "work" / "screenshots"
 THEMES = ("light", "dark")
 # The pictures this script makes. A docs page includes each of them with
 # shot.html.
@@ -213,7 +210,7 @@ def main() -> int:
     Examples
     --------
     >>> main()  # doctest: +SKIP
-    Finished comparing screenshots in docs/assets/img
+    Finished comparing screenshots in work/screenshots
     0
     """
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
@@ -239,7 +236,7 @@ def main() -> int:
         "--out",
         type=Path,
         default=OUT,
-        help="folder to write to (default: docs/assets/img)",
+        help="folder to write to (default: work/screenshots)",
     )
     output.add_argument(
         "--review",
@@ -287,7 +284,7 @@ def main() -> int:
                 XDG_DATA_HOME=f"{tmp}/data",
             )
             # Offscreen renders at one device pixel per point on any
-            # display, which is how the checked-in pictures are made;
+            # display, which is how the documentation is built;
             # a high-density screen would double them.
             env.setdefault("QT_QPA_PLATFORM", "offscreen")
             cmd = [

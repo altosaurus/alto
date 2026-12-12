@@ -492,7 +492,7 @@ def test_docs_workflow_builds_each_version_into_own_folder_and() -> None:
         and data["concurrency"]["cancel-in-progress"] is False
     )
     assert "sphinx-build -W -b dirhtml" in text
-    assert ":(glob)alto/**/*.py" in text and "pyproject.toml uv.lock" in text
+    assert "docs alto" in text and "pyproject.toml uv.lock" in text
     assert '-D html_baseurl="$SITE_URL/"' in text
     assert '-D alto_source_revision="$revision"' in text
     assert (
