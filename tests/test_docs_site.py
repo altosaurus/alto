@@ -1072,15 +1072,10 @@ def test_first_picture_on_home_page_circle_of_fifths_with_list() -> None:
         "exercises open on the left"
     ) in home
     assert "home.png" not in home
-    for suffix in ("", "-dark"):
-        assert (
-            DOCS / "assets" / "img" / f"circle-of-fifths{suffix}.png"
-        ).is_file()
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert (
-        "docs/assets/img/circle-of-fifths.png" in readme
-        and "docs/assets/img/circle-of-fifths-dark.png" in readme
-    )
+    for suffix in ("", "-dark"):
+        path = f"assets/img/circle-of-fifths{suffix}.png"
+        assert f"https://altosaurus.github.io/alto/dev/{path}" in readme
     assert readme.index("circle-of-fifths") < readme.index(
         "settings.png",
     )  # the README opens with it too

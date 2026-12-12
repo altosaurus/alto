@@ -39,8 +39,8 @@ learn key signatures, and find keys on a keyboard. Your answers determine when e
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/circle-of-fifths-dark.png">
-    <img src="docs/assets/img/circle-of-fifths.png" alt="Alto's Circle of Fifths exercise, with the list of exercises open on the left" width="760">
+    <source media="(prefers-color-scheme: dark)" srcset="https://altosaurus.github.io/alto/dev/assets/img/circle-of-fifths-dark.png">
+    <img src="https://altosaurus.github.io/alto/dev/assets/img/circle-of-fifths.png" alt="Alto's Circle of Fifths exercise, with the list of exercises open on the left" width="760">
   </picture>
 </p>
 
@@ -66,8 +66,8 @@ Almost everything is adjustable.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/settings-dark.png">
-    <img src="docs/assets/img/settings.png" alt="Alto's settings, with a preview of each notation font" width="760">
+    <source media="(prefers-color-scheme: dark)" srcset="https://altosaurus.github.io/alto/dev/assets/img/settings-dark.png">
+    <img src="https://altosaurus.github.io/alto/dev/assets/img/settings.png" alt="Alto's settings, with a preview of each notation font" width="760">
   </picture>
 </p>
 
@@ -102,15 +102,15 @@ For a comparison, follow the same note through all four algorithms in the
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/stats-dark.png">
-    <img src="docs/assets/img/stats.png" alt="Alto's statistics page with accuracy, speed and volume charts" width="760">
+    <source media="(prefers-color-scheme: dark)" srcset="https://altosaurus.github.io/alto/dev/assets/img/stats-dark.png">
+    <img src="https://altosaurus.github.io/alto/dev/assets/img/stats.png" alt="Alto's statistics page with accuracy, speed and volume charts" width="760">
   </picture>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/stats-heatmap-dark.png">
-    <img src="docs/assets/img/stats-heatmap.png" alt="Alto's review heatmap: a year of practice, a square per day" width="760">
+    <source media="(prefers-color-scheme: dark)" srcset="https://altosaurus.github.io/alto/dev/assets/img/stats-heatmap-dark.png">
+    <img src="https://altosaurus.github.io/alto/dev/assets/img/stats-heatmap.png" alt="Alto's review heatmap: a year of practice, a square per day" width="760">
   </picture>
 </p>
 
