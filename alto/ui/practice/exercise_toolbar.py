@@ -112,6 +112,10 @@ class ExerciseToolbar(QWidget):
         self._check_hold = QTimer(self)
         self._check_hold.setSingleShot(True)
         self._check_hold.timeout.connect(self._restore_copy_icon)
+        self.sound_btn = QToolButton()
+        self.sound_btn.setAutoRaise(True)
+        self.sound_btn.setIconSize(QSize(px(24), px(24)))
+        row.addWidget(self.sound_btn)
         self.book_btn = (
             self._tool_button(BOOK, label="Reference")
             if has_reference
@@ -119,10 +123,6 @@ class ExerciseToolbar(QWidget):
         )
         if self.book_btn is not None:
             row.addWidget(self.book_btn)
-        self.sound_btn = QToolButton()
-        self.sound_btn.setAutoRaise(True)
-        self.sound_btn.setIconSize(QSize(px(24), px(24)))
-        row.addWidget(self.sound_btn)
         self.help_btn = HelpButton()  # beside the settings it explains
         row.addWidget(self.help_btn)
         self.gear = self._tool_button(SLIDERS, label="Exercise settings")

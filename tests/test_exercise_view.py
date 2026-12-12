@@ -459,11 +459,12 @@ def test_only_an_exercise_with_a_reference_has_a_book_button(
     # the help button sits directly to the left of the settings
     assert (
         toolbar.copy_btn.geometry().right()
-        < book.geometry().left()
         < toolbar.sound_btn.geometry().left()
+        < book.geometry().left()
         < toolbar.help_btn.geometry().left()
         < toolbar.gear.geometry().left()
     )
+    assert toolbar.sound_btn.nextInFocusChain() is book
     assert toolbar.help_btn.nextInFocusChain() is toolbar.gear
 
 
